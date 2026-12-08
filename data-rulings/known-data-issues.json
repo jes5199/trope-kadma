@@ -1,0 +1,200 @@
+{
+  "placeholders": {
+    "summary": "31 placeholder rows in readings.jsonl: 26 empty text, 1 blank (whitespace-only), 4 '~yN' rows. alt_idx/alt_tag are null on these rows.",
+    "blank": [
+      {
+        "book": "mic",
+        "chapter": 7,
+        "verse": 21
+      }
+    ],
+    "tildeY": {
+      "status": "unresolved research",
+      "observation": "In all 4 rows N equals the row's own verse number, one past the chapter's last real verse. It is NOT 'repeat verse N'.",
+      "rows": [
+        {
+          "book": "est",
+          "chapter": 10,
+          "verse": 4
+        },
+        {
+          "book": "hab",
+          "chapter": 3,
+          "verse": 20
+        },
+        {
+          "book": "mal",
+          "chapter": 3,
+          "verse": 25
+        },
+        {
+          "book": "rut",
+          "chapter": 4,
+          "verse": 23
+        }
+      ],
+      "handling": "Loader keeps these rows out of verses; range expansion ignores them."
+    }
+  },
+  "catalogRanges": [],
+  "clampedRanges": [
+    {
+      "raw": "GEN33:21-35:11",
+      "reads": "GEN34:1-35:11",
+      "reason": "Genesis 33 has only 20 verses in readings.jsonl (start verse 33:21 absent). The original keeps the label and reads 34:1-35:11 (door msg 50835, shots/b3, speak/b3; tt-0h6): a start past its chapter's last verse means the next chapter's first (src/core/catalog/range.ts clampRange). The only range in sedrot.xml with an end past its chapter."
+    }
+  ],
+  "wlcDiffs": {
+    "about": "Task 6: scripts/check-wlc.ts compares renderVerse() with public-domain WLC (OSHB morphhb) in NFC with meteg U+05BD removed. 'sample' lists every diff in the plan's passages, each classed by hand; 'corpus' holds per-category counts over every verse with WLC, each category classed. class 'edition' = a real difference between Kinnor's text and the Leningrad Codex as OSHB encodes it (kept); 'bug' = a renderer error (not allowed: fix the renderer). The check exits 1 if anything here changes. Prose: docs/WLC-COMPARISON.md.",
+    "sample": {
+      "passages": "gen 1, exo 15, est 1, psa 150, isa 42:5-43:10",
+      "diffs": [
+        {
+          "ref": "est 1:5 w10",
+          "kinnor": "L:/MI/G.FDO94WL",
+          "kinnorText": "לְמִגָּד֧וֹל",
+          "wlcText": "לְמִגָּ֧דוֹל",
+          "category": "accent",
+          "class": "edition",
+          "note": "darga: Kinnor has it on the dalet (`D O94`), WLC on the gimel. Accent position differs between editions."
+        },
+        {
+          "ref": "est 1:6 w1",
+          "kinnor": "X]574W.R05",
+          "kinnorText": "ח֣{L}וּר׀",
+          "wlcText": "ח֣וּר׀",
+          "category": "letter-size",
+          "class": "edition",
+          "note": "Kinnor marks the traditional large het of Esther 1:6 (`X]5`); OSHB marks only 4 large letters (deu 6:4 ×2, lev 11:42, num 27:5)."
+        },
+        {
+          "ref": "exo 15:10 w6",
+          "kinnor": "CF75L:LW.03",
+          "kinnorText": "צָלְלוּ֙",
+          "wlcText": "צָלֲלוּ֙",
+          "category": "vowel/point",
+          "class": "edition",
+          "note": "Kinnor shewa `L:`, Leningrad chatef patach under the first lamed."
+        },
+        {
+          "ref": "gen 1:1 w1",
+          "kinnor": "B.:]5/R\")$I73YT",
+          "kinnorText": "בְּ{L}רֵאשִׁ֖ית",
+          "wlcText": "בְּרֵאשִׁ֖ית",
+          "category": "letter-size",
+          "class": "edition",
+          "note": "Kinnor marks the traditional large bet (screenshot confirms TropeTrainer draws it); OSHB has no x-large here."
+        },
+        {
+          "ref": "gen 1:11 w5",
+          "kinnor": "D.E81$E)",
+          "kinnorText": "דֶּ֗שֶׁא",
+          "wlcText": "דֶּ֔שֶׁא",
+          "category": "accent",
+          "class": "edition",
+          "note": "Kinnor revia 81, Leningrad zaqef qatan: a known Leningrad accent variant."
+        },
+        {
+          "ref": "gen 1:18 w4",
+          "kinnor": "W.95/L:]+/HAB:D.I80YL]N",
+          "kinnorText": "וּלְהַבְדִּ֔יל",
+          "wlcText": "וּלֲהַבְדִּ֔יל",
+          "category": "vowel/point",
+          "class": "edition",
+          "note": "Kinnor shewa `L:]+` (vocal-shewa hint), Leningrad chatef patach."
+        },
+        {
+          "ref": "isa 42:9 w8",
+          "kinnor": ")A$:MI71Y(A",
+          "kinnorText": "אַשְׁמִ֥יעַ",
+          "wlcText": "אַשְׁמִ֥יע",
+          "category": "vowel/point",
+          "class": "edition",
+          "note": "Kinnor has furtive patach under the final ayin; this Leningrad word has none."
+        },
+        {
+          "ref": "psa 150:4 w2",
+          "kinnor": "B.:/TO74P",
+          "kinnorText": "בְּתֹ֣ף",
+          "wlcText": "בְתֹ֣ף",
+          "category": "vowel/point",
+          "class": "edition",
+          "note": "Kinnor dagesh in the tav; Leningrad has none (dagesh lene after a vowel-final word)."
+        },
+        {
+          "ref": "psa 150:4 w7",
+          "kinnor": "W:/(UGF75B00?",
+          "kinnorText": "וְעֻגָב׃",
+          "wlcText": "וְעוּגָב׃",
+          "category": "consonants",
+          "class": "edition",
+          "note": "Spelling: Kinnor defective (qubuts), Leningrad plene (shureq vav)."
+        }
+      ]
+    },
+    "corpus": {
+      "verses": 12011,
+      "kinnorWords": 131974,
+      "wlcWords": 131890,
+      "identicalWords": 129721,
+      "byCategory": {
+        "vowel/point": 302,
+        "consonants": 1061,
+        "accent": 461,
+        "paseq": 11,
+        "wlc-only word": 214,
+        "kinnor-only word": 298,
+        "accent+vowel/point": 39,
+        "sof-pasuq": 13,
+        "accent+sof-pasuq": 13,
+        "accent+sof-pasuq+vowel/point": 5,
+        "accent+paseq": 9,
+        "letter-size+maqaf+vowel/point": 1,
+        "letter-size": 27,
+        "paseq+sof-pasuq": 1,
+        "sof-pasuq+vowel/point": 2,
+        "maqaf": 5,
+        "maqaf+vowel/point": 5
+      },
+      "classes": {
+        "accent": "edition",
+        "accent+paseq": "edition",
+        "accent+sof-pasuq": "edition",
+        "accent+sof-pasuq+vowel/point": "edition",
+        "accent+vowel/point": "edition",
+        "consonants": "edition",
+        "kinnor-only word": "edition",
+        "letter-size": "edition",
+        "letter-size+maqaf+vowel/point": "edition",
+        "maqaf": "edition",
+        "maqaf+vowel/point": "edition",
+        "paseq": "edition",
+        "paseq+sof-pasuq": "edition",
+        "sof-pasuq": "edition",
+        "sof-pasuq+vowel/point": "edition",
+        "vowel/point": "edition",
+        "wlc-only word": "edition"
+      },
+      "notes": {
+        "consonants": "Same aligned position, different consonants. Spelling (plene vs defective vav/yod: ~315 of 1,061), and words joined by maqaf on one side only, so that a whole word moves into the neighbour's pair. Consonants come straight from the token's letter, so a renderer bug would be systematic per letter; none is.",
+        "accent": "Different accent, or the same accent on a different letter (e.g. kadma before zaqef absent in L, 2ki 4:12 w7; 1ki 6:2 munach vs mapach). Per-code agreement is 96-100% for every drawing code (gate 4).",
+        "vowel/point": "Vowel, dagesh/mapiq, shin dot or rafe differ: dagesh lene/mapiq added or missing (~133), shewa vs chatef (~70), furtive patach, pausal forms. Kinnor's Decalogue rafe (6) is in this class.",
+        "kinnor-only word": "Unaligned Kinnor word: mostly the Decalogue (Kinnor gives both accentuations as separate verses/words; WLC merges them) and different verse divisions.",
+        "wlc-only word": "Unaligned WLC word: same causes as kinnor-only (Decalogue, verse division), plus words Kinnor joins by maqaf.",
+        "letter-size": "All 27 are Kinnor-only traditional large/small letters (]5/]6) that OSHB does not mark. Every OSHB large/small/suspended letter matches Kinnor.",
+        "sof-pasuq": "Leningrad has no sof pasuq at these verse ends (usually with WLC note 1 'BHS faithful to L'; Kinnor's `00]2`).",
+        "paseq": "Paseq on one side only (Kinnor 05 vs OSHB x-paseq), as in Task 3's 16 Kinnor-only / 5 WLC-only.",
+        "maqaf": "Maqaf on one side only (e.g. num 2:12 צוּרִי־שַׁדָּי).",
+        "mark-order": "Same marks, different order after NFC (two ccc-230 marks on one letter). Zero after the Task 6 fixes; kept so a regression shows up.",
+        "accent+paseq": "Combination of the single categories above (mostly the Decalogue, verse-division and ketiv/qere encoding differences).",
+        "accent+sof-pasuq": "Combination of the single categories above (mostly the Decalogue, verse-division and ketiv/qere encoding differences).",
+        "accent+sof-pasuq+vowel/point": "Combination of the single categories above (mostly the Decalogue, verse-division and ketiv/qere encoding differences).",
+        "accent+vowel/point": "Combination of the single categories above (mostly the Decalogue, verse-division and ketiv/qere encoding differences).",
+        "letter-size+maqaf+vowel/point": "Combination of the single categories above (mostly the Decalogue, verse-division and ketiv/qere encoding differences).",
+        "maqaf+vowel/point": "Combination of the single categories above (mostly the Decalogue, verse-division and ketiv/qere encoding differences).",
+        "paseq+sof-pasuq": "Combination of the single categories above (mostly the Decalogue, verse-division and ketiv/qere encoding differences).",
+        "sof-pasuq+vowel/point": "Combination of the single categories above (mostly the Decalogue, verse-division and ketiv/qere encoding differences)."
+      }
+    }
+  }
+}

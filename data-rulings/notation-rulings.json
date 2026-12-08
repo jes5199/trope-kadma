@@ -1,0 +1,895 @@
+{
+ "schema": 1,
+ "about": "Kinnor notation rulings (Task 3). Generated from scripts/inventory-notation.ts counts and scripts/align-wlc.ts evidence; prose in docs/NOTATION-RULINGS.md. Counts use Task 4's scan order (']'+char first, then digit runs split into 2-digit codes) over the 12,144 real verses (placeholders excluded). Evidence cites locations as 'book ch:v wN' (1-based word index after splitting on spaces) and short fragments only.",
+ "rulingVocabulary": {
+  "consonant": "a letter",
+  "vowel": "a vowel point",
+  "mark": "a non-vowel point (dagesh, rafe, puncta)",
+  "accent": "a cantillation mark rendered with its unicode",
+  "separator": "maqaf, or a visible gap",
+  "invisible": "meaningful but never drawn",
+  "linebreak": "display line break",
+  "ketiv-qere": "ketiv/qere word prefix",
+  "enlarged-letter": "enlarge the target letter",
+  "small-letter": "shrink the target letter (added in Task 3)",
+  "suspended-letter": "raise the target letter (added in Task 3)",
+  "inverted-nun": "the word renders as U+05C6 (added in Task 3)",
+  "bracket-prefix": "']' introduces a 2-char bracket token (added in Task 3)",
+  "paragraph-marker": "petucha/setuma word (added in Task 3)",
+  "unknown-hidden": "meaning unresolved; invisible by default, shown as ⟦raw⟧ with the dev toggle, listed by the corpus test",
+  "unknown": "meaning and display unresolved; shown as ⟦raw⟧"
+ },
+ "chars": {
+  ")": {
+   "ruling": "consonant",
+   "count": 48559,
+   "unicode": "U+05D0",
+   "strength": "strong",
+   "evidence": "MC consonant; consonant skeletons match WLC in 130,610 of 132,917 aligned word pairs (scripts/align-wlc.ts)"
+  },
+  "B": {
+   "ruling": "consonant",
+   "count": 31359,
+   "unicode": "U+05D1",
+   "strength": "strong",
+   "evidence": "MC consonant; consonant skeletons match WLC in 130,610 of 132,917 aligned word pairs (scripts/align-wlc.ts)"
+  },
+  "G": {
+   "ruling": "consonant",
+   "count": 4793,
+   "unicode": "U+05D2",
+   "strength": "strong",
+   "evidence": "MC consonant; consonant skeletons match WLC in 130,610 of 132,917 aligned word pairs (scripts/align-wlc.ts)"
+  },
+  "D": {
+   "ruling": "consonant",
+   "count": 15148,
+   "unicode": "U+05D3",
+   "strength": "strong",
+   "evidence": "MC consonant; consonant skeletons match WLC in 130,610 of 132,917 aligned word pairs (scripts/align-wlc.ts)"
+  },
+  "H": {
+   "ruling": "consonant",
+   "count": 51514,
+   "unicode": "U+05D4",
+   "strength": "strong",
+   "evidence": "MC consonant; consonant skeletons match WLC in 130,610 of 132,917 aligned word pairs (scripts/align-wlc.ts)"
+  },
+  "W": {
+   "ruling": "consonant",
+   "count": 61997,
+   "unicode": "U+05D5",
+   "strength": "strong",
+   "evidence": "MC consonant; consonant skeletons match WLC in 130,610 of 132,917 aligned word pairs (scripts/align-wlc.ts)"
+  },
+  "Z": {
+   "ruling": "consonant",
+   "count": 4470,
+   "unicode": "U+05D6",
+   "strength": "strong",
+   "evidence": "MC consonant; consonant skeletons match WLC in 130,610 of 132,917 aligned word pairs (scripts/align-wlc.ts)"
+  },
+  "X": {
+   "ruling": "consonant",
+   "count": 13835,
+   "unicode": "U+05D7",
+   "strength": "strong",
+   "evidence": "MC consonant; consonant skeletons match WLC in 130,610 of 132,917 aligned word pairs (scripts/align-wlc.ts)"
+  },
+  "+": {
+   "ruling": "consonant",
+   "count": 3561,
+   "unicode": "U+05D8",
+   "strength": "strong",
+   "evidence": "MC consonant; consonant skeletons match WLC in 130,610 of 132,917 aligned word pairs (scripts/align-wlc.ts)"
+  },
+  "Y": {
+   "ruling": "consonant",
+   "count": 66487,
+   "unicode": "U+05D9",
+   "strength": "strong",
+   "evidence": "MC consonant; consonant skeletons match WLC in 130,610 of 132,917 aligned word pairs (scripts/align-wlc.ts)"
+  },
+  "K": {
+   "ruling": "consonant",
+   "count": 24435,
+   "unicode": "U+05DB",
+   "strength": "strong",
+   "evidence": "MC consonant; consonant skeletons match WLC in 130,610 of 132,917 aligned word pairs (scripts/align-wlc.ts)",
+   "finalForm": "U+05DA"
+  },
+  "L": {
+   "ruling": "consonant",
+   "count": 42405,
+   "unicode": "U+05DC",
+   "strength": "strong",
+   "evidence": "MC consonant; consonant skeletons match WLC in 130,610 of 132,917 aligned word pairs (scripts/align-wlc.ts)"
+  },
+  "M": {
+   "ruling": "consonant",
+   "count": 49290,
+   "unicode": "U+05DE",
+   "strength": "strong",
+   "evidence": "MC consonant; consonant skeletons match WLC in 130,610 of 132,917 aligned word pairs (scripts/align-wlc.ts)",
+   "finalForm": "U+05DD"
+  },
+  "N": {
+   "ruling": "consonant",
+   "count": 27390,
+   "unicode": "U+05E0",
+   "strength": "strong",
+   "evidence": "MC consonant; consonant skeletons match WLC in 130,610 of 132,917 aligned word pairs (scripts/align-wlc.ts)",
+   "finalForm": "U+05DF",
+   "note": "the word `N]8` is the inverted nun: see words and bracket 8"
+  },
+  "S": {
+   "ruling": "consonant",
+   "count": 5080,
+   "unicode": "U+05E1",
+   "strength": "strong",
+   "evidence": "MC consonant; consonant skeletons match WLC in 130,610 of 132,917 aligned word pairs (scripts/align-wlc.ts)",
+   "note": "a word consisting only of P or S (optionally followed by ?/!) is a paragraph marker, not this letter: see words"
+  },
+  "(": {
+   "ruling": "consonant",
+   "count": 22224,
+   "unicode": "U+05E2",
+   "strength": "strong",
+   "evidence": "MC consonant; consonant skeletons match WLC in 130,610 of 132,917 aligned word pairs (scripts/align-wlc.ts)"
+  },
+  "P": {
+   "ruling": "consonant",
+   "count": 10131,
+   "unicode": "U+05E4",
+   "strength": "strong",
+   "evidence": "MC consonant; consonant skeletons match WLC in 130,610 of 132,917 aligned word pairs (scripts/align-wlc.ts)",
+   "finalForm": "U+05E3",
+   "note": "a word consisting only of P or S (optionally followed by ?/!) is a paragraph marker, not this letter: see words"
+  },
+  "C": {
+   "ruling": "consonant",
+   "count": 7847,
+   "unicode": "U+05E6",
+   "strength": "strong",
+   "evidence": "MC consonant; consonant skeletons match WLC in 130,610 of 132,917 aligned word pairs (scripts/align-wlc.ts)",
+   "finalForm": "U+05E5"
+  },
+  "Q": {
+   "ruling": "consonant",
+   "count": 8794,
+   "unicode": "U+05E7",
+   "strength": "strong",
+   "evidence": "MC consonant; consonant skeletons match WLC in 130,610 of 132,917 aligned word pairs (scripts/align-wlc.ts)"
+  },
+  "R": {
+   "ruling": "consonant",
+   "count": 34295,
+   "unicode": "U+05E8",
+   "strength": "strong",
+   "evidence": "MC consonant; consonant skeletons match WLC in 130,610 of 132,917 aligned word pairs (scripts/align-wlc.ts)"
+  },
+  "$": {
+   "ruling": "consonant",
+   "count": 22829,
+   "unicode": "U+05E9 U+05C1",
+   "strength": "strong",
+   "evidence": "MC consonant; consonant skeletons match WLC in 130,610 of 132,917 aligned word pairs (scripts/align-wlc.ts)",
+   "role": "shin (shin dot)"
+  },
+  "&": {
+   "ruling": "consonant",
+   "count": 6126,
+   "unicode": "U+05E9 U+05C2",
+   "strength": "strong",
+   "evidence": "MC consonant; consonant skeletons match WLC in 130,610 of 132,917 aligned word pairs (scripts/align-wlc.ts)",
+   "role": "sin (sin dot)"
+  },
+  "#": {
+   "ruling": "consonant",
+   "count": 20,
+   "unicode": "U+05E9",
+   "strength": "strong",
+   "evidence": "MC '#' = unpointed shin; all 20 are the silent second shin of Issachar (e.g. gen 30:18 w11 `&.F#K`); aligned WLC letter carries no shin/sin dot 20/20",
+   "role": "unpointed shin/sin (no dot)"
+  },
+  "T": {
+   "ruling": "consonant",
+   "count": 33350,
+   "unicode": "U+05EA",
+   "strength": "strong",
+   "evidence": "MC consonant; consonant skeletons match WLC in 130,610 of 132,917 aligned word pairs (scripts/align-wlc.ts)"
+  },
+  "A": {
+   "ruling": "vowel",
+   "count": 70959,
+   "unicode": "U+05B7",
+   "role": "patach",
+   "strength": "strong",
+   "evidence": "MC vowel; the gen 1:1 words render to WLC exactly (Task 5 tests); letter-aligned WLC marks agree"
+  },
+  "F": {
+   "ruling": "vowel",
+   "count": 76650,
+   "unicode": "U+05B8",
+   "role": "qamats",
+   "strength": "strong",
+   "evidence": "MC vowel; the gen 1:1 words render to WLC exactly (Task 5 tests); letter-aligned WLC marks agree"
+  },
+  "E": {
+   "ruling": "vowel",
+   "count": 40827,
+   "unicode": "U+05B6",
+   "role": "segol",
+   "strength": "strong",
+   "evidence": "MC vowel; the gen 1:1 words render to WLC exactly (Task 5 tests); letter-aligned WLC marks agree"
+  },
+  "\"": {
+   "ruling": "vowel",
+   "count": 29570,
+   "unicode": "U+05B5",
+   "role": "tsere",
+   "strength": "strong",
+   "evidence": "MC vowel; the gen 1:1 words render to WLC exactly (Task 5 tests); letter-aligned WLC marks agree"
+  },
+  "I": {
+   "ruling": "vowel",
+   "count": 53174,
+   "unicode": "U+05B4",
+   "role": "hiriq",
+   "strength": "strong",
+   "evidence": "MC vowel; the gen 1:1 words render to WLC exactly (Task 5 tests); letter-aligned WLC marks agree"
+  },
+  "O": {
+   "ruling": "vowel",
+   "count": 38669,
+   "unicode": "U+05B9",
+   "role": "holam",
+   "strength": "strong",
+   "evidence": "MC vowel; the gen 1:1 words render to WLC exactly (Task 5 tests); letter-aligned WLC marks agree"
+  },
+  "U": {
+   "ruling": "vowel",
+   "count": 2166,
+   "unicode": "U+05BB",
+   "role": "qubuts",
+   "strength": "strong",
+   "evidence": "MC vowel; the gen 1:1 words render to WLC exactly (Task 5 tests); letter-aligned WLC marks agree"
+  },
+  ":": {
+   "ruling": "vowel",
+   "count": 88895,
+   "unicode": "U+05B0",
+   "role": "shewa; ':A' ':F' ':E' are the chatef vowels U+05B2 U+05B3 U+05B1 (one mark)",
+   "strength": "strong",
+   "evidence": "MC; gen 1:1 w3 `):E` = chatef segol in WLC"
+  },
+  ".": {
+   "ruling": "mark",
+   "count": 84168,
+   "unicode": "U+05BC",
+   "role": "dagesh / mapiq / shureq dot (on W)",
+   "strength": "strong",
+   "evidence": "MC dagesh; gen 1:1 w2 `B.F` = WLC bet with dagesh"
+  },
+  ",": {
+   "ruling": "mark",
+   "count": 6,
+   "unicode": "U+05BF",
+   "role": "rafe",
+   "strength": "strong",
+   "evidence": "all 6 are in the Decalogue (deu 5:13 w5, deu 5:17 w2/w5/w8, exo 20:13 w2, …) exactly where WLC's alternative-accent reading (<rdg type=\"x-accent\">) has U+05BF; MC ',' = rafe"
+  },
+  "-": {
+   "ruling": "separator",
+   "count": 20932,
+   "unicode": "U+05BE",
+   "role": "maqaf",
+   "strength": "strong",
+   "evidence": "MC maqaf; matches OSHB <seg type=\"x-maqqef\"> joins (gen 1:2 `(AL-P.:N\"`). Starts a new sub-word: a digit run right after '-' is prepositive (see accents.notes)"
+  },
+  "/": {
+   "ruling": "invisible",
+   "count": 81855,
+   "role": "morpheme separator",
+   "strength": "strong",
+   "evidence": "MC morpheme separator; OSHB also uses '/' inside <w> and it is not displayed; gen 1:1 w1 `]5/R`"
+  },
+  "?": {
+   "ruling": "linebreak",
+   "count": 21512,
+   "role": "display line break (Tikkun/printed-edition line layout)",
+   "strength": "strong",
+   "evidence": "all 6 row breaks in genesis-trope-colors-bright.png fall at '?' (after gen 1:1 w7, 1:2 w8, 1:3 w3, 1:4 w4, 1:5 w1, 1:5 w8); Torah has 10,272 '?' in 245 '!' columns = 42 lines per column for 239 of 245 columns (the standard Torah-scroll layout). 1,577 occur mid-word right after maqaf (`-?`), so a break can fall inside a maqaf compound"
+  },
+  "!": {
+   "ruling": "invisible",
+   "count": 244,
+   "role": "Torah-scroll column break (always immediately after '?')",
+   "strength": "strong",
+   "evidence": "Torah only (244 = 245 columns - 1); 239/244 following words begin with vav (the ווי העמודים rule) and the 5 exceptions are column-initial words known from scribal tradition: gen 49:8 w1, exo 14:28 w9, exo 34:11 w1, num 24:5 w1, and lev 16:8 w3 (break inside a maqaf compound, `-?!`); the line break itself is already carried by the preceding '?'"
+  },
+  "*": {
+   "ruling": "ketiv-qere",
+   "count": 1200,
+   "role": "'*' starts a ketiv (sub-)word, '**' starts a qere (sub-)word; each is one token",
+   "strength": "strong (meaning) / unresolved (display)",
+   "evidence": "MC convention; 335 '*' + 400 '**' words; aligned '*' words ↔ OSHB x-ketiv 292, '**' ↔ OSHB x-qere 358 (e.g. 1ki 1:37 w7-w8). '*' can follow a maqaf (1ki 1:27 w10 `T-*(`). What the original app displays for ketiv vs qere is NOT established: no screenshot shows one"
+  },
+  "=": {
+   "ruling": "separator",
+   "count": 3556,
+   "role": "standalone word '=' = stichographic gap between hemistichs; inside a word = invisible delimiter",
+   "strength": "strong (standalone) / medium (in-word)",
+   "evidence": "3,376 of 3,556 are the standalone word '=' (3,374 in Psalms, e.g. psa 1:1 w3; also '=?' at deu 32:43 w15, exo 14:31 w16 before the Song layouts). In-word (180): `11=` (psa 8:7 w5) where WLC has geresh-muqdam+revia on one letter; `04=05`/`74=05`/`63=05` before paseq (1sa 12:3 w8, deu 5:12 w6); `63=70` (eze 20:31 w7); deu 32:6 w1 `H]5A=L` (Leningrad's separated large he). No WLC glyph corresponds; it keeps adjacent digit codes apart and does not end the prepositive context"
+  },
+  "_": {
+   "ruling": "invisible",
+   "count": 91,
+   "role": "marks a vowel with no consonant of its own (Jerusalem's qere-perpetuum hiriq): the following vowel stays on the preceding letter",
+   "strength": "strong",
+   "evidence": "all 91 are `_IM` in Y:RW.$FLA/F…_IM (1ki 2:11 w12 etc.); the aligned WLC lamed carries qamats/patach AND hiriq (and the accent) 91/91 aligned"
+  },
+  "@": {
+   "ruling": "invisible",
+   "count": 44,
+   "role": "Tikkun layout: fixed segment start (line-initial words before the Song of the Sea, brick segments within it)",
+   "strength": "medium",
+   "evidence": "exo 14:28–15:19 only; 40/44 directly follow a '?' line break; the line-initial words (exo 14:28 w9, 14:29 w4, 14:30 w2, 14:30 w11, 14:31 w8) are the traditional fixed starts of the lines before the Song (בי\"ה שמ\"ו). Not displayed in WLC"
+  },
+  "]": {
+   "ruling": "bracket-prefix",
+   "count": 4153,
+   "role": "']' plus exactly one following char is one token; see bracket",
+   "strength": "strong",
+   "evidence": "every ']' (4,153) is followed by one of 17 codes, see bracket"
+  }
+ },
+ "bracket": {
+  "5": {
+   "ruling": "enlarged-letter",
+   "count": 20,
+   "target": "nearest preceding consonant",
+   "strength": "strong",
+   "evidence": "gen 1:1 w1 `B.:]5` = large bet in genesis-trope-highlighting.png; the 4 WLC large letters align with the preceding consonant (deu 6:4 w1 ayin, deu 6:4 w6 dalet, lev 11:42 w3 vav, num 27:5 w3 final nun); others are traditional large letters (exo 34:7 w1 nun, exo 34:14 w5 resh, deu 32:6 w1 he, est 9:9 w11 vav). Marks may follow it: est 1:6 w1 `X]574` (accent 74 still belongs to X)"
+  },
+  "6": {
+   "ruling": "small-letter",
+   "count": 14,
+   "target": "nearest preceding consonant",
+   "strength": "strong",
+   "evidence": "isa 44:14 w9 `N]6` = WLC note 6 small final nun; others are the traditional small letters: lev 1:1 w1 alef, gen 2:4 w5 he, gen 23:2 w13 kaf, gen 27:46 w4 qof, deu 32:18 w3 yod, est 9:7 w2 tav, est 9:9 w2 shin"
+  },
+  "7": {
+   "ruling": "suspended-letter",
+   "count": 1,
+   "target": "NOT positional: psa 80:14 w3 has ']7' at word end, but WLC note 7 suspends the ayin (2nd-to-last consonant)",
+   "strength": "strong (meaning) / weak (target rule, n=1)",
+   "evidence": "psa 80:14 w3 ↔ WLC <seg type=\"x-suspended\"> + note 7"
+  },
+  "8": {
+   "ruling": "inverted-nun",
+   "count": 9,
+   "target": "the whole word `N]8` is the inverted-nun sign U+05C6",
+   "strength": "strong",
+   "evidence": "9 standalone words `N]8` (num 10:35 w1 …) = 9 OSHB <seg type=\"x-reversednun\">; WLC note 8 'Inverted nun'"
+  },
+  "4": {
+   "ruling": "invisible",
+   "count": 14,
+   "role": "WLC-style editorial note marker; OSHB renders notes as footnotes, never in the text (note 4: puncta extraordinaria; the dots themselves are accents 52/53)",
+   "strength": "strong",
+   "evidence": "14/14 aligned words carry WLC note 4 (gen 16:5 w18, num 3:39 w6, psa 27:13 w1)"
+  },
+  "1": {
+   "ruling": "invisible",
+   "count": 119,
+   "role": "WLC-style editorial note marker; OSHB renders notes as footnotes, never in the text (note 1: BHS faithful to L)",
+   "strength": "strong",
+   "evidence": "aligned: WLC note 1 ×78, note U ×19 (newer WLC category), other notes ×9, none ×7 (1ki 1:13 w22, 1ki 19:15 w8)"
+  },
+  "2": {
+   "ruling": "invisible",
+   "count": 11,
+   "role": "WLC-style editorial note marker; OSHB renders notes as footnotes, never in the text (older WLC numbering; meaning of '2' not established)",
+   "strength": "medium",
+   "evidence": "11/11 aligned words carry WLC note 1 or U (exo 2:5 w15, lev 19:1 w4); always after sof pasuq `00]2`"
+  },
+  "q": {
+   "ruling": "invisible",
+   "count": 18,
+   "role": "WLC-style editorial note marker; OSHB renders notes as footnotes, never in the text (note q: ketiv/qere relative to BHS)",
+   "strength": "strong",
+   "evidence": "aligned: WLC note q ×7, none ×1 (exo 32:17 w6, deu 27:10 w7)"
+  },
+  "a": {
+   "ruling": "invisible",
+   "count": 6,
+   "role": "WLC-style editorial note marker; OSHB renders notes as footnotes, never in the text (note a: adaptation to a qere)",
+   "strength": "strong",
+   "evidence": "5/5 aligned carry WLC note a (1ki 7:45 w7, exo 4:2 w5)"
+  },
+  "y": {
+   "ruling": "invisible",
+   "count": 3,
+   "role": "WLC-style editorial note marker; OSHB renders notes as footnotes, never in the text (note y: yatir qere)",
+   "strength": "strong",
+   "evidence": "3/3 aligned carry WLC note y (est 4:7 w16, lam 1:11 w7, qoh 10:3 w3)"
+  },
+  "m": {
+   "ruling": "invisible",
+   "count": 3,
+   "role": "WLC-style editorial note marker; OSHB renders notes as footnotes, never in the text (meaning of 'm' not established)",
+   "strength": "medium",
+   "evidence": "isa 9:6 w3 ↔ WLC note F (medial final mem), lam 4:16 w12 ↔ note a, isa 57:9 w7 ↔ no note; all on qere-related words except isa 57:9"
+  },
+  "9": {
+   "ruling": "invisible",
+   "count": 5,
+   "role": "WLC-style editorial note marker; OSHB renders notes as footnotes, never in the text (meaning of '9' not established)",
+   "strength": "medium",
+   "evidence": "all on qere words; deu 32:13 w3 ↔ WLC note y; est 4:4, eze 43:15, eze 44:3 verses carry WLC notes q/n"
+  },
+  "3": {
+   "ruling": "unknown-hidden",
+   "count": 250,
+   "tried": "aligned 236 words: WLC none ×189, accent notes c/C ×26, note 1/U ×12, k/v/P ×6. Weak co-occurrence with WLC notes; looks like an editorial marker (always word-final, after sof pasuq when present: deu 2:25 w16 `00]3`) but no meaning found",
+   "strength": "display: strong (no WLC glyph); meaning: unknown",
+   "evidence": "1ki 2:32 w11, 1sa 15:6 w5, deu 8:2 w3"
+  },
+  "N": {
+   "ruling": "unknown-hidden",
+   "count": 1674,
+   "tried": "no WLC note or mark on 1,654/1,657 aligned words; never verse-final; 96% follow zaqef 80 (1,178 = 9.6% of zaqef words) or revia 81 (427 = 6.5%), rest pazer/azla/tevir. Not a Leningrad feature; probably a Kinnor chant/phrasing hint",
+   "strength": "display: strong (no WLC glyph); meaning: unknown",
+   "evidence": "gen 1:7 w12 `80YIM]N`, 1ki 1:5 w8 `81W]N`"
+  },
+  "L": {
+   "ruling": "unknown-hidden",
+   "count": 274,
+   "tried": "no WLC note or mark on 265/265 aligned; mid-verse only; after pashta 03 ×70, tipcha ×52, tevir ×43, telisha 44 ×23, azla ×22 …; also deu 5:17 w2/w5/w8 (Decalogue). Not a Leningrad feature",
+   "strength": "display: strong (no WLC glyph); meaning: unknown",
+   "evidence": "1ki 1:34 w7, 1ki 2:3 w6 `03]L`"
+  },
+  "+": {
+   "ruling": "invisible",
+   "count": 636,
+   "role": "pronunciation hint for the syllabifier: after ':' (335) = vocal shewa; after 'F' (293) = qamats read as qatan/short (wayyiqtol retracted-stress forms)",
+   "strength": "display: strong; meaning: medium (inferred from examples)",
+   "evidence": "WLC none 619/626 aligned (rest unrelated notes); 1ki 1:2 w1 `M:]+R` (vocal shewa), 1ki 3:19 w1 `MF]+T`, 1ki 19:3 w2 `QF]+M`"
+  },
+  "-": {
+   "ruling": "invisible",
+   "count": 1096,
+   "role": "pronunciation hint for the syllabifier: after ':' (892) = silent shewa; after 'F' (136) = qamats gadol",
+   "strength": "display: strong; meaning: medium (inferred; matches tropenames3.xml spellings `P.:]-X` TIPCHA, `R:]-K` MERCHA where the shewa is silent)",
+   "evidence": "WLC none 944/958 aligned; 1ki 1:18 w9 `(:]-T`, 1ki 2:6 w2 `K:]-M`"
+  }
+ },
+ "accents": {
+  "00": {
+   "ruling": "accent",
+   "count": 12031,
+   "unicode": "U+05C3",
+   "trope": "SOF_PASUK",
+   "wlc": "no mark on the letter 11,876/11,877; WLC has <seg x-sof-pasuq> after the word",
+   "strength": "strong",
+   "placement": "after the word's last letter, not combining",
+   "evidence": "scripts/align-wlc.ts letter alignment (see wlc field); trope from docs/TROPE-TO-VOICE.md §2 dispatch"
+  },
+  "01": {
+   "ruling": "accent",
+   "count": 524,
+   "unicode": "U+0592",
+   "trope": "SEGOL",
+   "wlc": "U+0592 503/507 (4 = Decalogue alternative accents)",
+   "strength": "strong",
+   "evidence": "scripts/align-wlc.ts letter alignment (see wlc field); trope from docs/TROPE-TO-VOICE.md §2 dispatch"
+  },
+  "02": {
+   "ruling": "accent",
+   "count": 749,
+   "unicode": "U+05AE",
+   "trope": "ZARKA (TZINNOR in Tehillim)",
+   "wlc": "U+05AE 713/728; postpositive (word-final)",
+   "strength": "strong",
+   "evidence": "scripts/align-wlc.ts letter alignment (see wlc field); trope from docs/TROPE-TO-VOICE.md §2 dispatch"
+  },
+  "03": {
+   "ruling": "accent",
+   "count": 9828,
+   "unicode": "U+0599",
+   "trope": "PASHTA",
+   "wlc": "U+0599 9,677/9,687; postpositive",
+   "strength": "strong",
+   "evidence": "scripts/align-wlc.ts letter alignment (see wlc field); trope from docs/TROPE-TO-VOICE.md §2 dispatch"
+  },
+  "04": {
+   "ruling": "accent",
+   "count": 835,
+   "unicode": "U+05A9",
+   "trope": "TELISHA_KETANA",
+   "wlc": "U+05A9 798/807; postpositive",
+   "strength": "strong",
+   "evidence": "scripts/align-wlc.ts letter alignment (see wlc field); trope from docs/TROPE-TO-VOICE.md §2 dispatch"
+  },
+  "05": {
+   "ruling": "accent",
+   "count": 1269,
+   "unicode": "U+05C0",
+   "trope": "PESIK",
+   "wlc": "word-level: Kinnor 05 ↔ OSHB <seg x-paseq> 1,236 both, 16 Kinnor-only, 5 WLC-only",
+   "strength": "strong",
+   "placement": "after the word, not combining (preceded by a space in print)",
+   "evidence": "scripts/align-wlc.ts letter alignment (see wlc field); trope from docs/TROPE-TO-VOICE.md §2 dispatch"
+  },
+  "10": {
+   "ruling": "accent",
+   "count": 591,
+   "unicode": "U+059A",
+   "trope": "YETIV",
+   "wlc": "U+059A 574/577; prepositive",
+   "strength": "strong",
+   "evidence": "scripts/align-wlc.ts letter alignment (see wlc field); trope from docs/TROPE-TO-VOICE.md §2 dispatch"
+  },
+  "11": {
+   "ruling": "accent",
+   "count": 1661,
+   "unicode": "U+059D",
+   "trope": "MUGRASH",
+   "wlc": "U+059D on the next letter 1,451/1,454 once word-start AND after-maqaf runs attach forward; prepositive",
+   "strength": "strong",
+   "evidence": "scripts/align-wlc.ts letter alignment (see wlc field); trope from docs/TROPE-TO-VOICE.md §2 dispatch"
+  },
+  "13": {
+   "ruling": "accent",
+   "count": 1407,
+   "unicode": "U+05AD",
+   "trope": "DECHI",
+   "wlc": "U+05AD 1,318/1,323; prepositive",
+   "strength": "strong",
+   "evidence": "scripts/align-wlc.ts letter alignment (see wlc field); trope from docs/TROPE-TO-VOICE.md §2 dispatch"
+  },
+  "14": {
+   "ruling": "accent",
+   "count": 482,
+   "unicode": "U+05A0",
+   "trope": "TELISHA_GEDOLA",
+   "wlc": "U+05A0 465/467; prepositive",
+   "strength": "strong",
+   "evidence": "scripts/align-wlc.ts letter alignment (see wlc field); trope from docs/TROPE-TO-VOICE.md §2 dispatch"
+  },
+  "60": {
+   "ruling": "accent",
+   "count": 353,
+   "unicode": "U+05AB",
+   "trope": "OLEH",
+   "wlc": "U+05AB 330/337",
+   "strength": "strong",
+   "evidence": "scripts/align-wlc.ts letter alignment (see wlc field); trope from docs/TROPE-TO-VOICE.md §2 dispatch"
+  },
+  "61": {
+   "ruling": "accent",
+   "count": 1870,
+   "unicode": "U+059C",
+   "trope": "AZLA / GERESH (context)",
+   "wlc": "U+059C 1,815/1,827",
+   "strength": "strong",
+   "evidence": "scripts/align-wlc.ts letter alignment (see wlc field); trope from docs/TROPE-TO-VOICE.md §2 dispatch"
+  },
+  "62": {
+   "ruling": "accent",
+   "count": 833,
+   "unicode": "U+059E",
+   "trope": "GERSHAYIM",
+   "wlc": "U+059E 819/821",
+   "strength": "strong",
+   "evidence": "scripts/align-wlc.ts letter alignment (see wlc field); trope from docs/TROPE-TO-VOICE.md §2 dispatch"
+  },
+  "63": {
+   "ruling": "accent",
+   "count": 3706,
+   "unicode": "U+05A8",
+   "trope": "KADMA",
+   "wlc": "U+05A8 3,540/3,627; 74 none are edition differences (qadma before zaqef absent in L, e.g. 2ki 4:12 w7)",
+   "strength": "strong",
+   "evidence": "scripts/align-wlc.ts letter alignment (see wlc field); trope from docs/TROPE-TO-VOICE.md §2 dispatch"
+  },
+  "64": {
+   "ruling": "accent",
+   "count": 150,
+   "unicode": "U+05AC",
+   "trope": "ILLUY",
+   "wlc": "U+05AC 150/150",
+   "strength": "strong",
+   "evidence": "scripts/align-wlc.ts letter alignment (see wlc field); trope from docs/TROPE-TO-VOICE.md §2 dispatch"
+  },
+  "65": {
+   "ruling": "accent",
+   "count": 35,
+   "unicode": "U+0593",
+   "trope": "SHALSHELET",
+   "wlc": "U+0593 31/31",
+   "strength": "strong",
+   "evidence": "scripts/align-wlc.ts letter alignment (see wlc field); trope from docs/TROPE-TO-VOICE.md §2 dispatch"
+  },
+  "70": {
+   "ruling": "accent",
+   "count": 6293,
+   "unicode": "U+05A4",
+   "trope": "MAPACH",
+   "wlc": "U+05A4 6,184/6,196",
+   "strength": "strong",
+   "evidence": "scripts/align-wlc.ts letter alignment (see wlc field); trope from docs/TROPE-TO-VOICE.md §2 dispatch"
+  },
+  "71": {
+   "ruling": "accent",
+   "count": 17536,
+   "unicode": "U+05A5",
+   "trope": "MERCHA",
+   "wlc": "U+05A5 17,229/17,315",
+   "strength": "strong",
+   "evidence": "scripts/align-wlc.ts letter alignment (see wlc field); trope from docs/TROPE-TO-VOICE.md §2 dispatch"
+  },
+  "72": {
+   "ruling": "accent",
+   "count": 9,
+   "unicode": "U+05A6",
+   "trope": "MERCHA_CHEFULAH",
+   "wlc": "U+05A6 6/6",
+   "strength": "strong",
+   "evidence": "scripts/align-wlc.ts letter alignment (see wlc field); trope from docs/TROPE-TO-VOICE.md §2 dispatch"
+  },
+  "73": {
+   "ruling": "accent",
+   "count": 18928,
+   "unicode": "U+0596",
+   "trope": "TIPCHA",
+   "wlc": "U+0596 18,649/18,686",
+   "strength": "strong",
+   "evidence": "scripts/align-wlc.ts letter alignment (see wlc field); trope from docs/TROPE-TO-VOICE.md §2 dispatch"
+  },
+  "74": {
+   "ruling": "accent",
+   "count": 20145,
+   "unicode": "U+05A3",
+   "trope": "MUNACH",
+   "wlc": "U+05A3 19,815/19,859",
+   "strength": "strong",
+   "evidence": "scripts/align-wlc.ts letter alignment (see wlc field); trope from docs/TROPE-TO-VOICE.md §2 dispatch"
+  },
+  "75": {
+   "ruling": "accent",
+   "count": 20649,
+   "unicode": "U+05BD",
+   "trope": "SILLUQ (and METEG)",
+   "wlc": "U+05BD 19,675/20,239; 547 none are meteg placement/edition differences",
+   "strength": "strong",
+   "evidence": "scripts/align-wlc.ts letter alignment (see wlc field); trope from docs/TROPE-TO-VOICE.md §2 dispatch"
+  },
+  "80": {
+   "ruling": "accent",
+   "count": 12294,
+   "unicode": "U+0594",
+   "trope": "ZAKEF_KATON",
+   "wlc": "U+0594 12,091/12,105",
+   "strength": "strong",
+   "evidence": "scripts/align-wlc.ts letter alignment (see wlc field); trope from docs/TROPE-TO-VOICE.md §2 dispatch"
+  },
+  "81": {
+   "ruling": "accent",
+   "count": 6554,
+   "unicode": "U+0597",
+   "trope": "REVIA",
+   "wlc": "U+0597 6,262/6,375 (+48 with mugrash on the same letter)",
+   "strength": "strong",
+   "evidence": "scripts/align-wlc.ts letter alignment (see wlc field); trope from docs/TROPE-TO-VOICE.md §2 dispatch"
+  },
+  "83": {
+   "ruling": "accent",
+   "count": 374,
+   "unicode": "U+05A1",
+   "trope": "PAZER",
+   "wlc": "U+05A1 358/363",
+   "strength": "strong",
+   "evidence": "scripts/align-wlc.ts letter alignment (see wlc field); trope from docs/TROPE-TO-VOICE.md §2 dispatch"
+  },
+  "84": {
+   "ruling": "accent",
+   "count": 4,
+   "unicode": "U+059F",
+   "trope": "KARNEI_FARAH",
+   "wlc": "U+059F 2/2",
+   "strength": "strong",
+   "evidence": "scripts/align-wlc.ts letter alignment (see wlc field); trope from docs/TROPE-TO-VOICE.md §2 dispatch"
+  },
+  "85": {
+   "ruling": "accent",
+   "count": 837,
+   "unicode": "U+0595",
+   "trope": "ZAKEF_GADOL",
+   "wlc": "U+0595 825/826",
+   "strength": "strong",
+   "evidence": "scripts/align-wlc.ts letter alignment (see wlc field); trope from docs/TROPE-TO-VOICE.md §2 dispatch"
+  },
+  "91": {
+   "ruling": "accent",
+   "count": 4024,
+   "unicode": "U+059B",
+   "trope": "TEVIR",
+   "wlc": "U+059B 3,952/3,957",
+   "strength": "strong",
+   "evidence": "scripts/align-wlc.ts letter alignment (see wlc field); trope from docs/TROPE-TO-VOICE.md §2 dispatch"
+  },
+  "92": {
+   "ruling": "accent",
+   "count": 11208,
+   "unicode": "U+0591",
+   "trope": "ETNACHTA",
+   "wlc": "U+0591 11,081/11,089",
+   "strength": "strong",
+   "evidence": "scripts/align-wlc.ts letter alignment (see wlc field); trope from docs/TROPE-TO-VOICE.md §2 dispatch"
+  },
+  "93": {
+   "ruling": "accent",
+   "count": 208,
+   "unicode": "U+05AA",
+   "trope": "YERACH_BEN-YOMO",
+   "wlc": "U+05AA 206/206",
+   "strength": "strong",
+   "evidence": "scripts/align-wlc.ts letter alignment (see wlc field); trope from docs/TROPE-TO-VOICE.md §2 dispatch"
+  },
+  "94": {
+   "ruling": "accent",
+   "count": 1630,
+   "unicode": "U+05A7",
+   "trope": "DARGA",
+   "wlc": "U+05A7 1,595/1,599",
+   "strength": "strong",
+   "evidence": "scripts/align-wlc.ts letter alignment (see wlc field); trope from docs/TROPE-TO-VOICE.md §2 dispatch"
+  },
+  "95": {
+   "ruling": "accent",
+   "count": 603,
+   "unicode": "U+05BD",
+   "trope": "METEG",
+   "wlc": "U+05BD 581/584",
+   "strength": "strong",
+   "evidence": "scripts/align-wlc.ts letter alignment (see wlc field); trope from docs/TROPE-TO-VOICE.md §2 dispatch"
+  },
+  "35": {
+   "ruling": "accent",
+   "count": 973,
+   "unicode": "U+05BD",
+   "trope": "METEG",
+   "wlc": "U+05BD only 49/942: Kinnor adds a pronunciation meteg Leningrad lacks (mostly qamats gadol before shewa: 1ki 1:2 w14 `$F35K:`)",
+   "strength": "medium",
+   "note": "dispatch calls it METEG and MC 35 = meteg, so it renders as meteg; Task 6 strips U+05BD on both sides so the extra metegs do not cause diffs. Whether the original app draws it is not established",
+   "evidence": "scripts/align-wlc.ts letter alignment (see wlc field); trope from docs/TROPE-TO-VOICE.md §2 dispatch"
+  },
+  "33": {
+   "ruling": "accent",
+   "count": 1804,
+   "unicode": "U+05A8",
+   "trope": "DOUBLE_PASHTA (stress-position pashta; word also has 03)",
+   "wlc": "U+05A8 1,783/1,787 (OSHB encodes the first of a doubled pashta as U+05A8, same glyph as pashta); 33 occurs only in words that also have 03 (1,804/1,804)",
+   "strength": "strong",
+   "note": "CHANGE vs plan Task 5 (which maps 33→U+0599): U+05A8 matches WLC",
+   "evidence": "scripts/align-wlc.ts letter alignment (see wlc field); trope from docs/TROPE-TO-VOICE.md §2 dispatch"
+  },
+  "52": {
+   "ruling": "mark",
+   "count": 46,
+   "unicode": "U+05C4",
+   "trope": "none (puncta extraordinaria, upper dot)",
+   "wlc": "U+05C4 31/34 single; WLC note 4 on every such word",
+   "strength": "strong",
+   "note": "not in the dispatch; can sit inside longer runs: `7052`, `3352`, `815253`",
+   "evidence": "scripts/align-wlc.ts letter alignment (see wlc field); trope from docs/TROPE-TO-VOICE.md §2 dispatch"
+  },
+  "53": {
+   "ruling": "mark",
+   "count": 4,
+   "unicode": "U+05C5",
+   "trope": "none (puncta extraordinaria, lower dot)",
+   "wlc": "U+05C4+U+05C5 on the same letter (psa 27:13 w1 `5253`)",
+   "strength": "strong",
+   "evidence": "scripts/align-wlc.ts letter alignment (see wlc field); trope from docs/TROPE-TO-VOICE.md §2 dispatch"
+  },
+  "24": {
+   "ruling": "invisible",
+   "count": 128,
+   "unicode": null,
+   "trope": "TELISHA_KETANA",
+   "wlc": "no WLC accent on the letter 123/128; every word with 24 also has 04 (128/128), whose U+05A9 is word-final",
+   "strength": "strong",
+   "role": "stress-position companion: marks the stressed syllable for an accent whose glyph sits elsewhere (pre/postpositive); WLC shows no glyph at this position (companion of 04)",
+   "note": "CHANGE vs plan Task 5 (24→U+05A9 would draw a second telisha WLC does not have)",
+   "evidence": "scripts/align-wlc.ts letter alignment (see wlc field); trope from docs/TROPE-TO-VOICE.md §2 dispatch"
+  },
+  "31": {
+   "ruling": "invisible",
+   "count": 95,
+   "unicode": null,
+   "trope": "SEGOL",
+   "wlc": "no WLC accent 91/93; every word with 31 also has 01 (95/95)",
+   "strength": "strong",
+   "role": "stress-position companion: marks the stressed syllable for an accent whose glyph sits elsewhere (pre/postpositive); WLC shows no glyph at this position (companion of 01)",
+   "note": "CHANGE vs plan Task 5 (31→U+0592)",
+   "evidence": "scripts/align-wlc.ts letter alignment (see wlc field); trope from docs/TROPE-TO-VOICE.md §2 dispatch"
+  },
+  "44": {
+   "ruling": "invisible",
+   "count": 345,
+   "unicode": null,
+   "trope": "TELISHA_GEDOLA",
+   "wlc": "no WLC accent 337/338; every word with 44 also has prepositive 14 (345/345)",
+   "strength": "strong",
+   "role": "stress-position companion: marks the stressed syllable for an accent whose glyph sits elsewhere (pre/postpositive); WLC shows no glyph at this position (companion of 14)",
+   "note": "CHANGE vs plan Task 5 (44→U+05A0)",
+   "evidence": "scripts/align-wlc.ts letter alignment (see wlc field); trope from docs/TROPE-TO-VOICE.md §2 dispatch"
+  },
+  "25": {
+   "ruling": "invisible",
+   "count": 1297,
+   "unicode": null,
+   "trope": "none (not in the dispatch)",
+   "wlc": "no WLC accent 1,279/1,297 (the 18 others are a different accent on the same letter); Psalms only; every 25 word also has prepositive dechi 13 (1,248) or postpositive tsinnor 02 (49); Psalms dechi words WITHOUT 25 are monosyllables (99) or first-syllable-stressed (69, e.g. `13LAY:LFH`, `13MELEK:`), i.e. exactly the words where the stress already falls on the dechi's letter",
+   "strength": "strong",
+   "role": "stress-position companion: marks the stressed syllable for an accent whose glyph sits elsewhere (pre/postpositive); WLC shows no glyph at this position (companion of 13 or 02 in Psalms)",
+   "evidence": "psa 1:1 w11 `13XA+.F)I25YM`, psa 1:6 w2 `13Y:HWF25H`"
+  },
+  "82": {
+   "ruling": "accent",
+   "count": 238,
+   "unicode": "U+0598 (Psalms only; invisible elsewhere)",
+   "trope": "TZINNORIT in Tehillim; ZARKA stress companion elsewhere",
+   "wlc": "Psalms (157, never with 02): U+0598 157/157. Outside Psalms (81, always with 02): no WLC accent 79/81; the word's U+05AE is word-final (1ki 1:24 w1 `82)MER02`)",
+   "strength": "strong",
+   "role": "in Psalms: tsinnorit U+0598; elsewhere: stress-position companion: marks the stressed syllable for an accent whose glyph sits elsewhere (pre/postpositive); WLC shows no glyph at this position (companion of 02)",
+   "note": "CHANGE vs plan Task 5 (82→U+0598 unconditionally). Equivalent rule: invisible when the same word has 02",
+   "evidence": "scripts/align-wlc.ts letter alignment (see wlc field); trope from docs/TROPE-TO-VOICE.md §2 dispatch"
+  }
+ },
+ "accentNotes": {
+  "prepositive": "A digit run with no consonant yet in the current maqaf sub-word attaches to the NEXT consonant: at word start (3,607), right after '-' (11 ×224, 13 ×209, 14 ×84), after '-?' (14 ×10), after '*'/'**' (10) and across '=' (`11=`). Evidence: with only word-start attachment, 11/13/14 showed 'no WLC accent' 225/210/92 times; attaching after maqaf too drops that to 3/3/1.",
+  "runs": "Digit runs are 2, 4 or 6 digits long (162,512 / 17 / 1); every run splits cleanly into 2-digit codes from the table (e.g. `815253` = 81 52 53). No 3-digit runs and no `1462` occur in readings.jsonl.",
+  "afterBracket": "Digits right after ']' belong to the bracket code only for the first char: `X]574` = bracket 5 then accent 74 on X (est 1:6 w1)."
+ },
+ "words": {
+  "P": {
+   "ruling": "paragraph-marker",
+   "count": 590,
+   "role": "petucha (open paragraph)",
+   "strength": "strong",
+   "evidence": "aligned to OSHB <seg type=\"x-pe\"> 432/435. gen 1:5 w12 `P?`: nothing is drawn after 'אחד׃' on that row in genesis-trope-colors-bright.png, so it is not displayed as a letter"
+  },
+  "S": {
+   "ruling": "paragraph-marker",
+   "count": 955,
+   "role": "setuma (closed paragraph)",
+   "strength": "strong",
+   "evidence": "aligned to OSHB <seg type=\"x-samekh\"> 787/797"
+  },
+  "=": {
+   "ruling": "separator",
+   "count": 3376,
+   "role": "stichographic gap (Psalms, Song layouts)",
+   "strength": "strong",
+   "evidence": "see chars '='"
+  },
+  "N]8": {
+   "ruling": "inverted-nun",
+   "count": 9,
+   "unicode": "U+05C6",
+   "strength": "strong",
+   "evidence": "see bracket '8'"
+  }
+ },
+ "rowLevel": {
+  "~yN": {
+   "ruling": "not notation",
+   "count": 4,
+   "evidence": "only whole-row placeholder text (est 10:4, hab 3:20, mal 3:25, rut 4:23); classifyRow handles it and it never reaches the tokenizer. All 4 are one past the last verse of a book's last chapter (est, hab, mal, rut), i.e. END_OF_BOOK positions; see known-data-issues.json"
+  }
+ }
+}

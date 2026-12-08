@@ -1,0 +1,6 @@
+{
+  "about": "M2 golden ratchets (plan Revision 1). Each list holds the known mismatches between the app's output and the golden DECtalk string (dectalk-speak-breisheet-rishon-207.txt). A mismatch not listed fails its test; a listed one that no longer occurs also fails (delete it). Every entry: ref, ours, golden, reason, hypothesis (an R-* row in docs/M2-RESEARCH.md). melody entries: { ref: 'gen C:V', mark, field, ours, golden, reason, hypothesis }. speak entries (Task 10b, the generated speak() string vs the golden, Gen 2:4–6:8 + maftir, per index mark): { ref: 'gen C:V', mark, ours, golden, reason, hypothesis }, ours/golden = the mark's full text from `[:index mark N]` to the next mark.",
+  "syllables": [],
+  "melody": [],
+  "speak": []
+}

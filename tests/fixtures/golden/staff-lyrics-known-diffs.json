@@ -1,0 +1,4 @@
+{
+  "about": "M3 gate 3 ratchet (tests/corpus/staff-lyrics.test.ts): verses of Gen 1:1–2:3 whose printed staff lyrics are known to differ from staff-lyrics-gen1_1-2_3.txt. A differing verse not listed fails; a listed verse that now matches, or differs differently, fails (update or delete it). Entry: { ref: 'C:V', ours, golden, reason } with ours/golden the full printed line in the golden's token format.",
+  "diffs": []
+}

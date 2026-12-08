@@ -1,0 +1,1 @@
+[:phon arpa on] [:volume set 99] [:index start 250] [:lang he] [:comma -40] [:period -140] [:volume att 00] [:rate 97][:mode reading on] [jh-][:index mark 21][H <0,207>AH<326,207> ][:index mark 22][AL<0,233>'AH<489,233> ][:index mark 23][R <0,185>EH<489,185>T S <0,185>.]  [JH]

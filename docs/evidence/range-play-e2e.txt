@@ -1,0 +1,48 @@
+-- A. Play (with options)
+PASS fresh button: the verse and aliyah icons: ["verse","aliyah"]
+PASS menu items in order, with icons: [["Repeat play selected words","repeat"],["Play to end of Aliyah","aliyah"],["Play to end of Verse","verse"],["Play to end of Trope Group","group"],["Play selected Word","word"]]
+PASS menu "Play to end of Verse" = m553-menu-verse.txt byte for byte: {"bytes":1088}
+PASS the button takes the verse icon: ["verse"]
+PASS menu "Play to end of Aliyah" = m553-menu-aliyah.txt byte for byte: {"bytes":71269}
+PASS the button takes the aliyah icon: ["aliyah"]
+PASS Play (with options) greyed while playing: true
+PASS menu "Play to end of Trope Group" = m553-menu-group.txt byte for byte: {"bytes":542}
+PASS the button takes the group icon: ["group"]
+PASS menu "Play selected Word" = m553-menu-word.txt byte for byte: {"bytes":310}
+PASS the button takes the word icon: ["word"]
+PASS the button plays its item (word) = m553-menu-word.txt byte for byte: {"bytes":310}
+-- B. click + Shift+click
+PASS three words boxed: ["0.0","0.1","0.2"]
+PASS each its own grey box: ["rgb(200, 200, 200)","rgb(200, 200, 200)","rgb(200, 200, 200)"]
+PASS one span box over the range in the score: {"staffBoxes":1,"width":"271.6340789794922"}
+-- C. Shift+Left ×3, F5 plays the range once
+PASS bara…ha-shamayim boxed: ["0.1","0.2","0.3","0.4"]
+PASS F5 on the range = m553-f5-range.txt byte for byte: {"bytes":626}
+PASS played once (no second pass): {"calls":1}
+-- D. F3 repeats until F2
+PASS F3 pass 1 = m553-f3-range2.txt byte for byte: {"bytes":626}
+PASS F3 pass 2 = m553-f3-range2.txt byte for byte: {"bytes":626}
+PASS a third pass started by itself, each the 626 B range string: {"passes":3,"bytes":[626,626,626]}
+PASS F2: Stop greyed: true
+PASS no pass after F2: {"calls":0}
+-- E. Space toggles
+PASS Space on one word = m553-space-fresh.txt byte for byte: {"bytes":305657}
+PASS playing after the first Space: true
+PASS the second Space stops: true
+PASS one call: {"calls":1}
+PASS Space on a focused word plays from it: "-][:index mark 11][JH<10,>'EY<326,207>-] [:index mark 12]['E"
+PASS and selects it: true
+-- F. double-click
+PASS double-click elohim (Hebrew) = m553-dbl-hebrew.txt byte for byte: {"bytes":270}
+PASS elohim selected: true
+PASS double-click a lyric of bara (score) = m553-dbl-score.txt byte for byte: {"bytes":232}
+PASS bara selected: true
+-- G. F4 and F5
+PASS F4 (the button holds "word") = m553-f4-rishon.txt byte for byte: {"bytes":542}
+PASS F5 on one word = m553-f5-single.txt byte for byte: {"bytes":305657}
+-- H. no hotkeys in a modal or a field
+PASS F5/F3 with the Readings dialog open: nothing: {"calls":0}
+PASS Space/F5 in a drop-down: nothing: {"calls":0}
+PASS no page errors: []
+
+ALL PASS

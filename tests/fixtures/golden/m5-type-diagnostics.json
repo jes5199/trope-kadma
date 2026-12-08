@@ -1,0 +1,215 @@
+{
+ "about": "M5 corpus smoke ratchet (tests/corpus/melody-types.test.ts): every melody-engine diagnostic per sedrot option TYPE, each option's tabs (tabParts, as the app plays them) chanted with its TYPE's default style; styles: every style offered per TYPE on a sample (the TYPE's first option's first tab), its diagnostics and throws. A new diagnostic fails, a vanished one fails (delete it). Regenerate with TT_UPDATE_RATCHET=1 and review the diff.",
+ "options": {
+  "Torah": 587,
+  "Haftarah": 259,
+  "Esther": 4,
+  "Eichah": 4,
+  "Ruth-Koheles-ShirHashirim": 12,
+  "Tehillim": 199,
+  "Maftir": 327,
+  "HiHoliday": 10
+ },
+ "diag": {
+  "Torah": [
+   "gen 24:67 w2 syllable 2: no note (filled)"
+  ],
+  "Maftir": [],
+  "Haftarah": [],
+  "HiHoliday": [],
+  "Esther": [],
+  "Eichah": [],
+  "Ruth-Koheles-ShirHashirim": [],
+  "Tehillim": [
+   "psa 129:2 w4 syllable 0: no note",
+   "psa 129:2 w4: no TROPE MUGRASH in style Sephardic - Syrian"
+  ]
+ },
+ "sampled": [
+  "Torah: GEN1:1-1:3",
+  "Maftir: GEN6:5-6:8",
+  "Haftarah: ISA42:5-42:7",
+  "HiHoliday: GEN21:1-21:4",
+  "Esther: EST1:1-1:3",
+  "Eichah: LAM1:1-1:3",
+  "Ruth-Koheles-ShirHashirim: RUT1:1-1:3",
+  "Tehillim: PSA150:1-150:3"
+ ],
+ "styles": {
+  "Torah": {
+   "Ashkenazic - Common Melody": [],
+   "Ashkenazic - J.Jacobson": [],
+   "Ashkenazic - N.Schwartz": [],
+   "Ashkenazic - Rosowsky (High Silluq)": [],
+   "Ashkenazic - Rosowsky": [],
+   "Ashkenazic - Rosenbaum/Lipton": [],
+   "Ashkenazic - Propis": [],
+   "Ashkenazic - Weisberg": [],
+   "Ashkenazic - Binder": [],
+   "Ashkenazic - Wolff/Portnoy": [],
+   "Ashkenazic - Binder/Mod 1": [],
+   "Ashkenazic - Binder Mod 2": [],
+   "Ashkenazic - Avery/Binder": [],
+   "Ashkenazic - Avery/Binder High Sof Pasuk": [],
+   "Ashkenazic - Avery/Binder - Mod 2": [],
+   "Ashkenazic - Chabad": [],
+   "Ashkenazic - Spiro": [],
+   "Ashkenazic - Grob": [],
+   "Ashkenazic - Kreinces": [],
+   "Ashkenazic - British": [],
+   "Ashkenazic - Hungarian": [],
+   "Ashkenazic - Hungarian - Mod 1": [],
+   "Ashkenazic - Goldenberg": [],
+   "Ashkenazic - Landau": [],
+   "Ashkenazic - Zemel": [
+    "gen 1:1 w3 MERCHA: unknown context attribute DISP=MUNACH",
+    "gen 1:1 w5 MERCHA: unknown context attribute DISP=MUNACH",
+    "gen 1:2 w1 MERCHA: unknown context attribute DISP=MUNACH",
+    "gen 1:2 w10 MERCHA: unknown context attribute DISP=MUNACH",
+    "gen 1:3 w0 MERCHA: unknown context attribute DISP=MUNACH"
+   ],
+   "Ashkenazic - Schubert": [],
+   "Ashkenazic - King": [],
+   "Sephardic - Yerushalmi": [],
+   "Sephardic - Moroccan - Casablanca": [
+    "1:1 w6 syllable 0: no note (filled)",
+    "1:2 w11 syllable 0: no note (filled)",
+    "1:3 w4 syllable 0: no note (filled)",
+    "1:3 w4 syllable 1: no note (filled)"
+   ],
+   "Sephardic - Moroccan - (Idelsohn)": [],
+   "Sephardic - Syrian - Halab (Aleppo)": [
+    "1:3 w4 syllable 0: no note (filled)",
+    "1:3 w4 syllable 1: no note (filled)"
+   ],
+   "Sephardic - Moses Gaster(Spanish-Portuguese)": []
+  },
+  "Maftir": {
+   "Ashkenazic - Common Melody": [],
+   "Ashkenazic - J.Jacobson": [],
+   "Ashkenazic - N.Schwartz": [],
+   "Ashkenazic - Rosowsky (High Silluq)": [],
+   "Ashkenazic - Rosowsky": [],
+   "Ashkenazic - Rosenbaum/Lipton": [],
+   "Ashkenazic - Propis": [],
+   "Ashkenazic - Weisberg": [],
+   "Ashkenazic - Binder": [],
+   "Ashkenazic - Wolff/Portnoy": [],
+   "Ashkenazic - Binder/Mod 1": [],
+   "Ashkenazic - Binder Mod 2": [],
+   "Ashkenazic - Avery/Binder": [],
+   "Ashkenazic - Avery/Binder High Sof Pasuk": [],
+   "Ashkenazic - Avery/Binder - Mod 2": [],
+   "Ashkenazic - Chabad": [],
+   "Ashkenazic - Spiro": [],
+   "Ashkenazic - Grob": [],
+   "Ashkenazic - Kreinces": [],
+   "Ashkenazic - British": [],
+   "Ashkenazic - Hungarian": [],
+   "Ashkenazic - Hungarian - Mod 1": [],
+   "Ashkenazic - Goldenberg": [],
+   "Ashkenazic - Landau": [],
+   "Ashkenazic - Zemel": [
+    "gen 6:5 w10 MERCHA: unknown context attribute DISP=MUNACH",
+    "gen 6:5 w2 MERCHA: unknown context attribute DISP=MUNACH",
+    "gen 6:5 w4 MERCHA: unknown context attribute DISP=MUNACH",
+    "gen 6:6 w2 MERCHA: unknown context attribute DISP=MUNACH",
+    "gen 6:7 w13 MERCHA: unknown context attribute DISP=MUNACH",
+    "gen 6:7 w15 MERCHA: unknown context attribute DISP=MUNACH",
+    "gen 6:8 w1 MERCHA: unknown context attribute DISP=MUNACH",
+    "gen 6:8 w3 MERCHA: unknown context attribute DISP=MUNACH"
+   ],
+   "Ashkenazic - Schubert": [],
+   "Ashkenazic - King": [],
+   "Sephardic - Yerushalmi": [],
+   "Sephardic - Moroccan - Casablanca": [
+    "6:5 w12 syllable 0: no note (filled)",
+    "6:5 w12 syllable 1: no note (filled)",
+    "6:6 w6 syllable 0: no note (filled)",
+    "6:6 w6 syllable 1: no note (filled)",
+    "6:7 w16 syllable 0: no note (filled)",
+    "6:7 w16 syllable 1: no note (filled)",
+    "6:8 w4 syllable 0: no note (filled)",
+    "6:8 w4 syllable 1: no note (filled)"
+   ],
+   "Sephardic - Moroccan - (Idelsohn)": [],
+   "Sephardic - Syrian - Halab (Aleppo)": [
+    "6:8 w4 syllable 0: no note (filled)",
+    "6:8 w4 syllable 1: no note (filled)"
+   ],
+   "Sephardic - Moses Gaster(Spanish-Portuguese)": [
+    "6:5 w7 syllable 0: no note (filled)",
+    "6:5 w7 syllable 1: no note (filled)",
+    "6:7 w4 syllable 0: no note (filled)",
+    "6:7 w4 syllable 1: no note (filled)",
+    "6:7 w4 syllable 2: no note (filled)"
+   ]
+  },
+  "Haftarah": {
+   "Ashkenazic - Common Melody": [],
+   "Ashkenazic - Rosowsky": [],
+   "Ashkenazic - Rosenbaum/Lipton": [],
+   "Ashkenazic - Propis": [],
+   "Ashkenazic - Weisberg": [],
+   "Ashkenazic - Binder/Avery (Reform Standard)": [],
+   "Ashkenazic - Binder/Avery Mod 2": [],
+   "Ashkenazic - Binder/Avery Mod 3": [],
+   "Ashkenazic - Binder": [],
+   "Ashkenazic - Chabad": [],
+   "Ashkenazic - Spiro": [],
+   "Ashkenazic - N.Schwartz": [],
+   "Ashkenazic - Grob": [],
+   "Ashkenazic - Kreinces": [],
+   "Ashkenazic - Eliot Vogel": [],
+   "Ashkenazic - British": [],
+   "Ashkenazic - Urstein": [],
+   "Ashkenazic - Goldenberg": [],
+   "Ashkenazic - Zemel": [],
+   "Ashkenazic - Spiro/Weber High Sof Pasuk": [],
+   "Ashkenazic - Schubert": [],
+   "Ashkenazic - King": [],
+   "Sephardic - Syrian - Halab (Aleppo)": [],
+   "Sephardic - Moroccan": [],
+   "Sephardic - Moses Gaster(Spanish-Portuguese)": [
+    "42:5 w4 syllable 0: no note (filled)",
+    "42:5 w4 syllable 1: no note (filled)"
+   ]
+  },
+  "HiHoliday": {
+   "Ashkenazic - Binder Hi Holiday (Mod)": [],
+   "Ashkenazic - Jacobson High Holiday": [],
+   "Ashkenazic - Binder High Holiday": [],
+   "Ashkenazic - Chabad High Holiday": [],
+   "Ashkenazic - Spiro High Holiday": [],
+   "Ashkenazic - N.Schwartz High Holy Days high key": []
+  },
+  "Esther": {
+   "Ashkenazic - Binder: No detours ": [],
+   "Ashkenazic - Jacobson": [],
+   "Ashkenazic - Chabad": [],
+   "Ashkenazic - Spiro": [],
+   "Ashkenazic - Spiro: No Detours": [],
+   "Ashkenazic - Esther Binder - JTS with Jacobson extras": []
+  },
+  "Eichah": {
+   "Ashkenazic - Spiro": [],
+   "Ashkenazic - Spiro:No detours": [],
+   "Ashkenazic - Rosen/JTS": [
+    "1:2 w0 syllable 0: no note (filled)",
+    "1:3 w11 syllable 0: no note (filled)",
+    "1:3 w11 syllable 1: no note (filled)",
+    "1:3 w11 syllable 2: no note (filled)"
+   ]
+  },
+  "Ruth-Koheles-ShirHashirim": {
+   "Ashkenazic - Spiro": [],
+   "Ashkenazic - Rosowsky/JTS": [
+    "1:1 w13 syllable 0: no note (filled)",
+    "1:1 w2 syllable 0: no note (filled)"
+   ]
+  },
+  "Tehillim": {
+   "Sephardic - Syrian": []
+  }
+ }
+}

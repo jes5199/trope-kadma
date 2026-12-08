@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f2f4f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#12161d" media="(prefers-color-scheme: dark)" />
+    <meta name="description" content="A reconstruction of Thomas Buchler's Trope Trainer, using the original voices and data." />
+    <title>Trope Kadma</title>
+    <link rel="preload" href="/fonts/SILEOT.ttf" as="font" type="font/ttf" crossorigin />
+    <noscript><style>#info[hidden] { display: block; }</style></noscript>
+  </head>
+  <body>
+    <!-- The info page (src/mobile/base.ts INFO_PATHS), static so a plain fetch of / shows its text; main.tsx shows it on
+         its addresses and removes it on the reader's. Its words are jes's (owner request), pinned by tests/unit/mobile-info.test.ts;
+         {{N}} of {{M}} are filled at build from the validation index (tools/mobile-route-plugin.ts fillInfoStats);
+         its design owner request (the Hebrew motif is decorative: aria-hidden, not part of the text). -->
+    <main id="info" class="m-info" hidden>
+      <header class="m-info-hero">
+        <div class="m-info-motif" aria-hidden="true" lang="he">
+          <div class="m-info-kadma"><span>קַדְמָ֨א</span></div>
+          <div class="m-info-verse"><span class="etn">בְּרֵאשִׁ֖ית בָּרָ֣א אֱלֹהִ֑ים</span> <span class="sof">אֵ֥ת הַשָּׁמַ֖יִם וְאֵ֥ת הָאָֽרֶץ׃</span></div>
+        </div>
+        <div class="m-info-hero-text">
+          <h1>Trope Kadma</h1>
+          <p class="m-info-sub">A reconstruction of Thomas Buchler's Trope Trainer, using the original voices and data.</p>
+          <a class="m-info-open" href="/read">Open this week's reading</a>
+          <a class="m-info-browse" href="/readings">Browse all readings</a>
+        </div>
+      </header>
+      <section class="m-info-intro">
+        <p>Trope Kadma brings Thomas Buchler's Trope Trainer to the web. It chants with the program's original voices, and it reads the original readings, melodies and lessons.</p>
+        <p>Read about Thomas Buchler and Trope Trainer in <a href="https://www.inverse.com/input/features/tropetrainer-thomas-buchler-torah-software" rel="noopener">Input: "His software sang the words of God. Then it went silent."</a></p>
+      </section>
+      <div class="m-info-notes">
+        <section class="m-info-note n-test">
+          <p><b>Early test version.</b> {{N}} of {{M}} readings have been checked to be identical with TropeTrainer 6.0, in at least one melody. A badge on each reading shows whether it has been checked yet.</p>
+        </section>
+        <section class="m-info-note n-aff">
+          <p><b>Not affiliated.</b> Trope Kadma is not affiliated with Kinnor Software or with Hazzan Solutions. This is a non-commercial software preservation and research project. Hazzan Solutions makes its own TropeTrainer, at <a href="https://www.tropetrainer.com" rel="noopener">tropetrainer.com</a>.</p>
+        </section>
+        <section class="m-info-note n-orig">
+          <p><b>The original program.</b> Copies of Trope Trainer's installers and manuals are preserved at the <a href="https://archive.org/search?query=%22trope+trainer%22" rel="noopener">Internet Archive</a>. We use data from these disc images to power this web app.</p>
+        </section>
+        <section class="m-info-note n-pocket">
+          <p>See also <a href="https://pockettorah.com" rel="noopener">PocketTorah</a>, a free Torah and Haftarah trainer by Russel Neiss and Charlie Schwartz, with its <a href="https://github.com/rneiss/PocketTorah" rel="noopener">source code on GitHub</a>. Commercial software companies come and go, but open source code could survive for millennia.</p>
+        </section>
+      </div>
+      <p class="m-info-classic">Prefer the original desktop layout? <a href="/legacy/">Open the classic view</a>.</p>
+    </main>
+    <div id="app"></div>
+    <script type="module" src="/src/mobile/main.tsx"></script>
+  </body>
+</html>

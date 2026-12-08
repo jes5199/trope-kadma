@@ -1,0 +1,21 @@
+Stam Ashkenaz CLM (public/fonts/StamAshkenazCLM.ttf, version 0.110), unmodified, from the Culmus 0.140 package
+(culmus-0.140.tar.gz, sourceforge.net/projects/culmus). The file is byte-identical to TeX Live's copy
+(texmf-dist/fonts/truetype/public/culmus/StamAshkenazCLM.ttf), md5 f31444429b4067e43d781a8a899ce191.
+Used for the STaM text of the "What you see" panel (docs/UNICODE-DISPLAY.md, STaM).
+
+The Culmus package is distributed under the terms of the GNU General Public License version 2
+(GNU-GPL-2.txt in this folder). From the package's LICENSE file:
+
+Stam Ashkenaz font is copyright 2007-2010 by Yoram Gnat (yoram.gnat@gmail.com).
+As a special exception, if you create a document which uses this font, and
+embed this font or unaltered portions of this font into the document, this
+font does not by itself cause the resulting document to be covered by the
+GNU General Public License. This exception does not however invalidate any
+other reasons why the document might be covered by the GNU General Public
+License. If you modify this font, you may extend this exception to your
+version of the font, but you are not obligated to do so. If you do not wish
+to do so, delete this exception statement from your version.
+
+Source: the Culmus 0.140 package ships this font as TTF only. The editable source (FontForge SFD) is in the Culmus
+source release on sourceforge.net/projects/culmus; anyone distributing a public build must ship it alongside or
+offer it, as GPL 2 section 3 requires (see docs/UNICODE-DISPLAY.md, Licences).

@@ -1,0 +1,1429 @@
+{
+ "note": "Written by scripts/build-ink-fonts.py with HarfBuzz: ink x ranges in font units, in Ezra SIL (stock) and TT Hebrew Centred (centred), visual order. Read by tests/unit/dalet-resh.test.ts.",
+ "gap": 60,
+ "fonts": {
+  "SILEOT.ttf": "53c98ab95d2b5bd615527cdd05da42d7dd77f2690b79c043e9f90753d4930dce",
+  "TTHebrewCentred.ttf": "07c0d85f639c0ff5974cbd2071b69543bfff1b85caf6c1338ab1df7869435719",
+  "TTInkLettersCentred.ttf": "1f6d7bba0aeb382bd70077c8905d22b7c563e17a45f36a873b36c59fb0c701a7",
+  "TTInkMarksCentred.ttf": "0fd98b5cf03bb282855846e44172541b0ed4af369f8ded7d3c678dd5e4a70f62",
+  "TTInkMetegCentred.ttf": "8fda0c9320025e2e718f1bc2b5b55deb98f72f233b63a39684b8dab64003b69d"
+ },
+ "words": {
+  "resh qamats": {
+   "text": "רָ",
+   "glyphs": [
+    {
+     "name": "qamats",
+     "cluster": 0,
+     "stock": [
+      750,
+      1199
+     ],
+     "centred": [
+      439,
+      888
+     ],
+     "below": true
+    },
+    {
+     "name": "resh",
+     "cluster": 0,
+     "stock": [
+      106,
+      1221
+     ],
+     "centred": [
+      106,
+      1221
+     ],
+     "below": false
+    }
+   ]
+  },
+  "dalet qamats": {
+   "text": "דָ",
+   "glyphs": [
+    {
+     "name": "qamats",
+     "cluster": 0,
+     "stock": [
+      750,
+      1199
+     ],
+     "centred": [
+      468,
+      917
+     ],
+     "below": true
+    },
+    {
+     "name": "dalet",
+     "cluster": 0,
+     "stock": [
+      106,
+      1280
+     ],
+     "centred": [
+      106,
+      1280
+     ],
+     "below": false
+    }
+   ]
+  },
+  "Gen 1:1 bara": {
+   "text": "בָּרָ֣א",
+   "glyphs": [
+    {
+     "name": "alef",
+     "cluster": 6,
+     "stock": [
+      63,
+      1143
+     ],
+     "centred": [
+      63,
+      1143
+     ],
+     "below": false
+    },
+    {
+     "name": "munah",
+     "cluster": 3,
+     "stock": [
+      1321,
+      1824
+     ],
+     "centred": [
+      1321,
+      1824
+     ],
+     "below": true
+    },
+    {
+     "name": "qamats",
+     "cluster": 3,
+     "stock": [
+      1971,
+      2420
+     ],
+     "centred": [
+      1884,
+      2333
+     ],
+     "below": true
+    },
+    {
+     "name": "resh",
+     "cluster": 3,
+     "stock": [
+      1327,
+      2442
+     ],
+     "centred": [
+      1327,
+      2442
+     ],
+     "below": false
+    },
+    {
+     "name": "qamats",
+     "cluster": 0,
+     "stock": [
+      3002,
+      3451
+     ],
+     "centred": [
+      3002,
+      3451
+     ],
+     "below": true
+    },
+    {
+     "name": "betdagesh",
+     "cluster": 0,
+     "stock": [
+      2631,
+      3909
+     ],
+     "centred": [
+      2631,
+      3909
+     ],
+     "below": false
+    }
+   ]
+  },
+  "Gen 1:1 haarets": {
+   "text": "הָאָ֖רֶץ",
+   "glyphs": [
+    {
+     "name": "finaltsadi",
+     "cluster": 7,
+     "stock": [
+      109,
+      1101
+     ],
+     "centred": [
+      109,
+      1101
+     ],
+     "below": false
+    },
+    {
+     "name": "segol",
+     "cluster": 5,
+     "stock": [
+      1960,
+      2478
+     ],
+     "centred": [
+      1649,
+      2167
+     ],
+     "below": true
+    },
+    {
+     "name": "resh",
+     "cluster": 5,
+     "stock": [
+      1316,
+      2431
+     ],
+     "centred": [
+      1316,
+      2431
+     ],
+     "below": false
+    },
+    {
+     "name": "tipeha",
+     "cluster": 2,
+     "stock": [
+      2788,
+      3111
+     ],
+     "centred": [
+      2788,
+      3111
+     ],
+     "below": true
+    },
+    {
+     "name": "qamats",
+     "cluster": 2,
+     "stock": [
+      3191,
+      3640
+     ],
+     "centred": [
+      3191,
+      3640
+     ],
+     "below": true
+    },
+    {
+     "name": "alef",
+     "cluster": 2,
+     "stock": [
+      2654,
+      3734
+     ],
+     "centred": [
+      2654,
+      3734
+     ],
+     "below": false
+    },
+    {
+     "name": "qamats",
+     "cluster": 0,
+     "stock": [
+      4212,
+      4661
+     ],
+     "centred": [
+      4212,
+      4661
+     ],
+     "below": true
+    },
+    {
+     "name": "he",
+     "cluster": 0,
+     "stock": [
+      3918,
+      5092
+     ],
+     "centred": [
+      3918,
+      5092
+     ],
+     "below": false
+    }
+   ]
+  },
+  "Lev 10:6 rasheichem": {
+   "text": "רָֽאשֵׁיכֶ֥ם",
+   "glyphs": [
+    {
+     "name": "finalmem",
+     "cluster": 11,
+     "stock": [
+      119,
+      1231
+     ],
+     "centred": [
+      119,
+      1231
+     ],
+     "below": false
+    },
+    {
+     "name": "merkha",
+     "cluster": 8,
+     "stock": [
+      1450,
+      1776
+     ],
+     "centred": [
+      1450,
+      1776
+     ],
+     "below": true
+    },
+    {
+     "name": "segol",
+     "cluster": 8,
+     "stock": [
+      1850,
+      2368
+     ],
+     "centred": [
+      1850,
+      2368
+     ],
+     "below": true
+    },
+    {
+     "name": "kaf",
+     "cluster": 8,
+     "stock": [
+      1379,
+      2548
+     ],
+     "centred": [
+      1379,
+      2548
+     ],
+     "below": false
+    },
+    {
+     "name": "yod",
+     "cluster": 7,
+     "stock": [
+      2704,
+      3192
+     ],
+     "centred": [
+      2704,
+      3192
+     ],
+     "below": false
+    },
+    {
+     "name": "tsere",
+     "cluster": 4,
+     "stock": [
+      3603,
+      4121
+     ],
+     "centred": [
+      3603,
+      4121
+     ],
+     "below": true
+    },
+    {
+     "name": "shinshindot",
+     "cluster": 4,
+     "stock": [
+      3371,
+      4644
+     ],
+     "centred": [
+      3371,
+      4644
+     ],
+     "below": false
+    },
+    {
+     "name": "alef",
+     "cluster": 3,
+     "stock": [
+      4796,
+      5876
+     ],
+     "centred": [
+      4796,
+      5876
+     ],
+     "below": false
+    },
+    {
+     "name": "meteg",
+     "cluster": 0,
+     "stock": [
+      6454,
+      6571
+     ],
+     "centred": [
+      6454,
+      6571
+     ],
+     "below": true
+    },
+    {
+     "name": "qamats",
+     "cluster": 0,
+     "stock": [
+      6704,
+      7153
+     ],
+     "centred": [
+      6631,
+      7080
+     ],
+     "below": true
+    },
+    {
+     "name": "resh",
+     "cluster": 0,
+     "stock": [
+      6060,
+      7175
+     ],
+     "centred": [
+      6060,
+      7175
+     ],
+     "below": false
+    }
+   ]
+  },
+  "Ps 10:2 rasha": {
+   "text": "רָ֭שָׁע",
+   "glyphs": [
+    {
+     "name": "ayin",
+     "cluster": 6,
+     "stock": [
+      68,
+      1150
+     ],
+     "centred": [
+      68,
+      1150
+     ],
+     "below": false
+    },
+    {
+     "name": "qamats",
+     "cluster": 3,
+     "stock": [
+      1513,
+      1962
+     ],
+     "centred": [
+      1513,
+      1962
+     ],
+     "below": true
+    },
+    {
+     "name": "shinshindot",
+     "cluster": 3,
+     "stock": [
+      1281,
+      2554
+     ],
+     "centred": [
+      1281,
+      2554
+     ],
+     "below": false
+    },
+    {
+     "name": "dehi",
+     "cluster": 0,
+     "stock": [
+      3973,
+      4296
+     ],
+     "centred": [
+      3973,
+      4296
+     ],
+     "below": true
+    },
+    {
+     "name": "qamats",
+     "cluster": 0,
+     "stock": [
+      3393,
+      3842
+     ],
+     "centred": [
+      3082,
+      3531
+     ],
+     "below": true
+    },
+    {
+     "name": "resh",
+     "cluster": 0,
+     "stock": [
+      2749,
+      3864
+     ],
+     "centred": [
+      2749,
+      3864
+     ],
+     "below": false
+    }
+   ]
+  },
+  "Deut 1:19 derech": {
+   "text": "דֶּ֚רֶךְ",
+   "glyphs": [
+    {
+     "name": "finalkafsheva",
+     "cluster": 6,
+     "stock": [
+      106,
+      1280
+     ],
+     "centred": [
+      106,
+      1280
+     ],
+     "below": false
+    },
+    {
+     "name": "segol",
+     "cluster": 4,
+     "stock": [
+      2130,
+      2648
+     ],
+     "centred": [
+      1819,
+      2337
+     ],
+     "below": true
+    },
+    {
+     "name": "resh",
+     "cluster": 4,
+     "stock": [
+      1486,
+      2601
+     ],
+     "centred": [
+      1486,
+      2601
+     ],
+     "below": false
+    },
+    {
+     "name": "yetiv",
+     "cluster": 0,
+     "stock": [
+      4051,
+      4497
+     ],
+     "centred": [
+      4051,
+      4497
+     ],
+     "below": true
+    },
+    {
+     "name": "segol",
+     "cluster": 0,
+     "stock": [
+      3511,
+      4029
+     ],
+     "centred": [
+      3511,
+      4029
+     ],
+     "below": true
+    },
+    {
+     "name": "daletdagesh",
+     "cluster": 0,
+     "stock": [
+      2867,
+      4041
+     ],
+     "centred": [
+      2867,
+      4041
+     ],
+     "below": false
+    }
+   ]
+  },
+  "Deut 1:1 vedi": {
+   "text": "וְדִ֥י",
+   "glyphs": [
+    {
+     "name": "yod",
+     "cluster": 5,
+     "stock": [
+      92,
+      580
+     ],
+     "centred": [
+      92,
+      580
+     ],
+     "below": false
+    },
+    {
+     "name": "merkha",
+     "cluster": 2,
+     "stock": [
+      1391,
+      1717
+     ],
+     "centred": [
+      1391,
+      1717
+     ],
+     "below": true
+    },
+    {
+     "name": "hiriq",
+     "cluster": 2,
+     "stock": [
+      1791,
+      1978
+     ],
+     "centred": [
+      1777,
+      1964
+     ],
+     "below": true
+    },
+    {
+     "name": "dalet",
+     "cluster": 2,
+     "stock": [
+      797,
+      1971
+     ],
+     "centred": [
+      797,
+      1971
+     ],
+     "below": false
+    },
+    {
+     "name": "sheva",
+     "cluster": 0,
+     "stock": [
+      2471,
+      2658
+     ],
+     "centred": [
+      2471,
+      2658
+     ],
+     "below": true
+    },
+    {
+     "name": "vav",
+     "cluster": 0,
+     "stock": [
+      2153,
+      2638
+     ],
+     "centred": [
+      2153,
+      2638
+     ],
+     "below": false
+    }
+   ]
+  },
+  "Deut 1:2 derech": {
+   "text": "דֶּ֖רֶךְ",
+   "glyphs": [
+    {
+     "name": "finalkafsheva",
+     "cluster": 6,
+     "stock": [
+      106,
+      1280
+     ],
+     "centred": [
+      106,
+      1280
+     ],
+     "below": false
+    },
+    {
+     "name": "segol",
+     "cluster": 4,
+     "stock": [
+      2130,
+      2648
+     ],
+     "centred": [
+      1819,
+      2337
+     ],
+     "below": true
+    },
+    {
+     "name": "resh",
+     "cluster": 4,
+     "stock": [
+      1486,
+      2601
+     ],
+     "centred": [
+      1486,
+      2601
+     ],
+     "below": false
+    },
+    {
+     "name": "tipeha",
+     "cluster": 0,
+     "stock": [
+      3108,
+      3431
+     ],
+     "centred": [
+      3108,
+      3431
+     ],
+     "below": true
+    },
+    {
+     "name": "segol",
+     "cluster": 0,
+     "stock": [
+      3511,
+      4029
+     ],
+     "centred": [
+      3511,
+      4029
+     ],
+     "below": true
+    },
+    {
+     "name": "daletdagesh",
+     "cluster": 0,
+     "stock": [
+      2867,
+      4041
+     ],
+     "centred": [
+      2867,
+      4041
+     ],
+     "below": false
+    }
+   ]
+  },
+  "Deut 2:1 derech": {
+   "text": "דֶּ֣רֶךְ",
+   "glyphs": [
+    {
+     "name": "finalkafsheva",
+     "cluster": 6,
+     "stock": [
+      106,
+      1280
+     ],
+     "centred": [
+      106,
+      1280
+     ],
+     "below": false
+    },
+    {
+     "name": "segol",
+     "cluster": 4,
+     "stock": [
+      2130,
+      2648
+     ],
+     "centred": [
+      1819,
+      2337
+     ],
+     "below": true
+    },
+    {
+     "name": "resh",
+     "cluster": 4,
+     "stock": [
+      1486,
+      2601
+     ],
+     "centred": [
+      1486,
+      2601
+     ],
+     "below": false
+    },
+    {
+     "name": "munah",
+     "cluster": 0,
+     "stock": [
+      2861,
+      3364
+     ],
+     "centred": [
+      2861,
+      3364
+     ],
+     "below": true
+    },
+    {
+     "name": "segol",
+     "cluster": 0,
+     "stock": [
+      3511,
+      4029
+     ],
+     "centred": [
+      3511,
+      4029
+     ],
+     "below": true
+    },
+    {
+     "name": "daletdagesh",
+     "cluster": 0,
+     "stock": [
+      2867,
+      4041
+     ],
+     "centred": [
+      2867,
+      4041
+     ],
+     "below": false
+    }
+   ]
+  },
+  "Deut 1:36 darach": {
+   "text": "דָּֽרַךְ־בָּ֖הּ",
+   "glyphs": [
+    {
+     "name": "hedagesh",
+     "cluster": 13,
+     "stock": [
+      106,
+      1280
+     ],
+     "centred": [
+      106,
+      1280
+     ],
+     "below": false
+    },
+    {
+     "name": "tipeha",
+     "cluster": 9,
+     "stock": [
+      1540,
+      1863
+     ],
+     "centred": [
+      1540,
+      1863
+     ],
+     "below": true
+    },
+    {
+     "name": "qamats",
+     "cluster": 9,
+     "stock": [
+      1943,
+      2392
+     ],
+     "centred": [
+      1943,
+      2392
+     ],
+     "below": true
+    },
+    {
+     "name": "betdagesh",
+     "cluster": 9,
+     "stock": [
+      1372,
+      2650
+     ],
+     "centred": [
+      1372,
+      2650
+     ],
+     "below": false
+    },
+    {
+     "name": "maqaf",
+     "cluster": 8,
+     "stock": [
+      2745,
+      3517
+     ],
+     "centred": [
+      2745,
+      3517
+     ],
+     "below": false
+    },
+    {
+     "name": "finalkafsheva",
+     "cluster": 6,
+     "stock": [
+      3713,
+      4887
+     ],
+     "centred": [
+      3713,
+      4887
+     ],
+     "below": false
+    },
+    {
+     "name": "patah",
+     "cluster": 4,
+     "stock": [
+      5737,
+      6186
+     ],
+     "centred": [
+      5426,
+      5875
+     ],
+     "below": true
+    },
+    {
+     "name": "resh",
+     "cluster": 4,
+     "stock": [
+      5093,
+      6208
+     ],
+     "centred": [
+      5093,
+      6208
+     ],
+     "below": false
+    },
+    {
+     "name": "meteg",
+     "cluster": 0,
+     "stock": [
+      6868,
+      6985
+     ],
+     "centred": [
+      6868,
+      6985
+     ],
+     "below": true
+    },
+    {
+     "name": "qamats",
+     "cluster": 0,
+     "stock": [
+      7118,
+      7567
+     ],
+     "centred": [
+      7118,
+      7567
+     ],
+     "below": true
+    },
+    {
+     "name": "daletdagesh",
+     "cluster": 0,
+     "stock": [
+      6474,
+      7648
+     ],
+     "centred": [
+      6474,
+      7648
+     ],
+     "below": false
+    }
+   ]
+  },
+  "Deut 2:10 verav": {
+   "text": "וְרַ֛ב",
+   "glyphs": [
+    {
+     "name": "bet",
+     "cluster": 5,
+     "stock": [
+      29,
+      1307
+     ],
+     "centred": [
+      29,
+      1307
+     ],
+     "below": false
+    },
+    {
+     "name": "tevir",
+     "cluster": 2,
+     "stock": [
+      1562,
+      2007
+     ],
+     "centred": [
+      1562,
+      2007
+     ],
+     "below": true
+    },
+    {
+     "name": "patah",
+     "cluster": 2,
+     "stock": [
+      2112,
+      2561
+     ],
+     "centred": [
+      2067,
+      2516
+     ],
+     "below": true
+    },
+    {
+     "name": "resh",
+     "cluster": 2,
+     "stock": [
+      1468,
+      2583
+     ],
+     "centred": [
+      1468,
+      2583
+     ],
+     "below": false
+    },
+    {
+     "name": "sheva",
+     "cluster": 0,
+     "stock": [
+      3143,
+      3330
+     ],
+     "centred": [
+      3143,
+      3330
+     ],
+     "below": true
+    },
+    {
+     "name": "vav",
+     "cluster": 0,
+     "stock": [
+      2825,
+      3310
+     ],
+     "centred": [
+      2825,
+      3310
+     ],
+     "below": false
+    }
+   ]
+  },
+  "Deut 2:24 rash": {
+   "text": "רָ֑שׁ",
+   "glyphs": [
+    {
+     "name": "shinshindot",
+     "cluster": 3,
+     "stock": [
+      68,
+      1341
+     ],
+     "centred": [
+      68,
+      1341
+     ],
+     "below": false
+    },
+    {
+     "name": "etnahta",
+     "cluster": 0,
+     "stock": [
+      1537,
+      2070
+     ],
+     "centred": [
+      1537,
+      2070
+     ],
+     "below": true
+    },
+    {
+     "name": "qamats",
+     "cluster": 0,
+     "stock": [
+      2180,
+      2629
+     ],
+     "centred": [
+      2130,
+      2579
+     ],
+     "below": true
+    },
+    {
+     "name": "resh",
+     "cluster": 0,
+     "stock": [
+      1536,
+      2651
+     ],
+     "centred": [
+      1536,
+      2651
+     ],
+     "below": false
+    }
+   ]
+  },
+  "Deut 3:19 rak": {
+   "text": "רַ֠ק",
+   "glyphs": [
+    {
+     "name": "qof",
+     "cluster": 3,
+     "stock": [
+      109,
+      1184
+     ],
+     "centred": [
+      109,
+      1184
+     ],
+     "below": false
+    },
+    {
+     "name": "telishagedola",
+     "cluster": 0,
+     "stock": [
+      2202,
+      2614
+     ],
+     "centred": [
+      2202,
+      2614
+     ],
+     "below": false
+    },
+    {
+     "name": "patah",
+     "cluster": 0,
+     "stock": [
+      1997,
+      2446
+     ],
+     "centred": [
+      1686,
+      2135
+     ],
+     "below": true
+    },
+    {
+     "name": "resh",
+     "cluster": 0,
+     "stock": [
+      1353,
+      2468
+     ],
+     "centred": [
+      1353,
+      2468
+     ],
+     "below": false
+    }
+   ]
+  },
+  "Gen 16:13 roi": {
+   "text": "רֳאִ֑י",
+   "glyphs": [
+    {
+     "name": "yod",
+     "cluster": 5,
+     "stock": [
+      92,
+      580
+     ],
+     "centred": [
+      92,
+      580
+     ],
+     "below": false
+    },
+    {
+     "name": "etnahta",
+     "cluster": 2,
+     "stock": [
+      848,
+      1381
+     ],
+     "centred": [
+      848,
+      1381
+     ],
+     "below": true
+    },
+    {
+     "name": "hiriq",
+     "cluster": 2,
+     "stock": [
+      1491,
+      1678
+     ],
+     "centred": [
+      1491,
+      1678
+     ],
+     "below": true
+    },
+    {
+     "name": "alef",
+     "cluster": 2,
+     "stock": [
+      754,
+      1834
+     ],
+     "centred": [
+      754,
+      1834
+     ],
+     "below": false
+    },
+    {
+     "name": "hatafqamats",
+     "cluster": 0,
+     "stock": [
+      2312,
+      3055
+     ],
+     "centred": [
+      2204,
+      2947
+     ],
+     "below": true
+    },
+    {
+     "name": "resh",
+     "cluster": 0,
+     "stock": [
+      2018,
+      3133
+     ],
+     "centred": [
+      2018,
+      3133
+     ],
+     "below": false
+    }
+   ]
+  },
+  "Deut 15:5 rak": {
+   "text": "רַ֚ק",
+   "glyphs": [
+    {
+     "name": "qof",
+     "cluster": 3,
+     "stock": [
+      109,
+      1184
+     ],
+     "centred": [
+      109,
+      1184
+     ],
+     "below": false
+    },
+    {
+     "name": "yetiv",
+     "cluster": 0,
+     "stock": [
+      2487,
+      2933
+     ],
+     "centred": [
+      2487,
+      2933
+     ],
+     "below": true
+    },
+    {
+     "name": "patah",
+     "cluster": 0,
+     "stock": [
+      1997,
+      2446
+     ],
+     "centred": [
+      1686,
+      2135
+     ],
+     "below": true
+    },
+    {
+     "name": "resh",
+     "cluster": 0,
+     "stock": [
+      1353,
+      2468
+     ],
+     "centred": [
+      1353,
+      2468
+     ],
+     "below": false
+    }
+   ]
+  },
+  "Deut 4:6 rak": {
+   "text": "רַ֚ק",
+   "glyphs": [
+    {
+     "name": "qof",
+     "cluster": 3,
+     "stock": [
+      109,
+      1184
+     ],
+     "centred": [
+      109,
+      1184
+     ],
+     "below": false
+    },
+    {
+     "name": "yetiv",
+     "cluster": 0,
+     "stock": [
+      2487,
+      2933
+     ],
+     "centred": [
+      2487,
+      2933
+     ],
+     "below": true
+    },
+    {
+     "name": "patah",
+     "cluster": 0,
+     "stock": [
+      1997,
+      2446
+     ],
+     "centred": [
+      1686,
+      2135
+     ],
+     "below": true
+    },
+    {
+     "name": "resh",
+     "cluster": 0,
+     "stock": [
+      1353,
+      2468
+     ],
+     "centred": [
+      1353,
+      2468
+     ],
+     "below": false
+    }
+   ]
+  },
+  "Ps 52:5 ra": {
+   "text": "רָּ֣ע",
+   "glyphs": [
+    {
+     "name": "ayin",
+     "cluster": 4,
+     "stock": [
+      68,
+      1150
+     ],
+     "centred": [
+      68,
+      1150
+     ],
+     "below": false
+    },
+    {
+     "name": "munah",
+     "cluster": 0,
+     "stock": [
+      1313,
+      1816
+     ],
+     "centred": [
+      1313,
+      1816
+     ],
+     "below": true
+    },
+    {
+     "name": "qamats",
+     "cluster": 0,
+     "stock": [
+      1963,
+      2412
+     ],
+     "centred": [
+      1963,
+      2412
+     ],
+     "below": true
+    },
+    {
+     "name": "reshdagesh",
+     "cluster": 0,
+     "stock": [
+      1319,
+      2434
+     ],
+     "centred": [
+      1319,
+      2434
+     ],
+     "below": false
+    }
+   ]
+  }
+ }
+}

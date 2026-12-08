@@ -1,0 +1,43 @@
+1796684873.3307 Waiting for data. Press Ctrl+C to end.
+1796684873.3307 Source  Event                  Ch  Data
+1796684885.1539   0:1   Port subscribed            128:0 -> 129:0
+1796684885.1540 128:0   Program change          0, program 0
+1796685031.8064 128:0   Note off                0, note 70, velocity 64
+1796685031.8065 128:0   Note off                0, note 68, velocity 64
+1796685031.8065 128:0   Note on                 0, note 68, velocity 72
+1796685031.9544 128:0   Note on                 0, note 61, velocity 72
+1796685032.0495 128:0   Note off                0, note 61, velocity 64
+1796685032.0496 128:0   Note off                0, note 68, velocity 64
+1796685032.0496 128:0   Note on                 0, note 68, velocity 72
+1796685032.1042 128:0   Note off                0, note 68, velocity 64
+1796685032.1042 128:0   Note off                0, note 65, velocity 64
+1796685032.1042 128:0   Note on                 0, note 65, velocity 72
+1796685032.1755 128:0   Note off                0, note 65, velocity 64
+1796685032.1755 128:0   Note off                0, note 68, velocity 64
+1796685032.1756 128:0   Note on                 0, note 68, velocity 72
+1796685032.2844 128:0   Note off                0, note 68, velocity 64
+1796685032.2844 128:0   Note off                0, note 70, velocity 64
+1796685032.2844 128:0   Note on                 0, note 70, velocity 72
+1796685032.4244 128:0   Note off                0, note 70, velocity 64
+1796685032.4244 128:0   Note off                0, note 66, velocity 64
+1796685032.4244 128:0   Note on                 0, note 66, velocity 72
+1796685033.2045 128:0   Note off                0, note 70, velocity 64
+1796685033.2046 128:0   Note off                0, note 66, velocity 64
+1796685228.3739 128:0   Note on                 0, note 61, velocity 72
+1796685228.5849 128:0   Note off                0, note 61, velocity 64
+1796685228.5850 128:0   Note off                0, note 68, velocity 64
+1796685228.5850 128:0   Note on                 0, note 68, velocity 72
+1796685228.6585 128:0   Note off                0, note 68, velocity 64
+1796685228.6585 128:0   Note off                0, note 65, velocity 64
+1796685228.6585 128:0   Note on                 0, note 65, velocity 72
+1796685228.7346 128:0   Note off                0, note 65, velocity 64
+1796685228.7346 128:0   Note off                0, note 68, velocity 64
+1796685228.7346 128:0   Note on                 0, note 68, velocity 72
+1796685228.8593 128:0   Note off                0, note 68, velocity 64
+1796685228.8594 128:0   Note off                0, note 70, velocity 64
+1796685228.8594 128:0   Note on                 0, note 70, velocity 72
+1796685229.0183 128:0   Note off                0, note 70, velocity 64
+1796685229.0184 128:0   Note off                0, note 66, velocity 64
+1796685229.0184 128:0   Note on                 0, note 66, velocity 72
+1796685229.7382 128:0   Note off                0, note 70, velocity 64
+1796685229.7382 128:0   Note off                0, note 66, velocity 64

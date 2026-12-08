@@ -1,0 +1,781 @@
+{
+ "source": "$TT_HANDOFF/shots/m7/r5-israel-rows/pgNN-rMM.png (door msg 50598): every row of the default range 14-Nov-2025..24-Dec-2027 clicked; the selected row and the preselected (grey) option, transcribed by hand from the shots",
+ "mode": "israel",
+ "range": {
+  "from": "14-Nov-2025",
+  "to": "24-Dec-2027",
+  "today": "4-Dec-2026"
+ },
+ "rows": [
+  {
+   "label": "Chayei Sarah",
+   "date": "15-Nov-2025",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Rosh Chodesh Kislev",
+   "date": "21-Nov-2025",
+   "option": "Rosh Chodesh"
+  },
+  {
+   "label": "Tol'dot",
+   "date": "22-Nov-2025",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Vayeitzei",
+   "date": "29-Nov-2025",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Vayishlach",
+   "date": "6-Dec-2025",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Vayeishev",
+   "date": "13-Dec-2025",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Chanukah",
+   "date": "15-Dec-2025 > 22-Dec-2025",
+   "option": "Day 1 Weekday"
+  },
+  {
+   "label": "Mikeitz",
+   "date": "20-Dec-2025",
+   "option": "Shabbat Mikeitz+Rosh Chodesh (Shvi'i:Rosh Chodesh) Day 6"
+  },
+  {
+   "label": "Vayigash",
+   "date": "27-Dec-2025",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Fast of Tevet",
+   "date": "30-Dec-2025",
+   "option": "Public Fast Day"
+  },
+  {
+   "label": "Vaychi",
+   "date": "3-Jan-2026",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Sh'mot",
+   "date": "10-Jan-2026",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Va'eira",
+   "date": "17-Jan-2026",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Rosh Chodesh Shevat",
+   "date": "19-Jan-2026",
+   "option": "Rosh Chodesh"
+  },
+  {
+   "label": "Bo",
+   "date": "24-Jan-2026",
+   "option": "Shabbat"
+  },
+  {
+   "label": "B'shalach",
+   "date": "31-Jan-2026",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Yitro",
+   "date": "7-Feb-2026",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Mishpatim",
+   "date": "14-Feb-2026",
+   "option": "Shabbat Shekalim"
+  },
+  {
+   "label": "Rosh Chodesh Adar",
+   "date": "17-Feb-2026/18-Feb-2026",
+   "option": "Rosh Chodesh"
+  },
+  {
+   "label": "T'rumah",
+   "date": "21-Feb-2026",
+   "option": "Shabbat: Shlishi at Exodus 25:31"
+  },
+  {
+   "label": "T'tzaveh",
+   "date": "28-Feb-2026",
+   "option": "Shabbat Zachor"
+  },
+  {
+   "label": "Fast of Esther",
+   "date": "2-Mar-2026",
+   "option": "Public Fast Day"
+  },
+  {
+   "label": "Purim",
+   "date": "3-Mar-2026",
+   "option": "Purim"
+  },
+  {
+   "label": "Ki Tissa",
+   "date": "7-Mar-2026",
+   "option": "Shabbat Parah"
+  },
+  {
+   "label": "Vayakhel+P'kudei",
+   "date": "14-Mar-2026",
+   "option": "Shabbat HaChodesh"
+  },
+  {
+   "label": "Rosh Chodesh Nisan",
+   "date": "19-Mar-2026",
+   "option": "Rosh Chodesh"
+  },
+  {
+   "label": "Vayikra",
+   "date": "21-Mar-2026",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Tzav",
+   "date": "28-Mar-2026",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Pesach",
+   "date": "2-Apr-2026 > 8-Apr-2026",
+   "option": "Israel - Day 1 (Weekday)"
+  },
+  {
+   "label": "Sh'mini",
+   "date": "11-Apr-2026",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Rosh Chodesh Iyyar",
+   "date": "17-Apr-2026/18-Apr-2026",
+   "option": "Rosh Chodesh"
+  },
+  {
+   "label": "Tazria+M'tzora",
+   "date": "18-Apr-2026",
+   "option": "Shabbat Rosh Chodesh"
+  },
+  {
+   "label": "Acharei+K'doshim",
+   "date": "25-Apr-2026",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Emor",
+   "date": "2-May-2026",
+   "option": "Shabbat"
+  },
+  {
+   "label": "B'har+B'chukotai",
+   "date": "9-May-2026",
+   "option": "Shabbat"
+  },
+  {
+   "label": "B'midbar",
+   "date": "16-May-2026",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Rosh Chodesh Sivan",
+   "date": "17-May-2026",
+   "option": "Rosh Chodesh"
+  },
+  {
+   "label": "Shavuot",
+   "date": "22-May-2026",
+   "option": "Day 1"
+  },
+  {
+   "label": "Nasso",
+   "date": "23-May-2026",
+   "option": "Shabbat"
+  },
+  {
+   "label": "B'ha'alotcha",
+   "date": "30-May-2026",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Sh'lach",
+   "date": "6-Jun-2026",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Korach",
+   "date": "13-Jun-2026",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Rosh Chodesh Tammuz",
+   "date": "15-Jun-2026/16-Jun-2026",
+   "option": "Rosh Chodesh"
+  },
+  {
+   "label": "Chukkat",
+   "date": "20-Jun-2026",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Balak",
+   "date": "27-Jun-2026",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Fast of Tammuz",
+   "date": "2-Jul-2026",
+   "option": "Public Fast Day"
+  },
+  {
+   "label": "Pinchas",
+   "date": "4-Jul-2026",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Mattot+Masei",
+   "date": "11-Jul-2026",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Rosh Chodesh Av",
+   "date": "15-Jul-2026",
+   "option": "Rosh Chodesh"
+  },
+  {
+   "label": "D'varim",
+   "date": "18-Jul-2026",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Tisha B'Av",
+   "date": "23-Jul-2026",
+   "option": "Tisha B'Av - Shacharit"
+  },
+  {
+   "label": "Va'etchanan",
+   "date": "25-Jul-2026",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Eikev",
+   "date": "1-Aug-2026",
+   "option": "Shabbat"
+  },
+  {
+   "label": "R'eh",
+   "date": "8-Aug-2026",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Rosh Chodesh Elul",
+   "date": "13-Aug-2026/14-Aug-2026",
+   "option": "Rosh Chodesh"
+  },
+  {
+   "label": "Shoftim",
+   "date": "15-Aug-2026",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Ki Teitzei",
+   "date": "22-Aug-2026",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Ki Tavo",
+   "date": "29-Aug-2026",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Nitzavim+Vayeilech",
+   "date": "5-Sep-2026",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Rosh Hashanah",
+   "date": "12-Sep-2026/13-Sep-2026",
+   "option": "Shabbat Rosh Hashanah Day 1-Holiday Melody"
+  },
+  {
+   "label": "Fast of Gedalia",
+   "date": "14-Sep-2026",
+   "option": "Public Fast Day"
+  },
+  {
+   "label": "Ha'azinu",
+   "date": "19-Sep-2026",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Yom Kippur",
+   "date": "21-Sep-2026",
+   "option": "Shacharit-Holiday Melody"
+  },
+  {
+   "label": "V'zot Hab'rachah",
+   "date": "Mon,Thu+Shab from 24-Sep-2026",
+   "option": "Weekday"
+  },
+  {
+   "label": "Sukkot",
+   "date": "26-Sep-2026 > 1-Oct-2026",
+   "option": "Israel - Shabbat Day 1"
+  },
+  {
+   "label": "Hoshana Rabbah",
+   "date": "2-Oct-2026",
+   "option": "Hoshana Rabbah - Israel (Standard)"
+  },
+  {
+   "label": "Sh'mini Atzeret",
+   "date": "3-Oct-2026",
+   "option": "Israel (Simchat Torah)"
+  },
+  {
+   "label": "B'reisheet",
+   "date": "10-Oct-2026",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Rosh Chodesh Heshvan",
+   "date": "11-Oct-2026/12-Oct-2026",
+   "option": "Rosh Chodesh"
+  },
+  {
+   "label": "Noach",
+   "date": "17-Oct-2026",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Lech L'cha",
+   "date": "24-Oct-2026",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Vayeira",
+   "date": "31-Oct-2026",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Chayei Sarah",
+   "date": "7-Nov-2026",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Rosh Chodesh Kislev",
+   "date": "10-Nov-2026/11-Nov-2026",
+   "option": "Rosh Chodesh"
+  },
+  {
+   "label": "Tol'dot",
+   "date": "14-Nov-2026",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Vayeitzei",
+   "date": "21-Nov-2026",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Vayishlach",
+   "date": "28-Nov-2026",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Vayeishev",
+   "date": "5-Dec-2026",
+   "option": "Shabbat: Chanukah Day 1"
+  },
+  {
+   "label": "Chanukah",
+   "date": "5-Dec-2026 > 12-Dec-2026",
+   "option": "Day 1 (Shabbat Vayeishev)"
+  },
+  {
+   "label": "Rosh Chodesh Tevet",
+   "date": "10-Dec-2026/11-Dec-2026",
+   "option": "Chanukah Day 6"
+  },
+  {
+   "label": "Mikeitz",
+   "date": "12-Dec-2026",
+   "option": "Shabbat: Chanukah Day 8"
+  },
+  {
+   "label": "Vayigash",
+   "date": "19-Dec-2026",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Fast of Tevet",
+   "date": "20-Dec-2026",
+   "option": "Public Fast Day"
+  },
+  {
+   "label": "Vaychi",
+   "date": "26-Dec-2026",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Sh'mot",
+   "date": "2-Jan-2027",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Va'eira",
+   "date": "9-Jan-2027",
+   "option": "Shabbat Rosh Chodesh"
+  },
+  {
+   "label": "Bo",
+   "date": "16-Jan-2027",
+   "option": "Shabbat"
+  },
+  {
+   "label": "B'shalach",
+   "date": "23-Jan-2027",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Yitro",
+   "date": "30-Jan-2027",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Mishpatim",
+   "date": "6-Feb-2027",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Rosh Chodesh Adar I",
+   "date": "7-Feb-2027/8-Feb-2027",
+   "option": "Rosh Chodesh"
+  },
+  {
+   "label": "T'rumah",
+   "date": "13-Feb-2027",
+   "option": "Shabbat: Shlishi at Exodus 25:31"
+  },
+  {
+   "label": "T'tzaveh",
+   "date": "20-Feb-2027",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Ki Tissa",
+   "date": "27-Feb-2027",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Vayakhel",
+   "date": "6-Mar-2027",
+   "option": "Shabbat Shekalim"
+  },
+  {
+   "label": "Rosh Chodesh Adar II",
+   "date": "9-Mar-2027/10-Mar-2027",
+   "option": "Rosh Chodesh"
+  },
+  {
+   "label": "P'kudei",
+   "date": "13-Mar-2027",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Vayikra",
+   "date": "20-Mar-2027",
+   "option": "Shabbat Zachor"
+  },
+  {
+   "label": "Fast of Esther",
+   "date": "22-Mar-2027",
+   "option": "Public Fast Day"
+  },
+  {
+   "label": "Purim",
+   "date": "23-Mar-2027",
+   "option": "Purim"
+  },
+  {
+   "label": "Tzav",
+   "date": "27-Mar-2027",
+   "option": "Shabbat Parah"
+  },
+  {
+   "label": "Sh'mini",
+   "date": "3-Apr-2027",
+   "option": "Shabbat HaChodesh"
+  },
+  {
+   "label": "Rosh Chodesh Nisan",
+   "date": "8-Apr-2027",
+   "option": "Rosh Chodesh"
+  },
+  {
+   "label": "Tazria",
+   "date": "10-Apr-2027",
+   "option": "Shabbat"
+  },
+  {
+   "label": "M'tzora",
+   "date": "17-Apr-2027",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Pesach",
+   "date": "22-Apr-2027 > 28-Apr-2027",
+   "option": "Israel - Day 1 (Weekday)"
+  },
+  {
+   "label": "Acharei",
+   "date": "1-May-2027",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Rosh Chodesh Iyyar",
+   "date": "7-May-2027/8-May-2027",
+   "option": "Rosh Chodesh"
+  },
+  {
+   "label": "K'doshim",
+   "date": "8-May-2027",
+   "option": "Shabbat Rosh Chodesh"
+  },
+  {
+   "label": "Emor",
+   "date": "15-May-2027",
+   "option": "Shabbat"
+  },
+  {
+   "label": "B'har",
+   "date": "22-May-2027",
+   "option": "Shabbat"
+  },
+  {
+   "label": "B'chukotai",
+   "date": "29-May-2027",
+   "option": "Shabbat"
+  },
+  {
+   "label": "B'midbar",
+   "date": "5-Jun-2027",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Rosh Chodesh Sivan",
+   "date": "6-Jun-2027",
+   "option": "Rosh Chodesh"
+  },
+  {
+   "label": "Shavuot",
+   "date": "11-Jun-2027",
+   "option": "Day 1"
+  },
+  {
+   "label": "Nasso",
+   "date": "12-Jun-2027",
+   "option": "Shabbat"
+  },
+  {
+   "label": "B'ha'alotcha",
+   "date": "19-Jun-2027",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Sh'lach",
+   "date": "26-Jun-2027",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Korach",
+   "date": "3-Jul-2027",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Rosh Chodesh Tammuz",
+   "date": "5-Jul-2027/6-Jul-2027",
+   "option": "Rosh Chodesh"
+  },
+  {
+   "label": "Chukkat",
+   "date": "10-Jul-2027",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Balak",
+   "date": "17-Jul-2027",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Fast of Tammuz",
+   "date": "22-Jul-2027",
+   "option": "Public Fast Day"
+  },
+  {
+   "label": "Pinchas",
+   "date": "24-Jul-2027",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Mattot+Masei",
+   "date": "31-Jul-2027",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Rosh Chodesh Av",
+   "date": "4-Aug-2027",
+   "option": "Rosh Chodesh"
+  },
+  {
+   "label": "D'varim",
+   "date": "7-Aug-2027",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Tisha B'Av",
+   "date": "12-Aug-2027",
+   "option": "Tisha B'Av - Shacharit"
+  },
+  {
+   "label": "Va'etchanan",
+   "date": "14-Aug-2027",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Eikev",
+   "date": "21-Aug-2027",
+   "option": "Shabbat"
+  },
+  {
+   "label": "R'eh",
+   "date": "28-Aug-2027",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Rosh Chodesh Elul",
+   "date": "2-Sep-2027/3-Sep-2027",
+   "option": "Rosh Chodesh"
+  },
+  {
+   "label": "Shoftim",
+   "date": "4-Sep-2027",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Ki Teitzei",
+   "date": "11-Sep-2027",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Ki Tavo",
+   "date": "18-Sep-2027",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Nitzavim+Vayeilech",
+   "date": "25-Sep-2027",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Rosh Hashanah",
+   "date": "2-Oct-2027/3-Oct-2027",
+   "option": "Shabbat Rosh Hashanah Day 1-Holiday Melody"
+  },
+  {
+   "label": "Fast of Gedalia",
+   "date": "4-Oct-2027",
+   "option": "Public Fast Day"
+  },
+  {
+   "label": "Ha'azinu",
+   "date": "9-Oct-2027",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Yom Kippur",
+   "date": "11-Oct-2027",
+   "option": "Shacharit-Holiday Melody"
+  },
+  {
+   "label": "V'zot Hab'rachah",
+   "date": "Mon,Thu+Shab from 14-Oct-2027",
+   "option": "Weekday"
+  },
+  {
+   "label": "Sukkot",
+   "date": "16-Oct-2027 > 21-Oct-2027",
+   "option": "Israel - Shabbat Day 1"
+  },
+  {
+   "label": "Hoshana Rabbah",
+   "date": "22-Oct-2027",
+   "option": "Hoshana Rabbah - Israel (Standard)"
+  },
+  {
+   "label": "Sh'mini Atzeret",
+   "date": "23-Oct-2027",
+   "option": "Israel (Simchat Torah)"
+  },
+  {
+   "label": "B'reisheet",
+   "date": "30-Oct-2027",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Rosh Chodesh Heshvan",
+   "date": "31-Oct-2027/1-Nov-2027",
+   "option": "Rosh Chodesh"
+  },
+  {
+   "label": "Noach",
+   "date": "6-Nov-2027",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Lech L'cha",
+   "date": "13-Nov-2027",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Vayeira",
+   "date": "20-Nov-2027",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Chayei Sarah",
+   "date": "27-Nov-2027",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Rosh Chodesh Kislev",
+   "date": "30-Nov-2027/1-Dec-2027",
+   "option": "Rosh Chodesh"
+  },
+  {
+   "label": "Tol'dot",
+   "date": "4-Dec-2027",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Vayeitzei",
+   "date": "11-Dec-2027",
+   "option": "Shabbat"
+  },
+  {
+   "label": "Vayishlach",
+   "date": "18-Dec-2027",
+   "option": "Shabbat"
+  }
+ ]
+}

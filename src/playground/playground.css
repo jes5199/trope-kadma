@@ -1,0 +1,36 @@
+/* DECtalk lab. Reuses the reader's tokens and toolbar (src/ui/styles.css). */
+.pg { height: 100vh; display: flex; flex-direction: column; }
+.pg .brand { text-decoration: none; }
+.pg-title { font: 600 13px/1 var(--ui); color: var(--ink); }
+.pg-badge { font: 600 11px/1 var(--ui); letter-spacing: 0.06em; padding: 4px 7px; border-radius: 3px;
+  border: 1px solid var(--chrome-edge); background: var(--chrome-hi); color: var(--muted); }
+.pg-badge.mock { background: #f6dcd9; border-color: #e3b3ae; color: var(--err); }
+.pg-badge.off { font-style: italic; font-weight: 400; }
+
+.pg-main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 14px; padding: 14px; }
+.pg-input { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.pg-row { display: flex; align-items: center; gap: 8px; font: 13px/1 var(--ui); }
+.pg-preset { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+.pg-preset select { font: 13px var(--ui); padding: 3px; border: 1px solid var(--chrome-edge); background: var(--chrome-hi); }
+.pg-meta { color: var(--muted); font: 12px/1.2 var(--ui); font-variant-numeric: tabular-nums; }
+.pg-text { flex: 1; min-height: 240px; resize: none; padding: 10px 12px; border: 1px solid var(--chrome-edge);
+  border-radius: 3px; background: #fff; color: var(--ink);
+  font: 13px/1.55 ui-monospace, 'DejaVu Sans Mono', Menlo, Consolas, monospace; white-space: pre-wrap; word-break: break-all; }
+.pg-play:not(:disabled) { color: var(--maroon); font-weight: 600; }
+
+.pg-side { display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; min-height: 0; }
+.pg-panel { display: flex; flex-direction: column; min-height: 0; border: 1px solid var(--chrome-edge); border-radius: 3px; background: #fff; }
+.pg-panel h2 { margin: 0; padding: 7px 10px; font: 600 12px/1.2 var(--ui); background: var(--chrome); border-bottom: 1px solid var(--chrome-edge);
+  display: flex; justify-content: space-between; gap: 8px; }
+.pg-marks ol { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; font: 12px/1 var(--ui); font-variant-numeric: tabular-nums; }
+.pg-marks li { display: grid; grid-template-columns: 48px 1fr 1fr; padding: 5px 10px; border-bottom: 1px solid var(--chrome-hi); }
+.pg-marks li.past { color: var(--muted); }
+.pg-marks li.on { background: var(--maroon); color: #fff; }
+.pg-marks .n { font-weight: 600; }
+.pg-marks .smp { text-align: right; color: inherit; opacity: 0.7; }
+.pg-empty { margin: 10px; color: var(--muted); font: italic 12px/1.4 var(--ui); }
+.pg-logbody { overflow-y: auto; flex: 1; padding: 6px 10px; font: 11.5px/1.45 ui-monospace, 'DejaVu Sans Mono', monospace; }
+.ll { white-space: pre-wrap; word-break: break-word; }
+.ll .lt { color: #9d9b96; }
+.ll.warn { color: #7a5a12; }
+.ll.error { color: var(--err); font-weight: 600; }

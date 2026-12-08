@@ -1,0 +1,92 @@
+/* The mobile reader's music staff (slice 4, tt-ri6s.12: StaffView.tsx) and the Text / Staff / Both switch.
+   The drawing is the workalike's SVG (ui/Staff.tsx), recoloured from the mobile palette so it follows light and dark. */
+@font-face {
+  font-family: 'Noto Music';
+  src: url('/fonts/NotoMusic-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: block;
+}
+
+/* the body holds the switch, then the staff and/or the text */
+/* the body takes the free height: mobile.css's .m-app is a flex column with .m-body flex: 1 (owner request) */
+.m-body.m-views { min-height: 0; }
+.m-body.m-views { display: flex; flex-direction: column; }
+.m-body.m-views > .m-text { flex: 1; min-height: 0; height: auto; }
+.m-viewbar { flex: none; display: flex; justify-content: flex-end; padding: 6px 12px 0; }
+.m-viewseg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface); }
+.m-viewseg button {
+  border: 0; background: transparent; padding: 0 14px; min-height: 34px; font-size: 13px; color: var(--muted); cursor: pointer;
+}
+.m-viewseg button + button { border-inline-start: 1px solid var(--line); }
+.m-viewseg button.on { background: var(--ink); color: var(--bg); font-weight: 600; }
+
+/* the staff strip: it scrolls sideways in its own box and never drags the page */
+.m-staff {
+  flex: none; max-width: 100%; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; touch-action: pan-x;
+  -webkit-overflow-scrolling: touch; padding: 4px 0 6px; background: var(--surface); border-bottom: 1px solid var(--line);
+  scrollbar-width: thin;
+}
+.m-body.m-layout-staff .m-staff { margin: auto 0; border-top: 1px solid var(--line); }
+/* Both: the staff below the scripture, above the player bar (owner request) */
+.m-body.m-layout-both .m-staff { order: 2; border-top: 1px solid var(--line); border-bottom: 0; }
+.m-staff:focus-visible { outline-offset: -2px; }
+.m-staff-row { display: flex; width: max-content; padding: 0 12px; }
+.m-staff .system { display: block; flex: none; overflow: visible; }
+
+.m-staff .system .staff-lines line, .m-staff .system .ledgers line { stroke: var(--ink); stroke-width: 1; opacity: .7; }
+.m-staff .system .clef { font: 32px 'Noto Music'; fill: var(--ink); }
+.m-staff .system .timesig { font: 700 17px/1 Georgia, 'Times New Roman', serif; fill: var(--ink); }
+.m-staff .system .head { fill: var(--ink); }
+.m-staff .system .head.open { fill: var(--surface); stroke: var(--ink); stroke-width: 1.4; }
+.m-staff .system .stem { stroke: var(--ink); stroke-width: 1.1; }
+.m-staff .system .flag, .m-staff .system .dot { fill: var(--ink); }
+.m-staff .system .slur { fill: none; stroke: var(--ink); stroke-width: 1.1; }
+.m-staff .system .acc { font: 20px 'Noto Music'; fill: var(--ink); dominant-baseline: central; }
+.m-staff .system .qtr { font: 10px system-ui, sans-serif; fill: var(--ink); }
+.m-staff .system .rest { font: 32px 'Noto Music'; fill: var(--ink); }
+.m-staff .system .lyric { font: 14px Arial, 'Liberation Sans', Arimo, Helvetica, sans-serif; fill: var(--ink); }
+.m-staff .system .lyric.b { font-weight: 700; }
+.m-staff .system .lyric.he { font: 17px 'Ezra SIL', serif; }
+.m-staff .system .trope { font: 18px 'Ezra SIL', serif; fill: var(--ink); }
+.m-staff .system .vlabel { font: 700 11px system-ui, sans-serif; fill: var(--muted); }
+.m-staff .system .vmarker { font: 700 11px system-ui, sans-serif; fill: var(--part); }
+.m-staff .system .barlabel { font: 9px Arial, 'Liberation Sans', Arimo, Helvetica, sans-serif; fill: var(--ink); }
+.m-staff .system .bars line { stroke: var(--ink); stroke-width: 1.1; }
+.m-staff .system .staff-box { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1; }
+.m-staff .system .cur { fill: var(--accent); stroke: var(--accent); }
+.m-staff .system .head.open.cur { fill: var(--surface); }
+.m-staff .system .head.x line { stroke: var(--ink); stroke-width: 1.6; }
+.m-staff .system .head.x.cur line { stroke: var(--accent); }
+.m-staff .system .hit { fill: transparent; cursor: pointer; }
+.m-staff .system .cur-layer { pointer-events: none; }
+
+/* the shown tab's info bar (owner request): over the top of the body, under the tab strip */
+.m-tabinfo {
+  position: absolute; z-index: 5; top: 6px; left: 12px; right: 12px; padding: 10px 14px; border-radius: 12px;
+  background: var(--surface); border: 1px solid var(--line); box-shadow: 0 6px 18px rgb(8 12 20 / .18); font-size: 14px; line-height: 1.4;
+}
+.m-tabinfo p { margin: 0; }
+.m-tabinfo p + p { margin-top: 4px; color: var(--muted); }
+.m-tabinfo-range { color: var(--accent); font-weight: 600; margin-inline-start: 6px; font-variant-numeric: tabular-nums; }
+
+/* the book heading over the text (owner request): "בְּרֵאשִׁית · Genesis", again where the book changes */
+.m-book {
+  margin: .2em 0 .5em; padding-bottom: .25em; border-bottom: 1px solid var(--line); font-weight: 400; line-height: 1.3;
+  display: flex; align-items: baseline; gap: .1em; flex-wrap: wrap;
+}
+.m-book-he { font: 600 calc(var(--heb, 32px) * .8) 'Ezra SIL', 'SBL Hebrew', serif; }
+.m-book-sep { color: var(--muted); font: 18px system-ui, sans-serif; padding: 0 .3em; }
+.m-book-en { font: 600 17px/1.2 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: var(--muted); letter-spacing: .01em; }
+.m-verse + .m-book { margin-top: 1em; }
+
+/* the classic pane's other headings (owner request), their text verbatim: a section's note / "(Reading continues …)",
+   a Simchat Torah section's Hebrew name before its first verse, the aliyah's boxed Hebrew name before its first word */
+.m-note-head { margin: .3em 0 .6em; font: italic 15px/1.4 system-ui, sans-serif; color: var(--muted); text-align: left; }
+.m-section-label { font-size: .62em; font-weight: 700; color: var(--maroon, #9b1c3a); margin-inline-end: .35em; }
+.m-abox {
+  display: inline-block; font-size: .5em; line-height: 1.2; vertical-align: .35em; padding: .1em .35em; margin-inline-end: .3em;
+  border: 1.5px solid var(--maroon, #9b1c3a); border-radius: .25em; color: var(--maroon, #9b1c3a);
+}
+/* dark as mobile.css's theme (slice 3: the system's unless the profile names one) */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(.m-section-label, .m-abox) { --maroon: #f08aa2; } }
+:root[data-theme="dark"] :is(.m-section-label, .m-abox) { --maroon: #f08aa2; }

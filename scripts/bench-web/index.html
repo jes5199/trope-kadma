@@ -1,0 +1,27 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>DECtalk x86 bench</title></head>
+<body>
+<h1>DECtalk x86 interpreter benchmark</h1>
+<p>Query params: <code>?runs=N</code> (best of N timed runs).</p>
+<pre id="status">starting…</pre>
+<pre id="result"></pre>
+<script type="module">
+  const runs = Math.max(1, +(new URLSearchParams(location.search).get('runs') ?? 1) || 1);
+  const status = document.getElementById('status');
+  const log = (s) => { status.textContent += '\n' + s; console.log(s); };
+  const w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+  w.onmessage = ({ data }) => {
+    if (data.type === 'log') log(data.msg);
+    else if (data.type === 'error') { window.__benchError = data.msg; log('ERROR: ' + data.msg); }
+    else if (data.type === 'result') {
+      window.__benchResult = data.result;
+      document.getElementById('result').textContent = JSON.stringify(data.result, null, 1);
+      log('done');
+    }
+  };
+  w.onerror = (e) => { window.__benchError = 'worker error: ' + (e.message || e); log(window.__benchError); };
+  w.postMessage({ runs });
+</script>
+</body>
+</html>

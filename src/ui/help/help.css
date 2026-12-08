@@ -1,0 +1,52 @@
+/* The user guide viewer (HelpViewer.tsx), after shots/melodyhelp/panel-help-button-opens-users-guide.png. */
+/* Non-modal (reference batch 17): a floating window over the app, no backdrop, everything outside it clickable. The original's
+   window is 908x626 at 76,58; left/top are set inline (dragged by the title bar). */
+.hv-wrap { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+.hv { position: absolute; pointer-events: auto; width: min(908px, 96vw); height: min(626px, calc(100% - 8px)); display: flex; flex-direction: column; background: #f0f0f0;
+  border: 1px solid #7a7a7a; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3); font: 12px Arial, Helvetica, sans-serif; color: #000; }
+.hv-titlebar { cursor: move; user-select: none; touch-action: none; display: flex; align-items: center; justify-content: space-between; height: 20px; padding: 0 2px 0 4px;
+  background: #3399ff; color: #000; font-size: 12px; }
+.hv-close { width: 16px; height: 16px; padding: 0; line-height: 12px; font-size: 13px; border: 1px solid #444; background: #e8e8e8; cursor: pointer; }
+.hv-side { display: flex; flex-direction: column; min-height: 0; }
+.hv-toolbar { display: flex; align-items: center; gap: 2px; height: 36px; padding: 0 4px; background: #c8c8c8; border-bottom: 1px solid #999;
+  box-sizing: border-box; }
+.hv-tabs { display: flex; gap: 0; margin-right: 6px; }
+.hv-tab { width: 36px; height: 30px; display: flex; align-items: center; justify-content: center; border: 1px solid #9a9a9a; background: #d8d8d8; cursor: pointer; padding: 0; }
+.hv-tab.on { background: #f4f4f4; border-bottom-color: #f4f4f4; }
+.hv-tool { width: 22px; height: 26px; padding: 0; border: none; background: none; font-size: 16px; color: #666; cursor: pointer; }
+.hv-tool:disabled { color: #aaa; cursor: default; }
+.hv-ico { width: 16px; height: 16px; flex: none; }
+.hv-tab .hv-ico { width: 20px; height: 20px; }
+.hv-body { flex: 1; display: flex; min-height: 0; }
+.hv-left { flex: 1; width: 232px; min-width: 150px; max-width: 60vw; resize: horizontal; overflow: auto; background: #fff; border: 1px solid #a0a0a0;
+  margin: 2px 0 0 2px; box-sizing: border-box; }
+.hv-tree { padding: 4px 2px; }
+.hv-row { display: flex; align-items: center; gap: 3px; height: 18px; white-space: nowrap; cursor: default; color: #000; }
+.hv-row:focus { outline: 1px dotted #000; outline-offset: -1px; }
+.hv-ch .hv-label { color: #1a1a6e; }
+.hv-pg { padding-left: 24px; }
+.hv-pg .hv-label { color: #1a1a6e; padding: 0 2px; }
+.hv-pg.sel .hv-label { background: #d4d0c8; }
+.hv-label { overflow: hidden; text-overflow: ellipsis; }
+.hv-pm { width: 9px; height: 9px; flex: none; border: 1px solid #888; font-size: 9px; line-height: 8px; text-align: center; color: #000;
+  background: #fff; margin: 0 2px 0 3px; }
+.hv-page { flex: 1; overflow: auto; background: #fff; margin: 0 0 0 6px; border-left: 3px double #bbb; padding: 8px 12px; }
+.hv-doc img { max-width: 100%; height: auto; }
+.tt-help-link { color: #0000ee; text-decoration: underline; cursor: pointer; }
+.tt-help-link:focus { outline: 1px dotted #0000ee; }
+.hv-bottom { display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 10px; }
+.hv-grp { display: inline-flex; gap: 0; }
+.hv-sm { width: 17px; height: 17px; padding: 0; font-size: 10px; line-height: 15px; border: 1px solid #999; background: #e6e6e6; color: #333; cursor: pointer; }
+.hv-sm:disabled { color: #aaa; }
+.hv-a1 { font-size: 9px; }
+.hv-a2 { font-size: 13px; }
+.hv-list { list-style: none; margin: 0; padding: 4px; }
+.hv-list ul { list-style: none; padding-left: 14px; margin: 0; }
+.hv-item { border: none; background: none; padding: 1px 2px; font: inherit; color: #1a1a6e; cursor: pointer; text-align: left; }
+.hv-item.sel { background: #d4d0c8; }
+.hv-search { padding: 4px; }
+.hv-search-row { display: flex; gap: 4px; margin-bottom: 4px; }
+.hv-search input { flex: 1; min-width: 0; box-sizing: border-box; }
+.hv-search-go { width: 28px; height: 22px; padding: 0; display: flex; align-items: center; justify-content: center; border: 1px solid #9a9a9a; background: #fff; cursor: pointer; }
+.hv-note { color: #555; margin: 6px 4px; }
+.hv-err { color: #900; }

@@ -1,0 +1,22 @@
+14:29  marks 2109..2162  changed 11: 2151-2155 2157-2162  probe pitch 466
+14:31  marks 2218..2286  changed  8: 2278-2282 2284-2286  probe pitch 466
+15:1   marks 2287..2359  changed 12: 2347-2353 2355-2359  probe pitch 466
+15:2   marks 2360..2406  changed 13: 2393-2399 2401-2406  probe pitch 466
+15:3   marks 2407..2428  changed  8: 2420-2424 2426-2428  probe pitch 466
+15:4   marks 2429..2467  changed 15: 2452-2459 2461-2467  probe pitch 466
+15:5   marks 2468..2492  changed 12: 2480-2487 2489-2492  probe pitch 466
+15:6   marks 2493..2529  changed 14: 2515-2523 2525-2529  probe pitch 466
+15:7   marks 2530..2568  changed  8: 2560-2564 2566-2568  probe pitch 466
+15:8   marks 2569..2612  changed 12: 2600-2607 2609-2612  probe pitch 466
+15:9   marks 2613..2663  changed  8: 2655-2659 2661-2663  probe pitch 466
+15:10  marks 2664..2697  changed  8: 2689-2692 2694-2697  probe pitch 466
+15:11  marks 2698..2738  changed 11: 2727-2733 2735-2738  probe pitch 466
+15:12  marks 2739..2759  changed  7: 2752-2756 2758-2759  probe pitch 466
+15:13  marks 2760..2793  changed 15: 2778-2786 2788-2793  probe pitch 466
+15:14  marks 2794..2822  changed  8: 2814-2818 2820-2822  probe pitch 466
+15:15  marks 2823..2874  changed  9: 2865-2867 2869-2874  probe pitch 466
+15:16  marks 2875..2934  changed 11: 2923-2928 2930-2934  probe pitch 466
+15:17  marks 2935..3001  changed 11: 2990-2994 2996-3001  probe pitch 466
+15:18  marks 3002..3017  changed 13: 3003-3005 3007-3010 3012-3017  probe pitch 466
+15:19  marks 3018..3095  changed 14: 3081-3089 3091-3095  probe pitch 466
+15:21  marks 3161..3202  changed 12: 3190-3196 3198-3202  probe pitch 466

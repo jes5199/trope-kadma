@@ -1,0 +1,10 @@
+local/
+node_modules/
+dist/
+public/content/
+spike/__pycache__/
+
+# Beads / Dolt files (added by bd init)
+.dolt/
+*.db
+.beads-credential-key

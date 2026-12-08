@@ -1,0 +1,776 @@
+/* The Hebrew display font: Ezra SIL (SILEOT.ttf, OFL + MIT/X11 layout code; licence beside it in public/fonts/).
+   jes decision J1, owner request (docs/UNICODE-DISPLAY.md, Decisions). */
+@font-face {
+  font-family: 'Ezra SIL';
+  src: url('/fonts/SILEOT.ttf') format('truetype');
+  font-weight: 400;
+  font-display: block;
+}
+/* The STaM face (M6 part 2): Stam Ashkenaz CLM, Culmus 0.140, GPL 2 + font exception (licence beside it in
+   public/fonts/; docs/UNICODE-DISPLAY.md, STaM). */
+@font-face {
+  font-family: 'Stam Ashkenaz CLM';
+  src: url('/fonts/StamAshkenazCLM.ttf') format('truetype');
+  font-weight: 400;
+  font-display: block;
+}
+/* The ink fonts (tt-1wg; ui/paint.ts inkLayers, scripts/build-ink-fonts.py): Ezra SIL with some outlines removed and
+   its shaping tables unchanged, renamed as the OFL requires; licence public/fonts/LICENSES/EzraSIL-OFL.txt. */
+@font-face { font-family: 'TT Ink Letters'; src: url('/fonts/TTInkLetters.ttf') format('truetype'); font-weight: 400; font-display: block; }
+@font-face { font-family: 'TT Ink Marks'; src: url('/fonts/TTInkMarks.ttf') format('truetype'); font-weight: 400; font-display: block; }
+@font-face { font-family: 'TT Ink Meteg'; src: url('/fonts/TTInkMeteg.ttf') format('truetype'); font-weight: 400; font-display: block; }
+/* The centred variants (tt-0id; scripts/build-ink-fonts.py): the text face and the ink fonts with a vowel alone below ד
+   and ר centred on the letter. Used only by the pointed column of the "STaM:Left<|>Tropes:Right" font with "Put vowels
+   under stems of Dalet and Resh" unticked (.dr-centred; reference batch 15, shots/b15/3a-3d); everywhere else, and ticked,
+   Ezra SIL's own anchors put the vowel under the right-hand stem, as the original's default font always does (b15/2a-2d).
+   Only GPOS anchors differ, so the widths, the fit and the line breaks are the same in both. Loaded when first used. */
+@font-face { font-family: 'TT Hebrew Centred'; src: url('/fonts/TTHebrewCentred.ttf') format('truetype'); font-weight: 400; font-display: block; }
+@font-face { font-family: 'TT Ink Letters Centred'; src: url('/fonts/TTInkLettersCentred.ttf') format('truetype'); font-weight: 400; font-display: block; }
+@font-face { font-family: 'TT Ink Marks Centred'; src: url('/fonts/TTInkMarksCentred.ttf') format('truetype'); font-weight: 400; font-display: block; }
+@font-face { font-family: 'TT Ink Meteg Centred'; src: url('/fonts/TTInkMetegCentred.ttf') format('truetype'); font-weight: 400; font-display: block; }
+@font-face {
+  font-family: 'Noto Music';
+  src: url('/fonts/NotoMusic-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: block;
+}
+
+:root {
+  --paper: #fbfbf9;
+  --ink: #22201e;
+  --muted: #6d6a65;
+  --maroon: #6c1736;
+  --chrome: #e4e4e0;
+  --chrome-hi: #efefec;
+  --chrome-edge: #c3c3bd;
+  --sel: #d2d2cd;
+  --sung: #f6e27a;
+  --sung-edge: #d9b92c;
+  --link: #24468a;
+  --err: #a3221b;
+  --qere: rgb(0, 118, 0);
+  --ketiv: rgb(238, 11, 22);
+  --serif: 'PT Serif', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --ui: system-ui, 'Segoe UI', 'DejaVu Sans', sans-serif;
+  --hebrew: 'Ezra SIL', 'SBL Hebrew', serif;
+  /* the ink fonts that match --hebrew (each layer must shape as the word: never a fallback list) */
+  --ink-letters: 'TT Ink Letters';
+  --ink-marks: 'TT Ink Marks';
+  --ink-meteg: 'TT Ink Meteg';
+}
+/* "Put vowels under stems of Dalet and Resh" unticked, on the Tikkun's pointed column only (tt-0id): the centred faces */
+.dr-centred { --hebrew: 'TT Hebrew Centred', 'Ezra SIL', 'SBL Hebrew', serif; --ink-letters: 'TT Ink Letters Centred'; --ink-marks: 'TT Ink Marks Centred'; --ink-meteg: 'TT Ink Meteg Centred'; }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--paper); color: var(--ink); font: 15px/1.5 var(--serif); }
+button, select, input { font: inherit; }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+
+.app { height: 100vh; display: flex; flex-direction: column; min-width: 960px; }
+
+/* Toolbar */
+.toolbar {
+  display: flex; align-items: center; gap: 6px; padding: 6px 14px;
+  background: var(--chrome); border-bottom: 1px solid var(--chrome-edge);
+  font: 13px/1 var(--ui);
+}
+.brand { font: 700 15px/1 var(--serif); color: var(--maroon); margin-right: 10px; }
+.tb {
+  padding: 6px 11px; border: 1px solid var(--chrome-edge); border-radius: 3px;
+  background: var(--chrome-hi); color: var(--ink); font: 13px/1 var(--ui); cursor: pointer;
+}
+a.tb { text-decoration: none; display: inline-block; }
+.tb:hover:not(:disabled) { background: #fff; }
+.tb:disabled { color: #9d9b96; cursor: default; }
+/* The original's toolbar icon (media.ts TUTOR_ICON_URL): a 16x16 black-on-white BMP; multiply drops its white onto the
+   button's colour, as the original's mask does. Pixelated, as the original draws it. */
+.tb.with-ico { display: inline-flex; align-items: center; gap: 5px; }
+.tb-ico { width: 16px; height: 16px; image-rendering: pixelated; mix-blend-mode: multiply; }
+.tb:disabled .tb-ico { opacity: 0.4; }
+.caret { font-size: 10px; margin-left: 2px; }
+.spacer { flex: 1; }
+.transport { display: flex; gap: 6px; align-items: center; }
+.speed { display: flex; align-items: center; color: var(--muted); }
+.volume { display: flex; flex-direction: column; align-items: center; gap: 0; margin-left: 6px; color: var(--muted); }
+.volume .vol-title { font-size: 11px; line-height: 1; }
+.vol-rows { display: flex; flex-direction: column; gap: 2px; }
+.vol-row { display: flex; align-items: center; gap: 3px; font-size: 11px; }
+.vol-label { width: 34px; }
+.vol-btn {
+  width: 16px; height: 14px; padding: 0; border: 1px solid var(--chrome-edge); border-radius: 2px;
+  background: var(--chrome-hi); color: var(--ink); font: 11px/1 var(--ui); cursor: pointer;
+}
+.vol-btn:hover:not(:disabled) { background: #fff; }
+.vol-btn:disabled { color: #9d9b96; cursor: default; }
+.vol-bar { display: inline-flex; gap: 1px; align-items: flex-end; height: 10px; }
+.vol-bar span { width: 4px; height: 10px; background: #d8d4cc; }
+.vol-bar span.on { background: var(--maroon); }
+.menu-wrap { position: relative; }
+.menu {
+  position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; min-width: 330px;
+  background: #fff; border: 1px solid var(--chrome-edge); border-radius: 3px;
+  padding: 6px 0; box-shadow: 0 6px 18px rgba(40, 30, 30, 0.14);
+}
+.menu label { display: flex; gap: 8px; align-items: center; padding: 7px 14px; cursor: pointer; }
+.menu label:hover { background: var(--chrome-hi); }
+.menu label.off { color: #9d9b96; cursor: default; }
+.menu label.off:hover { background: none; }
+.menu hr { border: 0; border-top: 1px solid var(--chrome); margin: 4px 0; }
+
+/* "What you hear" panel (tt-4t4; m5-7-whatyouhear-menu.png): grey, square, directly under the button (no gap, so the
+   pointer can move from the button into it); a top row of two boxed checkboxes and the Melody list; under it the
+   Accent / Voice / Pitch / MIDI Instrument column, the two options, and the two help buttons. */
+.hear-panel {
+  position: absolute; z-index: 30; top: 100%; left: 0; width: 885px; box-sizing: border-box;
+  background: #f0f0f0; border: 1px solid #a0a0a0; padding: 8px 14px 12px; color: #000;
+  font: 11.5px/1.25 Arial, var(--ui); box-shadow: 1px 2px 6px rgba(0, 0, 0, 0.18);
+}
+.hear-panel select { font: 12px Arial, var(--ui); height: 21px; border: 1px solid #a0a0a0; background: #fff; }
+.hear-top { display: flex; align-items: center; gap: 12px; }
+.hear-box { display: inline-flex; align-items: center; gap: 4px; padding: 5px 8px; background: #d8d8d8; border: 1px solid #c4c4c4; cursor: pointer; }
+.hear-ico { margin-left: 8px; font-size: 13px; }
+.hear-melody { flex: 1; min-width: 0; }
+/* Melody, and under it a TYPEAUX option's second row "Eichah / Melody:" (b25 3a-hearpanel.png) */
+.hear-mel { flex: 1; min-width: 0; display: grid; grid-template-columns: auto 1fr; gap: 3px 6px; align-items: center; }
+.hear-lab.aux { text-align: center; line-height: 1.05; }
+.hear-lab { text-align: right; white-space: nowrap; }
+.hear-body { display: grid; grid-template-columns: 290px 1fr 98px; gap: 10px; margin-top: 18px; align-items: start; }
+.hear-grid { display: grid; grid-template-columns: auto 1fr; gap: 14px 6px; align-items: center; }
+.hear-opts { display: flex; flex-direction: column; gap: 22px; padding-top: 14px; }
+.hear-chk { display: flex; gap: 6px; align-items: flex-start; cursor: pointer; }
+.hear-chk input { margin: 1px 0 0; }
+.hear-btns { display: flex; flex-direction: column; gap: 22px; }
+.hear-help { position: relative; }
+.hear-help-btn {
+  width: 100%; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 4px;
+  background: #d8d8d8; border: 1px solid #c4c4c4; font: 12px Arial, var(--ui); cursor: pointer;
+}
+.hear-help-btn .q { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: #2f7fe6; color: #fff; font: 700 11px/14px Arial; }
+
+/* Messages */
+.banner { background: #f6dcd9; color: var(--err); border-bottom: 1px solid #e3b3ae; padding: 10px 18px; font: 14px/1.4 var(--ui); }
+.notice { background: #f3efe0; color: #5b4a1c; border-bottom: 1px solid #e2dabf; padding: 8px 18px; font: 13px/1.4 var(--ui); }
+.loading { padding: 40px; color: var(--muted); font-style: italic; }
+.range-error { color: var(--err); font: 14px/1.4 var(--ui); margin: 6px 0 12px; }
+
+/* Aliyah tabs */
+.tabs {
+  display: flex; gap: 3px; padding: 6px 14px 0; background: var(--chrome);
+  border-bottom: 1px solid var(--chrome-edge); overflow-x: auto;
+}
+.tab {
+  display: flex; align-items: flex-start; gap: 4px; padding: 4px 10px 5px 6px;
+  background: #d8d8d3; border: 1px solid var(--chrome-edge); border-bottom: 0; border-radius: 3px 3px 0 0;
+  margin-bottom: -1px;
+}
+.tab.on { background: var(--paper); }
+.tab input { margin: 3px 0 0; }
+.tab button { border: 0; background: none; padding: 0; cursor: pointer; text-align: center; color: var(--ink); font-family: var(--ui); }
+.tab-name { display: block; font-size: 13px; line-height: 1.2; }
+.tab-range { display: block; font-size: 11px; color: var(--muted); }
+.tab.on .tab-name { color: var(--maroon); font-weight: 600; }
+/* tt-tzv: a plain row (AliyahTabs plainTabs; b9/tabs-book1, book5): bare numbers, the tabs sharing the row's width;
+   it still scrolls when the window is too narrow for them. */
+.tabs:not(.plain) .tab { flex: none; } /* a long ticked row (Book 2) scrolls; its "Ch. N" labels do not wrap */
+.tabs.plain { gap: 1px; }
+.tabs.plain .tab { flex: 1 0 auto; justify-content: center; padding: 4px 4px 5px; cursor: pointer; } /* the whole tab picks (b13-3) */
+
+/* Page */
+.page { flex: 1; min-height: 0; overflow-y: auto; padding: 22px 32px 30px; }
+.reading { max-width: 1280px; margin: 0 auto; }
+.title {
+  font: 700 36px/1.15 var(--serif); color: var(--maroon); margin: 0;
+  padding-bottom: 12px; border-bottom: 2px solid var(--maroon);
+}
+.book-row { text-align: right; margin: 10px 0 14px; }
+.book { color: var(--link); font-size: 20px; }
+
+.cols { display: block; }
+.evn { color: var(--muted); font-size: 12px; font-variant-numeric: lining-nums; }
+
+/* line-height 1.7 with Ezra SIL (content area 1.53em): the word box fills 0.90 of the line pitch, as the original's
+   (m523-gen-highlight-ten-palette-a: box 113px in a 125px pitch). */
+.hebrew { font-family: var(--hebrew); font-size: 30px; line-height: 1.7; }
+.hebrew.lined .line { display: flex; flex-wrap: wrap; }
+/* the gaps justify the line (they grow); the last line and a line ending at a paragraph marker are not justified */
+.hebrew.lined .gap { flex: 1 0 0.15em; min-width: 0; overflow: hidden; white-space: pre; }
+.hebrew.lined .line.last .gap, .hebrew.lined .line.para-end .gap { flex-grow: 0; }
+/* R-RUN-TAIL (reference b56 3-num36-maftir-trope-colours-full.png): a heading's run that starts mid scroll line draws that
+   line's words at its end (the left), where they are in the scroll, unjustified */
+.hebrew.lined .line.tail { justify-content: flex-end; }
+.hebrew.lined .line.tail .gap { flex-grow: 0; }
+.hebrew.flow .line { text-align: justify; }
+.cell { white-space: nowrap; }
+.w { padding: 0 4px; cursor: pointer; position: relative; }
+.w:hover { background: #ececE8; }
+.qere { color: var(--qere); }
+/* Ketiv/qere (m16-c-simchat-torah-open.png, Deut 33:2): the ketiv red, half the text (tt-6nl: b2/2-text-33-4 and
+   jd2/eichah5-end measure 0.5), on the baseline, before (right of) the qere; sized once on its wrapper, not again per
+   letter (G3). */
+.ketiv { color: var(--ketiv); }
+.kt { font-size: 0.5em; color: var(--ketiv); padding-inline-end: 0.2em; }
+/* The ketiv label is no click target (reference msg 50725, jd2-3: a double-click on it played the tab's default word, the
+   selection unchanged): no handlers in ReadingView, and a double-click does not select its letters as text. */
+.kt { user-select: none; -webkit-user-select: none; cursor: default; }
+/* M6 mark colours (docs/UNICODE-DISPLAY.md G2; ui/paint.ts inkLayers): the word itself (.tx) stays whole, in flow,
+   selectable and read aloud, but drawn transparent; the ink is in aria-hidden layers over it in the same box, coloured
+   per cluster by inline colours. line-height normal: an absolutely positioned layer's line then starts where the inline
+   word's content area does (no half-leading). Each layer is the whole word in an ink font (tt-1wg): the fonts share
+   Ezra SIL's metrics and shaping, so the layers register with the word exactly; a fallback is never wanted (it would
+   shape differently), hence no list. geometricPrecision: Chromium on Linux takes a glyph's advance from its TrueType
+   hinting, rounded to whole pixels, and an ink font's emptied glyph has no hinting left, so its advance rounded apart
+   (1px per alef at 57px, measured); unhinted, every layer has Ezra's own linear advances (0.00px, measured). */
+.w.layered { text-rendering: geometricPrecision; }
+.w.layered .tx, .w.layered .tx * { color: transparent !important; }
+.w.layered .tx::selection, .w.layered .tx *::selection { color: transparent; }
+.w.layered .ink { position: absolute; inset: 0; padding: 0 4px; line-height: normal; white-space: nowrap; pointer-events: none; user-select: none; }
+.w.layered .ink-letters { font-family: var(--ink-letters); }
+.w.layered .ink-marks { font-family: var(--ink-marks); }
+.w.layered .ink-meteg { font-family: var(--ink-meteg); }
+/* Special melodies: one thin underline under the run of words, across the spaces (m6-gen-0-default). */
+.cell.tip, .gap.tip { border-bottom: 1px solid #000; }
+.hebrew.flow .line.para-end, .hebrew.para .line.para-end { text-align: start; }
+/* End of Book (tt-2ct; shots/en6/4, 4b, Gen 50:26): a thin rule across the column above the reading's last line. */
+.line.eob { border-top: 1px solid #000; }
+/* Stacked layout (tt-eed; shots/6nr/10a-gen1-f5, 10c-num22-f1): the paragraph mark פ / ס after the verse's last word,
+   a wide space before it, no click target. */
+.pmark { margin-inline-start: 1em; user-select: none; -webkit-user-select: none; cursor: default; }
+/* The English pane (Show English translation): English left, Hebrew right; each row starts level with its Hebrew line
+   and holds the phrases that begin on it; the current phrase's span is boxed 200,200,200 (m6-english-*). */
+.hebrew.en { display: grid; grid-template-columns: minmax(0, 1fr) minmax(14rem, 36%); column-gap: 24px; align-items: start; }
+.hebrew.en > .continues { grid-column: 1 / -1; }
+.cols.en-col { display: grid; grid-template-columns: minmax(14em, 36%) minmax(0, 1fr); column-gap: 24px; align-items: start; }
+.english .en-row { margin-bottom: 0.7em; font-size: inherit; }
+.en-row { font: 15px/1.35 var(--ui); color: #000; padding-top: 0.35em; }
+.en-ph.cur { background: rgb(200, 200, 200); }
+/* Flow layouts (tt-5ny): paragraphs placed level with their Hebrew lines by top margins (ReadingView paragraphMargins). */
+.english.en-flow .en-para { margin: 0; padding: 0; }
+.vn { font: 14px/1 var(--ui); color: var(--muted); vertical-align: 0.9em; margin-left: 1px; }
+.big { font-size: 1.4em; line-height: 0; }
+.small { font-size: 0.7em; }
+.susp { vertical-align: 0.55em; font-size: 0.75em; }
+.s-gap { display: inline-block; width: 1.5em; }
+.s-unknown { color: var(--err); font: 13px var(--ui); }
+
+/* Staff pane (M3): below a drag handle, scrolls vertically */
+.split { flex: none; height: 6px; cursor: row-resize; background: var(--chrome); border-top: 1px solid var(--chrome-edge); border-bottom: 1px solid var(--chrome-edge); touch-action: none; }
+.split:hover { background: var(--chrome-edge); }
+.staff-pane { flex: none; overflow-y: auto; overflow-x: hidden; background: #fff; }
+.staff-view { padding: 6px 12px 12px; }
+.staff-msg { margin: 18px 32px; color: var(--muted); font-style: italic; font-size: 13px; }
+.system { display: block; overflow: visible; }
+/* m3a/m3c (tt-3k0): the staff lines are black (0,0,0); the verse labels small bold grey (96,96,96) */
+.system .staff-lines line, .system .ledgers line { stroke: #000; stroke-width: 1; }
+.system .clef { font: 32px 'Noto Music'; fill: var(--ink); }
+.system .timesig { font: 700 17px/1 Georgia, 'Times New Roman', serif; fill: var(--ink); } /* "4/4" (b14 2a) */
+.system .head { fill: var(--ink); }
+.system .head.open { fill: #fff; stroke: var(--ink); stroke-width: 1.4; }
+.system .stem { stroke: var(--ink); stroke-width: 1.1; }
+.system .flag, .system .dot { fill: var(--ink); }
+.system .slur { fill: none; stroke: var(--ink); stroke-width: 1.1; }
+.system .acc { font: 20px 'Noto Music'; fill: var(--ink); dominant-baseline: central; }
+.system .qtr { font: 10px var(--ui); fill: var(--ink); }
+.system .rest { font: 32px 'Noto Music'; fill: var(--ink); }
+.system .lyric { font: 14px Arial, 'Liberation Sans', Arimo, Helvetica, sans-serif; fill: var(--ink); }
+.system .lyric.b { font-weight: 700; }
+/* the prayers' staff (demo-shabbat-avot.png): the nusach symbol before a lyric teal, the phrase bars red */
+.system .lyric .nsym { fill: #007f7f; font-weight: 400; }
+/* b19 2: a verse said only on some days (Zochreinu) has maroon lyrics, hyphens and extenders (sampled #a40052) */
+.system .lyric.alt { fill: #a40052; }
+.system .lyric.rep { fill: #005b5b; } /* reference b33 4: a replaced verse's lyrics teal, as the text pane */
+/* b19 2-free-label-zoom.png: "[Free]" small, over the double bar where a prayer's metre ends */
+.system .barlabel { font: 9px Arial, 'Liberation Sans', Arimo, Helvetica, sans-serif; fill: var(--ink); }
+.system .phrase-bar { stroke: #823005; stroke-width: 1.5; } /* tt-uxo: b10/b33 ClearType pair (192,48,5)+(130,48,130) = one #823005 line */
+/* "Use Hebrew under music" (M6 part 2): Hebrew syllables, pointed; Staff.tsx HEB_LYRIC_FONT measures with the same face. */
+.system .lyric.he { font: 17px 'Ezra SIL', serif; }
+.system .lyric.he.b { font-weight: 700; }
+/* "Show tropes on English transliteration" (tt-jdj): the reading's trope glyphs, small, at the syllables */
+.system .trope { font: 18px 'Ezra SIL', serif; fill: var(--ink); }
+.system .vlabel { font: 700 11px var(--ui); fill: #606060; }
+.system .staff-box { fill: #dcdcd8; }
+.system .cur { fill: var(--maroon); stroke: var(--maroon); }
+.system .head.open.cur { fill: #fff; }
+.system .hit { fill: transparent; cursor: pointer; }
+.system .cur-layer { pointer-events: none; }
+.system .head.x line { stroke: var(--ink); stroke-width: 1.6; }
+.system .head.x.cur line { stroke: var(--maroon); }
+
+/* Status bar */
+.status {
+  flex: none; padding: 6px 18px; background: var(--chrome); border-top: 1px solid var(--chrome-edge);
+  color: var(--maroon); font: 13px/1.3 var(--ui); white-space: pre;
+}
+
+/* Reading picker */
+.scrim { position: fixed; inset: 0; background: rgba(34, 32, 30, 0.35); display: flex; align-items: flex-start; justify-content: center; padding-top: 8vh; z-index: 30; }
+/* Select reading (M7): the original's dialog (shots/picker-breisheet-shabbat.png, shots/m7/). */
+.sr-scrim { padding-top: 4vh; }
+.sr { --sr-maroon: rgb(102, 2, 60); --sr-grey: rgb(208, 208, 208); --sr-sel: rgb(192, 192, 192); --sr-red: rgb(220, 60, 80);
+  width: min(1000px, 96vw); background: rgb(245, 245, 245); border: 1px solid #7c7c7c; box-shadow: 0 18px 50px rgba(30, 20, 20, 0.25);
+  font: 13px/1.25 Arial, 'Liberation Sans', var(--ui); color: #000; display: flex; flex-direction: column; }
+.sr-title { background: rgb(50, 150, 250); color: #000; font-size: 11px; padding: 1px 4px; }
+.sr-top { display: flex; align-items: center; gap: 10px; padding: 6px 20px 8px; border-bottom: 1px solid #c8c8c8; margin: 0 4px; }
+.sr-sep { align-self: stretch; width: 1px; background: #c8c8c8; margin: -6px 2px -8px; }
+.sr-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 60px; height: 40px;
+  border: 0; background: var(--sr-grey); color: var(--sr-maroon); font: 14px Arial, var(--ui); cursor: pointer; padding: 0 6px; }
+.sr-btn:disabled { cursor: default; }
+.sr-btn:not(:disabled):hover { background: rgb(196, 196, 196); }
+.sr-minus { color: rgb(234, 60, 82); font: 700 20px/14px Arial, var(--ui); }
+.sr-plus { color: rgb(6, 183, 30); font: 700 24px/16px Arial, var(--ui); }
+.sr-ico { font-size: 13px; line-height: 14px; color: #222; }
+.sr-range { display: grid; justify-items: center; color: var(--sr-maroon); min-width: 140px; }
+.sr-range small { font-size: 9px; color: #000; line-height: 9px; }
+.sr-range b { font: 700 17px/19px Arial, var(--ui); }
+.sr-locale { display: grid; gap: 6px; font-size: 14px; }
+.sr-locale label, .sr-cycle label { display: flex; align-items: center; gap: 5px; }
+.sr-cycle { display: grid; gap: 4px; font-size: 14px; margin-left: auto; }
+.sr-cycle select { font: 14px Arial, var(--ui); width: 272px; }
+.sr-cols { display: grid; grid-template-columns: 350px 400px 168px; gap: 20px; padding: 0 18px; justify-content: start; }
+.sr-cap { margin: 4px 0 6px; min-height: 34px; display: flex; flex-direction: column; justify-content: flex-end; }
+.sr-cap span { margin-left: 20px; }
+.sr-list { position: relative; height: 440px; overflow-y: auto; background: #fff; border: 1px solid #8a8a8a; }
+.sr-head { position: sticky; top: 0; z-index: 1; background: var(--sr-maroon); color: #fff; font-weight: 700; padding: 7px 9px; font-size: 13.5px; }
+.sr-opts .sr-head { position: static; }
+.sr-row { display: flex; justify-content: space-between; gap: 8px; padding: 0 10px; height: 29px; align-items: center;
+  border-bottom: 1px solid #000; cursor: default; white-space: nowrap; }
+.sr-row .sr-label { overflow: hidden; text-overflow: ellipsis; }
+.sr-row.red .sr-label { color: var(--sr-red); }
+.sr-row.on { background: var(--sr-sel); }
+.sr-row:not(.on):hover { background: #f0f0f0; }
+.sr-details { margin: 0; height: 440px; overflow: auto; background: rgb(224, 224, 224); padding: 2px; font: 14px/16px Arial, var(--ui);
+  white-space: pre-wrap; word-break: break-word; }
+.sr-bottom { display: flex; justify-content: space-between; align-items: stretch; padding: 8px 18px 12px; gap: 20px; }
+.sr-filters { display: flex; gap: 3px; }
+.sr-tab { position: relative; display: flex; align-items: center; justify-content: center; min-width: 96px; height: 42px; padding: 0 8px;
+  background: var(--sr-grey); color: var(--sr-maroon); font-size: 14px; cursor: pointer; }
+.sr-tab.on { background: rgb(180, 180, 180); }
+.sr-tab input { position: absolute; top: 0; left: 0; margin: 0; }
+.sr-tab[aria-disabled='true'] { color: #8f8f8f; cursor: default; }
+button.sr-tab { border: none; font-family: inherit; }
+button.sr-tab:disabled { color: #8f8f8f; cursor: default; }
+.sr-actions { display: flex; gap: 8px; align-items: center; }
+.sr-act { min-width: 80px; height: 30px; border: 0; background: var(--sr-grey); color: var(--sr-maroon); font: 14px Arial, var(--ui); cursor: pointer; }
+.sr-act:disabled { cursor: default; color: #8f8f8f; }
+.sr-list:focus { outline: none; }
+.sr-list:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
+.sr-list:focus-visible .sr-row.on { box-shadow: inset 0 -2px 0 rgb(0, 84, 200); }
+/* PORT-ONLY (not in the original): the whole-catalogue browser, until tt-0h9 / tt-h5l cover every option. */
+.sr-port { display: flex; align-items: center; gap: 12px; padding: 6px 18px 10px; border-top: 1px dashed #b8b8b8; color: #555; font-size: 12px; }
+.sr-browse { border: 0; background: none; color: var(--link); text-decoration: underline; font: 13px Arial, var(--ui); cursor: pointer; padding: 0; white-space: nowrap; }
+.sr-browse-view { display: flex; flex-direction: column; padding: 8px 18px 14px; gap: 8px; }
+.sr-browse-head { display: flex; align-items: center; gap: 10px; }
+.sr-browse-head span { color: #555; }
+.sr-browse-cols { display: grid; grid-template-columns: 170px 1fr 1.3fr; gap: 12px; }
+.sr-bcol { list-style: none; margin: 0; padding: 0; height: 520px; overflow-y: auto; background: #fff; border: 1px solid #8a8a8a; }
+.sr-bcol button { display: block; width: 100%; text-align: left; padding: 4px 10px; border: 0; border-bottom: 1px solid #ddd; background: none; cursor: pointer; font: 13px Arial, var(--ui); }
+.sr-bcol button:disabled { color: #999; cursor: default; }
+.sr-bcol button.on { background: var(--sr-sel); }
+.sr-bcol button:hover:not(:disabled):not(.on) { background: #f0f0f0; }
+.sr-bcol button small { display: block; color: #666; font-size: 11px; }
+.sr-bcol .hint { padding: 8px 10px; color: #666; }
+.cats button { font-family: var(--ui); font-size: 14px; }
+.hint { padding: 6px 14px; color: var(--muted); font-style: italic; }
+
+/* ===== M5 Task Y (tab labels, Tehillim layout, ~yN repeat): begin ===== */
+/* Tehillim stichographic layout (tt-4lr): one data line per row, start-aligned (right, RTL), not justified; the
+   data's `=` gap words indent the continuation lines; the first line's verse number hangs in the right margin. */
+.hebrew.lined.stich { padding-right: 3.4em; }
+.hebrew.lined.stich .gap { flex: 0 0 0.3em; }
+.hebrew.stich .cell { position: relative; }
+.hebrew.stich .vn { position: absolute; left: 100%; top: 0.35em; margin-left: 0.25em; white-space: nowrap; }
+/* ===== M5 Task Y: end ===== */
+
+/* ===== M5 panel batch (paragraph layout, Maftir heading): begin ===== */
+/* Paragraph layout (tt-wi9; WRAPPED="FALSE": Eichah, Ruth, the haftarot): one continuous paragraph, the Hebrew smaller
+   than the line layout's, the verse numbers inline and small (m5-6-eichah-open.png, m3e-haftarah-noach-opening.png). */
+/* tt-9rc: 28px, line pitch 2.2em (62px in the original at every column width: b4/3, b4/1b, 5ny/b1) */
+.hebrew.para { font-size: 28px; line-height: 2.2; }
+.hebrew.para .line { text-align: justify; }
+.hebrew.para .vn { font-size: 11px; vertical-align: 0.6em; }
+/* A tab's heading in the continuous reading ("(Reading continues …)", a note, or "[Book]" where the book changes,
+   gv/2c), right-aligned above its run; a boundary inside a run gets the aliyah box only (below). */
+.continues { font: 26px/1.4 var(--ui); color: var(--ink); text-align: right; margin: 0 0 4px; }
+/* In the paragraph layout the label is small (batch 10, Eichah 5:21 and the haftarah notes); the repeat after a gap. */
+.hebrew.para .continues { font-size: 15px; }
+.continues.again { margin-top: 1.2em; }
+.continues-en { font: italic 13px/1.4 var(--ui); color: var(--muted); text-align: right; }
+.continues-en.again { margin-top: 1.4em; }
+/* The tab's Hebrew aliyah name (ui/doc.ts ALIYAH_BOX; b4/1c שלישי mid-line before 2:20, gv/1c מפטיר and gv/2c שביעי at
+   a line start): a vertical maroon box INLINE just before the tab's first word, taking room on the line (the line it
+   starts is shorter, gv/1c, 2c). Size and weight by eye from those shots. */
+.section-box {
+  display: inline-block; writing-mode: vertical-rl; vertical-align: middle; margin-inline-end: 0.15em;
+  font: 700 0.6em/1 var(--hebrew); color: #8b1a3a; border: 3px solid #8b1a3a; padding: 4px 2px; background: #fff;
+}
+.section-box::before { content: attr(data-box); }
+/* R-SECTION-LABEL-INLINE (ui/doc.ts SECTION_LABEL; b57 3-deu34-common-colours-full-a.png): Simchat Torah's "חתן בראשית ברא"
+   inline before the verse label, unboxed, dark red, a little smaller than the text. Size by eye. */
+.section-label { font: 700 0.55em/1 var(--hebrew); color: #8b1a3a; margin-inline-end: 0.3em; vertical-align: middle; }
+.section-label::before { content: attr(data-label); }
+.continues.book-head { text-align: right; }
+.continues[data-text]::before, .continues .book[data-text]::before { content: attr(data-text); }
+.continues.book-head .book { font-size: 20px; }
+/* tt-39v: a note opening the reading, on the book line before "[Book]", small and in ink (b25/3a-banner.png) */
+.book-row .book-note { font: 15px/1.4 var(--ui); color: var(--ink); margin-inline-end: 4px; }
+.book-row .book-note::before { content: attr(data-text); }
+/* ===== M5 panel batch: end ===== */
+
+/* ===== M5 Task Z (staff barlines, end bar, section marker): begin ===== */
+/* Barlines as thin as the staff lines (m3c-psalm150-staff.png); the section marker small and maroon-red over the
+   first verse label ("R1", "Sheini"), as in m3c/m3d/m3e and lyrics p23. */
+.system .bars line { stroke: var(--ink); stroke-width: 1.1; }
+.system .vmarker { font: 700 11px var(--ui); fill: #8b1a3a; }
+/* ===== M5 Task Z: end ===== */
+/* ===== M4 tt-nhw / tt-6v1: Manage sections dialog, greyed tabs, buffering hint: begin ===== */
+/* After shots/m4/m4-manage-sections-dialog.png: a plain Windows-style modal (no dimming), grey title bar, white tree
+   box with a border, flat grey buttons with maroon labels, small hint text on the right. */
+.tab.off { background: #e4e2df; }
+.tab.off .tab-name, .tab.off .tab-range { color: #a3a09b; }
+.ms-scrim { background: transparent; align-items: center; padding-top: 0; }
+.ms { width: 426px; background: #f0f0f0; border: 1px solid #8f8f8f; box-shadow: 0 0 0 2px #d9d9d9, 0 6px 18px rgba(0, 0, 0, 0.25);
+  font: 12px var(--ui); color: #222; user-select: none; }
+.ms-title { background: #a9a9a9; color: #f4f4f4; padding: 2px 5px; font-size: 11px; }
+.ms-body { display: flex; gap: 10px; padding: 10px 10px 12px; }
+.ms-left { flex: 1; display: flex; flex-direction: column; }
+.ms-caption { color: var(--maroon, #7a1b3a); margin: 2px 0 6px; }
+.ms-tree { height: 236px; overflow: auto; background: #fff; border: 1px solid #a0a0a0; padding: 1px 4px; }
+.ms-root { display: flex; align-items: center; gap: 4px; font-weight: 700; }
+.ms-twisty { width: 11px; height: 11px; padding: 0; border: 1px solid #919191; background: #fff; font: 9px/8px monospace; color: #333; cursor: pointer; }
+.ms-folder { width: 13px; height: 11px; background: linear-gradient(#7aa7e0, #3d6fc0); border-radius: 2px 2px 1px 1px; }
+.ms-list { list-style: none; margin: 0; padding: 0 0 0 20px; }
+.ms-item label { display: flex; align-items: center; gap: 4px; line-height: 14px; cursor: default; }
+.ms-item input { margin: 0; width: 12px; height: 12px; }
+.ms-bottom { display: flex; justify-content: space-between; margin-top: 14px; }
+.ms-right { width: 94px; display: flex; flex-direction: column; font-size: 10px; line-height: 1.15; }
+.ms-right p { margin: 0 0 10px; }
+.ms-right .ms-btn { margin-bottom: 9px; }
+.ms-btn { background: #dcdcdc; border: 1px solid #cfcfcf; color: var(--maroon, #7a1b3a); font: 12px var(--ui); padding: 5px 12px; cursor: pointer; }
+.ms-btn:hover { background: #e8e8e8; }
+.ms-btn:focus-visible { outline: 1px dotted #333; outline-offset: -4px; }
+.status .buffering-hint { color: var(--muted); font-style: italic; }
+/* play-halts: the indicator by Play while the voice is generated ahead, and "Tap to continue" when the browser stopped
+   the sound */
+.sf-ind { font: italic 12px/1 var(--ui); color: var(--muted); margin-left: 8px; }
+.sf-ind.failed { color: #8a4b00; }
+.transport .sf-ind { align-self: center; }
+.transport .buffering-ind { align-self: center; font: italic 13px/1 var(--ui); color: var(--muted); min-width: 9.5em; }
+.transport .tb.continue { font-weight: 600; }
+/* ===== M4 tt-nhw / tt-6v1: end ===== */
+
+/* ===== M6 "What you see" panel (m6-whatyousee-panel.png, m6-customize-colors.png): begin ===== */
+.see-panel {
+  position: absolute; z-index: 30; top: 100%; left: 0; width: 910px; box-sizing: border-box;
+  background: #f0f0f0; border: 1px solid #a0a0a0; padding: 6px 14px 10px; color: #000;
+  font: 12px/1.25 Arial, var(--ui); box-shadow: 1px 2px 6px rgba(0, 0, 0, 0.18);
+}
+.see-panel hr { border: 0; border-top: 1px solid #c4c4c4; margin: 6px 0; }
+.see-row { display: flex; gap: 10px; align-items: stretch; margin: 4px 0; }
+.see-lab { text-align: right; padding-top: 2px; }
+.see-box { display: flex; gap: 4px; align-items: center; padding: 5px 8px; background: #d8d8d8; border: 1px solid #c4c4c4; cursor: pointer; flex: 1; }
+.see-col { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.see-chk { display: flex; gap: 6px; align-items: flex-start; cursor: pointer; }
+.see-chk input { margin: 1px 0 0; }
+.see-small { font-size: 10px; }
+.see-note { margin: -4px 0 0 20px; }
+.see-body { display: grid; grid-template-columns: 250px 1fr 190px; gap: 14px; align-items: start; }
+.see-size { display: flex; gap: 6px; align-items: flex-start; }
+.see-size input { width: 2.4em; font: 12px Arial, var(--ui); }
+.see-pair { display: flex; gap: 20px; }
+.see-btn { padding: 6px 10px; background: #d8d8d8; border: 1px solid #c4c4c4; font: 12px Arial, var(--ui); cursor: pointer; }
+.see-notyet { color: #8a8780; font-style: italic; margin-left: 4px; white-space: nowrap; }
+.see-custom { display: flex; gap: 16px; align-items: center; margin-top: 10px; }
+.see-custom-title { color: #0000e0; font-size: 17px; }
+.see-details { background: #7f7f7f; color: #fff; border: 0; padding: 4px 14px; font: 10px Arial, var(--ui); cursor: pointer; }
+.see-colors { margin-top: 10px; }
+.see-table { display: grid; grid-template-columns: repeat(5, auto); gap: 8px 18px; justify-content: start; }
+.see-color { display: flex; gap: 6px; align-items: center; justify-content: flex-end; }
+.see-color select { width: 72px; font: 11px Arial, var(--ui); border: 0; }
+.see-palettes { display: flex; gap: 10px; justify-content: flex-end; margin-top: 8px; }
+/* ===== M6 "What you see" panel: end ===== */
+
+/* ===== M6 part 2 ("What you see": STaM, Tikkun, stacking, Hebrew left): begin ===== */
+/* STaM text (ui/stam.ts): the bare letters in the STaM face (m6-gen-d1/d3). */
+.hebrew.stam { font-family: 'Stam Ashkenaz CLM', var(--hebrew); }
+/* Stam Ashkenaz CLM draws its letters about 0.65 of Ezra SIL's at the same size; the original's STaM letters stand as tall
+   as its pointed ones (m6-gen-d1), so the STaM words are set 1.5x. */
+.hebrew.stam .cell { font-size: 1.5em; line-height: 1.15; }
+/* A small letter in the STaM (Gen 2:4 בהבראם's he, 6nr 3-zoom-bhibaram): about half the height, its top level with the
+   other letters' tops. */
+.hebrew.stam .s-letter.small { font-size: 0.5em; vertical-align: 0.62em; }
+/* The inverted nun in the STaM (Num 10:35, shots/6nr/2b): Stam Ashkenaz CLM maps U+05C6 to an empty glyph, so a
+   mirrored STaM nun is drawn in its place by a pseudo-element (the copy keeps ׆). */
+.hebrew.stam .s-invertedNun::before { content: 'נ'; display: inline-block; transform: scaleX(-1); }
+/* The selected STaM word's hint (user's guide image067): the pointed word in a box above it, on hover or keyboard focus.
+   A pseudo-element, so it is never selected or copied. */
+.hebrew.stam .w[data-hint]:hover::after, .hebrew.stam .w[data-hint]:focus-visible::after {
+  content: attr(data-hint); position: absolute; bottom: 92%; right: 0; z-index: 5; padding: 0 6px; white-space: nowrap;
+  font-family: var(--hebrew); font-size: 0.55em; line-height: 1.6; background: #fff; border: 1px solid #555; color: #000;
+}
+/* Tikkun ("STaM:Left<|>Tropes:Right", m6-gen-d1/d2): the STaM column on the left, the pointed text on the right, the
+   same words on each pair of lines. The pairs are level by construction (tt-vvg): each column spans the Tikkun's rows
+   (ReadingView sets grid-row: 1 / span <its rows>) and shares them as a subgrid, so line i of both columns sits in row
+   i, as tall as the taller of the two. No line is measured for it: lines off screen keep content-visibility: auto. */
+.tikkun { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; align-items: start; }
+.tikkun > .hebrew { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; }
+.tikkun > .stam-col { grid-column: 1; }
+.tikkun > .trope-col { grid-column: 2; }
+/* Stacked (user's guide image060/066): one phrase a line, start-aligned (right), not justified. */
+.hebrew.lined.stack .gap { flex: 0 0 0.3em; }
+/* Tikkun without the data's line breaks (tt-9ab, shots/6nr/4b): paired lines flowing across the verses, each filled to
+   the column (ReadingView pairs the words, layout.ts pairedWrap); the least gap 0.3em, as the wrap counts it. */
+.hebrew.lined.tik-flow .gap { flex: 1 0 0.3em; }
+/* "Show Hebrew on left, English on right" (user's guide image062/071): the columns swapped. In the line layout the
+   grid is right-to-left (dir=rtl): column 1 is the right one, so the English takes it and the Hebrew lines column 2;
+   dense placement keeps each English row level with its line. */
+.hebrew.en.heb-left { grid-template-columns: minmax(14rem, 36%) minmax(0, 1fr); grid-auto-flow: row dense; }
+.hebrew.en.heb-left > .line { grid-column: 2; }
+.hebrew.en.heb-left > .en-row { grid-column: 1; }
+.cols.en-col.heb-left { grid-template-columns: minmax(0, 1fr) minmax(14em, 36%); }
+.cols.en-col.heb-left > .english { order: 2; }
+/* ===== M6 part 2: end ===== */
+
+/* Custom readings (M11): the original's form (shots/m553c/c01, c09, c34). */
+.cr-scrim { background: transparent; padding-top: 18vh; }
+.cr { position: relative; width: 800px; background: #ececec; border: 1px solid #8f8f8f; box-shadow: 0 0 0 2px #d9d9d9, 0 6px 18px rgba(0, 0, 0, 0.25);
+  font: 12px Arial, var(--ui); color: #222; padding: 8px 10px 10px; }
+.cr fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.cr fieldset:disabled { color: #9a9a9a; }
+.cr-top { display: flex; align-items: center; gap: 12px; }
+.cr-name-label { font-weight: 700; }
+.cr-combo { position: relative; display: inline-flex; width: 316px; }
+.cr-name { flex: 1; font: 12px Arial, var(--ui); height: 19px; border: 1px solid #a0a0a0; padding: 0 22px 0 4px; }
+.cr-names { position: absolute; right: 0; top: 0; width: 20px; height: 21px; border: 1px solid #a0a0a0; background: #fff; color: transparent; cursor: pointer; }
+.cr-names option { color: #222; }
+.cr-top .cr-btn { width: 125px; margin-left: 12px; }
+.cr-body { display: flex; gap: 14px; margin-top: 10px; }
+.cr-left { width: 204px; display: flex; flex-direction: column; gap: 6px; }
+.cr-types { background: #fff; padding: 4px 10px 8px; display: flex; flex-direction: column; gap: 6px; }
+.cr-types label { display: flex; align-items: center; gap: 6px; }
+.cr-cap { font-weight: 700; }
+.cr-note { font-size: 10px; line-height: 1.2; margin: 2px 0 0; }
+.cr-slots { width: 250px; display: flex; flex-direction: column; gap: 4px; }
+.cr-slot { display: flex; align-items: center; gap: 6px; }
+.cr-slot.cr-gap { margin-top: 34px; }
+.cr-slot-label { width: 58px; }
+.cr-range { width: 86px; height: 15px; font: 11px Arial, var(--ui); border: 1px solid #a0a0a0; background: #fff; padding: 0 3px; }
+.cr-right { flex: 1; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; position: relative; }
+.cr-actions { display: flex; flex-direction: column; gap: 6px; margin-top: auto; }
+.cr-actions .cr-btn { width: 90px; }
+.cr-btn { background: #d4d4d4; border: 1px solid #cfcfcf; color: var(--maroon, #6c1736); font: 12px Arial, var(--ui); padding: 4px 10px; cursor: pointer; }
+.cr-btn:disabled { color: #a9a9a9; cursor: default; }
+.cr-btn:focus-visible { outline: 1px dotted #333; outline-offset: -4px; }
+.cr-small { font-size: 11px; padding: 2px 6px; }
+.cr-wide { width: 100%; }
+.cr-panel { position: absolute; top: 0; right: 0; width: 290px; background: #fff; padding: 6px 10px 8px; z-index: 1; display: flex; flex-direction: column; gap: 6px; }
+.cr-panel-title { font-weight: 700; }
+.cr-row { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+.cr-row label { display: flex; align-items: center; gap: 4px; }
+.cr-row select { font: 11px Arial, var(--ui); min-width: 56px; }
+.cr-panel-btns { justify-content: flex-end; }
+.cr-check { display: flex; align-items: center; gap: 6px; }
+.cr-msg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); min-width: 300px; max-width: 420px; background: #f4f4f4;
+  border: 1px solid #8f8f8f; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3); padding: 10px 14px; z-index: 2; }
+.cr-msg p { margin: 0 0 10px; overflow-wrap: anywhere; }
+
+/* "Play (with options)" (tt-1j8; shots/m553/m553-menu.png): the button with its item's icon over the label and a caret;
+   the menu directly under it (no gap: the pointer moves into it), grey, one row per item, its icon at the right. */
+.play-opts { display: inline-flex; }
+.play-opts .play-opt-main { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; padding: 3px 8px;
+  border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.play-opts .play-opt-caret { padding: 6px 5px; border-left: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; font-size: 11px; }
+.play-opt-icons { display: inline-flex; gap: 4px; height: 20px; }
+.play-opt-label { font-size: 12px; }
+.tb:disabled .play-ico { opacity: 0.45; }
+.play-menu {
+  position: absolute; z-index: 30; top: 100%; left: 0; min-width: 210px; display: flex; flex-direction: column;
+  background: #d8d8d8; border: 1px solid #a0a0a0; box-shadow: 1px 2px 6px rgba(0, 0, 0, 0.18);
+}
+.play-menu-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 6px 4px 8px;
+  border: 0; border-bottom: 1px solid #f4f4f4; background: none; color: #5a1a5a; font: 12px Arial, var(--ui); text-align: left; cursor: pointer; }
+.play-menu-item:hover, .play-menu-item:focus-visible { background: #ececec; }
+
+/* ===== Fit to the column width (bead tt-bt1; ui/fitWidth.ts): begin ===== */
+/* The line layout's Hebrew size comes from the column width (the English pane's column is in rem, not em, so it does not
+   grow with the Hebrew size). The reading spans the pane, as the original's text does. While measuring, every line is
+   as wide as its words and smallest gaps (unjustified, unwrapped). */
+.reading.fit { max-width: none; }
+/* The pane keeps the scrollbar's room whether or not it scrolls: else a tab just as tall as the pane could loop (the
+   scrollbar appears, the column narrows, the text shrinks, the scrollbar goes, ...). */
+.page { scrollbar-gutter: stable; }
+.hebrew.fit-measure > .line { width: max-content; flex-wrap: nowrap; }
+.hebrew.fit-measure .gap { flex-grow: 0; }
+/* ===== Fit to the column width: end ===== */
+/* The Jewish Calendar (tt-9n3), after shots/j9w/j9w-3-calendar.png: grey dialog, maroon header, blue day numbers,
+   magenta readings (the help page: "Torah portions are shown in magenta"), the selected day grey. */
+.cal-scrim { background: transparent; padding-top: 14vh; }
+.cal { --cal-maroon: rgb(102, 2, 60); --cal-magenta: rgb(130, 38, 144); width: min(920px, 98vw); background: rgb(240, 240, 240);
+  border: 1px solid #9a9a9a; box-shadow: 0 6px 22px rgba(0, 0, 0, 0.25); font: 12px/1.2 Arial, 'Liberation Sans', var(--ui);
+  color: #000; padding: 8px 20px 18px; user-select: none; }
+.cal-top { display: flex; align-items: center; gap: 6px; }
+.cal-loc { margin: 0 auto 0 8px; padding: 2px 8px 4px; border: 1px solid #b4b4b4; font-size: 12px; display: grid; gap: 3px; }
+.cal-loc legend { font-size: 10px; padding: 0 2px; }
+.cal-loc label { display: flex; align-items: center; gap: 3px; }
+.cal-head { text-align: right; color: var(--cal-maroon); font: 700 20px/28px Arial, var(--ui); white-space: nowrap; }
+.cal-arrows { display: grid; grid-template-columns: auto auto; gap: 4px 2px; }
+.cal-arrow { border: 0; background: rgb(208, 208, 208); color: var(--cal-maroon); font: 10px Arial, var(--ui); height: 22px;
+  min-width: 52px; display: flex; align-items: center; gap: 4px; padding: 0 5px; cursor: pointer; }
+.cal-arrow span { color: #000; font-size: 9px; }
+.cal-today { border: 0; background: rgb(208, 208, 208); color: var(--cal-maroon); font: 12px Arial, var(--ui); width: 60px;
+  height: 52px; margin-left: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; }
+.cal-days, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px 6px; }
+.cal-days { margin: 16px 0 8px; font-weight: 700; text-align: center; font-size: 13px; }
+.cal-grid:focus { outline: none; }
+.cal-grid:focus-visible .cal-cell.on { outline: 2px solid rgb(0, 84, 200); outline-offset: -2px; }
+.cal-cell { height: 74px; background: rgb(250, 250, 250); border: 1px solid #a0a0a0; padding: 1px 3px; display: flex;
+  flex-direction: column; cursor: default; overflow: hidden; }
+.cal-cell.on { background: rgb(224, 224, 224); }
+.cal-l1 { display: flex; justify-content: space-between; align-items: flex-start; height: 13px; }
+.cal-g { color: rgb(0, 0, 255); font-size: 27px; line-height: 24px; }
+.cal-omer, .cal-r, .cal-l4, .cal-bottom { height: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal-r { color: var(--cal-magenta); }
+.cal-bottom { margin-top: auto; }
+.cal-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 22px; }
+.cal-act { width: 125px; height: 50px; border: 0; background: rgb(208, 208, 208); color: var(--cal-maroon); font: 14px Arial, var(--ui); cursor: pointer; }
+.cal-act:disabled { color: #8f8f8f; cursor: default; }
+/* a port-only button (prayers mode's "Use this day (port only)": 2.1's Calendar is view-only) */
+.cal-act.ours { outline: 1px dashed #7a1f1f; outline-offset: -4px; }
+
+/* The Recent dialog (tt-ymn; shots/m704/m704-1a-recent-dialog.png): about 620 × 440, flat grey buttons with maroon text. */
+.rc-scrim { background: transparent; align-items: center; padding-top: 0; }
+.rc { width: 620px; max-width: calc(100vw - 16px); background: #f4f4f4; border: 1px solid #5a8fd0; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25); font: 14px/1.2 Arial, sans-serif; }
+.rc-title { background: #0a7ad6; color: #fff; padding: 2px 6px; font-size: 11px; }
+.rc-body { padding: 14px 24px 12px 18px; }
+.rc-btn { background: #d3d3d3; border: none; color: #4b0f22; font: 15px Arial, sans-serif; padding: 0; height: 36px; cursor: pointer; }
+.rc-btn:disabled { color: #a8a8a8; cursor: default; }
+.rc-btn:focus-visible { outline: 1px dotted #000; outline-offset: -4px; }
+.rc-top { display: flex; justify-content: space-between; gap: 22px; }
+.rc-top .rc-btn { width: 172px; }
+.rc-cap { color: #6b0f2b; margin: 9px 0 2px 2px; }
+.rc-row { display: flex; gap: 10px; }
+.rc-list { flex: 1; height: 120px; overflow: hidden; background: #fff; border: 1px solid #a0a0a0; padding: 2px 0; outline: none; }
+.rc-list:focus-visible { border-color: #3a7bd5; }
+.rc-item { padding: 0 20px; white-space: nowrap; line-height: 14.3px; cursor: default; }
+.rc-item.on { background: #0a7ad6; color: #fff; }
+.rc-side { width: 54px; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+.rc-side .rc-open { height: 50px; }
+.rc-side .rc-delete { height: 30px; }
+.rc-bottom { display: flex; justify-content: flex-end; gap: 12px; margin-top: 14px; }
+.rc-bottom .rc-btn { width: 110px; }
+
+/* tt-10f: the Print dialog (shots/m704/m704-4-print-dialog.png) */
+.pr { width: 530px; background: #f0f0f0; border: 1px solid #8f8f8f; box-shadow: 0 0 0 2px #d9d9d9, 0 6px 18px rgba(0, 0, 0, 0.25); font: 12px var(--ui); color: #111; }
+.pr-body { display: flex; gap: 18px; padding: 10px 12px 12px; }
+.pr-left { width: 200px; display: flex; flex-direction: column; gap: 8px; padding-top: 18px; }
+.pr-head { color: #1a1aff; font-size: 16px; }
+.pr-btn { color: #111; background: #fff; border: 1px solid #adadad; padding: 6px 4px; }
+.pr-gap { margin-top: 36px; }
+.pr-hint { font-size: 11px; color: #555; margin: 8px 0 0; }
+.pr-right { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+.pr-group { border: 1px solid #c8c8c8; margin: 0; padding: 6px 12px 10px; display: flex; flex-direction: column; gap: 6px; }
+.pr-affects { color: #f05050; font-size: 11px; text-align: center; }
+.pr-margin { display: grid; grid-template-columns: 1fr 56px auto; gap: 6px; align-items: center; }
+.pr-margin > span:first-child { text-align: right; }
+.pr-align { display: flex; gap: 6px; }
+.pr-radios { display: flex; flex-direction: column; gap: 4px; }
+.pr-page { display: inline-block; border: 1px solid #999; background: #fff; margin-left: 10px; vertical-align: middle; }
+.pr-page.portrait { width: 14px; height: 20px; }
+.pr-page.landscape { width: 20px; height: 14px; }
+.pr-slider-label { text-align: center; }
+.pr-slider { display: flex; align-items: center; gap: 6px; }
+.pr-slider input, .pr-font { flex: 1; }
+.pr-ticks { display: flex; justify-content: space-between; padding: 0 2px; }
+.pr-font-val { text-align: center; font-size: 11px; color: #555; }
+.pr-copies input { width: 48px; }
+.pr-range { display: flex; gap: 10px; align-items: center; }
+.pr-range .off { color: #aaa; }
+.pr-blank { display: flex; gap: 6px; align-items: flex-start; }
+
+/* The printout: laid out off screen at the page's printable width (PrintView), the only thing printed. */
+.print-root { position: absolute; left: -100000px; top: 0; background: #fff; color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.print-root .reading { max-width: none; }
+.print-section + .print-section .title, .print-section + .print-section .book-row { display: none; }
+.print-music .system { break-inside: avoid; }
+.print-label { font-size: 16px; margin: 0 0 6px; }
+.print-blank { break-before: page; height: 1px; }
+@media print {
+  html, body { height: auto; background: #fff; }
+  body.printing .app { height: auto; min-width: 0; display: block; }
+  body.printing .app > :not(.print-root) { display: none !important; }
+  body.printing .print-root { position: static; }
+}
+
+/* Export readings (tt-v0n; shots/m704/m704-3a, -3d): about 650 × 570; "Prepare tracks", a ruled tree table, the
+   download box where the original had its iTunes / Burn CD tabs, "Export progress". */
+.ex { width: 650px; }
+.ex .rc-body { padding: 4px 22px 12px 14px; }
+.ex-cap { font-weight: bold; font-size: 13px; margin: 4px 0 6px; display: flex; gap: 8px; align-items: center; }
+.ex-cap::after { content: ''; flex: 1; border-top: 1px solid #bbb; }
+.ex-prep { margin-left: 4px; width: 286px; display: flex; flex-direction: column; gap: 4px; }
+.ex-prep .rc-btn { height: 27px; font-size: 13px; }
+.ex-prep2 { display: flex; gap: 3px; }
+.ex-prep2 .rc-btn { flex: 1; white-space: nowrap; }
+.ex-status { text-align: center; font-size: 11px; margin: 14px 0 12px; }
+.ex-table-wrap { height: 200px; overflow-y: auto; background: #fff; border: 1px solid #a0a0a0; }
+.ex-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.ex-table th { text-align: left; font-weight: normal; padding: 3px 5px; border-bottom: 1px dotted #000; position: sticky; top: 0; background: #fff; }
+.ex-table td { padding: 0 5px; height: 13px; border-bottom: 1px dotted #000; white-space: nowrap; cursor: default; }
+.ex-table .ex-n { width: 52px; border-left: 1px dotted #000; white-space: nowrap; }
+.ex-reading td:first-child { font-weight: bold; }
+.ex-section td:first-child { color: #000080; }
+.ex-table tr.on td { background: #dde9f8; }
+.ex-box { width: 9px; height: 9px; padding: 0; margin: 0 4px 0 0; border: 1px solid #888; background: #fff; font: 8px/7px Arial, sans-serif; vertical-align: middle; cursor: pointer; }
+.ex-ind1 { display: inline-block; width: 12px; }
+.ex-ind2 { display: inline-block; width: 40px; }
+.ex-ico { display: inline-block; width: 11px; height: 10px; margin-right: 4px; vertical-align: middle; border-radius: 1px; }
+.ex-book { background: #4d7fd6; }
+.ex-folder { background: #e7b84a; }
+.ex-note { background: #f3d58a; border: 1px solid #c09a3a; width: 8px; }
+.ex-dl { margin-top: 12px; width: 410px; background: #c8c8c8; border: 1px solid #999; padding: 8px 10px 10px; font-size: 13px; color: #4b0f22; }
+.ex-dl-cap { font-weight: bold; margin-bottom: 4px; }
+.ex-mode { display: block; margin: 2px 0; }
+/* a port-only extra (tt-4lj: the original's export has no Intro track) */
+.ex-mode.ours { outline: 1px dashed #7a1f1f; outline-offset: 1px; }
+.ex-dl-note { font-size: 11px; color: #333; margin: 4px 0 8px; }
+.ex-go { width: 100%; height: 28px; background: #ececec; }
+.ex-prog-cap { color: #4b0f22; font-size: 12px; margin: 10px 0 2px 2px; }
+.ex-prog-row { display: flex; align-items: center; gap: 8px; }
+.ex-prog { width: 408px; height: 14px; }
+.ex-prog-n { font-size: 11px; }
+.ex-cancel { height: 24px; width: 70px; font-size: 13px; }
+.ex-msg { color: #8a1010; font-size: 12px; margin-top: 6px; }
+.ex-bottom { margin-top: 8px; }
+.ex-bottom .rc-btn { width: 75px; height: 26px; font-size: 13px; }
+/* The continuous reading (tt-8hr): a reading is thousands of lines; those off screen are not laid out or painted until
+   they come near the view (their height estimated from the last time they were drawn). The fit's measuring copies lay
+   out every line (fitWidth.ts). */
+.hebrew.lined > .line { content-visibility: auto; contain-intrinsic-size: auto 1.6em; }
+.hebrew.fit-copy > .line { content-visibility: visible; }
+/* The Tikkun's paired flow (tt-9ab) measures every word's cell in the verse rows: laid out while it measures (tt-vvg) */
+.tikkun.tik-measure > .hebrew.lined > .line { content-visibility: visible; }
+
+/* The toolbar Help menu (reference batch 17, 5c-toolbar-help-menu.png): right-aligned under "? Help", a rule above About. */
+.help-menu { left: auto; right: 0; }
+.help-menu .help-about { border-top: 1px solid #a0a0a0; }
+
+/* tt-ri6s.16 (owner request: "in classic view, our about pane overflows but doesn't allow scrolling"). On a phone the
+   page is wider than the screen (.app's min-width: 960px), so the layout viewport that a position: fixed overlay fills
+   grows past the screen and a centred dialog landed off it. Here the overlays sit on the visual viewport (the visible
+   part: --vv-* from src/ui/visualViewport.ts) and each dialog is held inside it and scrolls (both ways: Select
+   reading's columns keep their desktop layout and pan). The query cannot match any desktop size the e2e and matrix
+   shots use (narrowest 900 wide, lowest 520 tall), so those stay pixel-identical: phones in portrait (<= 700 wide) or
+   landscape (a coarse pointer, <= 500 tall). Doubled classes outrank each dialog's own rule in any stylesheet order;
+   the Help window's !important outranks its inline (draggable) position. */
+@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
+  .scrim.scrim, .tt-dialog-wrap.tt-dialog-wrap, .hv-wrap.hv-wrap {
+    inset: auto; left: var(--vv-x, 0px); top: var(--vv-y, 0px); width: var(--vv-w, 100vw); height: var(--vv-h, 100dvh);
+    padding: 8px; box-sizing: border-box; }
+  .scrim > .sr, .scrim > .ms, .scrim > .cal, .scrim > .rc, .scrim > .pr, .scrim > .cr,
+  .tt-dialog-wrap > .tt-dialog, .tt-dialog-wrap > .tt-melhelp, .tt-dialog-wrap > .tt-msgbox, .hv-wrap > .hv {
+    box-sizing: border-box; flex: none; max-width: calc(var(--vv-w, 100vw) - 16px); max-height: calc(var(--vv-h, 100dvh) - 16px);
+    overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .hv-wrap > .hv { left: 8px !important; top: 8px !important; }
+  .scrim > .sr > * { flex-shrink: 0; }
+  .tt-melhelp-list.tt-melhelp-list, .ms-tree.ms-tree, .ex-table-wrap.ex-table-wrap, .hv-page.hv-page {
+    overscroll-behavior-y: contain; /* -y: a sideways drag still pans the dialog */ -webkit-overflow-scrolling: touch; }
+}

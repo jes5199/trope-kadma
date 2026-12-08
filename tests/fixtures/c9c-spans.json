@@ -1,0 +1,521 @@
+{
+ "source": "$TT_HANDOFF/shots/c9c/{esther,psalm150}/tNNN.png + sNNN.png (door msg 50738; SHA256SUMS verified). Step N = the Nth Left-arrow from the first word; the step ranges are the runs of steps with the same grey phrase box (Hebrew) and grey English span, measured from the crops (pixels 200/229 grey) and checked by eye at the steps in seen.",
+ "note": "english: the grey English span of the phrase (the translator chunk, xlat split on ^, without the verse label). Psalm steps 33-47 stay on the last word (end of the book).",
+ "seen": {
+  "est": [
+   0,
+   3,
+   28,
+   29,
+   33,
+   54,
+   80,
+   91
+  ],
+  "psa": [
+   15
+  ],
+  "isa": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "sos": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ]
+ },
+ "est": [
+  {
+   "ref": "1:1",
+   "phrases": [
+    {
+     "steps": [
+      0,
+      2
+     ],
+     "hebrew": "ויהי בימי אחשורוש",
+     "english": "Now it happened in the days of Achashverosh"
+    },
+    {
+     "steps": [
+      3,
+      4
+     ],
+     "hebrew": "הוא אחשורוש",
+     "english": "(this is Achashverosh"
+    },
+    {
+     "steps": [
+      5,
+      7
+     ],
+     "hebrew": "המלך מהדו ועד־כוש",
+     "english": "who reigned from Hoddu even to Cush,"
+    },
+    {
+     "steps": [
+      8,
+      11
+     ],
+     "hebrew": "שבע ועשרים ומאה מדינה",
+     "english": "over one hundred twenty-seven provinces),"
+    }
+   ]
+  },
+  {
+   "ref": "1:2",
+   "phrases": [
+    {
+     "steps": [
+      12,
+      13
+     ],
+     "hebrew": "בימים ההם",
+     "english": "that in those days,"
+    },
+    {
+     "steps": [
+      14,
+      16
+     ],
+     "hebrew": "כשבת המלך אחשורוש",
+     "english": "when the king Achashverosh sat"
+    },
+    {
+     "steps": [
+      17,
+      19
+     ],
+     "hebrew": "על כסא מלכותו",
+     "english": "on the throne of his kingdom,"
+    },
+    {
+     "steps": [
+      20,
+      22
+     ],
+     "hebrew": "אשר בשושן הבירה",
+     "english": "which was in Shushan the palace,"
+    }
+   ]
+  },
+  {
+   "ref": "1:3",
+   "phrases": [
+    {
+     "steps": [
+      23,
+      25
+     ],
+     "hebrew": "בשנת שלוש למלכו",
+     "english": "in the third year of his reign,"
+    },
+    {
+     "steps": [
+      26,
+      27
+     ],
+     "hebrew": "עשה משתה",
+     "english": "he made a feast"
+    },
+    {
+     "steps": [
+      28,
+      29
+     ],
+     "hebrew": "לכל־שריו ועבדיו",
+     "english": "for all his princes and his servants;"
+    },
+    {
+     "steps": [
+      30,
+      32
+     ],
+     "hebrew": "חיל פרס ומדי",
+     "english": "the host of Paras and Madai,"
+    },
+    {
+     "steps": [
+      33,
+      36
+     ],
+     "hebrew": "הפרתמים ושרי המדינות לפניו",
+     "english": "the nobles and princes of the provinces, being before him;"
+    }
+   ]
+  },
+  {
+   "ref": "1:4",
+   "phrases": [
+    {
+     "steps": [
+      37,
+      40
+     ],
+     "hebrew": "בהראתו את־עשר כבוד מלכותו",
+     "english": "when he showed the riches of his glorious kingdom"
+    },
+    {
+     "steps": [
+      41,
+      43
+     ],
+     "hebrew": "ואת־יקר תפארת גדולתו",
+     "english": "and the honor of his excellent majesty"
+    },
+    {
+     "steps": [
+      44,
+      45
+     ],
+     "hebrew": "ימים רבים",
+     "english": "many days,"
+    },
+    {
+     "steps": [
+      46,
+      48
+     ],
+     "hebrew": "שמונים ומאת יום",
+     "english": "even one hundred eighty days."
+    }
+   ]
+  },
+  {
+   "ref": "1:5",
+   "phrases": [
+    {
+     "steps": [
+      49,
+      51
+     ],
+     "hebrew": "ובמלואת הימים האלה",
+     "english": "When these days were fulfilled,"
+    },
+    {
+     "steps": [
+      52,
+      53
+     ],
+     "hebrew": "עשה המלך",
+     "english": "the king made"
+    },
+    {
+     "steps": [
+      54,
+      57
+     ],
+     "hebrew": "לכל־העם הנמצאים בשושן הבירה",
+     "english": "for all the people who were present in Shushan the palace,"
+    },
+    {
+     "steps": [
+      58,
+      62
+     ],
+     "hebrew": "למגדול ועד־קטן משתה שבעת ימים",
+     "english": "both great and small, a feast for seven days,"
+    },
+    {
+     "steps": [
+      63,
+      66
+     ],
+     "hebrew": "בחצר גנת ביתן המלך",
+     "english": "in the court of the garden of the king's palace."
+    }
+   ]
+  },
+  {
+   "ref": "1:6",
+   "phrases": [
+    {
+     "steps": [
+      67,
+      69
+     ],
+     "hebrew": "חור כרפס ותכלת",
+     "english": "There were hangings of white cloth, of green, and of blue,"
+    },
+    {
+     "steps": [
+      70,
+      72
+     ],
+     "hebrew": "אחוז בחבלי־בוץ וארגמן",
+     "english": "fastened with cords of fine linen and purple"
+    },
+    {
+     "steps": [
+      73,
+      76
+     ],
+     "hebrew": "על־גלילי כסף ועמודי שש",
+     "english": "to silver rings and pillars of marble:"
+    },
+    {
+     "steps": [
+      77,
+      79
+     ],
+     "hebrew": "מטות זהב וכסף",
+     "english": "the couches were of gold and silver,"
+    },
+    {
+     "steps": [
+      80,
+      84
+     ],
+     "hebrew": "על רצפת בהט־ושש ודר וסחרת",
+     "english": "on a pavement of red, and white, and yellow, and black marble."
+    }
+   ]
+  },
+  {
+   "ref": "1:7",
+   "phrases": [
+    {
+     "steps": [
+      85,
+      87
+     ],
+     "hebrew": "והשקות בכלי זהב",
+     "english": "They gave them drink in vessels of gold"
+    },
+    {
+     "steps": [
+      88,
+      90
+     ],
+     "hebrew": "וכלים מכלים שונים",
+     "english": "(the vessels being diverse one from another),"
+    },
+    {
+     "steps": [
+      91,
+      95
+     ],
+     "hebrew": "ויין מלכות רב כיד המלך",
+     "english": "and royal wine in abundance, according to the bounty of the king."
+    }
+   ]
+  },
+  {
+   "ref": "1:8",
+   "phrases": [
+    {
+     "steps": [
+      96,
+      99
+     ],
+     "hebrew": "והשתיה כדת אין אנס",
+     "english": "The drinking was according to the law; none could compel:"
+    }
+   ]
+  }
+ ],
+ "psa": [
+  {
+   "ref": "150:1",
+   "phrases": [
+    {
+     "steps": [
+      0,
+      1
+     ],
+     "hebrew": "הללו יה",
+     "english": "HaleluYah!"
+    },
+    {
+     "steps": [
+      2,
+      3
+     ],
+     "hebrew": "הללו־אל בקדשו",
+     "english": "Praise the Almighty in His sanctuary!"
+    },
+    {
+     "steps": [
+      4,
+      6
+     ],
+     "hebrew": "הללוהו ברקיע עזו",
+     "english": "Praise Him in the skies of His power!"
+    }
+   ]
+  },
+  {
+   "ref": "150:2",
+   "phrases": [
+    {
+     "steps": [
+      7,
+      8
+     ],
+     "hebrew": "הללוהו בגבורתיו",
+     "english": "Praise Him for His mighty acts!"
+    },
+    {
+     "steps": [
+      9,
+      11
+     ],
+     "hebrew": "הללוהו כרב גדלו",
+     "english": "Praise Him according to His excellent greatness!"
+    }
+   ]
+  },
+  {
+   "ref": "150:3",
+   "phrases": [
+    {
+     "steps": [
+      12,
+      14
+     ],
+     "hebrew": "הללוהו בתקע שופר",
+     "english": "Praise Him with the sounding of the shofar!"
+    },
+    {
+     "steps": [
+      15,
+      17
+     ],
+     "hebrew": "הללוהו בנבל וכנור",
+     "english": "Praise Him with harp and lyre!"
+    }
+   ]
+  },
+  {
+   "ref": "150:4",
+   "phrases": [
+    {
+     "steps": [
+      18,
+      20
+     ],
+     "hebrew": "הללוהו בתף ומחול",
+     "english": "Praise Him with tambourine and dancing!"
+    },
+    {
+     "steps": [
+      21,
+      23
+     ],
+     "hebrew": "הללוהו במנים ועגב",
+     "english": "Praise Him with stringed instruments and flute!"
+    }
+   ]
+  },
+  {
+   "ref": "150:5",
+   "phrases": [
+    {
+     "steps": [
+      24,
+      25
+     ],
+     "hebrew": "הללוהו בצלצלי־שמע",
+     "english": "Praise Him with loud cymbals!"
+    },
+    {
+     "steps": [
+      26,
+      28
+     ],
+     "hebrew": "הללוהו בצלצלי תרועה",
+     "english": "Praise Him with ringing cymbals!"
+    }
+   ]
+  },
+  {
+   "ref": "150:6",
+   "phrases": [
+    {
+     "steps": [
+      29,
+      32
+     ],
+     "hebrew": "כל הנשמה תהלל יה",
+     "english": "Let everything that has breath praise GOD!"
+    },
+    {
+     "steps": [
+      33,
+      33
+     ],
+     "hebrew": "הללו־יה",
+     "english": "HaleluYah!"
+    }
+   ]
+  }
+ ],
+ "source_z63": "$TT_HANDOFF/shots/c9c/{isaiah66-18,song8-13}/tNNN.png (door msg 50766, tt-z63; SHA256SUMS verified, 57 and 44 files OK). Same method; steps 0-9 (Isa) and 0-6 (Song 8:13 and 8:14's first step) looked at in stacked crops.",
+ "isa": [
+  {
+   "ref": "66:18",
+   "phrases": [
+    {
+     "steps": [
+      0,
+      2
+     ],
+     "hebrew": "ואנכי מעשיהם ומחשבתיהם",
+     "english": "For I know their works and their thoughts:"
+    },
+    {
+     "steps": [
+      3,
+      6
+     ],
+     "hebrew": "באה לקבץ את־כל־הגוים והלשנות",
+     "english": "the time comes, that I will gather all nations and languages;"
+    },
+    {
+     "steps": [
+      7,
+      9
+     ],
+     "hebrew": "ובאו וראו את־כבודי",
+     "english": "and they shall come, and shall see My glory."
+    }
+   ]
+  }
+ ],
+ "sos": [
+  {
+   "ref": "8:13",
+   "phrases": [
+    {
+     "steps": [
+      0,
+      1
+     ],
+     "hebrew": "היושבת בגנים",
+     "english": "You who dwell in the gardens,"
+    },
+    {
+     "steps": [
+      2,
+      5
+     ],
+     "hebrew": "חברים מקשיבים לקולך השמיעני",
+     "english": "with friends in attendance, let me hear your voice!"
+    }
+   ]
+  }
+ ]
+}

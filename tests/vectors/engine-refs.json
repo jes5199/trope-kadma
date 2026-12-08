@@ -1,0 +1,215 @@
+{
+ "cases": {
+  "hello_hb": {
+   "text": "[:phon arpa on][h<200,120>eh<100,130>l<100,130>o<300,140>_<200>]",
+   "samples": 10082,
+   "sample_rate": 11025,
+   "pcm_sha256": "82ae990164a0ac147e25c24a023243fd753f3c648c6073dc44fbb71272a38b80",
+   "wav_md5": "972b40c0e322c77800152b575167ec9c",
+   "wav_bytes": 20208,
+   "marks": []
+  },
+  "pitch_scale": {
+   "text": "[:phon arpa on][iy<600,100>_<100>iy<600,147>_<100>iy<600,200>_<100>iy<600,250>_<200>]",
+   "samples": 32376,
+   "sample_rate": 11025,
+   "pcm_sha256": "ea67ca8b31f9180dfce0a1a4a8955242007e0eedcee86727d7946b2381b5388b",
+   "wav_md5": "5d54cb3ce40f7a1b4e626f1605ab95df",
+   "wav_bytes": 64796,
+   "marks": []
+  },
+  "app_style": {
+   "text": "[:phon arpa on] [:volume set 99] [:index start 250]  [:name paul][:dv hs 105 gf 65] [:lang he] [:comma -40] [:period -140] [:volume att 70] [:rate 97][:mode reading on] [jh-][:index mark 5][B <0,147>ah<300,147>r<100,165>eh<300,165>][:index mark 6][sh<100,147>iy<400,196>t<50,196>][:index mark 7][_<500>]",
+   "samples": 32731,
+   "sample_rate": 11025,
+   "pcm_sha256": "33d6b1b6a374a3bfc0a65b3664847b9f695f7f66279f57f614d99ddcfd5f1d69",
+   "wav_md5": "5c6fc012fced5bc36ce42371fc0bf11b",
+   "wav_bytes": 65506,
+   "marks": [
+    {
+     "mark": 5,
+     "sample": 1704
+    },
+    {
+     "mark": 6,
+     "sample": 10508
+    },
+    {
+     "mark": 7,
+     "sample": 16685
+    }
+   ]
+  },
+  "golden_40": {
+   "text": "[:phon arpa on] [:volume set 99] [:index start 250] [:lang he] [:comma -40] [:period -140] [:volume att 70] [:rate 97][:mode reading on] [jh-][:index mark 0][B <0,207>AX<122,207> ][:index mark 1][R <0,207>EY<326,207>JH<10,> ][:index mark 2][SH<0,233>'IY<326,233>-] [:index mark 3]['IY<652,207>T <0,207> ][:index mark 4][JH<326,>-][:index mark 5][B <0,207>AH<326,207> ][:index mark 6][R <0,185>'AH<326,185>JH<10,> ][:index mark 7][JH<10,>E1<326,138> ][:index mark 8][L <0,138>O <326,138> ][:index mark 9][H <0,207>'IY<489,207>M <0,207> ][:index mark 10][JH<652,>-][:index mark 11][JH<10,>'EY<326,207>-] [:index mark 12]['EY<326,174>T <0,174> ][:index mark 13][H <0,207>AH<326,207> ][:index mark 14][SH<0,207>AH<326,207> ][:index mark 15][M <0,233>'AH<326,233> ][:index mark 16][Y <0,207>IY<652,207>M <0,207> ][:index mark 17][JH<326,>-][:index mark 18][V <0,138>AX<122,138> ][:index mark 19][JH<10,>'EY<326,207>-] [:index mark 20]['EY<326,174>T <0,174> ][:index mark 21][H <0,207>AH<326,207> ][:index mark 22][AL<0,233>'AH<489,233> ][:index mark 23][R <0,185>EH<489,185>T S <0,185>.][:index mark 24][JH<978,>-][:index mark 25][V <0,207>AX<122,207> ][:index mark 26][H <0,207>AH<326,207> ][:index mark 27][AL<0,207>'AH<978,207>-] [:index mark 28]['AH<326,233>-] [:index mark 29]['AH<326,207>-] [:index mark 30]['AH<326,185>-] [:index mark 31]['AH<326,174> ][:index mark 32][R <0,155>EH<326,155>T S <0,155> ][:index mark 33][JH<326,>-][:index mark 34][H <0,207>AH<326,207> ][:index mark 35][Y <0,207>AX<122,207> ][:index mark 36][T <0,207>'AH<326,207> ][:index mark 37][T <0,277>'O <489,277> ][:index mark 38][H <0,233>U <326,233> ][:index mark 39][JH<245,>-][_<300>]",
+   "samples": 234797,
+   "sample_rate": 11025,
+   "pcm_sha256": "6f41a743ead75218e41edae9d7704c9b79192f7f93a3a5f84007f5009713bca5",
+   "wav_md5": "74fdaab53c68a4fb5442517e2ffd1b85",
+   "wav_bytes": 469638,
+   "marks": [
+    {
+     "mark": 0,
+     "sample": 1704
+    },
+    {
+     "mark": 1,
+     "sample": 4047
+    },
+    {
+     "mark": 2,
+     "sample": 9940
+    },
+    {
+     "mark": 3,
+     "sample": 14910
+    },
+    {
+     "mark": 4,
+     "sample": 23217
+    },
+    {
+     "mark": 5,
+     "sample": 26838
+    },
+    {
+     "mark": 6,
+     "sample": 31453
+    },
+    {
+     "mark": 7,
+     "sample": 37346
+    },
+    {
+     "mark": 8,
+     "sample": 41109
+    },
+    {
+     "mark": 9,
+     "sample": 46292
+    },
+    {
+     "mark": 10,
+     "sample": 54031
+    },
+    {
+     "mark": 11,
+     "sample": 61273
+    },
+    {
+     "mark": 12,
+     "sample": 65036
+    },
+    {
+     "mark": 13,
+     "sample": 69666
+    },
+    {
+     "mark": 14,
+     "sample": 74195
+    },
+    {
+     "mark": 15,
+     "sample": 79165
+    },
+    {
+     "mark": 16,
+     "sample": 83851
+    },
+    {
+     "mark": 17,
+     "sample": 93081
+    },
+    {
+     "mark": 18,
+     "sample": 96702
+    },
+    {
+     "mark": 19,
+     "sample": 99329
+    },
+    {
+     "mark": 20,
+     "sample": 103092
+    },
+    {
+     "mark": 21,
+     "sample": 107707
+    },
+    {
+     "mark": 22,
+     "sample": 112251
+    },
+    {
+     "mark": 23,
+     "sample": 118712
+    },
+    {
+     "mark": 24,
+     "sample": 139444
+    },
+    {
+     "mark": 25,
+     "sample": 150307
+    },
+    {
+     "mark": 26,
+     "sample": 152934
+    },
+    {
+     "mark": 27,
+     "sample": 157797
+    },
+    {
+     "mark": 28,
+     "sample": 169619
+    },
+    {
+     "mark": 29,
+     "sample": 173240
+    },
+    {
+     "mark": 30,
+     "sample": 176861
+    },
+    {
+     "mark": 31,
+     "sample": 180482
+    },
+    {
+     "mark": 32,
+     "sample": 184103
+    },
+    {
+     "mark": 33,
+     "sample": 192055
+    },
+    {
+     "mark": 34,
+     "sample": 195676
+    },
+    {
+     "mark": 35,
+     "sample": 200504
+    },
+    {
+     "mark": 36,
+     "sample": 202898
+    },
+    {
+     "mark": 37,
+     "sample": 207462
+    },
+    {
+     "mark": 38,
+     "sample": 213994
+    },
+    {
+     "mark": 39,
+     "sample": 218822
+    }
+   ]
+  }
+ },
+ "note": "spike/engine_refs.py: fresh engine per case, WAV path C:\\out\\<case>.wav; pcm_sha256 is over the s16le sample bytes after the 44-byte header"
+}

@@ -1,0 +1,1 @@
+[:phon arpa on] [:index start 150]  [:name paul] [:lang he] [:comma -40] [:period -140] [:volume att 80] [:rate 220][:mode reading off] [jh-][:index mark 4096][V <,116>AX<156,116>-][:index mark 4097][H <,116>U <417,116>-][JH]

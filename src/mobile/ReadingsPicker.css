@@ -1,0 +1,52 @@
+/* The Readings picker (ReadingsPicker.tsx, mobile-5): a full-screen sheet; only its list scrolls, and only vertically. */
+.m-rp {
+  position: fixed; inset: 0; z-index: 15; background: var(--bg); display: flex; flex-direction: column;
+  max-width: 760px; margin: 0 auto; overflow: hidden;
+}
+.m-rp-top { flex: none; padding: calc(env(safe-area-inset-top) + 10px) 16px 10px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.m-rp-head { display: flex; align-items: center; justify-content: space-between; }
+.m-rp-head h2 { margin: 0; font-size: 20px; font-weight: 650; }
+.m-rp-close { width: 44px; height: 44px; border-radius: 22px; border: 1px solid var(--line); background: transparent; display: grid; place-items: center; cursor: pointer; }
+.m-rp-close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.m-rp-views { margin: 10px 0; }
+.m-rp-views button { font-family: inherit; font-size: 15px; font-weight: 600; }
+.m-rp-search {
+  width: 100%; min-height: 46px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font: inherit;
+  background: var(--bg); color: var(--ink);
+}
+.m-rp-filters { display: flex; gap: 6px; margin-top: 10px; overflow-x: auto; scrollbar-width: none; }
+.m-rp-filters .m-chip { min-height: 36px; flex: none; }
+.m-rp-filters .m-chip.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.m-rp-list {
+  flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+  padding: 4px 12px calc(env(safe-area-inset-bottom) + 24px);
+}
+.m-rp-group { margin: 18px 4px 0; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.m-rp-sec h4, .m-rp-goto h4 {
+  position: sticky; top: 0; z-index: 1; margin: 0; padding: 12px 4px 6px; background: var(--bg); font-size: 14px; color: var(--muted); font-weight: 650;
+}
+.m-rp-sec ul, .m-rp-goto ul { list-style: none; margin: 0; padding: 0; }
+.m-rp-item {
+  width: 100%; min-height: 56px; text-align: start; border: 0; border-radius: 12px; background: var(--surface); margin: 3px 0; padding: 10px 14px;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "t b" "s b"; column-gap: 10px; align-items: center; cursor: pointer;
+}
+.m-rp-item.alt { min-height: 48px; background: transparent; border: 1px solid var(--line); }
+.m-rp-item.on { box-shadow: inset 0 0 0 2px var(--accent); }
+.m-rp-title { grid-area: t; font-weight: 600; overflow-wrap: anywhere; }
+.m-rp-sub { grid-area: s; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.m-rp-badge { grid-area: b; display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; white-space: nowrap; color: var(--muted); }
+.m-rp-badge.verified { color: var(--ok); }
+.m-rp-badge.verified .m-dot { background: var(--ok); }
+.m-rp-badge.partial { color: var(--part); }
+.m-rp-badge.partial .m-dot { background: var(--part); }
+.m-rp-badge.none .m-dot { background: transparent; box-shadow: inset 0 0 0 1.5px var(--muted); }
+.m-rp-more details { margin: 0 0 6px 14px; }
+.m-rp-more summary { min-height: 40px; display: flex; align-items: center; color: var(--accent); font-size: 14px; cursor: pointer; padding: 0 4px; }
+.m-rp-none { padding: 16px 4px; }
+.m-readings { font-weight: 600; }
+/* Go to (refparse, tt-ri6s.14): what the search text names as a reference, above the lists */
+.m-rp-goto h4 { color: var(--accent); }
+.m-rp-gonote { margin: 4px 4px 6px; font-size: 14px; }
+.m-rp-goproblem { margin: 4px 4px 6px; color: var(--muted); }
+.m-rp-credit { margin: 28px 4px 0; font-size: 12px; color: var(--muted); }
+.m-rp-credit a { color: inherit; }

@@ -1,0 +1,28 @@
+{
+ "utts": [
+  {
+   "name": "helloworld",
+   "samples": 142,
+   "marks": 0,
+   "insns": 169019,
+   "sha256": "d72511e843bf5a2e44e8bd1da20c2626311d1d6679424f717807a1db731d62f5"
+  },
+  {
+   "name": "hello",
+   "samples": 10082,
+   "marks": 0,
+   "insns": 4869028,
+   "sha256": "a969aabc4a0c2fdb025283b1faa43ee9f8d8469b1a7379d0df9c0127df4b94c6"
+  },
+  {
+   "name": "golden10",
+   "samples": 67308,
+   "marks": 10,
+   "insns": 33902672,
+   "sha256": "0b57419727bd8862941f780f791591fc9c18622dae5522e055fb0825a108d637"
+  }
+ ],
+ "init_insns": 101158,
+ "mips": 9.6,
+ "xRealtime": 1.73
+}

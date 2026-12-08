@@ -1,0 +1,123 @@
+/* Prayers mode (tt-co6): Tefillah Trainer 2.1's window, from shots/tef21 (colours sampled from the PNGs: panel #efefef,
+   maroon #800040, teal #007f7f, highlight #c8c8c8, selected prayer #8080ff, "Select verses" blue #0814fa). Sizes are
+   approximate (UNVERIFIED pixel match). */
+.tf { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #efefef; font: 11px/1.3 Arial, Helvetica, sans-serif; color: #000; }
+.tf button { font: inherit; }
+.tf-top { display: flex; padding: 6px 4px 0; gap: 4px; }
+.tf-top-main { flex: 1; }
+.tf-tabs { display: flex; gap: 2px; }
+.tf-tab { border: 1px solid #a0a0a0; border-bottom: none; background: #e4e4e4; padding: 2px 8px; font-weight: bold; cursor: pointer; border-radius: 3px 3px 0 0; }
+.tf-tab[aria-selected="true"] { background: #efefef; border-top: 2px solid #e000c0; }
+.tf-tab:disabled { color: #555; cursor: default; }
+.tf-tabpanel { border: 1px solid #a0a0a0; min-height: 76px; padding: 6px 8px; }
+.tf-options { display: grid; grid-template-columns: max-content 230px 270px 110px; grid-template-rows: auto auto; column-gap: 8px; row-gap: 4px; align-items: end; }
+.tf-select-verses { grid-row: 1; grid-column: 1; color: #0814fa; font-weight: bold; align-self: start; }
+.tf-choice { display: flex; flex-direction: column; font-weight: bold; }
+.tf-choice select { font: 10px Arial, sans-serif; font-weight: normal; }
+.tf-options .part { grid-row: 1; grid-column: 2; }
+.tf-options .day { grid-row: 1; grid-column: 3 / span 2; }
+.tf-options .season { grid-row: 2; grid-column: 2; }
+.tf-options .others { grid-row: 2; grid-column: 3; }
+.tf-options .youare { grid-row: 2; grid-column: 4; }
+.tf-prefs { display: flex; gap: 16px; align-items: flex-start; }
+.tf-prefs fieldset { border: none; padding: 0; margin: 0; display: flex; flex-direction: column; }
+.tf-prefs legend { color: #0814fa; font-size: 12px; }
+.tf-sizes { display: flex; flex-direction: column; gap: 2px; }
+.tf-sizes input { width: 3em; margin-right: 4px; }
+.tf-corner { display: flex; gap: 6px; align-items: center; padding: 0 6px; }
+.tf-big { background: none; border: none; padding: 4px; cursor: pointer; }
+.tf-big:disabled { color: #777; cursor: default; }
+.tf-back { border: 1px solid #a0a0a0; background: #e4e4e4; }
+.tf-body { flex: 1; min-height: 0; display: flex; gap: 4px; padding: 4px; }
+.tf-nav { width: 254px; flex: none; display: flex; flex-direction: column; min-height: 0; }
+.tf-service { margin: 4px 0; font-weight: bold; font-size: 10px; }
+.tf-tree { flex: 1; overflow: auto; list-style: none; margin: 0; padding: 2px; background: #fff; border: 1px solid #a0a0a0; }
+.tf-tree ul { list-style: none; margin: 0; padding-left: 26px; }
+.tf-sec-head { font-weight: bold; display: flex; align-items: center; gap: 4px; }
+.tf-expander { width: 11px; height: 11px; line-height: 9px; padding: 0; border: 1px solid #808080; background: #fff; font-size: 9px; cursor: pointer; }
+.tf-folder { display: inline-block; width: 12px; height: 11px; background: linear-gradient(#9cc4f5, #3b6fd1); border-radius: 2px; }
+.tf-doc { display: inline-block; width: 9px; height: 11px; margin-right: 5px; background: #f3dcae; border: 1px solid #c08a3a; vertical-align: -2px; }
+.tf-item { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 0 2px; cursor: pointer; white-space: nowrap; }
+.tf-item[aria-pressed="true"] { background: #8080ff; }
+.tf-about, .tf-source { background: linear-gradient(#e1e1e2, #bbbcbe); margin-top: 4px; padding: 4px 10px; font-size: 10px; }
+.tf-about { height: 130px; overflow: auto; }
+.tf-source { height: 60px; }
+.tf-about h3, .tf-source h3 { margin: 2px 0 6px; font-size: 10px; }
+.tf-about p, .tf-source p { margin: 0; }
+.tf-main { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
+.tf-head { display: flex; align-items: center; gap: 8px; }
+.tf-prevnext { display: flex; }
+.tf-arrow { display: flex; flex-direction: column; align-items: center; background: none; border: none; cursor: pointer; padding: 0 2px; }
+.tf-arrow span { color: #3b6fd1; font-size: 20px; line-height: 20px; }
+.tf-title { flex: 1; margin: 0; padding: 4px 0; border-bottom: 3px solid #800040; text-align: center; color: #800040; font: bold 18px Arial, sans-serif; }
+.tf-title-heb { margin-left: 24px; font-weight: normal; font-size: 22px; }
+.tf-transport { position: relative; display: flex; align-items: flex-end; gap: 4px; padding: 4px; border-top: 1px solid #b0b0b0; flex-wrap: nowrap; white-space: nowrap; }
+.tf-transport .voice select { width: 66px; }
+.tf-transport .pitch select { width: 70px; }
+.tf-transport .pron select { width: 112px; }
+.tf-transport .vol-label { display: none; }
+.tf-volume .vol-row::after { content: attr(data-vol); margin-left: 2px; }
+.tf-speed { flex-direction: column; }
+.tf-speed::after { content: "Speed"; }
+.tf-tbtn { display: flex; flex-direction: column; align-items: center; background: none; border: 1px solid transparent; padding: 1px 6px; cursor: pointer; }
+.tf-tbtn[aria-pressed="true"] { border-color: #a0a0a0; background: #d8d8d8; }
+.tf-tbtn .ico { font-size: 14px; line-height: 16px; }
+.tf-tbtn.play .ico, .tf-tbtn.playsvc .ico { color: #10a010; }
+.tf-tbtn.stop .ico { color: #e00000; }
+.tf-tbtn:disabled { color: #888; cursor: default; }
+.tf-tbtn:disabled .ico { opacity: 0.5; }
+.tf-transport .tf-choice { flex-direction: column-reverse; align-items: center; font-weight: normal; }
+.tf-speed, .tf-volume { display: flex; align-items: center; gap: 2px; }
+.tf-volume { flex-direction: column; align-items: flex-start; }
+.tf-vol-title { align-self: center; }
+.tf .vol-bar span.on { background: #20c020; }
+.unverified { position: absolute; right: 4px; top: -14px; background: #fbe3e3; color: #7a1f1f; padding: 0 4px; font-size: 9px; }
+.tf-text { flex: 1; min-height: 120px; overflow: auto; background: #fff; border: 1px solid #a0a0a0; padding: 8px 10px; }
+.tf-row { display: grid; grid-template-columns: 230px 1fr; column-gap: 20px; align-items: end; margin-bottom: 14px; }
+.tf-row.no-eng { grid-template-columns: 1fr; }
+.tf-eng { font: var(--tf-eng, 12.6px)/1.35 Arial, sans-serif; padding-bottom: 6px; }
+.tf-eng .hi { background: #c8c8c8; }
+.tf-rubric { font: 12px/1.3 Arial, sans-serif; margin-bottom: 6px; }
+.tf-heb { font-family: Arial, 'DejaVu Sans', sans-serif; font-size: var(--tf-heb, 29px); line-height: 1.6; text-align: right; }
+.tf-w { white-space: nowrap; }
+.tf-syl { position: relative; cursor: pointer; }
+.tf-syl.hi { background: #c8c8c8; }
+.tf-sym { position: absolute; right: 0; top: -0.55em; color: #007f7f; font-size: 0.45em; line-height: 1; }
+.tf-sym.unseen { font-family: monospace; }
+.tf-bar { display: inline-block; width: 2px; height: 0.6em; background: #823005; vertical-align: 0.5em; margin: 0 0.25em; }
+.tf-cong { font: 11px Arial, sans-serif; margin: 0 2px; }
+.tf-staff { height: 38%; min-height: 80px; margin-top: 4px; background: #fff; border-top: 3px solid #800040; overflow: auto; }
+.tf-notyet { color: #666; font-style: italic; padding: 6px; margin: 0; }
+.tf-msg { padding: 4px; margin: 0; }
+/* Conditional words (UsingTfTr.html: "Hebrew words in prayers appearing in red or green are only recited under certain
+   conditions"), reference b30 1c (sampled): an option passage (O digits) maroon #a40052, its rubric too; the regular text it
+   replaces (NO digits) teal #005b5b; whatever the Prayer options say (core/prayers/parse.ts verseOptionKind). */
+.tf-w.opt-o, .tf-rubric.opt-o { color: #a40052; }
+.tf-w.opt-no, .tf-rubric.opt-no { color: #005b5b; }
+.tf-staff.staff-pane { padding: 2px 6px; }
+.tf-motifs { flex: 1; min-height: 0; overflow: auto; background: #fff; border: 1px solid #a0a0a0; padding: 4px; }
+.tf-motif-name { margin: 0 0 4px; min-height: 2.4em; font-size: 11px; line-height: 1.2; }
+.tf-motif-name > span { display: block; }
+.tf-motif-staff { min-height: 120px; }
+.tf-printing { display: flex; gap: 24px; justify-content: space-between; }
+.tf-print-btns { display: flex; flex-wrap: wrap; gap: 4px 14px; align-content: flex-start; }
+.tf-print-head { flex-basis: 100%; color: #0000c0; font: 12px Arial, sans-serif; }
+.tf-printing button { align-self: flex-start; margin-bottom: 4px; }
+.tf-print-title { display: none; }
+/* Printing (Printing.html): each button prints its part of the window only. */
+@media print {
+  .tf-print-hebrew .tf-top, .tf-print-hebrew .tf-nav, .tf-print-hebrew .tf-head, .tf-print-hebrew .tf-transport, .tf-print-hebrew .tf-staff,
+  .tf-print-music .tf-top, .tf-print-music .tf-nav, .tf-print-music .tf-transport, .tf-print-music .tf-text,
+  .tf-print-motifs .tf-top, .tf-print-motifs .tf-main, .tf-print-motifs .tf-about, .tf-print-motifs .tf-source,
+  .tf-print-motifs .tf-service, .tf-print-motifs .tf-tabs { display: none !important; }
+  /* b6 print-hebrew-weekday-avot-p1.png: the title maroon, English left and Hebrew right, a maroon rule under it */
+  .tf-print-hebrew .tf-print-title { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 12pt;
+    padding: 0 0 4pt 0.5in; border-bottom: 3px solid #800040; color: #800040; font: bold 13pt Arial, sans-serif; }
+  .tf-print-hebrew .tf-print-heb { font-size: 26pt; }
+  .tf[class*="tf-print-"] .tf-text, .tf[class*="tf-print-"] .tf-staff, .tf[class*="tf-print-"] .tf-motifs { overflow: visible; height: auto; border: none; }
+  .tf[class*="tf-print-"] .tf-syl.hi, .tf[class*="tf-print-"] .tf-eng .hi { background: none; }
+  /* the printout has no Prev/Next and no selected word (the staff's grey box, its maroon notes) */
+  .tf-print-music .tf-prevnext, .tf[class*="tf-print-"] .staff-box { display: none !important; }
+  .tf[class*="tf-print-"] .system { --maroon: var(--ink); }
+  .tf-print-motifs .tf-nav { width: auto; }
+}

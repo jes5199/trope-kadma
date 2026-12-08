@@ -1,0 +1,387 @@
+/* The mobile UI (src/mobile). Its own sheet: nothing here reaches the workalike (index.html, ui/styles.css).
+   Palette: slate paper and ink with one accent, tekhelet blue; light and dark follow the system, or the profile's theme
+   (slice 3: :root[data-theme="light" | "dark"], set by App.tsx). */
+@font-face {
+  font-family: 'Ezra SIL';
+  src: url('/fonts/SILEOT.ttf') format('truetype');
+  font-weight: 400;
+  font-display: block;
+}
+/* The ink fonts (the workalike's, ui/styles.css; ui/paint.ts inkLayers): pausal-power mark colours. */
+@font-face { font-family: 'TT Ink Letters'; src: url('/fonts/TTInkLetters.ttf') format('truetype'); font-weight: 400; font-display: block; }
+@font-face { font-family: 'TT Ink Marks'; src: url('/fonts/TTInkMarks.ttf') format('truetype'); font-weight: 400; font-display: block; }
+@font-face { font-family: 'TT Ink Meteg'; src: url('/fonts/TTInkMeteg.ttf') format('truetype'); font-weight: 400; font-display: block; }
+
+:root {
+  --bg: #f2f4f7;
+  --surface: #ffffff;
+  --ink: #18202b;
+  --muted: #5b6676;
+  --line: #d9dee6;
+  --accent: #24479a;
+  --on-accent: #ffffff;
+  --accent-soft: #e3e9f7;
+  --warn-soft: #fff4d6;
+  --ok: #1d6b3a;
+  --part: #8a5a00;
+  --tint: 100%;
+  --tinted-ink: #18202b;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161d;
+    --surface: #1a2029;
+    --ink: #e7eaf0;
+    --muted: #98a2b3;
+    --line: #2a3240;
+    --accent: #8ea9f0;
+    --on-accent: #0e1424;
+    --accent-soft: #232d45;
+    --warn-soft: #3a3220;
+    --ok: #6fd49a;
+    --part: #e7b85a;
+    --tint: 34%;
+    --tinted-ink: var(--ink);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161d;
+  --surface: #1a2029;
+  --ink: #e7eaf0;
+  --muted: #98a2b3;
+  --line: #2a3240;
+  --accent: #8ea9f0;
+  --on-accent: #0e1424;
+  --accent-soft: #232d45;
+  --warn-soft: #3a3220;
+  --ok: #6fd49a;
+  --part: #e7b85a;
+  --tint: 34%;
+  --tinted-ink: var(--ink);
+  color-scheme: dark;
+}
+:root[data-theme="light"] { color-scheme: light; }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+/* only the intended scrollers (text, tab strip, sheets) scroll: never the page sideways (owner request) */
+html, body { overflow-x: clip; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.m-app {
+  /* a full-height column whatever the reading's length (owner request): the text area takes the spare height and the
+     player bar stays at the bottom. A flex column, not a grid with a fixed row list: optional rows (banner, message)
+     shifted the grid's 1fr row onto the wrong child. Children are as wide as the screen, never their min-content
+     (the 402 px at 390 of owner request). */
+  display: flex; flex-direction: column;
+  height: 100dvh;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+/* header */
+.m-head {
+  /* one line (owner request) */
+  display: flex; align-items: center; gap: 6px;
+  padding: calc(env(safe-area-inset-top) + 8px) 12px 6px 16px;
+}
+.m-title {
+  flex: 1; min-width: 0; margin: 0; font-size: 20px; line-height: 1.2; font-weight: 650; letter-spacing: -0.01em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.m-icon {
+  flex: none; width: 44px; height: 44px; border-radius: 22px; border: 1px solid var(--line); background: var(--surface);
+  display: grid; place-items: center; cursor: pointer;
+}
+.m-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.m-icon:disabled { opacity: .4; }
+.m-head .m-icon { border-color: transparent; background: transparent; }
+.m-head .m-badge { margin-inline-end: -4px; }
+.m-head .m-badge .m-dot { width: 12px; height: 12px; }
+.m-head .m-gear.shared { background: var(--accent-soft); color: var(--accent); }
+
+
+.m-chip {
+  border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 4px 12px; font-size: 14px; cursor: pointer;
+}
+.m-who.shared { background: var(--accent-soft); border-color: transparent; color: var(--accent); font-weight: 600; }
+
+.m-banner {
+  margin: 0 16px 8px; padding: 8px 8px 8px 14px; border-radius: 12px; background: var(--accent-soft);
+  display: flex; align-items: center; gap: 8px; font-size: 14px;
+}
+.m-banner span { flex: 1; }
+.m-link {
+  border: 0; background: var(--accent); color: var(--on-accent); border-radius: 8px; padding: 8px 14px; font-weight: 600; cursor: pointer;
+}
+
+/* aliyah tabs: one horizontal strip */
+.m-tabs {
+  display: flex; gap: 6px; overflow-x: auto; padding: 4px 16px 10px; scroll-snap-type: x proximity;
+  /* a snapped or scrolled-into-view tab keeps the padding's gap from the screen edge (owner request) */
+  scroll-padding-inline: 16px;
+  scrollbar-width: none; border-bottom: 1px solid var(--line);
+}
+/* the end gap: a scrolling flex row drops its end padding in some browsers */
+.m-tabs::after { content: ''; flex: none; width: 10px; }
+.m-tabs::-webkit-scrollbar { display: none; }
+.m-tab {
+  flex: none; scroll-snap-align: start; border: 0; background: transparent; padding: 8px 12px; border-radius: 10px;
+  font-size: 15px; color: var(--muted); cursor: pointer; white-space: nowrap; min-height: 40px;
+}
+.m-tab.on { background: var(--ink); color: var(--bg); font-weight: 600; }
+.m-tab.muted { text-decoration: line-through; text-decoration-color: var(--muted); }
+
+/* the text */
+.m-body { overflow: hidden; position: relative; flex: 1 1 auto; min-height: 0; }
+.m-app > * { min-width: 0; flex-shrink: 0; }
+.m-app > .m-body { flex-shrink: 1; }
+.m-text {
+  height: 100%; overflow-y: auto; padding: 16px 18px 40px; overscroll-behavior: contain;
+  font-family: 'Ezra SIL', 'SBL Hebrew', serif; font-size: var(--heb, 32px); line-height: 1.9; word-spacing: -.05em;
+}
+/* taps and double-clicks on words never make a browser text selection (owner request; no copy feature) */
+.m-text, .m-w { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.m-verse { margin: 0 0 .35em; text-align: start; }
+.m-vnum {
+  font: 600 13px/1 system-ui, sans-serif; color: var(--muted); vertical-align: 0.9em; margin-inline-end: .35em;
+  font-variant-numeric: tabular-nums;
+}
+.m-w { border-radius: .22em; padding: 0 .08em; cursor: pointer; transition: box-shadow .12s ease; position: relative; }
+/* pausal colours: the word whole and transparent, the ink in layers over it (as the workalike's .w.layered) */
+.m-w.layered { text-rendering: geometricPrecision; }
+.m-w.layered .tx { color: transparent; }
+.m-w.layered .tx::selection { color: transparent; }
+.m-w.layered .ink { position: absolute; inset: 0; padding: 0 .08em; line-height: normal; white-space: nowrap; pointer-events: none; user-select: none; }
+.m-w.layered .ink-letters { font-family: 'TT Ink Letters'; }
+.m-w.layered .ink-marks { font-family: 'TT Ink Marks'; }
+.m-w.layered .ink-meteg { font-family: 'TT Ink Meteg'; }
+.m-w.tinted { background: color-mix(in srgb, var(--g) var(--tint), transparent); }
+.m-w.tinted { color: var(--tinted-ink); }
+.m-w.ketiv { color: var(--muted); font-size: .78em; }
+.m-w.sel { outline: 2px dashed var(--accent); outline-offset: 1px; }
+.m-w.sung { box-shadow: 0 0 0 3px var(--accent); background: var(--accent-soft); }
+.m-w.sung.tinted { background: color-mix(in srgb, var(--g) var(--tint), transparent); }
+@media (prefers-reduced-motion: reduce) { .m-w { transition: none; } }
+
+.m-error, .m-wait, .m-msg { margin: 16px; font-size: 15px; color: var(--muted); }
+.m-error { color: var(--ink); background: var(--warn-soft); padding: 12px 14px; border-radius: 12px; }
+.m-msg { margin: 0 16px 8px; padding: 10px 12px; border-radius: 10px; background: var(--warn-soft); color: var(--ink); }
+
+/* the player bar */
+.m-player {
+  display: flex; align-items: center; gap: 10px; padding: 10px 14px calc(env(safe-area-inset-bottom) + 10px);
+  background: var(--surface); border-top: 1px solid var(--line);
+}
+.m-play {
+  flex: none; width: 56px; height: 56px; border-radius: 28px; border: 0; background: var(--accent); color: var(--on-accent);
+  display: grid; place-items: center; cursor: pointer;
+}
+.m-play svg { width: 26px; height: 26px; fill: currentColor; }
+.m-play.loading { animation: m-pulse 1.1s ease-in-out infinite; }
+.m-play:disabled { opacity: .45; }
+@keyframes m-pulse { 50% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .m-play.loading { animation: none; } }
+.m-player .m-chip { display: flex; flex-direction: column; align-items: flex-start; border-radius: 14px; padding: 6px 12px; min-height: 48px; text-align: start; }
+.m-player .m-chip small { font-size: 11px; color: var(--muted); }
+.m-player .m-chip span { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.m-style { flex: 1; min-width: 0; }
+.m-speed { flex: none; min-width: 64px; }
+
+/* sheets */
+.m-scrim { position: fixed; inset: 0; background: rgb(8 12 20 / .45); display: flex; align-items: flex-end; justify-content: center; z-index: 10; }
+.m-sheet {
+  width: 100%; max-width: 760px; max-height: 82dvh; overflow-y: auto; background: var(--surface); border-radius: 20px 20px 0 0;
+  padding: 8px 18px calc(env(safe-area-inset-bottom) + 20px);
+}
+.m-grab { width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: 4px auto 10px; }
+.m-sheet h2 { font-size: 18px; margin: 4px 0 12px; font-weight: 650; }
+.m-list { list-style: none; margin: 0; padding: 0; }
+.m-list button {
+  width: 100%; text-align: start; border: 0; background: transparent; padding: 12px 10px; border-radius: 10px; cursor: pointer;
+  display: flex; flex-direction: column; gap: 2px; min-height: 48px;
+}
+.m-list button small { color: var(--muted); font-size: 13px; }
+.m-list button.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.m-field { display: block; border: 0; padding: 0; margin: 0 0 18px; }
+.m-field > span, .m-field legend { display: block; margin-bottom: 8px; font-weight: 600; }
+.m-speed-range { width: 100%; accent-color: var(--accent); height: 32px; }
+.m-seg { display: flex; gap: 6px; }
+.m-seg button { flex: 1; min-height: 44px; border: 1px solid var(--line); background: transparent; border-radius: 10px; cursor: pointer; font-family: 'Ezra SIL', serif; }
+.m-seg button.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.m-toggle { display: flex; align-items: center; justify-content: space-between; }
+.m-toggle > span { margin: 0; }
+.m-toggle input, .m-checks input { width: 22px; height: 22px; accent-color: var(--accent); }
+.m-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; }
+.m-checks label { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+.m-note { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+.m-wide {
+  width: 100%; margin-top: 14px; min-height: 48px; border: 0; border-radius: 12px; background: var(--accent); color: var(--on-accent);
+  font-weight: 600; cursor: pointer;
+}
+
+.m-toast {
+  position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 92px); transform: translateX(-50%); z-index: 20;
+  background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: 14px; max-width: calc(100vw - 32px);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.m-toast input { font-size: 12px; border: 0; border-radius: 6px; padding: 6px; width: min(80vw, 420px); }
+
+/* validation badge (slice 2): how far this reading, in this melody, is checked against the original */
+.m-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.m-badge { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.m-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--muted); }
+.m-badge.verified, .m-badge-big.verified { color: var(--ok); }
+.m-badge.verified .m-dot, .m-badge-big.verified .m-dot, .m-dot.verified { background: var(--ok); }
+.m-badge.partial, .m-badge-big.partial { color: var(--part); }
+.m-badge.partial .m-dot, .m-badge-big.partial .m-dot, .m-dot.partial { background: var(--part); }
+.m-badge.none, .m-badge-big.none { color: var(--muted); }
+.m-dot.none, .m-badge.none .m-dot { background: transparent; box-shadow: inset 0 0 0 1.5px var(--muted); }
+.m-badge-big { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 650; margin: 0 0 2px; }
+.m-badge-big .m-dot { width: 12px; height: 12px; }
+.m-check-what { margin: 0 0 10px; color: var(--muted); font-size: 14px; }
+.m-check-lines { margin: 0 0 14px; padding-left: 18px; }
+.m-check-lines li { margin: 4px 0; }
+.m-check h3 { font-size: 16px; margin: 14px 0 6px; }
+.m-check p { margin: 6px 0; }
+.m-legend { margin: 8px 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; font-size: 14px; }
+.m-legend dt { font-weight: 600; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.m-legend dd { margin: 0; }
+
+/* The info page (mobile.html #info, at / and /info): the design of owner request (scratchpad landing/info.html), scoped under .m-info. The motif is the
+   word kadma, selected as in the reader, over Genesis 1:1 in its trope-group colours (decorative: aria-hidden). */
+.m-info {
+  --warn-line: #b98a12;
+  --g-sof: rgb(255,128,128); --g-etn: rgb(127,179,255); --g-zak: rgb(255,255,112); --g-tev: rgb(112,255,112); --g-rev: rgb(255,191,128);
+  max-width: 46rem; margin: 0 auto; padding: 0 1.25rem 3rem;
+  font-size: 17px; line-height: 1.6;
+}
+@media (prefers-color-scheme: dark) { .m-info { --warn-line: #e7b85a; --muted: #a3adbd; } }
+.m-info a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: 1px; }
+.m-info a:hover { text-decoration-thickness: 2px; }
+.m-info :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.m-info-hero { padding: 2.25rem 0 1.75rem; }
+.m-info-motif { direction: rtl; font-family: 'Ezra SIL', 'SBL Hebrew', serif; color: var(--ink); user-select: none; }
+.m-info-kadma { display: flex; justify-content: center; margin: 0 0 .9rem; }
+.m-info-kadma span {
+  font-size: clamp(5rem, 24vw, 7.5rem); line-height: 1.45; padding: 0 .2em; border-radius: .14em;
+  background: color-mix(in srgb, var(--g-rev) var(--tint), transparent);
+  outline: 3px dashed var(--accent); outline-offset: 4px;
+}
+.m-info-verse { font-size: clamp(1.45rem, 6.6vw, 1.9rem); line-height: 1.9; margin: 0 0 1.75rem; word-spacing: -.05em; text-align: center; }
+.m-info-verse span { border-radius: .22em; padding: 0 .08em; white-space: nowrap; }
+.m-info-verse .etn { background: color-mix(in srgb, var(--g-etn) var(--tint), transparent); }
+.m-info-verse .sof { background: color-mix(in srgb, var(--g-sof) var(--tint), transparent); }
+.m-info h1 { font-size: clamp(2.4rem, 11vw, 3.6rem); line-height: 1.05; letter-spacing: -.025em; font-weight: 800; margin: 0 0 .6rem; }
+.m-info-sub { font-size: 1.15rem; line-height: 1.45; color: var(--muted); margin: 0 auto 1.75rem; max-width: 32rem; }
+.m-info h1, .m-info-sub { text-align: center; }
+.m-info a.m-info-open {
+  display: flex; align-items: center; justify-content: center; min-height: 56px; width: 100%;
+  background: var(--accent); color: var(--on-accent); text-decoration: none; font-weight: 700; font-size: 1.1rem;
+  padding: .9rem 1.6rem; border-radius: 14px; white-space: nowrap; box-shadow: 0 2px 0 color-mix(in srgb, var(--accent) 55%, #000);
+}
+.m-info a.m-info-open:hover { background: color-mix(in srgb, var(--accent) 88%, var(--ink)); }
+.m-info a.m-info-open:active { transform: translateY(1px); box-shadow: none; }
+.m-info a.m-info-open:focus-visible { outline-offset: 4px; border-radius: 14px; }
+/* in-app only (main.tsx weekLine): this week's reading under the button */
+.m-info-week { margin: .6rem 0 0; font-size: .95rem; color: var(--muted); text-align: center; }
+/* the second button (mobile-5): the Readings page; the first's shape, secondary (outline, accent text) */
+.m-info a.m-info-browse {
+  display: flex; align-items: center; justify-content: center; min-height: 52px; width: 100%; margin-top: .9rem;
+  background: transparent; color: var(--accent); border: 2px solid var(--accent); text-decoration: none; font-weight: 700; font-size: 1.05rem;
+  padding: .75rem 1.6rem; border-radius: 14px; white-space: nowrap;
+}
+.m-info a.m-info-browse:hover { background: var(--accent-soft); }
+.m-info a.m-info-browse:active { transform: translateY(1px); }
+.m-info a.m-info-browse:focus-visible { outline-offset: 4px; border-radius: 14px; }
+@media (min-width: 760px) { .m-info a.m-info-browse { width: fit-content; margin-inline: auto; } }
+.m-info-intro { font-size: 1.05rem; margin: 0 0 2rem; padding-top: 1.75rem; border-top: 1px solid var(--line); }
+.m-info-intro p { margin: 0; max-width: 42rem; }
+.m-info-intro p + p { margin-top: .9rem; }  /* owner request: a visible break before "Read about Thomas…" */
+.m-info-notes { display: grid; gap: .85rem; margin: 0 0 2rem; }
+.m-info-note { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.1rem; }
+.m-info-note p { margin: 0; }
+.m-info-note b { display: block; font-size: 1.05rem; margin-bottom: .2rem; }
+.m-info-note.n-test { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn-line) 40%, transparent); }
+.m-info-classic { margin: 0; padding-top: 1.25rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .98rem; }
+@media (min-width: 760px) {
+  .m-info { max-width: 60rem; padding: 0 2rem 4rem; }
+  .m-info-hero { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "text motif"; gap: 3rem; align-items: center; padding: 4rem 0 2.5rem; }
+  .m-info-hero-text { grid-area: text; min-width: 25rem; }
+  .m-info h1 { white-space: nowrap; }
+  .m-info-motif { grid-area: motif; }
+  .m-info-kadma { justify-content: center; }
+  .m-info-verse { text-align: center; margin: 0; }
+  .m-info a.m-info-open { display: flex; width: fit-content; margin-inline: auto; }
+  .m-info-week { text-align: center; }
+  .m-info-notes { grid-template-columns: 1fr 1fr; }
+}
+
+/* the settings sheet (slice 3): full screen on a phone, a tall sheet on a wider screen */
+.m-sheet.m-full { position: fixed; inset: 0; max-width: none; max-height: none; height: auto; border-radius: 0; padding-top: 0; }
+@media (min-width: 761px) { .m-sheet.m-full { top: 8dvh; left: 50%; right: auto; width: 760px; transform: translateX(-50%); border-radius: 20px 20px 0 0; } }
+.m-sheet-head {
+  position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between;
+  margin: 0 -18px; padding: calc(env(safe-area-inset-top) + 10px) 18px 10px; background: var(--surface); border-bottom: 1px solid var(--line);
+}
+.m-sheet-head h2 { margin: 0; font-size: 22px; }
+.m-done { border: 0; background: var(--accent); color: var(--on-accent); font-weight: 650; border-radius: 10px; min-height: 44px; padding: 0 18px; cursor: pointer; }
+.m-scope { margin: 12px 0 4px; }
+.m-settings section { padding: 6px 0 10px; border-bottom: 1px solid var(--line); }
+.m-settings section:last-of-type { border-bottom: 0; }
+.m-settings h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 16px 0 4px; font-weight: 650; }
+.m-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 6px 0; }
+.m-row > span { display: flex; flex-direction: column; min-width: 0; }
+.m-row b { font-weight: 600; font-size: 17px; }
+.m-row small { color: var(--muted); font-size: 13px; }
+.m-row.m-col { flex-direction: column; align-items: stretch; gap: 8px; }
+.m-row.m-col .m-seg { width: 100%; }
+.m-settings .m-toggle input {
+  appearance: none; -webkit-appearance: none; flex: none; width: 52px; height: 32px; border-radius: 16px; margin: 0;
+  background: var(--line); position: relative; cursor: pointer; transition: background .15s ease;
+}
+.m-settings .m-toggle input::after {
+  content: ''; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / .3); transition: transform .15s ease;
+}
+.m-settings .m-toggle input:checked { background: var(--accent); }
+.m-settings .m-toggle input:checked::after { transform: translateX(20px); }
+@media (prefers-reduced-motion: reduce) { .m-settings .m-toggle input, .m-settings .m-toggle input::after { transition: none; } }
+.m-pick select {
+  flex: 0 1 60%; min-width: 0; min-height: 48px; font: inherit; font-size: 16px; color: var(--ink); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 10px; padding: 0 12px;
+}
+.m-pick select:disabled { opacity: .5; }
+.m-level { flex-direction: column; align-items: stretch; gap: 0; }
+.m-level > span { flex-direction: row; justify-content: space-between; }
+.m-level output { font-weight: 650; font-variant-numeric: tabular-nums; }
+.m-level input { width: 100%; height: 36px; accent-color: var(--accent); }
+.m-level input:disabled { opacity: .45; }
+.m-stepper > div { display: flex; align-items: center; gap: 6px; }
+.m-stepper button {
+  width: 48px; height: 48px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); font-size: 24px; line-height: 1; cursor: pointer;
+}
+.m-stepper button:disabled { opacity: .4; }
+.m-stepper output { min-width: 40px; text-align: center; font-weight: 650; font-size: 18px; font-variant-numeric: tabular-nums; }
+.m-seg button[data-value] { font-family: inherit; font-size: 15px; }
+.m-sizes button { font-family: 'Ezra SIL', serif; }
+.m-palettes { display: grid; gap: 8px; margin: 4px 0 6px; }
+.m-palettes button {
+  display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 12px; text-align: start; font-size: 16px;
+  border: 1px solid var(--line); border-radius: 12px; background: transparent; cursor: pointer;
+}
+.m-palettes button.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); font-weight: 600; }
+.m-palettes.off button { opacity: .45; }
+.m-swatches { display: flex; flex: none; width: 112px; }
+.m-swatches i { flex: 1; height: 22px; border: 1px solid rgb(0 0 0 / .15); margin-inline-end: -1px; }
+.m-swatches i:first-child { border-radius: 6px 0 0 6px; }
+.m-swatches i:last-child { border-radius: 0 6px 6px 0; }

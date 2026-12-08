@@ -1,0 +1,454 @@
+// Verse words → trope units (one per trope accent, reading order), with groups and passage flags. Pure.
+// Plan Task 7; evidence: the golden DECtalk string (docs/M2-RESEARCH.md R-UNIT, R-CTX).
+import { MUGRASH_PAIRED, mugrashLetter, tokenizeVerse, type Token } from '../notation/tokenize';
+import type { ReadingRow } from '../readings';
+import { bookSylCtx, syllabifyWord, type Syllable } from '../syllables/syllabify';
+import { NOT_A_UNIT, melodyBaseName, legarmehName, isMelodyCode, melodyCodeRest } from './tropeNames';
+import { PREPOSITIVE, POSTPOSITIVE, silluqByMeteg } from '../syllables/stress';
+
+/** `coda`: the verse's closing word sung again as a verse of its own (P8, the end of the book of Psalms). */
+export type VerseRef = { book: string; chapter: number; verse: number; coda?: true };
+/** One word of a verse, already syllabified (syllabifyWord with lastWordOfVerse for the verse's last word). */
+export type WordIn = { raw: string; tokens: Token[]; syllables: Syllable[];
+  /** K2: syllables at the word's start lent by a ketiv's read prefix (joinKetivPrefixes) */ lent?: number;
+  /** a prayer text's word (SylCtx.prayer, M9): the speak generator must analyse it the same way */ prayer?: true;
+  /** a word of Psalms (SylCtx.psalm): likewise */ psalm?: true;
+  /** a word of Eichah (SylCtx.eichah): likewise */ eichah?: true };
+export type VerseIn = { ref: VerseRef; words: WordIn[] };
+
+/**
+ * P8 (R-PSALM-CODA, UNVERIFIED): the coda of the book of Psalms. Golden m5-3 Psalm 150 (Sephardic - Syrian): after 150:6
+ * the closing HA75L:LW.-YF75H. is chanted again as a 7th verse segment (marks 143–147: H AH 326/165, L AX 82/165, L U
+ * 326/174, Y 'AH 652/147 `.`, rest 1304), on the staff but not in the text. Sung as a verse by itself its SILLUQ takes
+ * the DEFAULT context (e8 e8 f8 | d4; in 150:6 it was AFTER=DISJUNCTIVE: 147 147 147 165). Golden m461 Psalm 146, which
+ * also ends in HA75L:LW.-YF75H., has none. The data: readings.jsonl has one empty row in Psalms, psa 150:7, the
+ * book's end-of-book row (every book has one: gen 51:1, deu 34:13, lam 5:23 …). Rule: the last verse of the book of
+ * Psalms is followed by its last word as a verse of its own. The coda's events carry the verse's ref with `coda`
+ * and the last word's index, so it highlights that word.
+ */
+export function codaVerse(v: VerseIn): VerseIn {
+  const last = v.words.map((w) => w.syllables.length > 0).lastIndexOf(true);
+  return { ref: { ...v.ref, coda: true }, words: v.words.map((w, i) => (i === last ? w : { raw: w.raw, tokens: [], syllables: [] })) };
+}
+
+/** Reading rows → syllabified words (word index = index in text.split(' ').filter(Boolean)); with `coda`, the last
+ *  verse's closing word follows as a verse of its own (P8). */
+export function prepareVerses(rows: ReadingRow[], o: { coda?: boolean; phraseEnds?: PhraseEnds; prayer?: boolean } = {}): VerseIn[] {
+  const vs = prepareRows(rows, o.phraseEnds, !!o.prayer);
+  return o.coda && vs.length ? [...vs, codaVerse(vs[vs.length - 1])] : vs;
+}
+
+/**
+ * The tutor's phrases end as verses (`phraseEnds`): every row (true), or the rows a predicate picks. A tutor phrase that
+ * is not closed by `P?` does not (golden gea-10C-7box: the 10C 7-box item's names line has no P?, and its last note
+ * takes ` ]`, not `.]`; reference msg 50739).
+ */
+export type PhraseEnds = boolean | ((ref: VerseRef) => boolean);
+export const phraseEndAt = (pe: PhraseEnds | undefined, ref: VerseRef): boolean => (typeof pe === 'function' ? pe(ref) : !!pe);
+
+/** S5: the verse ends (its last word has the silluq) only with a sof pasuq (00), or with `phraseEnds` (tutor phrases). */
+export const endsVerse = (toks: Token[][], phraseEnds = false): boolean =>
+  phraseEnds || toks.some((w) => w.some((t) => t.t === 'letter' && t.marks.some((m) => m.kind === 'accent' && m.code === '00')));
+
+function prepareRows(rows: ReadingRow[], pe: PhraseEnds | undefined, prayer = false): VerseIn[] {
+  return rows.map((row) => {
+    const phraseEnds = phraseEndAt(pe, { book: row.book, chapter: row.chapter, verse: row.verse });
+    const own = tokenizeVerse(row.text);
+    const { words: toks, joined } = joinMaqafWords(joinKetivPrefixes(own));
+    const raw = row.text.split(' ').filter(Boolean);
+    const lastWord = endsVerse(toks, phraseEnds) ? toks.map((w) => w.some((t) => t.t === 'letter')).lastIndexOf(true) : -1;
+    return {
+      ref: { book: row.book, chapter: row.chapter, verse: row.verse },
+      words: toks.map((tokens, i) => {
+        const pr = { ...(prayer ? { prayer: true as const } : {}), ...bookSylCtx(row.book) };
+        let syllables = syllabifyWord(tokens, { lastWordOfVerse: i === lastWord, ...pr });
+        // R-MAQAF-SPACE: the joined word keeps its own stress, on its last syllable
+        if (joined.has(i)) {
+          const last = syllables.map((x) => x.subword === 0).lastIndexOf(true);
+          syllables = syllables.map((x, k) => (k === last ? { ...x, stressed: true } : x));
+        }
+        if (tokens.length === own[i].length) return { raw: raw[i] ?? '', tokens, syllables, ...pr };
+        const lent = syllables.length - syllabifyWord(own[i], { lastWordOfVerse: i === lastWord, ...pr }).length;
+        return { raw: raw[i] ?? '', tokens, syllables, lent, ...pr };
+      }),
+    };
+  });
+}
+
+/**
+ * K1: a word whose ketiv follows a maqaf (`W:/)ET-*B.:N/OW`) gives its read prefix (`W:/)ET-`) to the qere word after
+ * it (`**B.FNF73Y/W`): the two are sung as one word, the prefix as pre-tonic syllables of the qere's trope. The ketiv
+ * word keeps only its unread part (no syllables). Golden m461 Deut 33:9 (marks 414–418): `V AX<82> | AL EH T | B AH |
+ * N 'AH … V`, the TIPCHA upbeat compressed for k = 3 (shewa 82 ms) and the intervocalic AL across the maqaf. Word
+ * indices are unchanged, so the prefix's notes belong to the qere word. One case (docs/M5-GATES.md K1).
+ */
+export function joinKetivPrefixes(words: Token[][]): Token[][] {
+  const out = words.map((w) => [...w]);
+  for (let i = 0; i + 1 < out.length; i++) {
+    const w = out[i];
+    const k = w.findIndex((t) => t.t === 'kq' && t.kind === 'ketiv');
+    if (k <= 0 || !w.slice(0, k).some((t) => t.t === 'letter')) continue;
+    const next = out[i + 1];
+    if (!(next[0]?.t === 'kq' && next[0].kind === 'qere')) continue;
+    out[i + 1] = [...w.slice(0, k), ...next];
+    out[i] = w.slice(k);
+  }
+  return out;
+}
+
+/**
+ * R-MAQAF-SPACE (reference b36): a word written with a maqaf and then a space (Ps 68:13 W./N:WAT- 11=B.A81YIT; in the
+ * readings only this one and 2Ki 5:18 YIS:LAX-, which a ketiv follows) is sung as the next word's first sub-word, its
+ * syllables that word's upbeats, but stressed as a word of its own on its last syllable: golden b36-3 Ps 68:13
+ * `U<326,174> N | V 'AH<326,174> T | B 'AH<652,165>` (marks 414–416; we sang nothing for it, two marks short). Word
+ * indices are unchanged (the joined word keeps none of its tokens), as in K1. One case.
+ */
+export function joinMaqafWords(words: Token[][]): { words: Token[][]; joined: Set<number> } {
+  const out = words.map((w) => [...w]);
+  const joined = new Set<number>();
+  for (let i = 0; i + 1 < out.length; i++) {
+    const w = out[i];
+    if (w[w.length - 1]?.t !== 'maqaf' || w[w.length - 2]?.t !== 'letter') continue;
+    if (!out[i + 1].some((t) => t.t === 'letter') || out[i + 1][0]?.t === 'kq') continue;
+    if (w.some((t) => t.t === 'letter' && t.marks.some((m) => m.kind === 'accent'))) continue;
+    out[i + 1] = [...w, ...out[i + 1]];
+    out[i] = [];
+    joined.add(i + 1);
+  }
+  return { words: out, joined };
+}
+
+export type UnitFlags ={ endOfAliyah: boolean; endOfBook: boolean; endOfChapter: boolean; attribs: string[];
+  /** END_OF_CHAPTER only by R-EOC-CARRY (a chapter's first unit), not in a chapter's closing extent */ eocCarry?: boolean };
+export type TropeUnit = {
+  /** index into the verse list given to tropeUnits */ v: number;
+  verse: VerseRef; word: number; tok: number; code: string;
+  /** tropedef trope name (melody look-up) */ name: string;
+  /** index into the word's syllables of the syllable that carries the unit's melody */ stressSyl: number;
+  /** [first, last] syllables of the word this unit owns */ syllables: [number, number];
+  disjunctive: boolean; beforePesik: boolean;
+  /** the governing disjunctive's name (the next disjunctive at or after the unit, in the verse) */ groupHead: string;
+  /** the enclosing clause: the next disjunctive after the unit's group head ('' at the verse end). TROPE_GROUP matches
+   *  groupHead or outerHead: TIPCHA before SILLUQ is in SOF_PASUK; a MUNACH in a PASHTA clause before ZAKEF_KATON is
+   *  in ZAKEF_KATON (E1, golden m5-2 Esther; docs/M5-HAFTARAH.md). */
+  outerHead: string;
+  group: number;
+  /** other units on the same word */ onOneWord: boolean;
+  /** a rest after this conjunctive unit (R-TARCHA: the MUNACH between a Tehillim tarcha and the SILLUQ); '' = none */ rest?: string;
+  /** R-PESIK-WORD: a paseq that is no unit's follows this conjunctive: the units on either side see PESIK, not each other */ pesik?: true;
+  /** R-PESIK-AFTER (Tehillim): this unit is a legarmeh; the next unit sees PESIK, not its name nor a disjunctive */ pesikAfter?: true;
+  flags: UnitFlags;
+};
+
+/**
+ * Disjunctive (group-heading, rest-taking) melody names. UNVERIFIED (R-CTX GRP): the app's iTropeGroup is untraced;
+ * this is the grammatical set. TELISHA_KETANA and DOUBLE_PASHTA are not heads (golden: no rest after them; the
+ * PASHTA after a DOUBLE_PASHTA on the same word heads the group).
+ */
+export const DISJUNCTIVE: ReadonlySet<string> = new Set([
+  'SILLUQ', 'ETNACHTA', 'SEGOL', 'SHALSHELET', 'ZAKEF_KATON', 'ZAKEF_GADOL', 'TIPCHA', 'REVIA', 'ZARKA', 'PASHTA',
+  'YETIV', 'TEVIR', 'GERESH', 'AZLA', 'GERSHAYIM', 'PAZER', 'KARNEI_FARAH', 'TELISHA_GEDOLA', 'DECHI', 'OLEH', 'ILLUY',
+]);
+
+/**
+ * Tehillim: names that are disjunctive in the prose accents but sung as conjunctives (no rest, head no group).
+ * TIPCHA is the tarcha (R-TARCHA). R-ILLUY: 64 (illuy). R-SHALSHELET-PSALM: 65 without a paseq (shalshelet ketannah;
+ * with a paseq the unit is a disjunctive by beforePesik). OLEH: the oleh of oleh ve-yored (R-OLEH-YORED: the yored
+ * after it is the disjunctive). Golden m506 (Sephardic - Syrian): no rest after 64 (93:5 NE)EM:N64W., 94:22, 148:4,
+ * 148:13 …), after 72:3 HFRI65YM, or after an oleh on its own word (97:10 &IN:)60W. RF71(, 102:3 CA60R L/I71Y).
+ * ZARKA (02, tsinnor) is NOT here: it takes no rest (rests.ts) but stays a disjunctive for A6 (90:1 L:/MO$E93H after
+ * T.:PIL.FH02 sings `L AX<122>`, uncompressed).
+ */
+const TEHILLIM_CONJUNCTIVE: ReadonlySet<string> = new Set(['TIPCHA', 'ILLUY', 'SHALSHELET', 'OLEH']);
+
+/** A disjunctive melody name, or a blessing melody code followed by a rest (tropeNames.ts melodyCodeRest). */
+export const isDisjunctive = (name: string): boolean => DISJUNCTIVE.has(name) || (isMelodyCode(name) && melodyCodeRest(name) !== null);
+
+/** Accent rank for the clause hierarchy (1 emperor … 4 count). UNVERIFIED beyond the m5-2 Esther cases (E1). */
+const RANK: Readonly<Record<string, number>> = {
+  SILLUQ: 1, ETNACHTA: 1, SEGOL: 2, SHALSHELET: 2, ZAKEF_KATON: 2, ZAKEF_GADOL: 2, TIPCHA: 2,
+  REVIA: 3, ZARKA: 3, PASHTA: 3, YETIV: 3, TEVIR: 3, DECHI: 3, OLEH: 2, ILLUY: 3,
+  GERESH: 4, AZLA: 4, GERSHAYIM: 4, PAZER: 4, KARNEI_FARAH: 4, TELISHA_GEDOLA: 4,
+};
+
+export type UnitOpts = {
+  styleTropes: ReadonlySet<string>;
+  /** index (into verses) of the verse that ends the part: its final phrase gets END_OF_ALIYAH */ endOfAliyahVerse?: number;
+  /**
+   * index (into verses) of the verse that ends its book: its final phrase (the END_OF_ALIYAH extent) gets END_OF_BOOK
+   * INSTEAD of END_OF_ALIYAH (B1, golden m16-b Vaychi Gen 50:26 and m16-c Simchat Torah Deut 34:12; docs/M5-GATES.md)
+   */ endOfBookVerse?: number;
+  /**
+   * the part before this one ended its book: END_OF_BOOK stays on for this part's first verse up to (not including)
+   * its first disjunctive other than TIPCHA/SILLUQ (B2, golden m16-c Gen 1:1 B'reisheet after Deut 34:12).
+   * UNVERIFIED (R-EOB-CARRY): one case; a Simchat-Torah-only "festive opening" rule would fit it as well.
+   */ carryEndOfBook?: boolean;
+  /** indices (into verses) of verses that end their chapter: END_OF_CHAPTER on the same extent as END_OF_ALIYAH
+   *  (E2, golden m5-2 Esther, docs/M5-HAFTARAH.md) */ endOfChapterVerses?: ReadonlySet<number>;
+  /** indices (into verses) of verses that open a chapter after the book's first (R-EOC-CARRY): END_OF_CHAPTER carries
+   *  onto their first unit */ chapterStartVerses?: ReadonlySet<number>;
+  tehillim?: boolean;
+  /** events.ts MelodyOpts.phraseEnds: a row without sof pasuq (00) still has a silluq (the tutor's phrases) */ phraseEnds?: PhraseEnds;
+  /** MELODY ATTRIB overrides, already resolved to (verse index, 0-based word) → attrib names */ attribs?: (v: number, word: number) => string[];
+};
+
+type Raw = { word: number; tok: number; code: string; syl: number };
+
+const letterAccents = (tokens: Token[]): Array<{ tok: number; code: string }> => {
+  const out: Array<{ tok: number; code: string }> = [];
+  tokens.forEach((t, i) => { if (t.t === 'letter') for (const m of t.marks) if (m.kind === 'accent') out.push({ tok: i, code: m.code }); });
+  return out;
+};
+const sylOfTok = (syls: Syllable[], tok: number): number => {
+  for (let i = 0; i < syls.length; i++) if (tok >= syls[i].letters[0] && tok <= syls[i].letters[1]) return i;
+  // a letter before the first syllable's range cannot happen (leading letters join syllable 0); after the last → last
+  return tok < (syls[0]?.letters[0] ?? 0) ? 0 : syls.length - 1;
+};
+
+/**
+ * The trope accents of one word, each with the syllable that carries its melody (R-UNIT):
+ * - meteg/companions/puncta/sof pasuq/paseq are not units (NOT_A_UNIT); `75` only as the verse's silluq (the last
+ *   75 of the verse-final word, S3); `82` before `02` is zarqa's companion.
+ * - a pre/postpositive accent takes the syllable the syllabifier stressed for it (its companion's, or the last
+ *   vowel). Exception: `03` after `33` (double pashta) sits on its own letter's syllable: DOUBLE_PASHTA on 33's
+ *   syllable, then PASHTA on the last (golden 1:2 TO33HW.03: C on TO, a on HU).
+ * - every other accent takes the syllable holding its letter, including the secondary munach of 74…80 (S4; golden
+ *   W./L:/MO74W(:ADI80YM: munach's f g a on MO, zakef's on DI).
+ */
+export function wordUnits(w: WordIn, word: number, isLastWord: boolean): { units: Raw[]; beforePesik: boolean } {
+  // R-KADMA-PESIK-LETTER: `6305` written with no separator (63 and 05 on one letter; only Ps 32:8 )A&:K.I75YL/:KF6305
+  // and 36:7 CID:QF75T/:KF6305]3 in the data) is a MUNACH and no paseq. Golden ps-book1 32:8 and 36:7, and the b9
+  // Play-to-end-of-Verse capture of 32:8 (marks 284–316): `AH S | K IY | L AX | CZ 'AH<652,165>`, the Syrian MUNACH
+  // DEFAULT `^d8 e4`, and no rest; the original's status bar names the word "MUNACH" (b9 README). `63=05` and `63W05`
+  // stay KADMA + paseq (BEFORE=PESIK, rest e: 74:2, 75:2, 77:19, 79:13).
+  const kpl = /6305/.test(w.raw), mgl = mugrashLetter(w.tokens);
+  const acc = letterAccents(w.tokens).flatMap((a, k, all) => (!kpl ? [a]
+    : a.code === '63' && all[k + 1]?.code === '05' && all[k + 1].tok === a.tok ? [{ ...a, code: '74' }]
+    : a.code === '05' && all[k - 1]?.code === '63' && all[k - 1].tok === a.tok ? [] : [a]))
+    // R-MUGRASH-LETTER (tokenize.ts mugrashLetter): 11 and 81 (or 71, b53 5d) on one letter without `=`: a MUNACH
+    .flatMap((a) => (a.tok !== mgl ? [a] : MUGRASH_PAIRED.has(a.code) ? [{ ...a, code: '74' }] : a.code === '11' ? [] : [a]));
+  const codes = acc.map((a) => a.code);
+  const beforePesik = codes.includes('05');
+  // S3 (stress.ts silluqIndex): with no 75 in the verse-final word, its last 95/35 is the silluq. Golden m506 Ps 95:9
+  // PF(:FL/I95Y00 and Ps 148:12 (IM-N:(FRI95YM00: the word is sung (as SILLUQ, closing rest) rather than dropped.
+  // A blessing line's word (melody codes, tt-6jb) has no silluq: its 35/95 is the stress companion (stress.ts).
+  const silluqAt = !isLastWord || codes.some(isMelodyCode) ? -1 : codes.includes('75') ? Math.max(codes.lastIndexOf('75'), codes.lastIndexOf('95')) // S3b: a 95 after the 75
+    : !silluqByMeteg(codes) ? -1 : Math.max(codes.lastIndexOf('95'), codes.lastIndexOf('35')); // R-SILLUQ-35-ALONE
+  const units: Raw[] = [];
+  const used = new Set<number>();
+  acc.forEach((a, k) => {
+    if (k === silluqAt && a.code !== '75') { units.push({ word, tok: a.tok, code: '75', syl: sylOfTok(w.syllables, a.tok) }); used.add(units[units.length - 1].syl); return; }
+    if (NOT_A_UNIT.has(a.code)) return;
+    if (a.code === '75' && k !== silluqAt) return;
+    if (a.code === '82' && codes.includes('02')) return;
+    // R-DOUBLE-PASHTA-THIRD (reference b40, UNVERIFIED: one word): the 03 of a double pashta (33 … 03) on a word that has a
+    // unit before the 33 is not a unit: the DOUBLE_PASHTA is the word's last unit (it owns the post-tonic syllables, a
+    // single main note copied, A3) and, not a disjunctive, takes no rest. Golden b40-1 Song 1:12 (AD-$E70/HA/M.E33LEK:03
+    // `M 'EH<489,311> | L EH<326,311> CZ` and no rest (marks 508–509); with the 03 sung (PASHTA AFTER=DOUBLE_PASHTA b6)
+    // it was `L EH<489>` and JH<245>. A plain 33 … 03 word sings both (b40-2 Qoh 1:8 (A33YIN03 `Y IY<489,311>N`, rest
+    // JH<245>, marks 315–317). Song 1:12 is the data's only 33 + 03 word with another accent (readings.jsonl).
+    if (a.code === '03' && codes.includes('33') && units.some((u) => u.code !== '33' && u.tok < acc[codes.indexOf('33')].tok)) return;
+    let syl = sylOfTok(w.syllables, a.tok);
+    // A blessing melody code sings on its own letter's syllable even where the stress (`'`) is elsewhere (B-S1, golden
+    // m591-torah-blessing-before mark 72–73 W:NF35TANV21: V21's upbeat d on V: and N 'AH, its f on TAN).
+    // B-S2: a phrase-final code (V:nn) sings on the stressed syllable (35/95, PR1) and the syllables after it are
+    // post-tonic (A2: a falling last note moves there, Round(d × 5/4)). Golden b5-hy8-H18P marks 74-75 WFCE95DEQV:22
+    // `T S 'EH<326,185>` `D EH<652,155>K` (V:22 ^e8 f8 d3), 138-139 )F95T.FHV:42, 194-195 B:YFM"95YNW.V:61, 214-215
+    // B.:BFNE95YHFV:67 (tt-hy8). Not for the codes without `:` (ME95LEK:V05 sings its b- on LEK in the same capture).
+    if (a.code.startsWith('V:')) {
+      const s = w.syllables.findIndex((x) => x.stressed);
+      if (s >= 0) syl = s;
+    }
+    const prepost = PREPOSITIVE.has(a.code) || POSTPOSITIVE.has(a.code);
+    if (prepost && !(a.code === '03' && codes.includes('33'))) {
+      const s = w.syllables.findIndex((x, i) => x.stressed && x.accent === a.code && !used.has(i));
+      if (s >= 0) syl = s;
+    }
+    used.add(syl);
+    units.push({ word, tok: a.tok, code: a.code, syl });
+  });
+  // Two units on one syllable: a prepositive accent (written on the first letter) is sung after the other one.
+  // Golden 5:29 14ZE62H (telisha gedola + gershayim on a monosyllable): GERSHAYIM's notes, then TELISHA_GEDOLA's.
+  // UNVERIFIED (R-UNIT ORD): 1 case.
+  const pre = (c: string) => (PREPOSITIVE.has(c) ? 1 : 0);
+  units.sort((x, y) => x.syl - y.syl || pre(x.code) - pre(y.code) || x.tok - y.tok);
+  return { units, beforePesik };
+}
+
+/** All trope units of the verses, in reading order, with names, groups and flags. */
+export function tropeUnits(verses: VerseIn[], opts: UnitOpts): TropeUnit[] {
+  const out: TropeUnit[] = [];
+  let groupBase = 0;
+  const disj = (name: string) => isDisjunctive(name) && !(opts.tehillim && TEHILLIM_CONJUNCTIVE.has(name));
+  verses.forEach((vin, v) => {
+    // S5: in a reading, a verse with no sof pasuq (00) has no silluq: its last word's 75 is not a unit (the Decalogue's
+    // upper accentuation; golden m663-4 Deut 5:9 L:/&O75N:)/F92Y sings REVIA alone, its upbeats on L: SO N:, marks
+    // 4494–4497 at 138 Hz, SO unstressed and N: vocal; reference msg 50669). The tutor's phrases (phraseEnds) keep it.
+    const lastWord = endsVerse(vin.words.map((w) => w.tokens), phraseEndAt(opts.phraseEnds, vin.ref)) ? vin.words.map((w) => w.syllables.length > 0).lastIndexOf(true) : -1;
+    type Pre = Raw & { beforePesik: boolean; owned: [number, number]; base: string | null; nOnWord: number };
+    const pre: Pre[] = [];
+    vin.words.forEach((w, wi) => {
+      if (!w.syllables.length) return;
+      // S5: a word with a sof pasuq inside the row (the lower accentuation's `00]L`) has its silluq too (golden m663-4
+      // Deut 5:17 T.,IR:CF75X00]L, marks 4997–5000)
+      const { units, beforePesik } = wordUnits(w, wi, wi === lastWord || endsVerse([w.tokens]));
+      // P3: MUGRASH (11, Psalms) has no melody of its own: it owns no syllable, and the unit after it on the word owns
+      // from where it would have started (golden m5-3 Psalm 150:1 11HA95L:L81W./HW.: REVIA AFTER=MUGRASH sings its
+      // upbeat on HA and L:, `H AH<326> | L AX<122> | L 'U<652> | H U<326>`).
+      const marker = (k: number) => units[k].code === '11' && k < units.length - 1;
+      let from = 0;
+      units.forEach((u, k) => {
+        const first = from;
+        from = marker(k) ? first : u.syl + 1;
+        const last = marker(k) ? first - 1 : k === units.length - 1 ? w.syllables.length - 1 : u.syl;
+        const base = melodyBaseName(u.code, { onLastSyllable: u.syl === w.syllables.length - 1, tehillim: opts.tehillim });
+        pre.push({ ...u, beforePesik: beforePesik && k === units.length - 1, owned: [first, last], base, nOnWord: units.length });
+      });
+    });
+    // R-TARCHA (Tehillim): 73 is tarcha, a conjunctive (disj above: no rest of its own, heads no group). Before
+    // MUNACH + SILLUQ the MUNACH closes the tarcha's group with an s rest (163), though it stays a conjunctive for its
+    // neighbours (the SILLUQ after it sings AFTER=MUNACH AFTER_AFTER=TIPCHA, not AFTER=DISJUNCTIVE); the tarcha, out of
+    // SILLUQ's group, sings DEFAULT `^d8 d8`. Before MERCHA + SILLUQ there is no rest and the tarcha is in the SOF_PASUK
+    // group (`^d4 d4`). Golden m461-psalm146 146:2, 146:6, 146:9 (73 74 75) and 146:3 (73 71 75); m506 41:7, 91:4 ….
+    // On ONE word (73 then 74: 72:4 WI73/YDAK."74), 93:2 M"73/(OWLF74M, 94:6, 104:23, 105:9) the MUNACH still closes
+    // the tarcha's group (DEFAULT `^d8 d8`, golden `M EY<326>`) but takes no rest (golden m506-ps72, m506-book4).
+    const tarchaMunach = new Set(pre.flatMap((p, i) => (opts.tehillim && p.base === 'MUNACH' && pre[i - 1]?.base === 'TIPCHA'
+      && pre[i + 1]?.base === 'SILLUQ' ? [i] : [])));
+    // R-OLEH-YORED (Tehillim): oleh ve-yored, an OLEH (60) and then a MERCHA (71, the style's MERCHA AFTER=OLEH is="Yored"),
+    // on one word or on two, is one disjunctive: the yored heads the group and its word rests q (652). Golden m506-book4
+    // 90:1 )I75Y$-HF/):ELO60HI71YM `L O<326,174> | H 'IY<652,147> M`, then `[JH<652,>-]`; 72:19, 92:12, 101:1 …; on two
+    // words 97:10 &IN:)60W. RF71( (no rest after the oleh, `R 'AH<652>` then q), 102:3 CA60R L/I71Y.
+    const yored = new Set(pre.flatMap((p, i) => (opts.tehillim && p.base === 'MERCHA' && pre[i - 1]?.base === 'OLEH' ? [i] : [])));
+    // R-PESIK-WORD (Tehillim): a paseq word with two accents. An azla legarmeh after a conjunctive on its word (70/71 +
+    // 63 + 05) rests s (163), not e (golden ps-book1 2:2 YI71T:]+YAC.:B63W.05, 5:11, 9:17 NO70WDA63(05, 18:16, 31:12;
+    // ps-book3 87:5; m506 106:48), and the word heads its own group: the MERCHA before the KADMA sings DEFAULT
+    // `^d8 e8`, not TROPE_GROUP=REVIA (2:2 `Y IY<326,165>`, 5:11, 87:5). A tzinnorit + mercha with a paseq (82 + 71 +
+    // 05, amen v'amen) is a conjunctive and a paseq that is no unit's: no rest, the MERCHA sings DEFAULT (the paseq,
+    // not the SILLUQ, is next), and the SILLUQ after it DEFAULT with A6 (golden 41:14, 72:19, 89:53 )F82M"71N05
+    // W:/)FM"75N00, 5:7 Y:TF82("71B05, 10:3, 40:16 HE82)F71X05). 64 + 63 + 05 (4 in Psalms) is not captured.
+    const pesikWord = (i: number) => !!opts.tehillim && pre[i].beforePesik && pre[i].nOnWord > 1;
+    // R-PESIK-CONJ (reference b36): so is a mehuppakh + munach with a paseq (70 + 74 + 05): golden b36-3 Ps 68:21
+    // HF70/)"74L05 `H AH | JH 'EY<652> L` and no rest (marks 674–676; ours rested e). Every paseq word whose last unit is
+    // a MERCHA or MUNACH after another unit on the word: 82 + 71 (above) and 70 + 74 (68:21, the data's only one).
+    const pesikConj = (i: number) => pesikWord(i) && (pre[i].base === 'MERCHA' || pre[i].base === 'MUNACH')
+      && pre[i - 1]?.word === pre[i].word;
+    // R-AZLA-LEGARMEH (reference b48; R-PESIK-WORD widened): an azla legarmeh heads its group alone on its word too (63 … 05):
+    // the MERCHA before it sings DEFAULT `^d8 e8`, not TROPE_GROUP=REVIA. Golden ps-book5 117:2 K.I71Y GF82BA70R
+    // (FL"63Y/NW.05 and 143:3 K.I71Y RF82DA70P )OWY"63B05 `K 'IY<326,165>`, 137:1 (A71L NAH:ARO63WT05 `'AH<326,165> L`.
+    // Every legarmeh widened (a MUNACH … 05 heading too) is red in 7 verses of Books 1, 3 and 5 (5:2, 20:7, 35:21, 74:18,
+    // 86:8, 119:52, 143:9): the azla's only.
+    const azlaLegarmeh = (i: number) => !!opts.tehillim && pre[i].beforePesik && pre[i].base === 'KADMA' && !pesikConj(i);
+    // R-TZINNORIT-HEAD (reference b48; was R-GROUP-PSALM, pinned): a tzinnorit (82) alone on its word heads a group (it stays a
+    // conjunctive for rests and A6): a MERCHA before it sings DEFAULT `^d8 e8`, not TROPE_GROUP=REVIA. Golden ps-book1
+    // 31:22 K.I71Y HIP:LI82Y) `K 'IY<326,165>` and ps-book2 66:20 ):A$E71R LO75)-H"SI82YR `SH 'EH<326,165> R`.
+    const loneTzinnorit = (i: number) => !!opts.tehillim && pre[i].base === 'TZINNORIT' && pre[i].nOnWord === 1;
+    const isHead = (i: number) => (pre[i].base !== null && disj(pre[i].base!)) || tarchaMunach.has(i) || yored.has(i)
+      || (pesikWord(i) && !pesikConj(i)) || azlaLegarmeh(i) || loneTzinnorit(i);
+    // Groups: a unit belongs to the group of the next disjunctive at or after it (webapp-live-checks #5).
+    const heads: string[] = new Array(pre.length).fill('');
+    const groups: number[] = new Array(pre.length).fill(0);
+    const nHeads = pre.filter((p, i) => isHead(i)).length;
+    let head = '', seen = 0;
+    for (let i = pre.length - 1; i >= 0; i--) {
+      const p = pre[i];
+      if (isHead(i)) { head = p.base ?? ''; seen++; }
+      heads[i] = head;
+      groups[i] = groupBase + nHeads - seen;
+    }
+    // R-MUNACH-DECHI-WORD (Tehillim): a MUNACH before the DECHI of its own word (13WA/Y.O74)M:R25W.) is in the group of
+    // the head AFTER that DECHI, so it sings TROPE_GROUP=ETNACHTA `^d8 f8`, not BEFORE=DECHI; the DECHI still sings
+    // AFTER=MUNACH (golden m506-book4 94:7 `V AH<147> | YY O<174> | M AX<122,174> | R 'U<652,174>`, 98:6, 106:28).
+    pre.forEach((p, i) => {
+      if (opts.tehillim && p.base === 'MUNACH' && pre[i + 1]?.base === 'DECHI' && pre[i + 1].word === p.word) heads[i] = heads[i + 2] ?? '';
+    });
+    groupBase += nHeads + 1;
+    // END_OF_ALIYAH extent (C3, UNVERIFIED R-CTX EOA): in the part's last verse, the units after the last
+    // disjunctive that is neither TIPCHA nor SILLUQ (the closing tipcha + silluq clauses).
+    let eoaFrom = Infinity;
+    if (opts.endOfAliyahVerse === v) {
+      eoaFrom = 0;
+      pre.forEach((p, i) => { if (p.base && disj(p.base) && p.base !== 'TIPCHA' && p.base !== 'SILLUQ') eoaFrom = i + 1; });
+    }
+    // the index of each unit's group head (itself for a disjunctive); its outer head is the next head after that
+    const headAt: number[] = new Array(pre.length).fill(pre.length);
+    for (let i = pre.length - 1, h = pre.length; i >= 0; i--) {
+      if (isHead(i)) h = i;
+      headAt[i] = h;
+    }
+    // a head's outer head: the next head after it of a higher rank. Kings other than TIPCHA (SEGOL, ZAKEF …) and
+    // the emperors have none (golden m5-2 Esther 2:9, 5:14: a MUNACH in a SEGOL clause does not take ETNACHTA's group).
+    // R-GROUP-PSALM: in Tehillim no head has one (TROPE_GROUP is the unit's own group head only). R-MUNACH-DECHI
+    // (DECHI); a tarcha in a REVIA clause before the SILLUQ sings DEFAULT `^d8 d8`, not TROPE_GROUP=SOF_PASUK (golden
+    // m506-book4 92:12 B.A/Q.FMI73YM `B AH<326>`, 102:24 (IN.F73H); a MERCHA whose REVIA clause is
+    // inside another sings DEFAULT `^d8 e8`, not TROPE_GROUP=REVIA (90:10 B/FHE71M `H 'EH<326,165>`, 106:38
+    // WA/Y.I71$:P.:K63W. `YY IY<326,165>`; 93:1 and 99:8 turned exact too).
+    // R-GROUP-RANK4 (reference b41): a rank-4 head (GERESH, PAZER, TELISHA_GEDOLA …) has none either. Syrian Halab Gen 1:21
+    // W:/)"74T K.FL-NE74PE$ HA95/XAY.F74H05 before the PAZER HF75/ROME83&ET (a REVIA clause) sing MUNACH DEFAULT `^c8 c4`
+    // (golden b41-gen-rishon-halab marks 814–821, all 165 Hz), not MUNACH TROPE_GROUP=REVIA `^e/8 e/6`; the same in the
+    // GERESH clause of 1:25 (992–994) and the TELISHA_GEDOLA clause of 1:30 (1345–1348).
+    // R-GROUP-REVIA (reference b42): a REVIA head has none either. Rosowsky Exo 14:28 w1 WA/Y.F$U74BW. (a MUNACH before the
+    // REVIA HA/M.A81YIM, in a ZAKEF_KATON clause) sings MUNACH BEFORE="REVIA" `^g C10 a6` (golden b42-rosowsky-bsh4-base
+    // marks 2044–2047: 207 207 277 233 Hz), not the earlier MUNACH TROPE_GROUP="ZAKEF_KATON" `^C C10 a10 C10`; with it
+    // Rosowsky's 9 + 6 extra marks and Hungarian's 3 missing ones (b27 1a, R-HUNG-MARK-OFFSET) come right.
+    const outer: string[] = pre.map((p, h) => {
+      const r = RANK[p.base ?? ''] ?? 0;
+      if (!disj(p.base ?? '') || r <= 1 || (r === 2 && p.base !== 'TIPCHA') || r >= 4 || p.base === 'REVIA' || opts.tehillim) return '';
+      for (let j = h + 1; j < pre.length; j++) {
+        const b = pre[j].base;
+        if (b !== null && disj(b) && (RANK[b] ?? 9) < r) return b;
+      }
+      return '';
+    });
+    let eocFrom = Infinity;
+    if (opts.endOfChapterVerses?.has(v)) {
+      eocFrom = 0;
+      pre.forEach((p, i) => { if (p.base && disj(p.base) && p.base !== 'TIPCHA' && p.base !== 'SILLUQ') eocFrom = i + 1; });
+    }
+    // R-EOC-CARRY (reference b40, UNVERIFIED in its mechanism): END_OF_CHAPTER carries onto the FIRST unit of a chapter's first
+    // verse (not the book's first chapter), whether or not the previous chapter was played. Golden b40 extra Qoh ch. 3
+    // (Spiro, Play to end of Aliyah from 3:1 w1, a fresh launch) sings 3:1 LA/K.O73L with TIPCHA END_OF_CHAPTER
+    // `^g8 C12 b12 a12 g12 a12 b12 a6` (marks 2480–2487: `L AH<326,247> | K 'O<245,329> … <489,277>`), Z:MF92N after it
+    // the plain ETNACHTA. The first unit only: golden m5-6-ruth-default Ruth 3:1 WA/T.O71)MER L/F73H. (a whole-book Play)
+    // sings its TIPCHA, the second unit, plain (the clause-wide extent of B2 was red there, 5 marks); the MERCHA's
+    // END_OF_CHAPTER BEFORE=TIPCHA context has the DEFAULT's notes. B2's own evidence (Gen 1:1 after Deut 34:12) is a
+    // first-unit TIPCHA too.
+    const eocTo = opts.chapterStartVerses?.has(v) ? 1 : -1;
+    // B1: the same extent in the verse that ends the book is END_OF_BOOK, and not END_OF_ALIYAH (golden m16-b Gen 50:26:
+    // the MERCHA before TIPCHA sings END_OF_BOOK's `^e g`, though MERCHA's END_OF_ALIYAH context comes first)
+    let eobFrom = Infinity, eobTo = -1;
+    if (opts.endOfBookVerse === v) {
+      eobFrom = 0; eobTo = pre.length;
+      pre.forEach((p, i) => { if (p.base && disj(p.base) && p.base !== 'TIPCHA' && p.base !== 'SILLUQ') eobFrom = i + 1; });
+    }
+    // B2: carried over from the previous part, up to the first disjunctive other than TIPCHA/SILLUQ
+    if (opts.carryEndOfBook && v === 0) {
+      eobFrom = 0;
+      eobTo = pre.findIndex((p) => p.base !== null && disj(p.base) && p.base !== 'TIPCHA' && p.base !== 'SILLUQ');
+      if (eobTo < 0) eobTo = pre.length;
+    }
+    pre.forEach((p, i) => {
+      const name = p.base === null ? `?${p.code}` : legarmehName(p.base, { beforePesik: p.beforePesik, groupHead: heads[i], styleTropes: opts.styleTropes });
+      const eob = i >= eobFrom && i < eobTo;
+      const eoa = i >= eoaFrom && !eob;
+      out.push({
+        v, verse: vin.ref, word: p.word, tok: p.tok, code: p.code, name, stressSyl: p.syl, syllables: p.owned,
+        disjunctive: (p.base !== null && disj(p.base)) || (p.beforePesik && !pesikConj(i)),
+        beforePesik: p.beforePesik, groupHead: heads[i], group: groups[i],
+        outerHead: outer[headAt[i]] ?? '',
+        onOneWord: p.nOnWord > 1,
+        // R-PESIK-AFTER (reference b48): in Tehillim the unit after a legarmeh sees PESIK (unitView), neither the legarmeh's
+        // name nor AFTER=DISJUNCTIVE: the SILLUQ after a MUNACH … 05 sings DEFAULT `^e8 ^f8 d4`, not AFTER=DISJUNCTIVE
+        // `^d8 e4` (golden ps-book2 58:7 N:TO74C05 Y:HWF75H00 `AL A1<326,165> | D O<326,174> | N 'AH<652,147>Y`, 61:9
+        // YO74WM05 YO75WM00 `Y 'O<652,147>M`), nor AFTER=MUNACH AFTER_AFTER=TIPCHA (66:18 LO73) YI$:MA74(05
+        // ):ADONF75Y00). As at R-PESIK-WORD's paseq that is no unit's. Every legarmeh: only MUNACH ones decide it.
+        ...(opts.tehillim && p.beforePesik && !pesikConj(i) ? { pesikAfter: true as const } : {}),
+        // …and its rest is the paseq's e (326), not R-TARCHA's s (66:18 `[JH<326,>-]`; restAfter: a paseq's rest first)
+        ...(tarchaMunach.has(i) && pre[i - 1].word !== p.word && !p.beforePesik ? { rest: 's' } : yored.has(i) ? { rest: 'q' }
+          : pesikConj(i) ? { rest: '', pesik: true as const } : pesikWord(i) && p.base === 'KADMA' ? { rest: 's' } : {}),
+        flags: { endOfAliyah: eoa, endOfBook: eob, endOfChapter: i >= eocFrom || i < eocTo, ...(i < eocTo && i < eocFrom ? { eocCarry: true } : {}),
+          attribs: opts.attribs?.(v, p.word) ?? [] },
+      });
+    });
+  });
+  return out;
+}

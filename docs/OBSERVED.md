@@ -1,0 +1,3956 @@
+# Observed behaviour of the original (from the reference, clean-room)
+
+Screenshots and notes the sibling reference `tropetrainer-revival` sends across the wall. Images are in
+`$TT_HANDOFF/shots/`, not committed. Each entry says which milestone it informs.
+
+## 2026-12-03, batch 1 (reference msg 50356), B'reisheet / Shabbat, Gen 1:1–1:5
+
+### Staff (M3): `m3a-breisheet-gen1_1-3-staff.png`, `m3a-breisheet-playback-t{4..24}s.png`
+- Our staff layout matches the original's: treble clef per system, no key or time signature, flags, slurs under
+  melismas, ` - ` hyphens, `__` extenders, bold stress, a gray verse label `1:1` on the lyric line.
+- Lyrics as printed (Gen 1:1–1:5, `|` separates words, CAPS = bold):
+  `B' rei SHIT | ba RA | e lo HIM | EIT | ha sha MA yim | v' EIT | ha A retz`
+  `V' ha A __ __ __ __ retz | ha y' TAH | TO hu | va VO hu | v' CHO shech | al p' NEI | t' HOM | v' RU __ __ ach |`
+  `e lo HIM | m' ra CHE fet | al p' NEI | ha MA yim` · `Va YO mer | e lo HIM | y' HI | OR | vay hi OR |`
+  `Va YAR | e lo HIM | et ha OR | ki TOV` · `va yav DEIL | e lo HIM | BEIN | ha OR | u VEIN | ha CHO shech` ·
+  `Va yik RA | e lo HIM | la OR | YOM`
+  Notes: a final he after qamats is spelled `h` (`y'-tah`). Maqaf-joined words are one lyric word (`et-ha-or`,
+  `ki-tov`). The first syllable of a verse is capitalised (`V'`, `Va`).
+- **During playback** the gray box on the staff is on the **current note** and its syllable, not on the whole word.
+  It moves note by note, and the staff auto-scrolls to keep the current system in view.
+- **During playback the Hebrew pane** highlights the current **trope phrase** (the words up to and including the
+  disjunctive), and the **English pane** highlights the matching English phrase (M6, needs trope groups).
+- Status bar during playback follows the current word: `(GEN 1:1)  Trope: TIPCHA`. At 1:5 it read
+  `Trope: [On Simchat Torah: Chanted with 'Festive' melody] TIPCHA` (a per-word note, M5/M6).
+
+### Tabs and Maftir (M3): `picker-breisheet-*.png`
+- The tab row is the option's aliyot followed by **Maftir** (label over range, `Maftir / Gen. 6:5-6:8`).
+- The Maftir comes from the sedrot `TYPE="Maftir"` option with the same CYCLE: Shabbat and "Shishi at v5:1"
+  (cycle 0) give 6:5-6:8; Triennial y1 gives 2:1-2:3, y2 gives 4:23-4:26 and y3 gives 6:5-6:8. "Shabbat afternoon"
+  and "Weekday" have no Maftir.
+- Picker option "Use annual maftir (end of annual reading)": a triennial reading gets the annual Maftir (6:5-6:8).
+- The picker never lists Maftir options as separate choices.
+
+### Readings picker (M7): `picker-breisheet-shabbat.png`, `picker-cycle-dropdown.png`
+- A modal "Select reading". At the top: a dated range (From 13-Nov-2025, To 23-Dec-2027, with −/+ year buttons),
+  Today and Calendar buttons, In Israel / In Diaspora, a cycle dropdown ("Annual (Complete) reading" /
+  "Triennial reading - year 1/2/3"), and "Use annual maftir".
+- Left column: readings grouped by book headers (maroon), each with its date; holidays in red (Sh'mini Atzeret,
+  Simchat Torah, Rosh Chodesh …). Middle: "Torah readings (X)" options, then "Haftarah readings (X)". Right:
+  a view-only Details pane listing every part and its range.
+- Bottom: filter radios All Readings / Holidays only / Megillot only / Tehillim / Custom readings, Reopen recent
+  ▾, Help, Open, Cancel. The haftarah for B'reisheet 2026 is "Shabbat Erev Rosh Chodesh" (1SA 20:18-42), so it is
+  date-aware.
+- With a triennial year chosen, the option is relabelled "Shabbat Triennial year N" and the Shishi variant
+  disappears.
+
+## 2026-12-03, batch 2 (reference msg 50377)
+
+### Lyrics Gen 1:1–2:3 (M3, gate 3): `lyrics-gen1_1-2_3/m3-lyrics-gen1_1-2_3-p01..p23.png`
+Images only. The reference would not OCR them, so they are app output, not a guessed dump. We transcribe them twice
+independently and diff the copies to make the lyric golden. p23 runs into 2:4, where "Sheini" is printed small and red
+above the verse number.
+
+### Clicking (M3): `m3-click-*.png`
+- **Clicking a staff note or syllable** selects that note (gray box). The Hebrew pane boxes the trope-group word
+  run that contains it, the English pane boxes the matching phrase, and the status line shows that word's trope.
+  No sound plays.
+- **Clicking a Hebrew word** selects it, boxes its group and English phrase, and moves the staff box to **the
+  stressed syllable's note** of that word: for וַיֹּאמֶר (1:3) it went to "yo", not the first note "Va".
+- During playback both panes auto-scroll to keep the current note or word in view.
+
+### Play from selection (M4): `m4-select-vayar-1_4.png`, `m4-play-from-selection-t{6,11}s.png`
+- **Play starts at the selected word**, not at the aliyah start (Va-yar 1:4 selected → chant from there).
+- Not original behaviour: under Wine with a null audio sink, Play after Stop hangs. Don't model it.
+
+## 2026-12-03, batch 3 (reference msg 50393): staff by reading type (mostly M5)
+Files: `m3b-pazer-gen1_21.png`, `m3b-telisha-gen1_12.png`, `m3c-psalm150-staff.png`, `m3d-esther-opening.png`,
+`m3e-haftarah-noach-opening.png`, `notice-default-melody-*.png`, `picker-tehillim-by-chapter.png`, `picker-megillot.png`,
+`picker-noach-haftarah-*.png`.
+- **Melismas:** PAZER on ha-ro-*me*-set (1:21) gets five `__` extenders and **one slur over the whole run**. TELISHA
+  GEDOLA is on Va-to-*tzei* (1:12). (Our staff draws one arc per pair of notes: bead tt-3k0.)
+- **Barlines:** Psalms, Esther and Haftarah draw barlines between phrases. Torah has none. Psalm 150 ends with a
+  double bar.
+- **Accidentals** per note (♭, ♮ in Esther). No key signature on any staff seen.
+- **"R1" marker:** a small red "R1" over the first verse label on Psalms, Esther and Haftarah (reading section 1).
+  Torah shows the aliyah name the same way ("Sheini" over 2:4).
+- **Tab labels by type:** Torah has one tab per aliyah; Esther has "Ch. 1" … "Ch. 10"; Psalm has "Ch. 150"; Haftarah
+  has "Section 1 / Isa. 54:1-55:5".
+- **Psalms:** the Hebrew is laid out poetically, a half-verse per line, centred with a "|" divider (bead tt-4lr).
+- **Status line** uses the book code: `(PSA 150:1)`, `(EST 1:1)`, `(ISA 54:1)`.
+- **Default melody per reading type.** On first open the app shows "You have not yet set a melody style for X. The "Y"
+  style has been set for you." The defaults are: Torah "Ashkenazic - Common Melody"; Tehillim "Sephardic - Syrian";
+  Esther "Ashkenazic - Binder: No detours " (with the trailing space, as shown); Haftarah "Ashkenazic - Common Melody".
+- **Picker:** Tehillim groupings are "Daily Tehillim (complete each month)", "(complete each week)", "Tehillim by
+  Chapter" and "Tehillim by Book". The daily ones are dated: today is "Tehillim Day 23" = PSA108:1-112:10. Megillot:
+  Esther, Ruth, Shir HaShirim, Kohelet, Eichah. The Noach haftarah has two options, Most Ashkenazim (ISA54:1-55:5) and
+  Sephardim and Chabad (ISA54:1-54:10).
+
+## 2026-12-03, batch 4 (reference msgs 50412, 50417): M4 captures
+Raw speak() strings are in `tests/fixtures/golden/m4-*.txt` and `m5-1-*.txt` (copies from `$TT_HANDOFF/speak/`).
+- **Speed:** 14 positions (0–13 bars), default 4. Header `[:rate N]`: bars 0 → 90, 4 → 97, 6 → 120, 9 → 150,
+  13 → 200. The per-phoneme durations change too.
+- **Voice volume:** 6 bars, default 3. Only the header `[:volume att NN]` changes: 70 at default, 99 at max, 00 at min.
+  `[:volume set 99]` is fixed.
+- **Play from a selected word:** the full header (through `[jh-]`), then the full string from that word's first mark
+  (marks not renumbered), running to the end of the **ticked** sections. Rishon-only from Va-yar runs marks
+  94–1831 and ends at la-'a-*sot* 2:3 (`m4-3-play-from-vayar-1_4-rishon-only.txt`).
+- **Ticks:** clicking a tab's checkbox opens a modal "Manage sections" dialog (`shots/m4/m4-manage-sections-dialog.png`):
+  "Doubleclick to jump to a section:", a tree "B'reisheet: Shabbat:" with a checkbox per section ("Kohen:
+  GEN1:1-2:3" … "Maftir: GEN6:5-6:8"), and buttons OK / Cancel / Help / "Check all boxes" / "Clear all boxes". The
+  side text reads "Hide sections by unchecking the box next to the section you want to hide. Use this to hide
+  sections you don't want printed. Press Ctrl-C or Command-C to copy list to clipboard." After OK, unticked tabs
+  are greyed out and the reading jumps back to the start (1:1).
+- Haftarah Noach (Most Ashkenazim), default style: `m5-1-haftarah-noach-ashk-default.txt`, with the same header as Torah.
+
+## 2026-12-03, batch 5 (reference msg 50425): all speed and volume positions
+- **Speed** (14 positions): header rate by bars: 0–3 → 90, 4 (default) → 97, 5 → 105, 6 → 120, 7 → 135, 8 → 145,
+  9–12 → 150, 13 → 200. The durations differ even where the rate is the same: bars00 and bars01 are the same size
+  but not identical; bars11 == bars12 (correction, docs/M4-SPEED.md: bars11 and bars12 are the same SIZE but differ, bpm 155 vs 180). Files `m4-1-speed-bars00..12.txt`, `-bars04-default.txt`, `-max.txt`.
+- **Voice volume** (7 positions, 6 drawn bars): `[:volume att NN]` with 0 → 00, 1 → 50, 2 → 60, 3 (default) → 70,
+  4 → 80, 5 → 90, 6 → 99. Header only.
+- **Instr. volume never enters the string** (max and min are byte-identical to the default).
+
+## 2026-12-03, batch 6 (reference msg 50427): other Torah styles; the "What you hear" panel
+- Goldens: `m5-4-breisheet-binder-mod1.txt` ("Ashkenazic - Binder/Mod 1", marks 0–7623) and
+  `m5-4-breisheet-sephardic-yerushalmi.txt` ("Sephardic - Yerushalmi", marks 0–9255). Both are the B'reisheet full
+  call with all sections ticked, same header.
+- The **Torah melody choice persists** across restarts. Speed, volume and ticks don't.
+- **"What you hear" is a panel**, not a menu (`shots/m5/m5-7-whatyouhear-menu.png`). It closes when the pointer
+  leaves. Contents:
+  - Row 1: ☑ "Sing or Speak words" (default on); ☐ "Play instrument accompaniment" (piano icon, default off);
+    "Melody:" dropdown.
+  - Dropdowns: "Accent:" (blank by default; Ashkenazi Traditional, Ashkenazi Modern, Sephardi, Sephardi Traditional,
+    U.S. Sephardi, Galician); "Voice:" (blank; Child, Soprano, Alto, Tenor, Baritone, Bass); "Pitch:" (blank;
+    "+12 tones" … "+0 tones" … "-11 tones" …); "MIDI Instrument:" ("Acoustic Grand", the General MIDI list).
+  - ☐ "Shorten trope pause between words".
+  - ☑ "Put rising last note on next-to-last (accented) AND last (unaccented) syllable: (On words accented on their
+    next-to-last syllable, when the last two notes of the trope melody are rising in pitch, chant the last note on
+    both the accented syllable and repeat it on the final syllable. [This is the default.] Uncheck this box to
+    chant the final note only on the unaccented final syllable.)"
+  - Buttons "Melody Help ▾" and "Help ▾".
+- The Melody list for Torah = the TYPE="Torah" TROPEDEFs in file order (32).
+- **The Instr. track is MIDI**, default "Acoustic Grand", enabled by "Play instrument accompaniment" (default off).
+- **Maftir display** (`bonus-maftir-tab-display.png`): above the repeated 6:5 the Hebrew pane shows "(Reading
+  continues with an earlier verse:)", a vertical boxed Hebrew label מפטיר sits in the right margin, and on the
+  staff a small red "Maftir" stands above "6:5".
+
+## 2026-12-03, batch 7 (reference msg 50431): book ends and Simchat Torah
+- `m16-b-vaychi-shvii-from-50_21.txt`: Vaychi, Play from Sh'vi'i (50:21), Common Melody, all ticked. Marks
+  4351–4967; 50:21–26, then the Maftir 50:23–26 again. **No "chazak"** is chanted at the end of Genesis. On
+  display, the staff ends with a final double barline. Nothing follows 50:26 in the Hebrew pane apart from a
+  horizontal rule.
+- **Simchat Torah, "Ashkenazim and some Sephardim"**: sections are Kohen DEU33:1-7, Levi 33:8-12, Shlishi 33:13-17,
+  Revii 33:18-21, Chamishi 33:22-26, **Chatan HaTorah** DEU33:27-34:12, **Chatan Bereishit Bara** GEN1:1-2:3 and
+  Maftir NUM29:35-30:1.
+  - Capture: `m16-c-simchat-torah-from-chatan-hatorah-33_27.txt` (marks 1186–4197).
+  - The Deut → Gen and Gen → Num seams are ordinary verse ends (`[JH<978,>-]`). There is no new header.
+  - Display at a seam: a blue right-aligned "[Genesis ]" book heading. The section label (e.g. "חתן בראשית ברא") is
+    dark red and inline at the right margin before the verse number. The staff label is red and has no spaces:
+    "ChatanBereisheetBara", "ChatanHaTorah".
+  - Ketiv/qere at Deut 33:2: the read form אֵשׁ דָּת is green, and the written form אשדת is smaller, in red, beside it.
+- Esther chapter seams are ordinary: 1:22 ends `[JH<978,>-]` and 2:1 follows at once. Pause tokens across Esther are
+  `[JH<N,>-]` with N ∈ {163, 245, 326, 489, 652, 978}; 978 marks verse ends and section, chapter and book seams.
+
+## 2026-12-03, batch 8 (reference msg 50436): Rosh Hashanah
+- Golden: `m5-5-rh-day1-shabbat-holidaymelody-rishon.txt`. Shabbat Rosh Hashanah Day 1, Holiday Melody, Rishon only
+  (GEN21:1-4), marks 0–213. HiHoliday default style "Ashkenazic - Binder Hi Holiday (Mod)", the first HiHoliday
+  TROPEDEF, as we guessed.
+- **First-open notice, verbatim** (an info dialog with OK): `You have not yet set a melody style for HiHoliday. The
+  "Ashkenazic - Binder Hi Holiday (Mod)" style has been set for you. If this is not correct, change the "Melody"
+  setting by moving your mouse cursor over the "What you hear" button.` The X is the **raw TYPE name** (HiHoliday).
+- The Rosh Hashanah picker lists the options (Shabbat Day 1 Holiday/Standard Melody, Reform, Mincha Ha'azinu, Day 2
+  variants) and the haftarot (incl. "Alt: Nehemiah 7:72", "Alt: Isaiah 55:6").
+- The HiHoliday staff uses flats (B♭).
+
+## 2026-12-03, batch 9 (reference msg 50451): Eichah and Ruth (build 6.0.422, retail disc)
+- Goldens: `m5-6-eichah-ch1-default.txt` (Eichah Ch. 1, only that tab ticked, marks 0–1598) and `m5-6-ruth-default.txt`
+  (the whole of Ruth, one section, marks 0–5572).
+- Default styles: Eichah "Ashkenazic - Spiro"; Ruth-Koheles-ShirHashirim "Ashkenazic - Spiro". Notices: "…for Eichah.",
+  "…for Ruth-Koheles-ShirHashirim." (the raw TYPE name).
+- **Ruth: no repeat.** 4:22 is chanted once and the text pane ends at 4:22. So the `~y23` row at rut 4:23 is NOT a
+  displayed or chanted repeat (bead tt-kwx). Esther's chant also has no repeat after 10:3; its display is still
+  pending.
+- Eichah's sedrot has Reading section 2 = LAM5:21-5:21 after the book (the explicit repeat). Its string and
+  display are pending.
+- **Eichah and Ruth layout:** the Hebrew is one continuous paragraph, with verses flowing inline at a smaller size,
+  not one verse per line. The Megillot picker has one "Megillot" entry with Esther, Ruth, Shir HaShirim, Kohelet and
+  Eichah on the right.
+- The Eichah staff has the "R1" marker on the first word and uses flats and naturals.
+- **Build note:** everything captured so far is 6.0.422 (the retail disc). An archive.org Deluxe zip is the newer
+  6.0.428 with revised data. Which build is the reference is with jes.
+- **Build 6.0.428 data** (reference msg 50452) is in `$TT_HANDOFF/data-428/`: tropedef.xml, tropedef megillot.xml,
+  sedrot.xml and training.xml. Decision (maintainer/jes): **6.0.422 stays the reference** (`TT_DATA_DIR`), and .428 is for
+  later. Changes in .428: Esther passages are marked to be chanted in the Eichah melody (EST1:7, 2:6, 3:15, 4:1, …);
+  sedrot corrections (e.g. HOS11:7-12:14 → 12:12, "Shabbat Chanukah+Rosh Chodesh", an added Maftir cycle option); a
+  new training tutorial "Trope Chart (Sephardi tradition)"; in tropedef, "Sephardic - Moroccan - Casablanca" has
+  PITCHBEND 4 → 0.
+
+## 2026-12-03, batch 10 (reference msg 50483): repeated final verses, Psalm endings, Simchat Torah full
+A repeat is a **second reading section** in sedrot (shown in the picker's Details pane).
+- **Esther:** one section, no repeat in chant or display; the text ends at 10:3. **Ruth:** the same, ends at 4:22. So `~yN`
+  rows are never shown.
+- **Eichah:** R1 LAM1:1-5:22 and R2 LAM5:21-5:21. **There is no extra tab: the repeat belongs to the Ch. 5 tab.**
+  - Chant (`m5-6-eichah-from-ch5.txt`, Play from 5:1): 5:1–22, then 5:21 again. The repeat is **not identical**: its
+    last words take a closing cadence (e.g. ki-*dem* `EH<326>` → `EH<978>`; extra melisma and new pitches on two
+    earlier words). Everything before those words is identical.
+  - Display: after 5:22 comes a gap and then a small right-aligned "(Reading continues with an earlier verse:)",
+    followed by 5:21 in full with its verse number.
+- **Shabbat HaGadol haftarah** (M'tzora 17-Apr-2027, "Haftarah: Shabbat HaGadol"): R1 MAL3:4-3:24, R2 MAL3:23-3:23.
+  - Chant (`m408-shabbat-hagadol-haftarah.txt`): 3:4–24 + 3:23. The repeat differs only in its last two phrases
+    (a closing cadence on ha-ga-*dol* and v'-ha-no-*ra*).
+  - Display: the same label, then 3:23.
+- **Shavuot Day 2 haftarah:** R1 HAB2:20-2:20 and R2 HAB3:1-3:19, both as tabs ("Section 1", "Section 2").
+  - Chant (`m408-shavuot-haftarah-day2.txt`): 2:20 + 3:1–19, **no repeat**.
+  - Display: after 2:20 a small right-aligned note, "(Most congregations following the German and Italian rituals
+    start here:)", then 3:1. The staff shows "R1" at 2:20 and "R2" at 3:1.
+- **Psalm layout** (Psalm 1): one stich per line, right-aligned with a ragged left edge, not centred. **CORRECTED (reference
+  msg 50494): it IS stepped.** Continuation rows are indented about 75 px and some third rows about 150 px (gaps in the
+  data), with wide gaps inside rows. The
+  verse number is at the right.
+- **Psalm 150's extra "hallelujah":** it is in the CHANT and the STAFF ("…ha-l'lu-yah | ha-l'lu-yah", a barline,
+  then the final double bar), but **not in the text** (הללויה is shown once) and is not a reading section. Each
+  hallelujah is followed by `[JH<1304,>-]`. **Psalm 146 has none** (`m461-psalm146-default.txt`).
+- `m461-simchat-torah-from-33_1-full.txt`: Simchat Torah from 33:1, all ticked, marks 0–4197. Its tail is identical
+  to the from-33:27 capture.
+
+## 2026-12-03, batch 11 (reference msg 50494): glyph details
+- **Doubled pashta** (Gen 1:2 תֹהוּ, Deut 33:2): the **black** copy sits on the stressed letter and the **grey** copy
+  on the final letter (the positional one). Checked in 2 cases only.
+- Status-bar text at Esther 10:1 (cut off at the pane edge): "Trope: TELISHA KETANA always appears to left of a word. The TELISHA KETANA
+  on the right indicates the syllable where the trope is sun…" (positional mark + stress mark, explained by the app).
+- **A text row that doesn't fit entirely in the pane is drawn without niqqud and te'amim.** This holds in every shot
+  checked, and the same verse is pointed when fully in view. Possibly a redraw shortcut (docs/UNICODE-DISPLAY.md G7, J3).
+
+## 2026-12-03, batch 12 (reference msg 50515): What you hear options in the string; the original's audio
+All runs: B'reisheet, Common Melody, all ticked, Play from 1:1, default speed/volume, baseline prefs before each run
+(`tests/fixtures/golden/m428-*.txt`; each run's panel was checked in shots/m428/set-*.png).
+- **Accent** (6 values): the header is unchanged and the BODY changes (phonemes; different token counts).
+  Files: m428-accent-1..6 = Ashkenazi Traditional, Ashkenazi Modern, Sephardi, Sephardi Traditional, U.S. Sephardi, Galician.
+- **Voice** (6 values): a voice block is added to the header (e.g. Child: `[:name dennis] [:dv hs 100 sx 1 ap 208 …]`;
+  Bass: `[:name paul] [:dv hs 115]`), and the pitches change (Child about ×1.41, Bass about ×0.50, with small
+  per-note variation). Files: m428-voice-1..6 = Child, Soprano, Alto, Tenor, Baritone, Bass.
+- **Pitch:** only the pitch numbers change. +12 gives about ×2.00, +2 about ×1.12–1.126, −3 about ×0.84, so a
+  "tone" is a semitone. Files: m428-pitch-plus12, -plus2, -minus3.
+- **"Shorten trope pauses" ticked:** the string differs (m428-shorten-on).
+- **"Put rising last note…" unticked:** byte-identical to the default for B'reisheet 1:1 onwards (it doesn't trigger
+  there, or doesn't reach the string).
+- **"Play instrument accompaniment" ticked:** byte-identical to the default.
+- **"Sing or Speak words" off:** speak() IS still called with the full string. The only change is that the header's
+  ` [:volume att 70] ` becomes `[:Vol att 0]` (capital V, no surrounding spaces). The audio is pure digital silence.
+- A blank Accent, Voice or Pitch gives the default string (no voice block, base pitches).
+- Decoded and gated byte for byte for every option: docs/M5-ACCENTS.md, tests/corpus/speak-hear.test.ts.
+- **The original's audio** (`$TT_HANDOFF/audio/m499-*`; voice track, default settings, 11,025 Hz, about 247 s
+  from Gen 1:1): **no per-note tap or transient**. The only broadband streaks are consonants, and note changes inside
+  vowels are clean glides. The instrument track is unknown: the box has no MIDI device, and a trace is pending.
+
+## 2026-12-04, batch m506 (reference): the ends of the books of Psalms, no coda
+Speak strings `tests/fixtures/golden/m506-{ps41,ps72,ps106,ps148,book4}.txt` (shots in tt-handoff/shots/m506/),
+"Sephardic - Syrian", all tabs ticked, Play from the first verse:
+- Psalm 41 marks 0–429, Psalm 72 0–576, Psalm 106 0–1285, Psalm 148 0–375; "Tehillim by Book: Book 4" (PSA90:1–106:48,
+  all 17 chapter tabs, Play from 90:1) 0–8729.
+- **None has a coda.** Each string ends on the verse's last word, then `[:index mark N][JH<1304,>-]  [JH]`, as any
+  reading does, whether the psalm ends a book of Psalms (41, 72, 106) or ends in halleluyah (106, 148). The repeated
+  closing halleluyah is Psalm 150 only (batch 10). Gated in speak-m5-gates.test.ts (docs/M5-GATES.md P8).
+
+## 2026-12-03, batch 13 (reference msg 50522): "What you see", trope colours, phrase box (M6)
+Files: `shots/m6/` (the reference's list is quoted in the M6 brief; what follows adds what we read off the PNGs ourselves:
+colours are exact pixel values, sampled with PIL).
+
+### The "What you see" panel (`m6-whatyousee-panel.png`, `m6-customize-colors.png`, `m6-showdetails-dropdown.png`)
+- A panel like "What you hear", dropping from its toolbar button. Defaults: Hebrew font ● "Vowels and Tropes" /
+  ○ "STaM:Left<|>Tropes:Right" / ○ "Torah (STaM -- no vowels)"; ☐ "Show English translation"; ☐ "Show Hebrew on left,
+  English on right"; ☐ "Stack major trope groups onto separate lines"; ☑ "Show Music score"; ☐ "Highlight trope groups
+  colors on Trope text"; ☐ "… on STaM text"; ☐ "Color tropes to show pausal power"; ☑ "Underline words with special
+  melodies"; ☐ "Put vowels under stems of Dalet and Resh"; ☑ "Preserve Torah text line formatting" (with its note);
+  "Display Hebrew font size" 30, "Display translation font size" 15, "Number of spaces to add between words in music" 1,
+  [Redraw Screen]; ☐ "Use Hebrew under music instead of English transliteration"; ☐ "Show tropes on English
+  transliteration"; ☐ "Don't auto-popup this or audio windows"; [Help ▾]; "Customize highlight colors" [Show details ▾]
+  (the button reads "Hide details" when open).
+- The colour table, in display order: Sof Pasuk Aqua, Etnachta Fuchsia, Zakef Katon Yellow, Revia, Tevir / Segol,
+  Geresh, Gershayim, Telisha Gedola, Zakef Gadol / Pazer, Shalshelet, Karne Fara (all White), End of Aliyah Blue, End of
+  Book Gray. Buttons "Use Version 5 color defaults", "Use five default colors", "Use ten default colors" (what they set
+  was not captured). The drop-down lists of colour names were not opened.
+- **The names are not HTML colours.** Swatches and word backgrounds are Aqua 112,255,255; Fuchsia 255,144,255; Yellow
+  255,255,112; Blue 112,112,255; Gray 192,192,192; White 255,255,255.
+
+### Trope-group colours (`m6-gen-a-*`, `m6-esther-a-*`, `m6-ps150-a-*`)
+- The whole word box (the word's cell, full line height) is filled; the letters stay black.
+- **Extent:** a word takes the colour of the next word at or after it that carries a tropes of the table. TIPCHA,
+  PASHTA, ZARKA, YETIV, legarmeh and the conjunctives close no group. Gen 1:2: והארץ is White (its own REVIA group),
+  היתה תהו ובהו Yellow, וחשך על־פני תהום Fuchsia, ורוח אלהים Yellow, מרחפת על־פני המים Aqua. Gen 1:4 וירא אלהים is White
+  (TEVIR); Gen 1:5 ויקרא אלהים ׀ לאור יום is Yellow (the mahpach + paseq does not close); Gen 1:7 ויעש אלהים את־הרקיע is
+  White (SEGOL), ויבדל White (REVIA). Esther 1:2 כשבת ׀ המלך אחשורוש is one White group (munach legarmeh does not
+  close); 1:5 has White groups at REVIA, PAZER, AZLA (61 after kadma), TEVIR and ZAKEF GADOL (בחצר alone).
+- **Psalm 150** (emet accents): DECHI (150:3, 4, 6), REVIA with mugrash (הללוהו, 150:1–5) and the azla legarmeh of
+  150:1 הללו יה ׀ close White groups. The chapter's last group, הללו־יה (150:6), is **Blue: End of Aliyah**.
+- Per-word list for every visible word: `tests/fixtures/m6/observed.ts` (Gen 1:1 – the 12th word of 1:7; 1:8 is not in
+  any shot; Esther 1:1–1:5; Psalm 150).
+
+### Pausal power (`m6-*-b-pausal-*`): only the marks are coloured
+- Red 238,11,22: sof pasuq ׃ and the silluq, ETNACHTA, ZAKEF KATON, ZAKEF GADOL, SEGOL, REVIA (prose).
+  Orange 255,153,50: TIPCHA, PASHTA (the stress copy too), TEVIR, ZARKA, YETIV, PAZER, AZLA/GERESH, a munach legarmeh's
+  munach **and its paseq** (Esth 1:2, 1:5); in Psalms REVIA (with mugrash), DECHI, the azla of an azla legarmeh.
+  Green 51,153,102: MUNACH, MERCHA, DARGA, KADMA, MAPACH, TELISHA KETANA. Black: meteg, the paseq after a mahpach
+  (Gen 1:5) or an azla legarmeh (Ps 150:1). Not seen: SHALSHELET, GERSHAYIM, TELISHA GEDOLA, KARNEI FARAH, OLEH.
+- **Positional copies are grey 133,133,133 in every mode** (with colours off too): the final pashta of a doubled pashta
+  (Gen 1:2 תהו, Esth 1:4 עשר), the mugrash of Psalms, and **a second segol**: Gen 1:7 את־הרקיע shows a grey segol over
+  the last letter and a black (pausal: red) one over the stressed ק. Our data's stress copy of segol (31) is invisible in
+  the WLC rulings, so we draw only the final one. **Since tt-woc (owner request): both, as the original** (31/24/44 drawn,
+  the positional copy grey); "Show doubled accents once" in What you see keeps the WLC rendering.
+- With "Highlight trope groups" on as well (`m6-gen-c-both-*`), both apply: coloured boxes and coloured marks.
+
+### Selection: the phrase box (`sel-gen1_1-1_3/w00–w33`, `s00–s34`; `m6-english-*`; `m6-click-*`)
+- Selected word 200,200,200; the rest of its phrase 229,229,229; the English span 200,200,200. **The light-grey phrase
+  appears only with "Show English translation" on**: every shot with English off has only the selected word boxed
+  (`m6-gen-0-default`, `m6-gen-b-pausal`), every shot with it on has the phrase.
+- The 34 frames step Gen 1:1–1:4 word by word; their status bars name each word, so frame k is word k (s34 is 1:5
+  KADMA). Phrases: 1:1 [בראשית ברא אלהים] [את … הארץ]; 1:2 [והארץ היתה תהו ובהו] [וחשך על־פני תהום] [ורוח אלהים]
+  [מרחפת על־פני המים]; 1:3 [ויאמר … אור] [ויהי־אור]; 1:4 [וירא אלהים את־האור כי־טוב] [ויבדל אלהים] [בין … החשך]. The
+  English spans are exactly the `^` chunks of `xlat`, one per phrase, the verse number inside the first.
+- The `^` chunks are the translator's, not one trope level: over the Torah, the count of chunks equals the count of
+  SOF/ETNACHTA/ZAKEF/SEGOL/SHALSHELET phrases in only 3,484 of 5,846 verses. Esther 1:1 has 4 chunks split also at a
+  REVIA; Esther 1:5's 5 chunks split at REVIA, PAZER, AZLA and ETNACHTA but not at its ZAKEF GADOL.
+- The status bar names the verse's last word "SILLUQ" (s06, s18, s23, s33), not the Common Names "SOF PASUK".
+- **With colours on**, a click re-shades only the selected word: its group colour × 3/4 (Fuchsia → 191,108,191, Aqua →
+  84,191,191, White → 191,191,191 in `m6-ps150-a-*-a`); the other words keep their colours, and a White word of the
+  phrase turns 229,229,229 (Ps 150:1 יה ׀).
+
+### The English pane (`m6-english-select-tohu.png`, `m6-esther-*-b.png`, `m6-ps150-*`)
+- English on the left, Hebrew on the right; the Hebrew is set smaller to fit. Each English row starts level with a
+  Hebrew line and holds the chunks of the phrases that **begin** on that line; a line on which no phrase begins has no
+  English (Gen 1:5 ויהי־בקר יום אחד; Esther's wrapped בשושן, בחבלי־בוץ). A row too long for the line pushes the next
+  row down. Labels: `(1)1:` at the chapter start, then `2:`, … (`(150)1:` in Psalms).
+- A Hebrew line ending at a paragraph marker (Gen 1:5 `P`) ends there: 1:6 starts a new line, and the short line is
+  right-aligned, not justified.
+
+### Special melodies (`m6-gen-0-default-*`)
+- A thin black underline runs under ויהי־ערב ויהי־בקר יום אחד (Gen 1:5 words 8–11), across the spaces between them:
+  exactly the Common Melody's `MELODY LOC="GEN1:5" TYPE="TIP" STARTWORD="8" ENDWORD="11"` ("On Simchat Torah: Chanted
+  with 'Festive' melody"), shown on Shabbat B'reisheet too.
+
+### Ketiv/qere (`shots/m16/m16-c-simchat-torah-open.png`, Deut 33:2)
+- The qere אש דת is green 0,118,0; the ketiv אשדת is red 238,11,22, about 0.6 of the text size, on the baseline, to the
+  right of the qere (before it), pointed.
+
+### Addendum (reference msg 50527, `shots/m523/`): the three palette buttons
+- "Use Version 5 color defaults" ("Sets Version 5 default trope colors"): exactly the launch defaults.
+- "Use five default colors" ("Sets Version 6 default highlight colors for four kinds of trope groups. Other groups
+  remain white."): Sof Pasuk Red, Etnachta Blue, Zakef Katon Yellow, Revia Orange, End of Aliyah and End of Book Salmon.
+- "Use ten default colors" ("Sets Version 6 default trope…", cut off): as five, plus Tevir Green, Segol Aqua, Geresh
+  and Gershayim Fuchsia, Telisha Gedola and Pazer Pink, Zakef Gadol Orange; Shalshelet and Karne Fara White.
+- Swatch RGB (our sampling): Red 255,128,128; the Version 6 "Blue" 127,179,255 (not the Version 5 Blue 112,112,255);
+  Orange 255,191,128; Green 112,255,112; Pink 232,196,229; Salmon 255,202,191. The palette persists in prefs.
+- Gen 1:1–1:7 with the ten palette (`m523-gen-highlight-ten-palette-a/b`) has the same group extents as the default
+  palette, more of them coloured; the selected בראשית is 95,134,191 (the blue × 3/4).
+
+## 2026-12-04, batch M7 (reference msgs 50598, 50599; `shots/m7/`): the Select reading picker
+Captured on 4-Dec-2026 (24 Kislev 5787). Gated by `tests/unit/m7-picker.test.ts` (range, lists, R8) and
+`tests/corpus/m7-picker.test.ts` (the R5/R6 golden rows, `tests/fixtures/m7-rows-{diaspora,israel}.json`, 154 rows each,
+transcribed from `r5-*-rows/pgNN-rMM.png`: label, date column, preselected option). E2E: `scripts/m7-picker-e2e.ts`.
+
+### Range and ±year (`r8-*-range.png`, `picker-breisheet-shabbat.png`)
+- The range always spans 770 days. Default 14-Nov-2025 .. 24-Dec-2027 (on 3-Dec: 13-Nov-2025 .. 23-Dec-2027). After
+  −1: 23-Nov-2024 .. 2-Jan-2027. Then +4 (offset +3): 12-Nov-2028 .. 22-Dec-2030. Then +6 (offset +9):
+  6-Dec-2034 .. 14-Jan-2037. Labels read "14-Nov.-2025". Today resets the range.
+- **Fitted rule (UNVERIFIED):** centre = RH(y+k) + (today − RH(y)), i.e. the same Hebrew-year offset k years on; the
+  range is centre ± 385 days. It reproduces 0, +3, +9 and the 3-Dec range exactly. **Known gap:** for −1 it gives
+  25-Nov-2024 .. 4-Jan-2027, two days later than the original. No rule tried fits all four points.
+
+### The left list (`r1`, `r2`)
+- Rows are dated readings whose every date falls inside the range, sorted by first date. On a tie, a parasha comes
+  before a holiday. Dates: one date, "a/b" for two, "a > b" for three or more.
+- Maroon book headers ("B'reisheet/Genesis", "Sh'mot/Exodus", "Vayikra/Leviticus", "B'midbar/Numbers",
+  "D'varim/Deuteronomy") stay pinned while the list scrolls. A holiday sits under the book of the latest parasha
+  Shabbat on or before it.
+- Holiday and Rosh Chodesh labels are red; parshiot and V'zot Hab'rachah are black.
+- Spellings: Rosh Chodesh Shevat, Iyyar; "Fast of Tevet", "Fast of Tammuz". Fast days falling on Shabbat are listed on
+  Sunday (Fast of Tammuz 13-Jul-2025, Tisha B'Av 3-Aug-2025).
+- **V'zot Hab'rachah** row: "Mon,Thu+Shab from X", under D'varim. X is the first Monday or Thursday after the Ha'azinu
+  Shabbat, before Sukkot and not Yom Kippur. Observed: 6-Oct-2025, 24-Sep-2026, 14-Oct-2027, 10-Oct-2030, 8-Oct-2035.
+  There is no row in 2029 or 2036, when no such day exists.
+- **Rosh Chodesh rows left out:**
+  - A Rosh Chodesh whose every day is Shabbat (Shevat 9-Jan-2027) is not listed.
+  - Rosh Chodesh Tevet (inside Chanukah) is listed only when one of its days is a Monday or Thursday. It is listed in
+    2026, 2028 and 2035, and absent in 2024, 2025, 2029, 2034 and 2036. **UNVERIFIED:** this rule is fitted to those
+    eight years.
+- **Selected row on opening:** the open reading's row, when the list has it (B'reisheet in
+  `picker-breisheet-shabbat.png`). After any change of range, mode or filter, and on Today, the first row on or after
+  the range centre: Vayeishev 5-Dec-2026, Chanukah 2-Dec-2029, Chanukah 26-Dec-2035. In Holidays only, Chanukah
+  5-Dec-2026. The selected row is scrolled to the middle of the list.
+  **UNVERIFIED:** whether the open-reading rule applies only on the first open, and which occurrence it picks when the
+  reading occurs twice in the range. We pick the one nearest the centre; the one capture cannot tell nearest from first.
+- A holiday that runs past the end of the range is not listed (Chanukah 21-Dec-2030, where the range ends 22-Dec-2030).
+
+### Filters
+- **Holidays only** (`r3`) follows the mode. This is the reference's correction, msg 50599; the earlier "identical" capture was invalid.
+  - It has one header, "Holidays", and no parshiot.
+  - Israel: Pesach 2-Apr-2026 > 8-Apr and 22-Apr-2027 > 28-Apr; Shavuot one day (22-May-2026, 11-Jun-2027); no
+    Simchat Torah row (Sh'mini Atzeret 3-Oct-2026 is followed by Rosh Chodesh Heshvan).
+  - Sukkot is one row, 26-Sep > 1-Oct-2026, in both modes.
+- **Tehillim** (`r4`): four undated rows: Daily (complete each month), Daily (complete each week), by Chapter, by Book.
+  - Monthly: Day 1 … Day 28, "Day 29 (of 29)", "Day 29 (of 30)", Day 30.
+  - The first open preselects today's day (Day 24). Clicking the row again gives Day 1.
+  - Weekly preselects Sunday, Chapter preselects Chapter 1 and Book preselects Book 1.
+- **Megillot only** (`r7`): one row "Megillot". The options, under "Megillah readings (Megillot)", are Megillat Esther,
+  Megillat Ruth, Shir HaShirim (Song of Songs), Kohelet (Ecclesiastes) and Eichah (Lamentations). Esther is preselected.
+- The mode and the filter are remembered.
+
+### Options and Details (`r5`, `r6`)
+- A parasha lists:
+  - its Torah option, named by the week's special Maftir ("Shabbat Shekalim", "Shabbat: Chanukah Day 1") or by the
+    three-Torah option ("Shabbat Mikeitz+Rosh Chodesh (Shvi'i:Rosh Chodesh) Day 6");
+  - then "Shabbat afternoon (next parasha)" and "Weekday";
+  - then the haftarot for the week's special, or the plain haftarah. Shabbat Shuva lists the four "Between Rosh
+    Hashanah and Yom Kippur" haftarot.
+  - Only the date's haftarot are listed, not all of the parasha's variants. Mishpatim 14-Feb-2026
+    (`r5-diaspora-rows/pg02-r06.png`) lists the six Shekalim haftarot and not the plain Mishpatim one. We match this.
+- A holiday lists:
+  - the options for its days, in file order, for the mode;
+  - the afternoon of the next parasha;
+  - its haftarot and, where there is one, its megillah.
+  - The first day's option is preselected.
+- Details shows the label (prefixed "Reading: " unless it names the reading), the option type, a rule of 21 dashes, then
+  one line per aliyah ("Kohen: EXO21:1-21:19" … "Maftir: …"; "Reading section n:" for undated readings). A special
+  Maftir replaces the option's own.
+
+### Divergence: the original's calendar error in Sep 2025 (not replicated)
+- `r8-2025-diaspora/p05.png` and `r8-2025-israel/p05.png` (both modes) list "Nitzavim+Vayeilech 13-Sep-2025", then
+  Nitzavim 20-Sep and Vayeilech 27-Sep. There is no Ki Tavo, and Nitzavim and Vayeilech appear twice.
+- Rosh Hashanah 5786 falls on a Tuesday, so the two are read apart. Ki Tavo is 13-Sep, Nitzavim 20-Sep, and Vayeilech
+  27-Sep (Shabbat Shuva).
+- We list Ki Tavo 13-Sep. `tests/unit/m7-picker.test.ts` pins our sequence and that this is the only row that differs.
+- The row lies outside the default range, so the golden gate has no exception to list. Its `DIVERGENCES` list is
+  empty. No other calendar error was seen in r1–r8.
+
+### Not built
+- The cycle dropdown (triennial) and "Use annual maftir" are shown but disabled. No shot shows what they do (reference
+  question tt-80b, then tt-0h9). Calendar, Custom readings, Reopen recent and Help are disabled too (tt-h5l).
+- **PORT-ONLY, not in the original:** "Browse all readings…", under the dialog's bottom row, shows the whole catalogue
+  (category / reading / option, as the old reading picker did). Without it, about 310 options were unreachable at any
+  year offset: about 270 triennial options, the 8 Demo readings, and about 30 haftarot that no date selects (e.g.
+  Vayakhel: Shabbat HaChodesh). `tests/corpus/m7-picker.test.ts` checks that every non-Maftir option with parts can be
+  opened. The link goes away when the original's controls reach everything (tt-6xb).
+- Keyboard (ours; the original's keys are not captured): both lists take focus, arrows, Home/End and PageUp/PageDown
+  move the selection, and Enter opens the selected option. The dialog is modal, and Escape closes it.
+
+### Opening a line with a special Maftir (bead tt-nhr)
+- Open on a Torah line that carries a date-specific Maftir (Mishpatim 14-Feb-2026 "Shabbat Shekalim"; Mikeitz
+  20-Dec-2025 "Shabbat Mikeitz+Rosh Chodesh (Shvi'i:Rosh Chodesh) Day 6"; "Shabbat: Chanukah Day n"; "Shabbat Rosh
+  Chodesh") opens that option with the special Maftir in place of its own. The tabs are the aliyot and then "Maftir"
+  with the special range (Exo. 30:11-30:16), as Details lists them. The address gets a fourth component, the Maftir
+  option's index (`#Mishpatim/0/KOHEN/15`). Three-part addresses open as before. An old address naming a date-specific
+  Maftir option alone (`#Mishpatim/15/MAFTIR`, which the pre-M7 picker opened as a one-tab reading) becomes Shabbat with
+  that Maftir, on the Maftir tab. Gate: `tests/unit/special-maftir.test.ts`.
+- A haftarah line opens its own haftarah option, as before. The original's tab row for a Torah reading has no haftarah
+  tab (B'reisheet: Rishon … Maftir), so the special haftarot are not added to the Torah tabs.
+- **UNVERIFIED** (reference bead tt-0gv: no screenshot or speak() capture of an opened special Maftir exists): the title
+  ("Mishpatim: Shabbat Shekalim", from the picker line), the tab label "Maftir", and the chant of that tab. Play of the
+  special Maftir tab has no byte gate against the original yet. `tests/corpus/special-maftir-chant.test.ts` pins that
+  each of the 44 special Maftir tabs gives the same speak() string as its Maftir option played alone. The control:
+  the Standard Maftir gives a different string.
+- An address written with leading zeros (`#Mishpatim/00/KOHEN/015`) opens the same reading, and the address bar is
+  rewritten to the canonical form (`#Mishpatim/0/KOHEN/15`). An index too large to be exact is refused as unreadable.
+- **Our choice (not observed): ticks.** The tabs ticked for playback (Manage sections) are kept per reading and option.
+  The option opened with a special Maftir shares them with the plain option: the tab keys are the same, and only the
+  Maftir's range differs. Unticking a tab on "Shabbat Shekalim" unticks it on the plain "Shabbat" too. Pinned in
+  `tests/unit/special-maftir.test.ts` (store.ts `ticksKey`).
+
+## 2026-12-04, M6 part 2: the "What you see" options that were stored only (bead tt-1q9)
+Evidence: `shots/m6/m6-gen-d1-*` (STaM:Left<|>Tropes:Right), `m6-gen-d2-*` (with Highlight on STaM text), `m6-gen-d3-*`
+(Torah STaM), `m6-whatyousee-panel.png`; and the original's **user's guide**, `help/ViewOptions.html` in the content data
+(its pictures `View options_files/image060–071`, `image005/006`, `ViewOptions.fld/image003`: Balak, Num 22:2–4, an
+older build). Nothing else in `shots/` (all folders grepped for stam/stack/left/font/size/dalet/resh/popup/space/translit)
+shows these options. Ours: `scripts/m6-part2-e2e.ts --shots` writes `docs/evidence/m6p2-*.png`, each beside the
+original's shot or the guide's picture. Gates: `tests/unit/m6-part2.test.ts`, the E2E (every gate seen red). **Reference answers (bead tt-6nr, msg 50732, `shots/6nr/`, 52 PNGs, SHA256SUMS verified):** `scripts/6nr-shots.ts` writes `docs/evidence/6nr-*.png`, ours beside each shot; the per-item results are in the table.
+
+| Option | The original (evidence) | Ours |
+|---|---|---|
+| **STaM:Left<\|>Tropes:Right** ("Tikkun") | d1: two columns, STaM left, pointed right; each pair of lines holds the same words (Gen 1:1 on one line both sides); the selected word boxed in both; the special-melody underline in both; the STaM column has **no verse numbers, no maqaf** (על פני, כי טוב: a space), **no sof pasuq, no paseq**; the enlarged ב kept; letters with tagin. Guide: "The English translation is not displayed in this display mode" (image069). | Same (`ui/stam.ts`, ReadingView `.tikkun`): the STaM column is the same Unicode stripped to letters, in Stam Ashkenaz CLM, so it is selectable and copies as letters and spaces; each line pair gets the taller one's height. Both columns take one size, fitted to the column (tt-bt1, below): no line wraps. Without "Preserve Torah text line formatting": **fixed** (6nr 4b, bead tt-9ab) both columns flow across the verses as paired lines holding the same words, justified, the last start-aligned: each word's cell width is measured in both columns (`ReadingView` tikFlowMeasure, when the words, size or fonts change), then `layout.ts pairedWrap` breaks a line where EITHER column would overflow; a resize wraps the same widths again, a click measures nothing (`window.__tikkunFlows`). Browser (`scripts/jdj-9ab-shots.ts`, `docs/evidence/9ab-*.png`): Gen 1:1–2:3 84 = 84 lines, every pair the same words, no line wrapped by the browser, the pairs level; at 1100px 110 = 110, none wrapped; a click on 1.3 (pointed) or 2.1 (STaM) selects it in both; Preserve on unchanged (62 = 62). Left different: our STaM column draws its words at 1.5em (as with Preserve on), so it fills first and our lines hold ~5 words where v6's hold ~8; v6 also has the wider window. The STaM column is aria-hidden here (it repeats the text) and its words are not Tab stops; a click selects. |
+| **Highlight trope groups colors on STaM text** | d2: the STaM words take the group colours (the same extents as the pointed text's), the pointed column stays white. Guide: "turns on highlighting colors only on Hebrew text in the STaM font." | Same; gated against the Gen 1:1–1:7 colour fixture. |
+| **Torah (STaM -- no vowels)** | d3: STaM alone, one column, the same lines (filling the width; the size from the column width, tt-bt1), no verse numbers. With English on (6nr 5): the English LEFT, a chunk beside each STaM line. Guide image067: **hovering the selected word pops up the word with its vowels and tropes.** | Same; the hint is a CSS `::after` of the pointed word (never copied). English left: **CONFIRMED** (`6nr-5-stam-english.png`). |
+| STaM ketiv/qere (6nr 1b, 1c) | Deut 33:2: Torah STaM and the STaM column show the ketiv as one word אשדת; the pointed column the qere אֵשׁ דָּת in green with the small red ketiv label. | **CONFIRMED** (unit test; `docs/evidence/6nr-1b-*`, `6nr-1c-*`). |
+| STaM inverted nun (6nr 2a, 2b) | Num 10:35–36: V&T draws ׆ before 10:35 (before the verse number) and after 10:36; Torah STaM draws it before 10:35 (the crop does not reach after 10:36). | **Fixed**: our STaM dropped it; now kept before 10:35 and after 10:36 (after 10:36 in STaM UNVERIFIED, not in the crop), and 10:35's number follows the nun (`ui/layout.ts`). Stam Ashkenaz CLM's U+05C6 is an empty glyph, so the STaM draws a mirrored נ by a pseudo-element (copy keeps ׆); `6nr-2a-*`, `6nr-2b-*`. |
+| STaM small letters (6nr 3) | Gen 2:4 בהבראם: the small he, about half height, its top level with the other letters. | **Fixed**: kept small (unit test) and now raised in the STaM (CSS); `6nr-3-stam-gen2-4.png`. Suspended letters: not seen. |
+| **Stack major trope groups onto separate lines** | Guide image060/066: "inserts line breaks after important phrases… The English translation is formatted the same way": one phrase per line, its English chunk beside it, lines start-aligned, not justified, a new verse a new line; Preserve formatting does not apply ("Except in 'Stacked' display mode, Torah readings are formatted… with line breaks that match… Torah scrolls"). Num 22:2 [וירא בלק בן־צפור] [את כל־אשר־עשה ישראל לאמרי]; 22:3 [ויגר מואב מפני העם מאד] [כי רב־הוא] [ויקץ מואב] [מפני בני ישראל]. | One line per **phrase** (the M6 phrases: trope-group closers matched to the `^` chunks, as the selection box and English pane use), English row per line, the user's Hebrew size. **Fixed** (6nr 10a/10b/10c, the stacked lines of v6 itself): Num 22:1–4, Gen 1:1–1:8 and Esther 1:1–1:3 now match line for line. v6 broke Num 22:3 after מְאֹד (TIPCHA) and Gen 1:8 at שמים (ETNACHTA), where we took the nearer TEVIR; `versePhrases` now admits TIPCHA and weighs each boundary by rank (`STACK_PENALTY`), keeping every earlier English-row test (Esther 1:5/1:6). The phrases are shared, so the selection phrase and English highlight move with them. Left different: v6's פ/ס at a paragraph end (bead tt-eed), its blank line between verses and larger stacked text. |
+| **Show Hebrew on left, English on right** | Guide image062 (stacked) and image071 (lines, colours on): the columns swapped. | Same, in the line, stacked and flow layouts. |
+| **Put vowels under stems of Dalet and Resh** | Guide image005/006: ticked, the vowel sits under the right-hand stem of ד/ר (qamats in וָאֲדַבְּרָה); unticked (default), centred under the letter. 6nr 11-zoom: qamats and segol under ר move right (בָּרָא, הָאָרֶץ); patach and shva not seen. | **Stored only** ("(not yet)"): in real Unicode the vowel's place is the font's anchor; CSS cannot move one mark (UNICODE-DISPLAY.md G2), and Ezra SIL has no feature for it. Left different, bead tt-0id; patach/shva UNVERIFIED. |
+| **Display Hebrew / translation font size, Redraw Screen** | Panel: "(Use for Haftarah texts. To enlarge Torah or Megillah texts, uncheck 'Preserve Torah text line formatting') [Default size: 30] (Click Redraw screen to see change)"; translation "[Default size: 15]". Guide: with Preserve on, the size comes from the window width. | Applied as typed (Redraw re-applies and redraws). Our px = the user's number in the flow and stacked layouts, ×25/30 in the paragraph layout; under Preserve the size is fitted to the column (tt-bt1, below) and the user's number scales the fit (30 = the fit): our deliberate difference, the original ignores it there. The original's number is a GDI point size. |
+| **Number of spaces to add between words in music** | 6nr 8: the first system of Gen 1:1 holds about 11 words at 0, 10 at 1, 6.5 at 5; the extra room is between words (an extender sits midway in it). | **Fixed**: each space ±12px of word gap (was 4; 1 = our 10px), about 12% of a default word slot as in v6 (`6nr-8-spaces-0.png`, `-5.png`). **Re-measured (tt-3k0):** ±16px a space on a 22px default gap, see 2026-12-05 staff layout. |
+| **Use Hebrew under music instead of English transliteration** | Guide ViewOptions.fld/image003: each syllable in Hebrew (pointed, no te'amim), syllables left to right: "v'-ra-chatz ba-ma-yim". It shows `->` under continuation notes. | The transliteration's syllables (same boundaries) as pointed Hebrew in Ezra SIL; a silent letter between two syllables (Issachar's second ש) rides on the syllable before it. 6nr 7: **fixed** continuation notes show `-->` (with room for it) and the verse's last syllable keeps ׃ (רֶץ׃). Left different (minor): v6 keeps the transliteration's note spacing (same systems as the English lyrics) and shows no bold; we lay out to the Hebrew widths and keep bold stress (`6nr-7-hebrew-under-music.png`). |
+| **Show tropes on English transliteration** | 6nr 6: each word's accent glyphs, small, at the syllable carrying them (below-accents under it, above-accents over it), a colon after the verse's last syllable. Meteg drawn too (under 'vay' of vay-hi-or); tohu shows a mark over each syllable. | **Fixed** (bead tt-jdj; `core/staff/translitTropes.ts`, `docs/evidence/jdj-*.png`): each syllable's marks are the accents (U+0591–05AE) and meteg our reading view draws on the syllable's letters (the transliteration's syllables), in Ezra SIL on a no-break space, centred on the syllable: the Unicode below-accents and meteg/silluq under it, the rest over it; a ':' after the verse's last syllable when the verse ends in sof pasuq. Browser: Gen 1:1 tipcha/munach/etnachta/mercha/tipcha/mercha/meteg under shit/ra/him/eit/ma/eit/a, as v6; colons retz: yim: or: shech: chad:; off: no marks, no colon; a click on a lyric still selects and boxes the word on the staff and in the text. Left different: the first pashta of tohu is our renderer's U+05A8 (same shape); our above-marks sit a little higher over the lyric than v6's; our colon is a plain ':' in the lyric face (v6's looks like a sof pasuq); with Hebrew under music the option does nothing (not observed). |
+| **Don't auto-popup this or audio windows** | Guide: the panel "pops up" on hover, hides on leaving. 6nr 9a–9d, ticked: hover opens neither panel; a click on What you see opens it; moving the pointer away closes it. | **Fixed** (leaving did not close): hover opens nothing, a click toggles, leaving closes (`ui/dropPanel.ts`; unit test and E2E gate H, both seen red). |
+
+## 2026-12-04, batch M11 (reference msg 50622; `shots/m553c/`): Custom readings
+Evidence: `shots/m553c/c01…c35`, the original's save file `data/custom/custom-sedrot-final.xml` (and
+`custom-sedrot-after-first-save.xml`), the speak strings `speak/m553/m553c-custom-torahfull-play.txt` and
+`m553c-custom-maftir-play.txt`. Ours: `docs/CUSTOM-READINGS.md`; `scripts/m11-custom-e2e.ts --shots` writes
+`docs/evidence/m11-*.png` beside c01, c03-torah, c20.
+
+| What | The original | Ours |
+|---|---|---|
+| The form | c01: name combo (placeholder "- Select reading or enter new name -"), Save, Delete; type radios; "Export custom reading..." and its note; slots with Edit/Clear (Torah: Rishon … Shvii, a gap, Maftir; Haftarah: Reading 1–6, c03-haftarah; Megillah 1–2); Open (disabled until a slot is set), Cancel, Help. | Same. The note under Export is our wording; "Import custom reading..." is ours. |
+| Edit panel | c04–c07, c10: "Edit Rishon reading"; book, chapter : verse, To chapter : verse, two digits; Set, Cancel; the rest greyed. To chapter starts at the starting chapter, To verse at the starting verse in the same chapter. | Same. |
+| Book lists | Torah 5 books; HH Torah Genesis, Numbers, Leviticus, Deuteronomy (c27-hh); Haftarah 19 books alphabetical (c22); Megillah 5 (c27-meg). | Same. |
+| HH chapters | High Holidays Torah ▸ Edit: Genesis 01 02 03 04 18 21 22 50 (c41), Numbers 29, Leviticus 16 19, Deuteronomy 29 30 (c50-*, c51-*; reference msgs 50632, 50639). Verse lists are whole chapters (Gen 18: 01–33). Picking a book sets both chapters to its first listed one, verses 01; moving the Starting chapter down leaves To chapter as it was. | The same lists, as an explicit table (sedrot.xml's High Holiday readings reach Genesis 01 02 21 22 50 only). |
+| Haftarah chapters | Isaiah: 01 06 07 09 … 66 (c25), exactly the chapters with text. **Hosea: 01 02 11 12 13 14 (c24)**. | From readings.jsonl: Isaiah the same; **Hosea 02 11 12 13 14**: our data has no Hosea 1 text, so 01 could not open. UNVERIFIED (R-CUSTOM-HOS1): where the original's 01 comes from. |
+| Edit reopened | The panel shows what it last showed, not the slot's range. | **J3, an artefact: not replicated.** Edit loads the slot's range. |
+| Slot text | `GEN1:1-1:5`, `NUM6:22-7:2` (c09, c19, c35). | Same. |
+| Overlap | Rishon 1:1-1:5 and Sheini 1:5-1:7 are accepted (c11). | Same; 1:5 is chanted twice (gated). |
+| Save | "Custom reading NAME was saved." OK (c12b). | Same. |
+| Delete | "Do you want to delete the custom reading NAME?" Yes/No (c17), then "Custom reading NAME was deleted." (c18). | Same. |
+| Placeholder as a name | With only the placeholder showing, Save saves a reading named after the placeholder text, and a name typed into it is spliced into the placeholder ("- Select reading or enter new nDoor test 1ame -": c12b, c15, c16, the first save file); Delete then says "Custom reading  was deleted." | **Artefacts: not replicated.** The placeholder is not text; Save and Delete are disabled while the name is empty. |
+| Name list | All saved readings, every type mixed (c15, c28), in plain byte order ("Reference HH" before "Reference Haftarah", reference msg 50632); choosing one loads its slots and switches the type radio. | Same. |
+| Save file | `<READINGS><READING NAME TYPE WRAPPED KOHEN …/>`, empty slots left out, readings in first-saved order (Reference Torah 1, Reference Torah full, Reference Haftarah). TYPE/WRAPPED: Torah `Torah`/TRUE, Haftarah `Haftarah`/FALSE, Megillah `Reading`/FALSE, High Holidays `HiHoliday`/TRUE (the regenerated file, reference msg 50632). | Stored in localStorage as that text; each of the reference's files round-trips byte for byte. |
+| Open | c20: title "Reference Torah full", tabs "Rishon / Gen. 1:1-1:5" … "Maftir / Gen. 50:24-50:26", all ticked; c21 the Maftir tab. | Same. |
+| Play on Rishon | **The reference's first description said Play from Rishon stops after Shvii, without Maftir. The capture says otherwise**: its marks 1199–1405 are Maftir (Gen 50:24 "Vayomer Yosef …"). 54,602 B, marks 0–1405 = Rishon … Shvii + Maftir. The reference then confirmed it on screen: playback runs into Maftir (c48-progress-a/b/c, reference msg 50632). | Follows the bytes (maintainer msg, M11): the call includes Maftir. Gated byte for byte. |
+| Play on Maftir | 8,335 B, marks 1199–1405: the full call's header, then the full call from Maftir's first mark (not renumbered). | Same, gated. |
+| Play on Shishi | c47, `m553c-custom-shishi-tab-play.txt`: 26,218 B, marks 739–1405, the full call's header and its tail from Shishi's first mark (reference msg 50632). | Same, gated. |
+| Export | c34/c35: "Export custom reading info", "On recipient's computer:" Use my melody setting / Hide music / Use Hebrew text in music; From, To (e-mail), Cancel, Export. The Edit buttons grey, Clear stays live. | The same panel with **Download** (a `.ttreading` file, our format) in place of From/To/Export; the whole form greys. Import by file picker or drop (OURS). |
+| Engine rule S1: sof pasuq `.` | m553c-custom-torahfull-play.txt: 1:5 sung twice (Rishon ends at 1:5, Sheini starts at 1:5): its first singing ends with `.` (mark 179). The Decalogue verses Ex 20:2, 20:3, 20:4 (no `00`, each ending on REVIA; 20:4 also ends a tab) end with ` ]` (marks 550, 577, 657). The tutor phrases (no `00`, ending on ETNACHTA or a blessing code) keep `.` (m591-*). **Confirmed and corrected by m663-4 (reference msg 50669)**: no `00` means no `.` whatever the last trope (Deut 5:9 ends on 92, mark 4497; 5:13 and 5:14 on 01, marks 4654, 4792), and no silluq either: Deut 5:9's L:/&O75N:)/F92Y sings ETNACHTA alone, its upbeats on L: SO N: at 138 Hz (marks 4494–4496; the 75 there is not a silluq and SO is unstressed). A `00` inside a row (the lower accentuation's `00]L`, Deut 5:17 T.,IR:CF75X00]L, T.I,N:)F75P00]L, T.,IG:NO75B00]L) is a verse end: silluq, `.` and its rest (from mark 4997). | **S5** (`src/core/speak/generate.ts`, `src/core/melody/units.ts endsVerse`): `.` on the last note of a word that has `00`; a silluq on such a word; a row with no `00` has neither. The tutor's chant path sets `phraseEnds` (`src/ui/tutor/exerciseChant.ts`): each phrase ends as a verse (silluq and `.` on its last word). The REVIA-only exception is gone. Gated: `tests/corpus/speak-m663.test.ts`, red with S5 reverted. |
+| Engine rule L1: BEFORE=MUNACH | m553c Ex 20:4 WA/):A$E71R before B.A/M.A74YIM05 (MUNACH_LEGARMEH): MERCHA sings its BEFORE="MUNACH" context `^g g g` (marks 636–638). **Confirmed in a Haftarah style by m663-2** (1SA20:21, mark 160, reference msg 50669). | Every style: MERCHA, BEFORE=MUNACH, next MUNACH_LEGARMEH (`src/core/melody/context.ts`). Still that one trope pair. |
+| Readings the two rules move (were UNVERIFIED) | Reference request from the coordinator after review (Vayeitzei mark 6712; 1SA20:18-42 haftarah mark 160; Rosh Chodesh Torah mark 145; Va'etchanan Deut 5 mark 4299). **Answered by the four m663 captures (reference msg 50669)**: Vayeitzei Shabbat (m663-1, marks 0–8320), the haftarah 1SA20:18-42 (m663-2, 0–1547), Rosh Chodesh (m663-3, 0–880, which already matched: the `.` at the tab boundary, mark 145, confirmed), Va'etchanan from R'vi'i (m663-4, 3939–8472). | **Confirmed**: (a) L1 at Vayeitzei 6712; (b) no `.` on the Decalogue's 00-less verses; (c) `.` at a tab boundary inside a verse (Rosh Chodesh 145). **Corrected**: L1 holds in Haftarah too (mark 160); S1 widened to S5 (above). All four gated byte for byte (`tests/corpus/speak-m663.test.ts`). |
+| Play from a later tab (R-PLAY-LATER-TAB, was UNVERIFIED for ordinary readings) | m663-4: Va'etchanan, every tab ticked (m663-vaetchanan-tabs.png), Play on the R'vi'i tab: marks 3939–8472, the full call's header, then the call over all the ticked tabs from Rishon, from R'vi'i's first mark, not renumbered (reference msg 50669). | **Confirmed**: an ordinary reading plays as a custom one does (`src/ui/readerPlay.ts readerChant`: every ticked tab from the first, sliced at the shown tab). |
+| Engine rules first shown by m663 | m663-2 1SA20:24 *(AL-HA/L.E73XEM (a ketiv with an accent of its own): a rest `[JH<326,>-]` where it stands (mark 341). 1SA20:38 )ET-*HA/X"CIY **HA74/XIC.I80YM: MUNACH's upbeat on the lent )ET sings e. 489 (mark 1251). m663-1 Gen 28:22 ):A(A&.:R/E71N.W.: no AL for the ayin after the hataf, `[AH<326,207> ]` (mark 790). | **K3** (`src/core/melody/events.ts`): the ketiv's accent keeps its rest (UNVERIFIED for a conjunctive). **K2** (`src/core/melody/allocate.ts`): when the qere has no pre-tonic syllable of its own, the upbeats on the lent prefix compress as k = 0 (Deut 33:9's k = 3 kept; UNVERIFIED beyond the two). **G3** (`src/core/speak/generate.ts intervocalic`): no AL after a hataf (a hataf after a full vowel keeps it: Gen 28:15 mark 376). |
+| Name characters | (none captured) | OURS: XML 1.0 characters only (no lone surrogate, no U+FFFE/U+FFFF), so the save file always parses back. |
+| Stored text that does not load | (ours) | Copied to `tt.customReadings.backup` (then `.backup.1` …) before any save, with a message; if the copy fails, nothing is saved that session. |
+| Verse caps | (ours) | 300 verses in a slot, 750 in a reading (longest in the data: aliyah 72, haftarah 52, whole Kohelet 222, Torah reading 247). GEN1:1-50:26 is refused in the form and in an import. |
+| Import over a saved name | (ours) | Asks "Do you want to replace it?" first (the form's message, or a confirm for a drop). |
+
+## 2026-12-04, batch m591 (reference msg 50602): the Tutor, M8 part 2
+Speak strings: `tt-handoff/speak/m591-*.txt` (copies in `tests/fixtures/golden/`, sha256 pinned); shots:
+`shots/tutor/m591/`. Torah set, Common Melody unless noted, default speed and volume, 207 config. Gates:
+`tests/corpus/speak-tutor.test.ts` (each also shown able to go red); panel rules: `tests/unit/tutor.test.ts`.
+
+### 1. Byte gates of the tutor chant (all seven byte-identical, through the tutor's real chant path)
+| Golden | Lesson, exercise | Marks |
+|---|---|---|
+| `m591-torah-2B-example-line1` | "The melody of Etnachta trope phrases" (2B), line 1: "meircha tipcha munach etnachta" | 0–12 |
+| `m591-torah-2C-test-line1` | the 2C TWOLINE test, first pair, after Play: byte-identical to 2B | 0–12 |
+| `m591-torah-2B-idelsohn` | 2B under "Sephardic - Moroccan - (Idelsohn)": "ma'arich tarcha shofar holeich atnach" | 0–14 |
+| `m591-torah-16B-endofbook` | "The melody of End of Book phrases" (16B), line 1: three `]B` phrases | 0–57 |
+| `m591-torah-3B-sofpasuk` | "The melody of Sof-Pasuk trope phrases" (3B), line 1 | 0–14 |
+| `m591-torah-endofaliyah` | "The melody of End of Aliyah phrases" (13B), line 1: four `]S` phrases | 0–39 |
+| `m591-torah-blessing-before` | "Blessing before Torah reading" (T18A, TorahBlessing "Ashkenazic - Binder"), the whole file | 0–95 |
+
+The first six were byte-identical as soon as they were gated. The blessing was red (3 marks against 96: our engine
+did not read the V-codes, tt-6jb), then red at marks 72–73 only, then green after two rules read off the golden:
+- **B-S1** (`core/syllables/stress.ts`, `core/melody/units.ts`): a melody code (`V01`, `V:04`, `Vl15`, `V105`: `V`, then
+  `:` or `l` or nothing, then digits, a TROPE name of the blessing styles) sits on the letter before it. Its notes go on
+  that letter's syllable. The stress mark `'` goes there too when the code is inside the word
+  (`):ELOH"YV13NW.` H 'EY), and when it is on the word's last letter it goes on the 35/95 letter if there is one
+  (`ME95LEK:V14` M 'EH, `W:NF35TANV21` N 'AH, whose f still sounds on TAN), else on the last vowel.
+- **B-REST** (`core/melody/tropeNames.ts melodyCodeRest`): a `V:` code takes a q. rest (978), a `Vl` code an e rest
+  (326), a plain one none. A blessing word has no silluq: its 35/95 is the stress companion.
+- The `{captions}` are not spoken, and the period `.` falls only where a phrase ends `P?`: T18A's fourth line ends `?`,
+  so it runs on into the fifth (תּוֹרָתוֹ: `[T 'O <978,174> ]`, no period, then `[JH<978,>-]`).
+
+### 2. Trope names follow the melody tradition (R-TUTOR-HEBNAME, settled)
+Under Idelsohn the 2B line reads מַאֲרִיךְ טַרְחָא שׁוֹפָר־הוֹלֵךְ אַתְנָח, the staff changes, and so does the chant (gate above).
+The page text follows too: "The ATNAKH Trope phrase symbols exercise" (`m591-torah-2B-idelsohn-after.png`). Ours
+spells `%HEB_VALUE_X%` and `%X%` in the style's ENCODING (SEPHARDIC), from tropenames3.xml.
+
+### 3. `]B` and `]S` (R-TUTOR-CLOSE, settled)
+End of Book: sof pasuk with the long melisma, "pa" x3 at 277 Hz, "suk" 277/311/277/207. Plain sof pasuk (3B): "suk" 233
+→ 185. End of Aliyah: "suk" 207 → 155. Ours: END_OF_BOOK, resp. END_OF_ALIYAH, on that phrase; gated.
+
+### 4. A data line with several phrases is ONE exercise (R-TUTOR-PHRASES, settled)
+16B's first line (three phrases) is drawn as three Hebrew lines (`m591-torah-16B-endofbook-before.png`), and one Play
+speaks all three in one string: each phrase ends `.]` then `[JH<978,>-]`, marks numbered on. Ours: a panel line per
+phrase and per `?` (`displayLines`), one call with a verse per phrase.
+- **WRAPPED (R-TUTOR-WRAPPED):** the blessing (T18A, 5 lines) is shown whole and one Play chants all of it; 6B/6C show
+  every line and chant them as one staff. In training.xml every multi-line R1 file of a `WRAPPED="TRUE"` lesson is one of
+  these kinds (6B, 6C, the blessings, 20k, E20k), and none of a `"FALSE"` or `"MULTI"` lesson is. Ours: `WRAPPED="TRUE"`
+  → the whole file is one exercise. UNVERIFIED for the files not shot (20k, E20k, H18*, Es18*).
+- **The six @-files** (20, M20, Es20, H20, t19, Th20): each is one data line, so one exercise, a panel line per phrase
+  (every phrase there starts `@` and ends `P?`); tested. UNVERIFIED (R-TUTOR-CAPTION): where the original puts a caption
+  written after its word (Th20 `{Silluq by itself, e.g. after a disjunctive}`, 20 `{On one word: }`); ours: on a line of
+  its own above the line holding its word.
+
+### 5. The grey box after an exercise ends (R-TUTOR-CURSOR-END, UNVERIFIED)
+It stayed on the LAST word (אֶתְנַחְתָּא) and on the staff's final rest, unchanged 60 s later (`t1-after-play*.png`), though
+the lesson text says it returns to the first word. The reference's audio device is null, so the end-of-chant event may never
+have fired there. Ours does the same: the box stays on the last word sung (and its note on the staff) until another
+exercise or page.
+
+### 6. Tips, 6B and 6C: LESSON pages with exercise lines (R-TUTOR-LESSON-R1, settled)
+They show the right-hand Hebrew panel and staff, with "Exercise Controls: Play, Stop" and NO "Next exercise"
+(`torah-tips.png`, `singing-p1.png`, `singing-p2.png`). "Syllables" (`singing-p0.png`, no R1) is full width with no
+panel. On Tips (the first page) Prev is greyed. Ours: the same (`hasNextExercise`: FLASHCARD only).
+
+### 7. Esther in Melody Help (R-MELHELP-SPACE, settled)
+The first entry reads "ASHKENAZIC - BINDER: NO DETOURS : Version of…", a visible space before the colon (the name's
+trailing space); "ASHKENAZIC - JACOBSON:" has none (`esther-melodyhelp.png`). The Melody field shows the trimmed
+name "Ashkenazic - Binder: No detours" (`esther-melody-field.png`). Ours: both, tested.
+
+### 8. Blessing lessons (tt-6jb)
+- The first open with no style set for TorahBlessing shows an information box with OK (`blessing-melody-dialog.png`):
+  "You have not yet set a melody style for TorahBlessing. The "Ashkenazic - Binder" style has been set for you." /
+  (blank line) / "If this is not correct, change the "Melody" setting by moving your mouse cursor over the "What you
+  hear" button." Ours: the same box for any lesson TYPE with no style set (UNVERIFIED R-TUTOR-STYLE-DLG for the other
+  TYPEs); "Ashkenazic - Binder" is now the observed TorahBlessing default.
+- The captions {Congregation chants:}, {Reader repeats:}, {Reader continues:} are shown, braces included, right-aligned
+  on lines of their own above their words (`blessing-before.png`), and not spoken.
+- A `V:` code ends its word with ׃ on screen (הַמְבֹרָךְ׃, וָעֶד׃, תּוֹרָתוֹ׃), a `Vl` or plain one does not (הָעוֹלָם).
+- Play chants every part in order in one string (gate above). FORCEBOOK/FORCECHAPTER/FORCEVERSE and CUSTOM=REFORM are
+  still not interpreted (nothing observed depends on them).
+
+### 9. The Melody dropdown while the tutor is open (not copied)
+In the original, changing the melody in the What you hear panel did not take while the tutor was open (two tries; the
+panel still said Common Melody); it took in a reading, and the tutor then used it. This looks like a bug of the original;
+per J3 we do not copy artefacts: ours changes the open lesson's TYPE's melody at once.
+
+### 10. The TGBTfT trope font in 16 lesson pages (R-TUTOR-TGBT, bead tt-9uu)
+6B 6C 4D 0a 10a 8A 4A 1A 3A 2A 12A 6F 6E 3D 4B 4a1 set example words in "TGBTfT" (4A/4B also "TGBTrope"), an 8-bit font
+stored in visual order. `src/core/tutor/tgbt.ts` maps each byte to Unicode (its table cites the evidence per code:
+tropenames3.xml's HEB_CHAR_VALUE/HEB_VALUE pairs, the pages' own words about the glyphs, `shots/tutor/
+torah-1-etnachta-lesson.png` for 2A, and readings.jsonl) and reorders a group of adjacent runs to logical order;
+sanitize.ts draws it in our Hebrew font, each piece in its run's colour. All 184 runs (77 Hebrew groups, every code on
+those pages) decode; 14 page words match readings.jsonl accents and all, 9 more letters and points (tests/unit/tgbt.test.ts).
+- **UNVERIFIED (R-TUTOR-TGBT-UNKNOWN):** 0x86 (tropenames3 uses it for both וּ and וֹ) and 0x48 (stray filler in two
+  names) stay unknown and are drawn ◌; no page uses either. Codes seen only in tropenames3 (no page uses them; the
+  pairs differ elsewhere): 0x41 munach, 0x42 paseq, 0x64 דּ, 0x82 בּ, 0xB8 tevir, 0xB9 zaqef gadol, 0xBB darga.
+- **Seen in Chromium** (`docs/evidence/tgbt-2A.png`, `tgbt-side-2A.png` beside torah-1-etnachta-lesson.png,
+  `tgbt-2A-zoom0/1.png`, `tgbt-6B.png`, `tgbt-4A.png`): 2A matches the shot: the red etnachta centred under the box, the
+  green mercha under the kaf. The first try drew the mercha BLACK (a span round a mark takes its letter's colour in
+  Chromium, UNICODE-DISPLAY.md G2), so a word with a mark coloured apart from its letter is now drawn with the reader's
+  ink layers (sanitize.ts `inkWord`, class tt-layered). 6B: every red etnachta under the right letter, the syllable
+  pieces (לְ-מִי-נָ֑הּ) in order. Differences left: ours are a little larger (our Hebrew font at the page's 16pt, against
+  TGBTfT's smaller face); the box is our font's □ (thinner, smaller than the original's); on 4A's boxes the marks
+  sit at the box's left edge (pashta, zaqef above, munach below), not centred, because □ and a Hebrew mark are not
+  shaped together. No reference shot of 4A or 6B to compare.
+- **UNVERIFIED (R-TUTOR-TGBT-LOOK):** the page's large (sounded) sheva F and small sheva À are both U+05B0, so 6B's
+  "large ( ְ ) … small ( ְ )" look alike; the large qamats E is U+05C7 (qamats qatan).
+
+The same message re-checked the M7 Sep-2025 oddity (Ki Tavo missing, "Nitzavim+Vayeilech 13-Sep-2025"): it reproduces
+at −1 and −2 years (`m591/sep2025-row*.png`, `m7/r8-2024-diaspora/`), and 2024 is right. That is M7's (not copied).
+
+## 2026-12-04, M8 media (bead tt-34f; reference msg 50592, `tt-handoff/data/media/`): the Tutor icons and Intro.mas
+- `tutor-icons/Tutorial.bmp` (16x16, a teacher pointing at a board) is the toolbar's Tutor icon, both in the reader
+  (`shots/main-window-default-size-breisheet.png`) and with a lesson open (`shots/tutor/torah-1-etnachta-lesson.png`).
+  Ours: the same file, verbatim, on our Tutor button (multiply-blended: white drops out, as the original's mask does;
+  each `*Mask*.bmp` is byte-identical to its picture).
+- The "Select a training option" dialog (`shots/tutor/list-*.png`) shows no icon. Ours shows none either.
+- `TutorialNote.bmp` (the teacher pointing at a note) appears in no shot, and the original never opens it (reference msg
+  50739, see below). Not shipped.
+- `Intro.mas` is a plain RIFF WAV under its own extension (PCM 16-bit mono 11025 Hz, 23.64 s, spoken). No help page,
+  lesson or README says where the original plays it. Its folder's `WavReadMe.txt` says "needed for iTunes exports".
+  ~~Ours: a "Play spoken introduction" button on the Torah Tutorial's Introduction page~~ REMOVED (reference msg 50739:
+  the original never opens Intro.mas; see below). What follows describes the clip player, kept for an export intro.
+  Before: It plays on the chant player's AudioContext. The context is primed in the click, as
+  Safari/iOS need, the bytes are decoded there, and a buffer source plays through a gain into the voice bus. That gain
+  is the Voice row's attenuation, the same `[:volume att NN]` steps as the chant (UNVERIFIED that the original applies
+  the Voice row to this file). The toolbar's Stop, a chant's Play and a page change stop it. A stop while the bytes are
+  still loading drops them. Gate: `tests/unit/intro-clip.test.ts` (seen red).
+- The static build copies exactly `content/media/intro.mas` and `content/media/tutor-icons/*.bmp` (lower-cased). Gate:
+  `tests/unit/static-assets.test.ts`, which checks the bytes against the handoff's SHA256SUMS, the WAV header and the
+  dev server's types. Each check was seen red once.
+- ~~Still not handed over: the lesson and exercise control arrows (ours are CSS shapes).~~ Handed over by reference msg
+  50739 (below).
+
+## 2026-12-04, reference msg 50739 (beads tt-gea, tt-drx; `shots/gea/`, `speak/gea/`, `data/media/controls/`)
+
+SHA256SUMS of all three folders verified.
+
+### The tutor (tt-gea)
+- **R-TUTOR-ODD, CONFIRMED.** Torah → Segol Phrases → page C (10C) shows one item at a time. The 7-box item (telisha
+  ketana, kadma, mercha, zarka, munach, munach, segol) draws 7 boxes (`10C-7box-before-play.png`); Play shows and chants
+  only SIX names, no סגול (`10C-7box-after-play.png`): the file's trailing `%HEB_VALUE_SEGOL% P?` line (the names line
+  wrapped) is dropped as an odd line. Gate `gea-10C-7box` (1,250 B, marks 0–28) in `tests/corpus/speak-tutor.test.ts`,
+  byte for byte. It was red at first on the last note: the names line has no `P?`, so the original does NOT end it as a
+  verse (` ]`, no `.`). Ours now: a phrase not closed by `P?` (`Phrase.open`) is not a verse end (no silluq, no `.`).
+  UNVERIFIED for the other lines with an unclosed tail (8B/8C line 1, T14A, T18B, the H18* blessings: by the same rule).
+- **Next exercise: random.** 15 presses gave repeats and skipped some items. Ours was already random (never the item
+  shown; UNVERIFIED whether the original can repeat it at once); the random source is now injected (`TutorView` `rand`).
+- **A single-trope item** (10C `%01 P?`) shows the trope's Hebrew name word (סֶגּוֹל) instead of a box (not shot). Ours:
+  the same (`panelView`).
+- **Test boxes in the group colours.** With "Highlight trope group colors on Trope text", the 2C boxes are filled
+  fuchsia, the selected one darker (`2C-highlight-on.png`); 10C's stay unfilled, Segol's default being White
+  (`10C-highlight-on.png`). Ours: `boxGroups` + the reader's `wordBackground`. Not asked: the words after Play.
+- **R-TUTOR-DLG-KEEP, CONFIRMED.** Reopened in the same session the dialog shows Torah Tutorial + Segol Phrases selected,
+  after working on its hidden page C (`dlg-reopen-same-session.png`); on a fresh baseline NOTHING is selected and no
+  lessons are listed (`0-tutor-dialog-on-open.png`). Ours was wrong on both (it preselected the first tutorial and
+  lesson, and reopened a hidden page on the tutorial's first lesson); fixed and tested (`tests/unit/tutor-view.test.ts`).
+- **Re-observed, unchanged:** Tips/6B/6C get Play/Stop and no Next exercise (R-TUTOR-LESSON-R1); after a chant the
+  grey box stays on the LAST word (R-TUTOR-CURSOR-END, still with a null audio device); Esther's Melody Help shows
+  "NO DETOURS :" (R-MELHELP-SPACE); the trope-name tradition follows the melody style (R-TUTOR-HEBNAME); `]B` and `]S`
+  cadences differ (R-TUTOR-CLOSE); 2B line 1 is gated (`m591-torah-2B-example-line1`).
+- The Esther Tutorial's "Esther Trope Symbols" page says "…found in Eichah.": the original's own text (kept).
+- Seen in the shots, not acted on: the test boxes' outlines alternate two colours (blue and brown on 10C, red and blue
+  on 2C); ours are black.
+
+### Media (tt-drx; a Wine file trace of startup and of opening the Torah Introduction lesson)
+- `Intro.mas` is never opened; the Introduction lesson is text only (`torah-introduction.png`). Our "Play spoken
+  introduction" button is removed. Likeliest use: prepended to iTunes exports (WavReadMe.txt), not confirmable (the
+  original's export crashes under the reference). The file and the clip player stay, for that (M10).
+- `TutorialNote.bmp` / `TutorialNoteMasky.bmp` are never opened (the trace loads ~19 resource BMPs, Tutorial.bmp among
+  them, not these): unused. Not shipped.
+- The control bitmaps (`media/controls/`): `U/D/R-Blue-Arrow.bmp` (18x18 flat 132,152,255 on white) with `-Mask` (white
+  transparent, black opaque, grey rim partly) and a `Glow` variant; `L-Blue-Arrow-Mask` and `L-Blue-Arrow_Glow` only (no
+  plain L); `HebPlay.bmp` (a left-pointing, black-outlined 0,255,0 triangle), `HebStop.bmp`, `HebRec.bmp`. Ours
+  (`src/ui/tutor/controls.ts`): Prev, Next, Next exercise and Stop draw them, masked (Stop: its white keyed out), the
+  Glow on hover (UNVERIFIED: no hover shot); left would be R mirrored under L's mask. Reconstruction gate
+  (`tests/unit/tutor-controls.test.ts`): our right and up arrows and Stop composited on the button grey (208) equal
+  `10C.png`'s pixels exactly, rims included. The exercise Play is NOT HebPlay.bmp: `10C.png` draws a right-pointing
+  0,180,0 triangle, 8x14, no outline (ours: CSS, now that colour and size). HebPlay/HebRec: not used.
+
+## 2026-12-04, batch m553 (reference msg 50613; `speak/m553/`, `shots/m553/`): ranges, repeat, hotkeys, Play (with options)
+
+Setup: B'reisheet Shabbat, every tab ticked, fresh launch, baseline prefs. Timings from a null audio device. All 14
+strings are gated byte for byte in `tests/corpus/speak-range-play.test.ts` (bead tt-1j8; code `src/ui/readerPlay.ts`).
+
+| Gesture | String | Marks |
+|---|---|---|
+| Menu "Play to end of Aliyah", b'reishit | 71,269 B, ends "la'asot." 2:3 | 0–1830 (not Rishon's closing rest 1831) |
+| Menu "Play to end of Verse" | 1,088 B | 0–23 |
+| Menu "Play to end of Trope Group"; **F4** (same bytes) | 542 B, b'reishit bara elohim | 0–9 |
+| Menu "Play selected Word" | 310 B | 0–3 |
+| **F3**, caret on b'reishit | the 542 B group string, repeated (10 calls) | 0–9 |
+| Range bara…ha-shamayim: F3 (repeats), F5 / Play / Space (once) | 626 B | 5–16 |
+| One word (bara): F5 / Space | 305,657 B | 5–7831 |
+| Double-click elohim (Hebrew) / a lyric of bara (score) | 270 B / 232 B | 7–9 / 5–6 |
+
+- A partial call is the header, the whole call's text from the first word's first mark to the last word's LAST NOTE (a
+  rest after it is dropped, rests inside kept), then `  [JH]`. Marks keep their absolute numbers.
+- F4 is "to end of Trope Group", not "to end of aliyah" as the user's guide says, and ignores the button's item.
+  F2 Stop (Stop greys); F5 Play; Space plays then stops. Repeat passes run back to back (we do not copy the 1.67 s).
+- The menu (hover over "Play (with options)"): Repeat play selected words, Play to end of Aliyah, Play to end of Verse,
+  Play to end of Trope Group, Play selected Word. The chosen item's icon goes onto the button (fresh: verse + aliyah
+  icons); the button is greyed while playing.
+- Range: click then Shift+click, or Shift+Left (forward in the Hebrew). Each word its own grey box; the score greys the
+  span.
+- UNVERIFIED: F3 on one word repeating from the word (not the group's start; the capture started at the group's first
+  word); "Play selected Word" with a range (we play its first word); the fresh button's own click (we open the menu);
+  F5 while playing (ignored, as the greyed Play button); F3/F4/double-click while playing (restart).
+
+## 2026-12-04, fit to the column width (bead tt-bt1)
+Evidence: every main-window shot is 1600x1200, so the window width never varies; the column width does (full width,
+beside the English pane, the Tikkun's half). Measured with PIL on near-black ink (sum of RGB < 200).
+- **The size depends on the column width only, not on the reading.** Line pitch (main-body tops, 6–10 rows):
+  full column (ink 48–1565, W = 1517px) 125px in Gen 1 (`m6-gen-0-default-a`), Esther 1 (`m3d-esther-opening`) and
+  Deut 33 (`m16-c-simchat-torah-open`); beside the English pane (W = 996px) 84px in Gen 1 (`m6-english-on-a`), Esther 1
+  (`m6-esther-0-default-a`) and Psalm 150 (`m6-ps150-0-default-a`); the Tikkun's pointed column (W = 746px) 64px
+  (`m6-gen-d1-*`). Torah STaM (`m6-gen-d3-*`) has the full column's 125px.
+- **Not "the widest line fits":** Psalm 150's short stichs are not enlarged (the same 84px as Gen), and with the English
+  pane Esther 1:2's line is too long and wraps (בשושן alone on the next row), while in the full column the same line
+  fills it exactly (its gaps 39–40px = the natural gap at that size, as measured on unjustified paragraph-end lines).
+- **Every line is justified** to both edges (the last line of a paragraph excepted): (b) is how a line is drawn, not
+  how the size is chosen.
+- **The fitted rule:** Gen 1:1's six words ברא … הארץ (ink, word by word) are 745 / 502 / 378px at W = 1517 / 996 /
+  746: **0.4967·W** (least squares), residuals +1.1%, −1.5%, −2.0%. An affine fit, 0.476·(W + 48), leaves ±1%: the
+  narrower columns are slightly larger, as if the original's column were ~50px wider than the ink; word-edge noise is
+  about ±1%, so the two fits are not told apart. Line pitch = 0.0794·W + 5.0px fits all three to 0.1px.
+- **"Display Hebrew font size"** (default 30): the panel's note says that under Preserve the size comes from the width
+  of the column, not the setting; the guide: with Preserve on the size comes from the window width, and "When the
+  English translation is turned off, the Hebrew is displayed with larger letters". No shot with another value.
+- Ours (`ui/fitWidth.ts`; `scripts/fit-width-e2e.ts`, `docs/evidence/fit-*.png`): the size = column width / 26.82
+  (in Ezra SIL Gen 1:1's six words are 13.32em of ink, canvas, so they take the original's 49.7% of the column), with a
+  guard the original does not have: the size shrinks so that the tab's widest line never wraps. At a 1600px window
+  57.3px, beside the English pane 35.8px; the guard binds only with the STaM face: Tikkun 26.3px (its STaM column's
+  widest line; the column rule would give 28.2px), Torah STaM 56.2px. Not copied: Esther 1:2 does not wrap beside our
+  English pane (our smallest word gap, 0.15em, is narrower than the original's natural gap).
+- **Our deliberate difference: the user's size scales the fit.** The original ignores "Display Hebrew font size" under
+  Preserve; ours multiplies the fitted size by size/30 (30, the default, is the original's fit exactly), so the text can
+  be enlarged (WCAG 1.4.4). The no-wrap guard holds for the fit; above 30 lines may wrap.
+- Measuring uses hidden copies of the columns (never the live column, so a refit does not clamp the scroll position),
+  keeps each line's size model until the lines, fonts or columns change, and on a resize (debounced 60ms since tt-8hr Stage 3; 150ms before) only solves
+  from the new width. The reader's place (the sung or selected word in view, else the first word in view) is kept
+  across a change of size. The text pane keeps a stable scrollbar gutter, so a tab as tall as the pane cannot loop.
+
+## 2026-12-04, triennial follow-ups (bead tt-clf; reference msgs 50678, 50679; `shots/j9w/`, SHA256SUMS checked)
+
+Gated in `tests/corpus/m7-triennial-joined.test.ts`. Diaspora, "Use annual maftir" unticked.
+
+### Joined Vayakhel+P'kudei, 14-Mar-2026 (also Shabbat HaChodesh): `j9w-1-vp-cyc0..3.png`
+- Each cycle has ONE Torah option, then "Shabbat afternoon (Vayikra)" and "Weekday". Annual: "Shabbat HaChodesh";
+  year N: "Shabbat Triennial year N: Shabbat HaChodesh". The special Maftir EXO12:1-12:20 wins in all four.
+- Annual: EXO35:1-35:29, 35:30-37:16, 37:17-37:29, 38:1-39:1, 39:2-39:21, 39:22-39:43, 40:1-40:38.
+- Year 1 (msg 50679): EXO35:1-35:10, 35:11-35:20, 35:21-35:29, 35:30-36:7, 36:8-36:19, 36:20-36:38, 37:1-37:16.
+- Year 2 (`cyc2`): EXO37:17-37:24, 37:25-37:29, 38:1-38:8, 38:9-38:20, 38:21-39:1, 39:2-39:7, 39:8-39:21.
+- Year 3 (`cyc3`): EXO39:22-39:26, 39:27-39:32, 39:33-39:43, 40:1-40:8, 40:9-40:16, 40:17-40:27, 40:28-40:38.
+- The six HaChodesh haftarot are the same in all four cycles.
+- These are exactly the joined READING's plain CYCLE="1".."3" options: the joined rows already worked, and no
+  variant is involved. Every joined reading in sedrot.xml (all seven pairs) has plain CYCLE="N" options.
+
+### Shabbat Rosh Chodesh Iyyar on Tazria+M'tzora, 18-Apr-2026: `j9w-2-tazria-cyc0..3.png`
+- Annual "Shabbat Rosh Chodesh"; year N "Shabbat Triennial year N: Shabbat Rosh Chodesh", that year's aliyot and Maftir
+  NUM28:9-28:15 in all four; the one haftarah, "Shabbat Rosh Chodesh", in all four.
+- Annual LEV12:1-13:23 … 15:16-15:33; y1 LEV12:1-12:4 … 13:29-13:39; y2 LEV13:40-13:46 … 14:21-14:32;
+  y3 LEV14:33-14:38 … 15:29-15:33 (every range is in the test).
+
+### Holiday rows do not change with the cycle: `j9w-2-rciyyar-cyc0..3.png`, `j9w-2-pesach-shabbat-cyc0..3.png`
+- "Rosh Chodesh Iyyar 17-Apr-2026/18-Apr-2026": one option "Rosh Chodesh", NUM28:1-28:3, 3-5, 6-10, 11-15.
+- Pesach "Diaspora - Intermed. Day 1 (on Shabbat)" (4-Apr-2026): EXO33:12-33:16 … EXO34:18-34:26, Maftir
+  NUM28:19-28:25; the same list in all four cycles. We match both (holiday rows never take triennial options).
+
+### A parasha of a pair read on its own: UNVERIFIED (no capture)
+- The separate readings of the sometimes-joined pairs (Vayakhel, P'kudei, Tazria, M'tzora, Acharei, K'doshim, B'har,
+  B'chukotai, Chukkat, Balak, Mattot, Masei) have no plain CYCLE="N" options, only variants "<N><X1><X2><X3>"
+  (1SST, 2TST, 3TTS …). Nitzavim, Vayeilech and Ha'azinu alone have plain ones.
+- **Reading of the letters (from the data):** N is the triennial year and X1..X3 say whether the pair is read
+  Separately or Together in years 1, 2, 3 of the cycle; the letter of year N is always S (the row is a separate
+  reading). The data bears this out: Acharei/K'doshim, Tazria/M'tzora and B'har/B'chukotai (apart only in leap years,
+  of which three consecutive years hold one, or two as in years 6-8 and 17-19 of the 19-year cycle) carry exactly STT,
+  TST, TTS and STS (1STT, 1STS, 2TST, 3TTS, 3STS), and the variant's aliyot split the pair's verses so that the three
+  years together cover the pair once.
+- **Our rule** (`triennialVariant`, `src/core/calendar/parsha.ts`): the original never chooses the triennial year by
+  date (the user picks it, tt-j9w), so the cycle is the one the choice implies: if the Shabbat is in Hebrew year Y and
+  the user chose year N, years 1..3 are Y-N+1..Y-N+3, each judged S or T by our own calendar for the chosen locale.
+  The variant's own options then work like a plain year (attachMaftirs matches the same CYCLE string; STDMAFTIR
+  gives the annual Maftir). Example: Vayakhel 6-Mar-2027 (5787, leap, apart; 5786 and 5788 joined), year 2 → 2TST.
+- **CONFIRMED** (reference msg 50688, shots/clf/clf-vayakhel-cyc{1,2,3,0}.png): Vayakhel 6-Mar-2027, Diaspora, shows exactly
+  1STT, 2TST and 3STS in years 1..3: every aliyah, with Maftir EXO30:11-30:16 (Shekalim) and the label "Shabbat
+  Triennial year N: Shabbat Shekalim". A fixed cycle start would pick 3TTS for year 3 (Kohen EXO35:1-35:3), and the
+  gate fails with that (tests/corpus/m7-triennial-joined.test.ts). The Israel-only and SSS data gaps below remain
+  unobserved.
+- **Fallback:** when the data has no variant for the pattern the row keeps the annual lines, as before. Over 5600-6100
+  that happens for: Diaspora Vayakhel/P'kudei SSS (rare all-separate windows); Israel B'har/B'chukotai SST, TSS, SSS
+  (Israel separates them in common years after an eighth day of Pesach on Shabbat), Israel Mattot/Masei STS, Israel
+  Vayakhel/P'kudei SSS. The list is pinned in the test.
+
+### The Jewish Calendar dialog (bead tt-9n3): `j9w-3-calendar.png` (April 2026, Diaspora)
+- **Layout:** Location radio (Diaspora / Israel) top left; the header right-aligned in maroon, "Apr. 2026" over
+  "Nisan 5786/Iyyar 5786"; ▲Month ▲Year / ▼Month ▼Year buttons; Today; columns Sunday..Shabbat; Open reading, Help,
+  Close at the bottom right.
+- **A cell:** the Hebrew date in bold ("14 Nisan", "1 Iyyar"), the Gregorian day big and blue at the right; "Eve Omer N"
+  from 15 Nisan (= Eve Omer 1); the parasha in magenta (Shabbat: "Sh'mini", "Tazria+M'tzora", "Acharei+K'doshim";
+  Monday and Thursday: the first parasha of the next Shabbat, "Tazria", "Acharei", "Emor"; none on Pesach days);
+  "Rosh Chodesh" in magenta on its own line (Fri 17, Sat 18 Apr); at the bottom a holiday day in magenta ("Pesach Day 1",
+  "Pesach intermed. 1".."4", "Pesach Day 7", "Pesach Day 8") or an observance in black ("Erev Pesach", "Yom HaShoah",
+  "Israel Indep. Day"). Yom HaZikaron (21 Apr) is not shown.
+- **Opening month (observed once):** the month of the reading selected in Select reading (Pesach 2026), with its first
+  day (2 Apr) selected (grey), not today's month.
+- **Help page** (`help/HebrewCalendar-TT6.html`, content data): Torah portions are shown in magenta; Open reading opens
+  Select reading with the clicked date's portion selected. Our Help button opens that page.
+- **UNVERIFIED** at the time (superseded by the 9n3 section below): other months' abbreviations, other holidays' cell
+  labels, the observances' moves, the Omer's end, the Monday/Thursday parasha on fasts, which option line a day
+  selects, and what the arrows do to the selected day.
+
+### The Jewish Calendar again (bead tt-9dq): `shots/9n3/` (reference msg 50692, Diaspora)
+- **CONFIRMED: modal over Select reading** (`9n3-1-from-dialog.png`): Select reading stays visible behind it. Opened
+  with Vayeishev 5-Dec-2026 pre-selected there, it shows Dec. 2026 / "Kislev 5787/Tevet 5787" with Sat 5 selected
+  ("25 Kislev", "Vayeishev", "Chanukah Day 1"). The whole month is transcribed in tests/unit/calendar-month.test.ts:
+  black "Erev Chanukah" (Fri 4), "Chanukah Day 2".."8" in magenta, "Rosh Chodesh" above "Chanukah Day 6"/"7" (Thu 10,
+  Fri 11), "Mikeitz" over "Chanukah Day 8" (Sat 12), magenta "Fast of Tevet" (Sun 20), no Monday/Thursday parasha
+  during Chanukah.
+- **Sept. 2026** (`9n3-2-sep2026.png`, "Sept. 2026" / "Elul 5786/Tishrei 5787"), reached with Month ▼: the new
+  month's 1st is selected. Transcribed in full in the same test. New: black notes on the fourth (Rosh Chodesh) line of
+  a Shabbat: "Slichot(A)" (Sat 5, under "Nitzavim+Vayeilech") and "Shabbat Shuva" (Sat 19, under "Ha'azinu"); black
+  "Erev Rosh Hashanah", "Erev Yom Kippur", "Erev Sukkot" at the bottom; "Rosh Hashanah Day" on both days, no number;
+  magenta "Fast of Gedalia", "Yom Kippur", "Sukkot Day 1"/"2", "Sukkot intermed. 1".."3"; Monday/Thursday parasha
+  "Ha'azinu" on Mon 7, Thu 10 and Thu 17 (Rosh Hashanah's Shabbat skipped), none on Mon 14 (the fast) or Mon 21 (Yom
+  Kippur); "V'zot Hab'rachah" on Thu 24.
+- **Open reading** (`9n3-3a/3b`): Mon 6-Apr-2026 (19 Nisan, "Pesach intermed. 3") selected, Open reading closes the
+  calendar, sets Select reading's range to 17-Mar.-2025 .. 26-Apr.-2027 (our pickerRange centred on the day, ±385
+  days, not on today), selects the "Pesach 2-Apr-2026 > 9-Apr-2026" row with its FIRST option line "Diaspora - Day 1
+  (Weekday)" (as a click on the row does, not the day's own "Intermed. Day 3" line), and opens no reading.
+- **UNVERIFIED** (src/core/calendar/month.ts, src/ui/Calendar.tsx): other months' abbreviations ("June" …); other
+  holidays' cell labels; the black observances not seen (Erev Shavuot, Shabbat HaGadol, the four parshiot …) and the
+  Israeli days' moves; Slichot(A) when Rosh Hashanah is on Monday or Tuesday (we go back a week, keeping at least four
+  days) and any Sephardi slichot; the Omer's end; what the Year arrows select (we select the 1st, as Month does); the
+  option line a Shabbat, weekday or Rosh Chodesh day selects (the row's preselected one, as for Pesach); what Select
+  reading's ±year buttons do after a calendar jump (we move from the day); Israel throughout.
+
+## 2026-12-04, the instrument's MIDI (bead tt-9a8, R-INSTR; reference msg 50648; `tt-handoff/midi/`)
+ALSA sequencer trace (`s1.log`, wall-clock stamped; actions in `s1.markers`) of B'reisheet F4 (Gen 1:1 marks 0–9),
+Common Melody, Pitch 0 (`speak-F4-pitch0.txt`) and "+12 tones" (`speak-F4-pitch12.txt`). Modelled in
+`src/ui/midi.ts` (`noteEvents`, `MidiSession`) and gated in `tests/unit/midi.test.ts`.
+- **CONFIRMED: notes.** One note per pitched vowel, channel 0, on velocity 72, off velocity 64; rests silent; no
+  controllers, pitch-bend or volume. Note = the sung pitch's MIDI note + 12 (207 Hz = G#3 56 → 68): F4 is
+  68 68 70 68 68 66 61 61 68; at "+12 tones" 80 80 82 80 80 78 73 73 80.
+- **CONFIRMED: message order.** Note after note: off(previous), off(new), on(new) at one instant (a repeated pitch
+  gives the "duplicate" off). A rest: the previous note's off where it starts, then a bare on. The end: off(the note
+  before the last), off(last). A Play first repeats the previous Play's two final offs, at the CURRENT Pitch.
+- **CONFIRMED: timing.** Identical with speech on and off: the instrument runs on its own clock. Onsets are
+  proportional to the speak string's ms, rests included: least-squares fit of the 3 complete runs' mean onsets
+  (0 .027 .150 .274 .564 .675 .783 .883 .992 s) on the ms offsets gives **0.325 s per s of ms** (the instrument ran
+  ~3.1× faster than the nominal durations under Wine at 1 CPU), residuals ≤ 23 ms against a run-to-run jitter of
+  ≤ 27 ms. The LAST note is held its full ms unscaled (489 ms → 0.47–0.48 s in every run).
+- **CONFIRMED: program.** Program 0 when the port opens; a "MIDI Instrument" choice is sent at the NEXT Play only, as
+  one program change just before its notes, not at selection and not again on a later Play.
+- **CONFIRMED: default off;** unticked sends nothing.
+- **Our deliberate differences:** (1) no GM synth in a browser: Web Audio additive timbres per GM family
+  (`src/ui/instrument.ts timbreFor`) at the MIDI note's equal-tempered frequency, one octave above the voice; Web MIDI
+  output is not built (the event list is ready for it). (2) The tempo: our instrument is locked to the voice's index
+  marks (scale 1/1000, same proportions as the trace), not to the 0.325 the Wine run showed, whose absolute tempo the
+  reference says not to trust. (3) The original sometimes dropped a 28 ms first note (3 runs of 6); we always play it.
+- **UNVERIFIED:** whether the original's instrument really runs ahead of the voice on real hardware; the order of the
+  Play-start offs against the program change; a program chosen while unticked (we send it at the next ticked Play);
+  the instrument's loudness relative to the voice; the last-note hold rule beyond F4 (the verse runs held their last
+  notes 0.77 s and 0.35–0.41 s, ms unknown).
+- **tt-39d (2026-12-04): a General MIDI SoundFont replaces deliberate difference (1).** The Instr. track now plays
+  TimGM6mb (GPL-2, 5,969,788 bytes; source, licence and the candidates weighed: docs/THIRD-PARTY.md) on
+  spessasynth_lib 4.4.12 (Apache-2.0) in an AudioWorklet, fed by the same note starts and ends as before (locked to the
+  index marks). The additive timbres stay as the fallback while the set loads, or if it fails.
+  - **What the synth receives** (`src/ui/sfInstrument.ts`): the sung pitch's MIDI note + 12, note-on velocity 72 and
+    note-off velocity 64, one note per pitched vowel, and the "MIDI Instrument" program from the next Play. Events are
+    handed to the worklet only 0.2 s before they are due, so a note's end can still move when the next mark arrives. At
+    one instant the note-off comes before the note-on. Stop sends all-sound-off and volume 0 on the channel in use. The
+    next notes go out on the next melodic channel (never 9), set to the program first. **OUR CHOICE:** so the synth
+    re-sends the program on its fresh channel at every Play. The single program change at the next Play (as in s1.log)
+    is what midi.ts models; the synth's channel set-up is not observable.
+  - **Lazy loading** (`src/ui/soundfont.ts`): idle → loading → loaded → starting → ready, or failed (sticky until a
+    reload). The set is fetched when "Play instrument accompaniment" is ticked, or at a Play with it ticked, never at
+    page load. It is cached through Cache Storage (`tt-soundfont-v1`) and the HTTP cache. While busy, "Loading instrument
+    sounds…" shows by the tick box and by Play. On a failure the panel shows "Instrument sounds unavailable: simple
+    tones".
+  - **The set judged without listening** (`scripts/soundfont-render-check.mjs`, spessasynth_core in Node, 48 kHz,
+    velocity 72, held 0.8 s): 128/128 GM programs and 8 drum kits are present. Programs 0, 19, 40, 56 and 73 were
+    rendered at MIDI 55, 61, 67, 73, 79 and 85. No sample clipped or was non-finite. Peaks were 0.031–0.064 and held
+    RMS 0.008–0.036. Every fundamental (autocorrelation) was within 1.1% of equal temperament; Church Organ's upper
+    notes read an octave low because of its sub-octave rank. GeneralUser GS (30.8 MiB) was also clean: peaks
+    0.044–0.077. The level is set with SF_GAIN = 8, against the additive peaks of 0.2–0.34. **UNVERIFIED by ear:** the
+    balance with the voice, and whether TimGM6mb "sounds decent".
+  - **E2E** (`scripts/soundfont-e2e.ts`; headless Chromium, dev server, real emulator engine; 19 checks pass). Unticked,
+    a page load plus a Play fetched 0 bytes of the set and of the player, against 11.2 MB for the page and engine
+    (positive control). Ticking fetched TimGM6mb.sf2 once (5,970,050 bytes on the wire) plus the player. Over the dev
+    server that is 1.95 MB of pre-bundled spessasynth_lib, 7.93 MB in all. The indicator showed, and the synth was ready
+    in about 2 s (1.2 s of it building the synth). With Flute picked, a Play of Gen 1:1 gave the synth program 73 first,
+    then note-ons 68 68 70 68 68 66 61 61 68 (s1.log). All note-ons had velocity 72 and all note-offs 64, on one channel
+    (1, after the previous Stop). Each note-on was at exactly its index mark's audio time (|dt| = 0). The output peak was
+    0.43–0.45, audible and unclipped. 2.5 s after Stop it was 0.0002 (the reverb tail had died away; 1.5 s read up to
+    0.0019). A second Play fetched nothing. With the set's request aborted, the indicator said so and the additive
+    piano played the notes. Red runs: (1) the program change dropped out of the synth's event log (the log was cleared
+    after the Stop that sets the program); fixed by clearing it before the Stop. (2) A mutation that fetched the set at
+    page load failed the "0 bytes unticked" check. Unit tests: `tests/unit/soundfont.test.ts` (14);
+    `scripts/soundfont-mutants.py` turns all 11 of its mutants red.
+  - **Memory** (same run): the main thread's JS heap went from 31.4 to 33.6 MB after load (the bytes go to the
+    worklet). The browser's whole RSS, all processes, went from 740 to 851 MB (+110 MB). That covers the worklet's
+    decoded samples (16-bit → float32, about 12 MB), the worklet's JS engine, the dev server's unminified modules and
+    the Play's buffers.
+  - **Bundle** (production build): the first-load `main` chunk grew 185.6 → 193.6 kB (gzip 66.7 → 69.8 kB: the loader,
+    router and indicator). Lazy only: spessasynth_lib 168.9 kB (gzip 71.5 kB), its AudioWorklet processor 845 kB (gzip
+    266 kB), `sfSynth` 0.7 kB, and the set, 5.7 MiB (5.3 MiB gzipped).
+  - **Export stays voice-only.** The SoundFont could be mixed into an export later: spessasynth_lib renders offline
+    (WorkletSynthesizer.startOfflineRender on an OfflineAudioContext), or spessasynth_core renders directly, driven by the
+    same note events.
+
+## 2026-12-04, batch m704 (reference msg 50706; `shots/m704/` 1a–1g): the Recent dialog (beads tt-ymn, tt-h5l)
+
+| Observed (original) | Ours |
+|---|---|
+| Toolbar "Recent" opens "TropeTrainer(tm) Recently opened readings and tutorials": Open new reading / Open new tutorial / Open calendar; "Open recent reading" and "Open recent tutorial" lists, each with Open and Delete (greyed until an entry is selected); Cancel, Help. | Same (`src/ui/RecentDialog.tsx`), modal as Manage sections. Open new reading opens Select reading, Open new tutorial the Tutor dialog, Open calendar Select reading with its Calendar up (its Open reading comes back to Select reading, as from the Calendar button: UNVERIFIED). |
+| Select reading's "Reopen recent" closes it and opens this dialog (1g). | Same. Select reading's Help now opens "Selecting a new reading" (UNVERIFIED page choice); the dialog's Help opens "Open Recent Readings and Tutorials" (UNVERIFIED). |
+| Labels "<name>: <option>", no date, no tab: "Vayeitzei: Shabbat", "M'tzora: Haftarah: Shabbat HaGadol", "Tehillim by Chapter: Tehillim Chapter 150", "Esther Tutorial: The melody of Etnachta trope phrases". | Same (`src/ui/recent.ts recentLabel`, `tutorialLabel`): the reader's title, a haftarah option named as Select reading's line ("Haftarah: …"). OUR CHOICE: a date-specific Maftir shows the picker's line name ("Mishpatim: Shabbat Shekalim"); a custom reading its own name. Note: our reader's title shows "M'tzora: Shabbat HaGadol" for that haftarah; whether the original's title says "Haftarah: Shabbat HaGadol" is not observed. |
+| Most recent first; the reading list keeps 8, a 9th drops the oldest, no scroll. | Same. Tutorials keep 8 too: UNVERIFIED (R-RECENT-TUT-CAP). Re-opening an entry already listed moves it to the top, no duplicate: UNVERIFIED (R-RECENT-MOVE). |
+| Reopening "Vayeitzei: Shabbat" opens Rishon at the first word, not the tab last viewed (1e). | Same: an entry keeps reading, option index, date-specific/annual Maftir, never the tab. |
+| Survives a restart (1d, 1f). | localStorage `tt.recent`, written on each open. |
+| The dialog appears by itself at startup. | **Deliberate difference:** only when the address names no reading (a shared or bookmarked `#reading/…` link opens straight on it), and not under an automated browser (`navigator.webdriver`: the E2E scripts load `/` and expect the reader) unless `?recent`; `?norecent` turns it off. |
+| (not observed) | UNVERIFIED (R-RECENT-KEYS): double-click or Enter opens an entry; Open with nothing selected does nothing (the shots show Open enabled on an empty list). |
+
+## 2026-12-04, Print (bead tt-10f, M10; reference msg 50706 item 4; `shots/m704/m704-4-print-dialog.png`, SHA256SUMS checked)
+
+- **Observed:** the toolbar Print button opens a dialog titled "Print": "Print options" (Print Hebrew (and translation),
+  Print Music, Cancel, Help) and "Printer settings", captioned "(Affects Hebrew and translation printing only)":
+  left/right and top/bottom margins in inches (0.5), Page alignment Portrait (default) / Landscape, "Trope group
+  background color saturation" Pale–Dark (thumb mid-scale), "Print font size (>1x will override Torah text
+  formatting)" 0.5x–2.0x (1.0x); below it Copies (1), Print all / Print from–through, a list showing "All selected
+  pages", "Emit extra blank page (for multi-copy 2-sided printing of printouts with odd number of pages)" (off).
+  The user's guide (Printing-TT6.html): the printout is what the main window shows (See options, English), the
+  sections unticked in Manage sections are left out; "settings of font size other than 1.0x will make line breaks be
+  different"; copies and page ranges "must be done from this window, not from your printer's settings window".
+- **Built (src/ui/print.ts, PrintOptions.tsx, PrintView.tsx):** the dialog; Print Hebrew / Print Music lay out the
+  ticked sections off screen at the page's printable width and call window.print(); `@page { size: letter
+  portrait|landscape; margin: <tb>in <lr>in }`; saturation tints the trope group backgrounds (mid = as shown); the font
+  scale multiplies both text sizes and, above 1x, turns off the Torah line formatting. Settings persist with the prefs
+  (Cancel discards the dialog's edits: OUR CHOICE). Print Music uses the default page (the caption).
+- **Our deliberate differences:** (1) **Copies and the page range are the browser print dialog's job.** window.print()
+  takes no arguments, so these fields are shown, kept, and repeated as a hint in the dialog ("Set these in the
+  browser's print dialog …"); the guide's advice is the reverse of ours. (2) The paper is US Letter (the browser's
+  dialog can change it; the layout's width assumes Letter). (3) The extra blank page is added when our page count is odd.
+  JS cannot read the browser's page count, so we compute it from the laid-out printout. Hebrew: laid-out height ÷
+  printable height (an estimate). Music (tt-6cy): the staff systems are kept whole (`break-inside: avoid`), and the
+  plain estimate missed the space each one leaves when it moves to the next page. Now `print.ts paginate` measures each
+  system's position and moves any that would cross a page end, pushing the rest down.
+  Measured (scripts/print-e2e.ts, Chromium page.pdf): Hebrew, Kohen + Chamishi landscape, estimate 6 = PDF 6. Music,
+  same sections: measured 12 = PDF 12, so no blank page. The old estimate said 11, added a blank page, and the PDF had
+  13. The e2e check fails on the old estimate (11 + blank vs PDF 13) and passes on the measured count.
+  Evidence: docs/evidence/m10-print-hebrew-p1.png (Dark saturation, landscape, 1 in / 0.75 in).
+- **UNVERIFIED:** the list's other entries besides "All selected pages" (only its default is offered); whether
+  sections start on a new page (ours run on); Help's page (we open Printing-TT6.html); what Print Music prints beyond
+  "the music score" (ours: each ticked section's staff, headed by its name); the saturation curve's ends.
+
+## 2026-12-04, batch m704 item 3 (reference msg 50706; `shots/m704/` 3a–3g; maintainer msg 50710): Export readings (bead tt-v0n, M10)
+
+| Observed (original) | Ours |
+|---|---|
+| Toolbar "Export" opens "Export readings": "Prepare tracks" with Add current text, Delete selected reading, Clear track list; a status line ("No tracks added for export", "Exporting 150 tracks"); a tree table "Track name" / "Track #"; Export progress with its bar; Help, Close (3a). | Same (`src/ui/ExportDialog.tsx`), modal as Recent. Help opens "Export readings to iTunes" (the only page about it; UNVERIFIED choice). |
+| Add current text on B'reisheet / Shabbat: "B'reisheet: Shabbat" → "Kohen" … → one track per verse, "GEN1:1" = 1, "GEN1:2" = 2 …; 150 tracks (3d). Only the sections ticked in Manage sections (the user's guide). | Same (`src/ui/exportTracks.ts`). Each reading keeps the settings it was added with (style, Speed, Voice, What you hear, ticks). Tracks number on across several readings (UNVERIFIED). Readings start expanded, sections collapsed (UNVERIFIED). A folded megillah repeat is not added as tracks (UNVERIFIED). |
+| Tabs "Export to iTunes" (AIFF tracks into an iTunes album) / "Burn CD" (3b, 3g); a "Pro Edition: Unlimited iTunes exports and CD Burns" note; three trial export sessions (the guide). | **Deliberate difference:** both are dead in a browser. One "Download audio" box instead: "One file per track (zip)" (default; one WAV per track, a store-only zip) or "One file for everything" (one WAV, the tracks in order). No Pro-edition note, no export limits. Cancel stops after the track in progress; nothing is downloaded. |
+| Track names in iTunes: the tree's verse labels within the reading's album. | Files are named "<nn> <reading> <section> <verse>.wav", made file-safe: `001 B'reisheet - Shabbat Kohen GEN1.1.wav` (": " → " - ", ":" → "."). The table shows the verse labels as the original; a track row's tooltip shows its file name. |
+| (audio format: AIFF via iTunes) | WAV, 16-bit PCM mono at the engine's native 11,025 Hz. **Voice only:** the instrument accompaniment is made live by Web Audio oscillators and is not mixed into the export. |
+| (not observable) | **The same PCM as playback** (the M10 gate, `tests/unit/export-audio.test.ts`): a track is Play's "to end of Verse" chant for the verse (readerChant, the full call cut at the verse, marks absolute), spoken by the same DECtalk worker; its samples equal those ChantPlayer schedules (voice bus at unity). Found on the way: the emulated engine's output depends on what it spoke before (GEN1:1 spoken twice in one engine differs from sample ~1492), so playback of the same verse is not sample-identical between Plays. Export therefore renders every track on a FRESH engine (reset first; `speak` message `fresh`): a track equals that verse's first Play on a newly loaded page, whatever was exported before it. |
+
+## 2026-12-04, batch gv (reference msg 50724; `shots/gv/` 1a–3c, `speak/gv/`, SHA256SUMS checked): special Maftirs (bead tt-0gv)
+Settings: baseline prefs, Common melody, Diaspora, Annual, clock 4-Dec-2026, a fresh launch before each Play, the tab
+clicked then toolbar Play. Readings opened from the picker's preselected line.
+- **Speak strings, byte gates** (`tests/corpus/speak-special-maftir.test.ts`, copies in tests/fixtures/golden/ with
+  sha256 pinned). All four matched as they were; no engine change.
+  - `gv1-mishpatim-shekalim-maftir.txt`: Mishpatim 14-Feb-2026 "Shabbat Shekalim", Maftir EXO30:11-16, marks 5688–6073.
+  - `gv2-mikeitz-rc-shvii.txt`: Mikeitz 20-Dec-2025 "Shabbat Mikeitz+Rosh Chodesh (Shvi'i:Rosh Chodesh) Day 6", Play on
+    Sh'vi'i NUM28:9-15 through Maftir NUM7:42-47, marks 8327–9051. `gv2-mikeitz-rc-maftir.txt`: Play on Maftir, 8760–9051.
+  - `gv3-tazria-shabbatrc-maftir.txt`: Tazria+M'tzora 18-Apr-2026 "Shabbat Rosh Chodesh", Maftir NUM28:9-15, 9304–9736.
+- **Tabs** (1b, 2b, 3b): the special Maftir is the last tab, "Maftir / Exo. 30:11-30:16", "Num. 7:42-7:47",
+  "Num. 28:9-28:15"; Mikeitz's Sh'vi'i is "Num. 28:9-28:15".
+- **Title** (1b, 2b, 3b): "Mishpatim: Shabbat Shekalim", "Tazria+M'tzora: Shabbat Rosh Chodesh", and for Mikeitz the
+  picker line alone: "Shabbat Mikeitz+Rosh Chodesh (Shvi'i:Rosh Chodesh) Day 6" (the line already names the reading, as
+  Details' head line). Ours: recentLabel (heading, window title, Recent label). **UNVERIFIED (R-TITLE-NAMED):** the
+  same rule on other lines that name their reading (Purim "Purim", "Haftarah: Pesach Day 1", "Rosh Chodesh").
+- **Tab headings** (1c, 2c, 2d, 3c). The original's text is one document; a tab heads its section with:
+  - another book: the blue "[Book]" heading, no label: Mikeitz Sh'vi'i NUM28:9 after GEN44:17 shows "[Numbers]" (2c);
+    Tazria+M'tzora's Maftir NUM28:9 after LEV15:33 shows "[Numbers]" (3c).
+  - same book, an earlier verse: "(Reading continues with an earlier verse:)" (2d: Maftir NUM7:42 after NUM28:15), as
+    before (B'reisheet's Maftir).
+  - same book, a later verse that is not the next one: **"(Reading continues with a later verse:)"** (1c: Shekalim's
+    Maftir EXO30:11 after Sh'vi'i EXO24:18). Ours: layout.ts continuesLater ("next" = v+1, or v1 of the next chapter).
+    **UNVERIFIED (R-CONTINUES-LATER)** beyond these three. By the rule it would also show on: the "Use annual maftir"
+    STDMAFTIR after a triennial Sh'vi'i; Public Fast Day Levi EXO34:1 after EXO32:14; Pesach Intermed. R'vi'i NUM28:19
+    after NUM9:14; haftarah sections that skip ahead (Yitro Most Ashkenazim ISA9:5 after ISA6:1-7:6; ISA66:23 after
+    ISA66:1 in the "+Rosh Chodesh" haftarot).
+  - Every Maftir tab has the boxed vertical מפטיר in the right margin (1c, 2d, 3c), the Sh'vi'i tab its own (2c).
+  - Ours shows one tab at a time, so its title and "[Book]" (the TAB's book: "[Numbers]" on Mikeitz's Sh'vi'i) head
+    every tab; the original shows them only where its one document has them. The Genesis heading reads "[Genesis ]"
+    with a space (2b, as batch 7); ours "[Genesis]" (not changed here).
+- **Reopening Readings** (1d): after Open on Mishpatim "Shabbat Shekalim", Readings reopens on the upcoming Shabbat,
+  Vayeishev 5-Dec-2026, "Shabbat: Chanukah Day 1" (Details Maftir NUM7:1-7:17), not on a Mishpatim row. Ours
+  (picker.ts openingReading): the open reading's row only when it was opened without a date-specific Maftir, which fits
+  this and picker-breisheet-shabbat.png. **UNVERIFIED (R-PICKER-REOPEN):** whether a plain option opened from the
+  picker (not at launch) reopens on its reading's row or on the upcoming Shabbat. The Calendar's Open reading still
+  selects its day.
+
+## 2026-12-04, batch jd2 (reference msg 50725; `speak/jd2/`, `shots/jd2/`, SHA256SUMS checked): partial plays on a Haftarah's sections and Eichah Ch. 5 (bead tt-jd2)
+
+Setup: baseline prefs, every tab ticked. All five strings gated byte for byte in `tests/corpus/speak-jd2.test.ts`
+(code `src/ui/readerPlay.ts` readerChant). The Eichah strings match with our marks +2: the known Lam 1–4 prefix
+difference (bead tt-pi3, R-PREFIX-LAM); the shift is asserted, so fixing tt-pi3 turns the gate red.
+
+| Gesture | Marks |
+|---|---|
+| Tazria+M'tzora 18-Apr-2026, Haftarah "Shabbat Rosh Chodesh" (Section 1 ISA 66:1-24, Section 2 ISA 66:23), first word of 66:24: to end of Verse | 1480–1550 |
+| same, to end of Aliyah | 1480–1616: on through Section 2 (the repeated 66:23) |
+| Eichah Ch. 5, first word of 5:22: to end of Verse | 6367–6392 |
+| same, to end of Aliyah | 6367–6426: the folded repeat 5:21 included |
+| Double-click on the ketiv label of the 5:21 repeat | 5786–5789: LAM 5:1's first word, the tab's default |
+
+- **HS-ALIYAH: a Haftarah's sections are one aliyah.** "Play to end of Aliyah" on a Haftarah section tab does not stop
+  at the tab's end: it runs to the end of the call (every following ticked section), cut at the last word's last note
+  as any partial play. This is HS1 (sections close with END_OF_ALIYAH only on the last) seen from the play side. Ours:
+  readerChant, option type Haftarah. **CONFIRMED** by a second capture (reference msg 50729, jd2-4-shavuot2-sec1-aliyah,
+  gated in tests/corpus/speak-jd2.test.ts): Shavuot "Haftarah Day 2" (Diaspora), Section 1 = HAB 2:20, Section 2 =
+  HAB 3:1-19, which is **not a repeat**; from 2:20's first word, to end of Aliyah = marks 0–824 (31,920 B), on through all
+  of Section 2 to 3:19's last word. That rules out the other candidate ("only a repeat section counts with the tab
+  before it"), which gave the same bytes in the Shabbat Rosh Chodesh case. Still unverified: Section 2 unticked (we stop
+  at Section 1's end, the call's end); the Shabbat HaGadol haftarah (MAL 3:23 repeat).
+- **Eichah Ch. 5 "to end of Aliyah" includes the folded repeat 5:21** (was UNVERIFIED in batch m553's code notes):
+  confirmed.
+- **The ketiv label is no click target.** A double-click on it played the tab's default first word (LAM 5:1, status bar
+  "(LAM 5:1) Trope: MAPACH"); the selection did not move. Ours: the `.kt` label has no handlers, role or Tab stop, and
+  `user-select: none` (no text highlight on a double-click); test `tests/unit/ketiv-inert.test.ts`. We do not copy the
+  original's "double-click off a word plays the selected word" (UNVERIFIED as a general rule: one capture).
+
+## 2026-12-04, the phrase box and English span (bead tt-c9c; reference msg 50738; `shots/c9c/`, SHA256SUMS checked)
+
+Per-word steps (Left-arrow from the first word) with English on: `tNNN.png` (text pane crop) and `sNNN.png` (status bar).
+Esther 1:1 to 1:8 w3 is steps 0–99. Psalm 150 is steps 0–33, and steps 33–47 stay on the last word (end of the book).
+Phrases were read from the crops: runs of steps with the same grey Hebrew box (200/229) and grey English span. The status
+bar was checked at every verse change, and these crops by eye: Esther 0, 3, 28, 29, 33, 54, 80, 91 and Psalm 15.
+Fixture: `tests/fixtures/c9c-spans.json`, test `tests/unit/c9c-spans.test.ts`.
+- **Each phrase greys exactly one translator chunk** (`xlat` split on `^`), in order, in every verse seen. The phrase
+  count equals the chunk count everywhere.
+- **Esther 1:1–1:8 w3: ours matched every phrase** (the rank-weighted fit of tt-6nr; TIPCHA boundaries in 1:1, 1:4 included).
+- **Psalm 150:3 was a miss and is now fixed.** The original groups הללוהו בתקע שופר | הללוהו בנבל וכנור, breaking at the
+  ETNACHTA (steps 12–14, 15–17; t015 greys הללוהו בנבל וכנור + "Praise Him with harp and lyre!"). Ours put the REVIA הללוהו
+  in the first phrase, because both breaks were equally near the English share. Rule change: in Tehillim a REVIA pays its
+  prose rank penalty (0.15). This fits Gen 1:1–4, Esther and Psalm 150. The other emet ranks are UNVERIFIED. The test
+  fails without the change.
+- **More chunks than closers occurs in 3 verses of the corpus:** isa 66:18 (3 chunks, 1 phrase), neh 8:11 (2, 1) and
+  sos 8:13 (2, 1). There the last phrase takes the remaining chunks (UNVERIFIED; ask the reference for one of these).
+- Side-by-sides: `docs/evidence/c9c-esther-t054.png`, `c9c-psalm150-t015.png`.
+
+## 2026-12-04, the English pane in the flow layouts (bead tt-5ny; reference msg 50735; `shots/5ny/`, SHA256SUMS checked)
+
+a1/a2 Noach haftarah, b1/b2 Eichah Ch. 1, c1/c2 B'reisheet with Preserve Torah text line formatting unticked.
+- **The English is a left column of paragraphs beside the flowing Hebrew.**
+- **The pixels show alignment by wrapped line, against the reference's prose note.** The reference wrote "running text, one
+  paragraph per verse group, NOT row-aligned with the Hebrew lines". Measured instead: each paragraph's top falls on
+  the Hebrew line pitch (62px in a1/b1/c1; paragraphs at y 253, 315, 377, …; Hebrew lines at 248, 310, 372, …). Each
+  paragraph holds the phrases whose first word is on that wrapped Hebrew line: the line layout's rule, applied to the
+  browser-wrapped lines. c2 (Gen 1:1–8) was checked paragraph by paragraph (`tests/unit/en-flow.test.ts`, with the
+  shot's own wraps). A line where no phrase begins has no paragraph, so there is a gap. The c9c Esther crops show the
+  same at an 84px pitch.
+- **A click greys the phrase in the Hebrew and its span in the left column** (a2 54:2, b2 1:2 "2: She weeps sore in the
+  night,", c2 1:2 "was hovering over the surface of the waters.").
+- Ours: the flow layouts measure the wrapped lines (`visualLines`, from the word tops) and build the paragraphs with
+  `englishRows`. Each paragraph is placed level with its line (`paragraphMargins`). The lines are measured again on a
+  re-layout or resize, never on a click, and the paragraphs are placed again when the English column's width changes.
+  UNVERIFIED (no shot): a paragraph taller than its line pushes the next one down. The line layout (Preserve on) is unchanged.
+- Our Hebrew wraps at other words than v6 (font, width), so the paragraph contents differ line by line; the rule is the same.
+- E2E: `scripts/5ny-shots.ts` (ALL PASS). It went red on the old per-verse English (5 FAILED) and with the margins left
+  out (4 FAILED, offsets up to 1060px). Side-by-sides: `docs/evidence/5ny-{a1,a2,b1,b2,c1,c2}-*.png`.
+
+## 2026-12-04, the colour table, Shalshelet, End of Book, Psalm 1 (bead tt-en6; reference msg 50735; `shots/en6/`, SHA256SUMS checked, 13 OK)
+
+Gated by `tests/unit/en6-colours.test.ts` and `scripts/en6-shots.ts` (E2E, ALL PASS). Each check went red once under a
+mutation of `colors.ts`. Side-by-sides: `docs/evidence/en6-1-color-details.png`, `en6-3-gen39-8-shalshelet.png`,
+`en6-4b-gen50-26-end-of-book.png`, `en6-5-psalm1.png`, `en6-5-psalm1-f6.png`.
+- **Show details (`1-color-details.png`): ours already matched.** It has 15 slots in this order: Sof Pasuk Aqua,
+  Etnachta Fuchsia, Zakef Katon Yellow, Revia, Tevir, Segol, Geresh, Gershayim, Telisha Gedola, Zakef Gadol, Pazer,
+  Shalshelet, Karne Fara (all White), End of Aliyah Blue, End of Book Gray. There is no OLEH slot. The three buttons are
+  as before. What the five, ten and V5 presets set is unchanged from the m523 addendum (seen there).
+- **The colour drop-down (`2-color-dropdown-open.png`): CONFIRMED, these 12 names and Cancel are the full list.** In
+  order: White, Aqua, Fuchsia, Purple, Pink, Red, Yellow, Blue, Orange, Salmon, Green, Gray. Ours was wrong: we offered
+  both Blues and no Purple. Now `COLOR_MENU` holds these 12 names. The menu's one "Blue" is the Version 6 blue
+  127,179,255. The Version 5 Blue (112,112,255, End of Aliyah's default) is not in the menu. A slot set to it keeps it as
+  a hidden option, so the closed box still reads "Blue". Purple's colour is the menu item's, 176,74,176; it is
+  UNVERIFIED as a painted colour (no shot has a word painted Purple). Some menu swatches differ from the painted colours
+  we sampled before: Fuchsia 255,112,255 (painted 255,144,255), Red 255,128,134 (128,128), Salmon 255,176,176 (table
+  swatch 255,202,191). We kept the painted values.
+- **Shalshelet, Gen 39:8 (shot 3, highlight and pausal on): ours already matched.** וימאן has no box (White). Its mark is
+  red, and its paseq is black.
+- **End of Book, Gen 50:26 (shots 4/4b): ours already matched, and the reference's note overstates it.** Only the verse's
+  last group, ויישם בארון במצרים, is Gray. וימת יוסף stays Yellow, בן־מאה ועשר שנים Fuchsia, ויחנטו אתו Yellow, and 50:25
+  is unchanged. Not matched: v6 draws a horizontal rule across the column above the line ועשר שנים … במצרים. That line is
+  set off, and the line above it ends at בן־מאה. Recorded only (UNVERIFIED as to its rule).
+- **Psalm 1, chapter tab (`5-psalm1-f1..f6`, `5-psalm1-highlight-pausal.png`):**
+  - The filled words are: 1:1 לא עמד Fuchsia, ישב Aqua; 1:2 יומם ולילה Aqua; 1:3 ועלהו לא־יבול Fuchsia, יצליח
+    Aqua; 1:4 לא־כן הרשעים Fuchsia, אשר־תדפנו רוח Aqua; 1:5 במשפט Fuchsia, בעדת צדיקים Aqua; 1:6 דרך צדיקים
+    Fuchsia, תאבד Blue (end of aliyah).
+  - **Every Fuchsia group ends at an ETNACHTA.** The reference's note said the OLEH VEYORED groups are Fuchsia, but the crops
+    contradict it. The OLEH VEYORED words (1:1 רשעים, 60+71; 1:3 על־פלגי מים) are not filled, and neither is TZINNOR
+    (1:1 הלך). Ours already left them White.
+  - **Fixed: in Tehillim the sof pasuk group takes only the MERCHAs before the silluq.** 1:1 ישב, 1:3 יצליח and 1:6
+    תאבד are filled alone, after a MUNACH. 1:2, 1:4 and 1:5 take their MERCHA. The words before such a group form a
+    white group of their own (`SILLUQ_LEAD`). The ETNACHTA group still takes a MUNACH (1:6 דרך).
+  - **This also corrects our Psalm 150 fixture,** which had been misread: `m6-ps150-a-highlight-groups-a.png` shows 150:2
+    כרב and 150:3 בנבל (MUNACH) unfilled. `tests/fixtures/m6/observed.ts` now has 150:2 FFWWA (was FFWAA) and 150:3
+    WFFWWA (was WFFWAA). `scripts/m6-colors-e2e.ts` passes, and goes red with `--break=groups`.
+  - UNVERIFIED: since group Play follows these groups, a group play from such a MUNACH now ends at the MUNACH.
+- **The 12 colour names are the full list: CONFIRMED.**
+
+## 2026-12-04, more chunks than closers: Isaiah 66:18, Song 8:13 (bead tt-z63; reference msg 50766; `shots/c9c/isaiah66-18/`, `song8-13/`, SHA256SUMS checked, 57 and 44 OK)
+
+These were read the same way as the tt-c9c crops above. Every step was checked in stacked crops: Isaiah 66:18 steps 0–9,
+Song 8:13 steps 0–6. They are now in `tests/fixtures/c9c-spans.json` (keys `isa`, `sos`) and
+`tests/unit/c9c-spans.test.ts`. The new cases go red with REVIA and ZAKEF_KATON removed from the candidates.
+`scripts/en6-shots.ts` checks them in the browser. Side-by-sides: `docs/evidence/z63-isaiah66-18-t004.png`,
+`z63-song8-13-t000.png`.
+- **Isaiah 66:18 has three phrases, each with its own span. Ours already produced them** (the batch-c9c note "3 chunks,
+  1 phrase" was wrong, because the ZAKEF_KATON and ZAKEF_GADOL are candidates too):
+  - ואנכי מעשיהם ומחשבתיהם (steps 0–2) = "For I know their works and their thoughts:". The reference's note said "the first
+    two words", but t002 still greys this phrase, three words.
+  - באה לקבץ את־כל־הגוים והלשנות (3–6) = "the time comes, that I will gather all nations and languages;". The
+    ZAKEF_GADOL באה does not split it.
+  - ובאו וראו את־כבודי (7–9) = "and they shall come, and shall see My glory.".
+- **Song 8:13 has two phrases. Ours already matched:** היושבת בגנים (steps 0–1, at the REVIA) = "You who dwell in the
+  gardens,"; חברים מקשיבים לקולך השמיעני (2–5) = "with friends in attendance, let me hear your voice!".
+- **Side observation, not matched:** v6's English pane repeats 8:13's English after 8:14 ("14: … 13: You who dwell in the
+  gardens, …"). Its Hebrew pane has no repeated 8:13. Ours shows 8:13's English once.
+  - The repeat comes from a placeholder row in readings.jsonl (idx 12112: sos 8:13, empty text, the xlat). Such rows
+    end most books; some hold 'PPP' or a real verse's English (isa 66:18, neh 8:11).
+  - Matching it means an English-only paragraph with no Hebrew line, in both layouts. Which placeholder rows v6 shows is
+    UNVERIFIED: we have no shot of Isaiah's end, and the Torah books' 'PPP' rows are not checked. Bead filed.
+
+## 2026-12-04, Torah words with no melody notes (bead tt-1vl; existing captures only, no new reference material)
+Sweep: Common Melody / Torah, Gen–Deut chapter by chapter (`tests/corpus/no-notes.test.ts`). At the bead's filing
+(2aeb7d5) 31 lettered words had no notes. Today 20 do, all read prefixes (group C); pure ketivs (55) are not read.
+| Group | Words | What the original does (capture) | Ours |
+|---|---|---|---|
+| A: the verse's silluq written 95 (no 75) | gen 41:9 w8 `HA/Y.O95WM00`, exo 7:23 w6, lev 21:18 w13 | Sung as SILLUQ with `.` and the closing rest, **in Psalms only** (m506 Ps 95:9, 148:12, Sephardic - Syrian). No Torah capture covers these words. | S3 (`units.ts wordUnits`, since 5edaf32): sung as SILLUQ. Torah UNVERIFIED: reference request js-verification-batch-2 item 1 (Mikeitz Kohen). |
+| B: the Decalogue's `00]L` inside a row | exo 20:13 w1/w4/w7, deu 5:17 w1/w4/w7 | m663-4 marks 4997–5016: `L 'O … T IY R … 'AH CH.` `[JH<978,>-]`, then the same after v'lo tinaf and v'lo tignov. Each short commandment ends its own verse. m553c marks 550/577/657: Ex 20:2, 20:3, 20:4 (no `00`) end with no `.`, so 20:2–6 run as one verse. **The original sings the one text in the data, and that text is the upper accentuation (ta'am elyon): one verse per commandment.** There is no second (lower) text to choose. | S5 (since 9648e6f): byte-gated on m663-4 Deut 5:17 (`speak-m663.test.ts`). Exo 20:13 has the same structure; no capture of its own. |
+| C: a read prefix before a maqaf and a ketiv (K1) | 20 words: gen 33:4 w5 `(AL-*CAW.F)RO/W`, gen 34:3 w5, 34:12 w10, 36:5 w2, 36:14 w10, 39:20 w8, exo 21:8 w3, 22:4 w5, 35:11 w5, lev 9:22 w2, 11:21 w8, 21:5 w0, 25:30 w9, deu 2:33 w6, 22:21 w1, 22:24 w9, 22:25 w3, 27:10 w5, 32:13 w1, 33:9 w8 | The prefix is sung, as pre-tonic syllables of the qere: m461 Deut 33:9 marks 414–418, m671-1 Ex 21:8 (`):A$ER-*LO) **L/OW`), m663-2 1Sa 20:38. **The chant does not drop it.** Which pane word is highlighted while it is sung: no capture. | K1/K2: its notes are events of the qere word, so the pane's עַל־ is never highlighted and the staff puts AL under the qere. The highlight and staff are UNVERIFIED: reference request js-verification-batch-2 item 2 (Gen 33:4). |
+| D: the inverted nun | num 10:35 w0, 10:36 w7 `N]8` | No letters. No capture of Num 10:35. | Nothing is sung and there is no rest. UNVERIFIED: reference request item 3 (B'ha'alotcha Shishi). |
+The sweep gate pins the set (the 20 prefixes, 55 ketivs, 2 nuns; A and B close on SILLUQ). It went red on the 2aeb7d5
+engine (9 words unsung, A and B) and is green now.
+
+## 2026-12-04, batch 2: Torah no-notes words in the original (bead tt-1vl; reference msg 50819; `speak/b2/` 5 OK, `shots/b2/` 17 OK against SHA256SUMS)
+Common melody, Diaspora, annual cycle, baseline prefs, every tab ticked. Byte gates in `tests/corpus/speak-b2.test.ts`
+(copies `tests/fixtures/golden/b2-*.txt`, sha256 pinned), all through the app's Play path (`readerChant`).
+| Capture | What the original does | Ours |
+|---|---|---|
+| b2-1-mikeitz-kohen (20-Dec-2025 Mikeitz+RC line, Kohen, whole-tab Play, marks 0–9051; shot 1-mikeitz-kohen-opened) | Group A in Torah: Gen 41:9 `HA/Y.O95WM00` ends at marks 508–514 with `.` and JH978, as a SILLUQ. | Byte-identical with no change (S3). |
+| b2-1b-emor-levi (2-May-2026 Emor Shabbat, Levi, marks 732–6640; shot 1b-emor-levi) | Lev 21:18 ends at marks 853–856, the furtive patach its own mark carrying the `.`. Also: Lev 23:21 `B.:/KFL-MOW$:BO71T"Y/KE73M` (marks 4042–4043) sings the mercha's BO **unstressed** (`V O`, `O`), the tipcha's KE stressed. | Was `'O` on 4042–4043. **S4e** (`stress.ts isSecondary`): a mercha (71) before a tipcha (73) later in the same sub-word is secondary. Four such words in the data (Eze 36:25, Jer 8:18, Song 6:5 UNVERIFIED). Widened to "71 before any later accent", it broke m506 Psalms 92:3, 98:3, 104:3, 106:38, so it stays narrow. Now byte-identical. |
+| b2-3-bhaalotcha-shishi (6-Jun-2026 B'ha'alotcha Shabbat, Shishi, marks 4512–7924; shots 3-picker, 3-shishi-opened) | Group D: nothing stands for the inverted nuns. 10:35 ends `.`+JH978 (4574 starts 10:36), 10:36 the same (4604 = 11:1). Also: Num 11:26 `HF/)O92H:EL/FH` (mark 6383): with two post-tonic syllables, the first (chataf HE) sings **122 ms** (t.), where the stressed `'O` has code 6 (e.). | Was 163 (s). **R-PT-SHORT settled** (`allocate.ts` A11): the earlier post-tonic syllable's duration is Round(d × 5/4) × 3 (× 3 on a shewa), not d × 3. For code 6 that is 8 × 3 = 24 → t., where 6 × 3 = 18 → s. The four earlier captures fit both. Now byte-identical. |
+| Gen 33:4, Vayishlach 6-Dec-2025 Shabbat, Sh'lishi (shots 2-step-back-1…6, 2-qere-selected, 2-text-33-4, 2-play-burst-f00/16/22) | Group C. Word stepping has a **separate stop for the read prefix עַל־** between וַיִּפֹּל and the qere צַוָּארָיו. The status reads `(GEN 33:4) Trope:` with nothing after it, and no box is drawn in the text or the staff (2-step-back-5). The staff labels the qere's notes `al - tza - va - rav`, and with the qere selected its box starts at `tza` (2-qere-selected). "Play to end of Verse" **from the qere** (b2-2-qere-to-end-of-verse): marks 1948–1962, so AL (1947) is **left out**. **From the prefix's stop** (b2-2-blank-trope-step-to-end-of-verse): marks 1943–1962. Its first bytes are `[:index mark 1943][V <0,138>AH…` = VAYIPOL, so it starts at the **word before the stop**, with AL at 1947 included. The burst (2-play-burst-f00) shows וַיִּפֹּל boxed as it starts. | The prefix was already a stop in `wordOrder` (it has letters and a colour group). Now: its status trope is empty (`StatusBar.statusTrope`: `''`, was `(none)`), and it gets no box (`readerPlay.ts isReadPrefix` in `ReadingView`). The qere's lent syllables carry `lent` (`events.ts` → `staff/model.ts` → `staffGeometry.ts` Hit). `wordBox` leaves them out. `playFrom.ts playCall`: a start on the qere skips its lent notes, and a start on the prefix stop starts at the previous word's first note. Both strings are byte-gated. `no-notes.test.ts` checks all 20 prefixes: each is a stop and only the lent syllables are flagged. UNVERIFIED for the other 19 (same structure); also "Play selected Word" on the prefix stop (ours: VAYIPOL + the qere). |
+| Vayishlach's Chamishi tab `GEN33:21-35:11` (2-picker Details; Gen 33 has 20 verses) | The tabs before it play; the marks of b2-2 are counted from Kohen. | Our Play failed outright, because the call is built from every ticked tab and this range cannot be read. `readerChant` then ended the call before an unreadable LATER tab. **Superseded by batch 3 below (tt-0h6)**: the range clamps to 34:1, and the stop-before code is gone. |
+
+## 2026-12-04, batch 3: Vayishlach's Chamishi GEN33:21-35:11 (bead tt-0h6; reference msg 50835; `speak/b3/` 4 OK, `shots/b3/` 4 OK against SHA256SUMS)
+Vayishlach 6-Dec-2025 Shabbat, Common melody, Diaspora, annual cycle, baseline prefs, every tab ticked. Byte gates in
+`tests/corpus/speak-b3.test.ts` (copies `tests/fixtures/golden/b3-*.txt`, sha256 pinned), through `readerChant`.
+- **R-RANGE-CLAMP.** sedrot.xml gives Chamishi as `GEN33:21-35:11`, but Gen 33 has 20 verses. The original keeps the label
+  as written: "Chamishi / Gen. 33:21-35:11" in the tab row (2-chamishi-tab) and `Chamishi: GEN33:21-35:11` in the
+  picker's Details (0-picker). It **reads the range as 34:1-35:11**: the tab opens on GEN 34:1 (status `(GEN 34:1)
+  Trope: MAPACH`), with the 33:20 line above it as context.
+- Ours: `clampRange` (`src/core/catalog/range.ts`), applied inside `expandRange`, so the tab's rows, Play, Print and
+  Export all read the same rows. **A range start past its chapter's last verse means the next chapter's first verse.**
+  Labels use the range as written (`Part.range`). A range the user types into a custom reading is still held to real
+  verses (`custom.ts rangeProblem`). A start missing inside its chapter, or with no next chapter, still throws, and so
+  does a missing end. None of these occur in the data, and `readerChant` then fails the whole call (the safe fallback).
+- **Scan** of every range attribute of every option of all 95 readings (4,503 ranges, haftarot included):
+  `GEN33:21-35:11` is the only start past its chapter's end. **No range ends past its chapter's end.**
+  `tests/corpus/catalog.test.ts` gates this against `data-rulings/known-data-issues.json#clampedRanges`, and
+  `#catalogRanges` (ranges that do not expand) is now empty.
+- b3-chamishi-to-end-of-aliyah: "Play to end of Aliyah" from Chamishi's first word gives marks 2811–5187, 34:1-35:11
+  (42 verses). b3-rvii-to-end-of-aliyah: the same from R'vi'i's first word (33:6) gives marks 2034–2809. It stops at
+  33:20 and does not run into Chamishi. In the whole call, mark 2810 is the pause between the tabs (`[JH<978,>-]`). b3-vayishlach-chamishi and -rvii: toolbar Play
+  on the tab runs to the end of the call, 36:43, mark 8084. All four are byte-identical. With the old stop-before code,
+  three of them fail (Chamishi errors, and R'vi'i's whole call stops at mark 2809).
+
+## 2026-12-04, batch 4: barlines, Eichah's repeat on the staff, staff pitch, English-only rows (beads tt-c57, tt-p91, tt-ow6, tt-b16; reference msg 50887; `shots/b4/` 10 OK against SHA256SUMS)
+Side-by-sides (ours left, chromium; 64 colours): `docs/evidence/b4-*.png`, made by `scripts/b4-shots.ts`.
+- **Run-on (tt-c57).** The original's text and staff run on past a tab's end into the rest of the reading. Esther Ch. 1:
+  1:22 ends with a dotted quarter rest, then "2:1 A-char" follows on the same system, and the text shows "(2) 1:" inline
+  (1a). In B'reisheet, Sheini's 2:19 is followed by a red "Shlishi" and then 2:20, on the same system (1c). **A tab's end
+  gets no barline.** Ours: no bar at a tab end (b4-1a). Our staff and text still stop at the tab's end (open, see below).
+- **End bar (tt-c57).** Only the end of the WHOLE reading gets a double bar, and the rest of that system stays empty.
+  Seen at the Noach haftarah's 55:5 (1b), Eichah's repeated 5:21 (3), Shir 8:14 (4a) and the RC haftarah's Section 2
+  66:23 (4b). Ours (`decor.ts staffDecor`, `StaffClose`): a double bar on the reading's last tab, and at a Torah book's
+  End of Book (batch 7, Vaychi Sh'vi'i 50:26; superseded by reference b55 R-EOB-NO-BAR: no bar at a book end inside the
+  reading). None elsewhere, Psalms included. VERIFIED (reference b57): Simchat Torah's Chatan HaTorah, Deut 34:12, has no
+  bar and runs on into Gen 1:1 (8 Torah styles).
+- **Eichah's repeat on the staff (tt-p91, 3).** 5:22 ends its system with a quarter rest and no bar. The repeated 5:21
+  starts a NEW system labelled "R2" (bold maroon, like "R1"). That system ends with a dotted quarter rest and a double
+  bar. Ours (b4-3): the Ch. 5 staff draws the folded repeat on a new system with "R2" over its 5:21 label (`decor.breaks`,
+  `layout.ts`), and the end double bar comes after it. The repeat's index marks follow the tab's, so the highlight
+  follows it while it is sung (App `againEv`). **SUPERSEDED (reference b58, R-REPEAT-RUN-ON):** the "new system" was the
+  b4/3 shot's row ending at the margin. f58-lam5-rosenjts-staff35.png shows 5:22's dotted quarter rest, then "R2" over
+  5:21 on the SAME system. Ours now: the repeat is a marker like a tab start, no forced break (`decor.markers`).
+- **Staff pitch (tt-ow6, 2 crop).** Isa 54:1–2, read note by note (69 notes): the original writes each note at the
+  style's **PITCHBEND** (semitones), **spelled with flats** (C D♭ D E♭ E F G♭ G A♭ A B♭ B). The haftarah Common Melody
+  has -7: token `a` gives "Ro" D4 (ours had A4), `F` gives B♭4 at "bim", and `D-` gives G♭4 at "Har-chi". Esther
+  (Binder: No detours) has +4 (m3d: Est 1:2 `d` gives G♭4, not F♯4). Torah Common Melody has 0 (unchanged). **Naturals:**
+  there is no key signature and there are no measures. Every altered note carries its ♭, even a repeated one: m3d
+  draws the ♭ again on both G♭4s of "sei … to". A plain note whose staff position last held an altered one gets a ♮
+  ("chi" G4 G♭4 ♮G4; Est 1:3 "nat" ♮G4). A system start does not reset this (m3d: ♮G4 as a system's first note). Ours:
+  `model.ts staffPitch(token, bend)` and `markNaturals`, pinned in `tests/corpus/staff-pitch.test.ts`. With no bend the
+  token's spelling is kept (no staff with a sharp seen). The naturals apply to every type: UNVERIFIED for Torah.
+- **English-only rows (tt-b16).** A readings.jsonl row with empty Hebrew and a real translation shows only in the English
+  pane, inline, with no Hebrew and no staff. **Shir 8 (4a):** "14: Flee away … On the mountains of spices! 13: You who
+  dwell …" sits in 14's row. The staff ends at "v'-sa-mim" with a double bar. **RC haftarah (4b):** Section 1 stepped to
+  its end runs on into Section 2. After 66:24 there is a blank gap (the `PPP` 66:25 row). Then one row beside the
+  repeated 66:23 holds "18: For I know … 23: It shall happen …". Rule (ours, `store.ts englishOnly`): such rows right
+  after a tab's last row join the English of the next verse shown. That is the next tab's first verse (`before`), or,
+  on the reading's last tab, they go after its last verse (`after`). The Torah books' `PPP` translations are not
+  English. Neh 8:11 after NEH8:9-8:10 (the last tab) follows the rule: UNVERIFIED. Ours shows "(66)18: … 23: …" on the
+  Section 2 tab: the 18 is the view's first verse, because our text does not run on.
+- **Not copied:** with the last word selected, v6 highlights 18's third span ("and they shall come, and shall see My
+  glory.") for 66:23's word (4b). That is a v6 quirk. Our English-only text has no phrase and is never highlighted.
+- **Open (tt-c57): the run-on itself.** Our text pane and staff draw one tab (plus its folded repeat). Running on would
+  mean drawing every following tab's rows after the shown tab's. It would touch:
+  - the row model (`tabRows`) and the word keys (`verse` indexes a tab's rows);
+  - selection and the arrows across tabs, and which tab is current as you scroll or step;
+  - Play's start and follow;
+  - the staff's index marks (each part's marks counted on), the markers ("Shlishi") at each tab start;
+  - the End of Aliyah colouring, and Print.
+  It is not cheap, so it was not done.
+
+## 2026-12-04, Tutor test boxes: outline colour (bead tt-qe5; reference msg 50739; `shots/gea/10C-7box-before-play.png`, `10C.png`, `2C-highlight-on.png`)
+
+- **Observed (pixels sampled at 1:1, not the scaled view):** the outlines do not alternate. Every box is the same:
+  1px black top and bottom edges (a grey anti-alias row inside them). The left and right edges are a ClearType fringe,
+  orange then blue (left edge (206,124,43)+(8,45,125), right edge (173,88,11)+(8,81,166)), the same on all 7 boxes in
+  10C and all 4 in 2C. A box is about 20 × 22 px on the 32px exercise line, 37 px apart. The blue/brown and red/blue
+  "alternation" in a scaled-down view is those fringes aliased by the downscale.
+- **Built:** `.tt-sq` (src/ui/tutor/tutor.css) is a `1px solid #000` outline, 0.56em × 0.62em (was 2px #333,
+  0.6em square). Test: tests/unit/tutor-box-outline.test.ts (all boxes share the one black 1px outline; it fails on
+  the old rule). We do not copy ClearType fringes.
+- **Left different (bead tt-151):** in 2C-highlight-on (trope group colours on), the current box sits on a darker
+  magenta (191,108,191) and its outline is drawn LIGHT (about (253,229,224)/(203,184,244)). In 10C (grey selection) it
+  stays dark. Ours: black on every box.
+
+## 2026-12-05, Tefillah Trainer 2.1's prayer staff (bead tt-co6; browser E2E pass, `scripts/prayers-e2e.ts`; `shots/tef21/demo-shabbat-avot.png`)
+
+- **Observed:** the staff under the text has NO verse labels ("1:1"); a syllable with a nusach symbol has the symbol
+  (teal) just before its transliterated lyric on the lyric line ("◁A-do-nai", "□u-fi", "◀Ba-ruch", "∪e-lo-hei-nu",
+  "●vei-lo-hei"); red phrase bars stand on the lyric line after a phrase's last word; the grey selection box covers
+  the selected SYLLABLE's note and lyric ("A"), not the whole word.
+- **Built:** no verse labels (core/staff/decor.ts `labels: false`, ui/prayers/staff.ts PRAYER_DECOR); the known
+  symbols before their syllable's lyric, in the lyric's colour; a tag with no known symbol adds nothing.
+- **Left different:** the symbols' teal colour; the red phrase bars on the staff (not drawn); our grey box covers the
+  whole word (the reader's staff's rule).
+
+## 2026-12-05, batch 5: Psalm codas re-captured (bead tt-ra6; reference msg 50921; `speak/b5/` 5 OK, `shots/b5/` against SHA256SUMS)
+
+- **Observed:** Psalm 106, "Tehillim Book 4", Psalm 148 and Psalm 41 ("Sephardic - Syrian", the default) each end on
+  their own last word with `.` and JH1304; no coda. Psalm 41 ends "amen ve-amen" with no repeat. The four strings are
+  byte-identical to batch m506's (`tests/fixtures/golden/m506-*`), so the coda is Psalm 150 only (P8, docs/M5-GATES.md).
+- **Built:** nothing new (already gated as m506); the SHA256s pinned in tests/corpus/speak-m5-gates.test.ts.
+
+## 2026-12-05, batch 5: picker reopen, later-verse label, holiday titles, "[Genesis ]" (bead tt-yhk; reference msg 50921; `shots/b5/yhk-*`)
+
+- **Reopening Readings (yhk-1a, 1b):** after opening Vayeitzei 21-Nov-2026 plain "Shabbat" from the picker, Readings
+  reopens on the UPCOMING Shabbat, Vayeishev 5-Dec-2026 "Shabbat: Chanukah Day 1", not on Vayeitzei's row. So gv/1d's
+  rule was not about the special Maftir. **Built (R-PICKER-REOPEN, re-derived):** the open reading's row is preselected
+  only when it was NOT opened from the picker (picker-breisheet-shabbat.png: B'reisheet open at launch → its row);
+  opened from the picker → the centre row (picker.ts openingReading, App's pickedReading). **UNVERIFIED:** "opened from
+  the picker" vs "the open reading only on the picker's first open in a session" (both fit the three captures).
+- **"(Reading continues with a later verse:)" CONFIRMED (yhk-2a..2c):** Tenth of Tevet Public Fast Day's Levi EXO34:1,
+  Yitro's haftarah Section 2 ISA9:5, Vayigash triennial year 1 with "Use annual maftir" GEN47:25. Ours already did
+  (layout.ts continuesLater); now tested (tests/corpus/text-layout.test.ts).
+- **Titles CONFIRMED (yhk-3a..3d):** Purim → "Purim"; Rosh Chodesh (Kislev) → "Rosh Chodesh"; Pesach haftarah Day 1 →
+  "Haftarah: Pesach Day 1"; Pesach Torah Day 1 → "Pesach: Diaspora - Day 1 (Weekday)". Ours already did (recentLabel).
+- **Book heading:** "[Genesis ]" has a space before the bracket; "[Exodus]", "[Isaiah]", "[Joshua]" do not. A
+  Genesis-only quirk, copied (books.ts bookHeading).
+- **Not followed up (yhk-3c):** the Pesach Day 1 haftarah (Joshua, 4 sections) is drawn without vowels and with only
+  some trope marks. Cause unknown (a What-you-see setting left on, or the data); asked of the reference.
+
+## 2026-12-05, batch 5: tutor leftovers (bead tt-sml; reference msg 50921; `shots/b5/sml-*`)
+
+- **Next exercise** never re-shows the current item (53 transitions, 0 repeats). Ours already never does.
+- **Group colours after Play (sml-2):** with "Highlight trope group colors" on, the words revealed after Play keep the
+  boxes' fill (fuchsia on 2C), the word sung last darker (191,108,191). **Built:** TutorView wordBg (the revealed word
+  `0.i` takes box i's group colour); with the colours off, the grey selection as before.
+- **Tutor dialog (sml-4a..4d):** fresh, nothing selected. Open with nothing selected CRASHES the original
+  (OutOfBoundsException, sml-4b/4c). **Deliberate difference:** ours does nothing. Picking a tutorial selects its first
+  lesson, "Tips" (ours already; now tested).
+
+## 2026-12-05, batch 5: the Haftarah blessings (bead tt-hy8; reference msg 50921; `shots/b5/hy8-*`, `speak/b5/b5-hy8-H18P-exercise-play.txt`)
+
+- H18P = "Blessing after Pesach Haftarah reading" (Haftarah Tutorial).
+- **First open (hy8-1, hy8-4):** an info box naming the style it set, the same dialog as TorahBlessing's:
+  HaftarahBlessing "Ashkenazic - Schleifer"; TorahBlessing "Ashkenazic - Binder". **Built:** OBSERVED_DEFAULTS
+  HaftarahBlessing (was the file's first, the same style, UNVERIFIED); the dialog's text tested.
+- **Drawing (hy8-2):** `],` is a comma after the word ("יְהוָה,"); `V:nn` the sof pasuq (`:`), as before; no trope
+  marks. **Built:** TUTORIAL_BRACKETS `,` → 'comma' (render.ts). `].` (twice in the data, no shot) stays undrawn.
+- **Chant (b5-hy8-H18P-exercise-play.txt, all 10 lines, 470 marks):** `],` adds NO rest. A JH326 rest follows every
+  word whose code has `l` (Vl..), with or without `],`. Lines ending `P?` close with `.` and JH978; lines without P end
+  with JH978 and no `.`. **Gated** (tests/corpus/speak-tutor.test.ts "H18P"): the rest/line-end sequence HARD and
+  equal as built; the notes between them RATCHETED (5 of 49 runs one note off, first differing mark 15; causes not
+  analysed).
+
+## 2026-12-05, cheap batch (branch `cheap`): small visible gaps
+
+- **About box (tt-f6r), OURS:** a toolbar "About" button next to "? Help" opens a dialog (AboutBox.tsx) listing the
+  three fonts and their licences (links into public/fonts/LICENSES), the Culmus source offer (GPL 2 §3), TimGM6mb and
+  spessasynth with their licence files (public/soundfont), and DECtalk as research use only. None of the original's
+  About text (vendor branding, registration) is reproduced. Placement UNVERIFIED (the original's is in its Help menu).
+  Tested: tests/unit/about-box.test.ts (every shipped licence file linked; no branding).
+- **Splash screen: not built.** No shot of the original's launch splash exists in shots/ (searched for splash, launch,
+  startup) and data/media has no splash image. Question for the reference.
+- **Tutor test box outline on a group colour (tt-151):** with "Highlight trope group colors" on, the selected box's
+  outline is light (#fde5e0, the 2C-highlight-on sample (253,229,224)); every other box, and the selected box on the
+  grey selection (10C), stays black. **Built:** `.tt-box.sel.grp .tt-sq` (tutor.css), `grp` set when the colours are
+  on and the box has a group. UNVERIFIED for group colours other than fuchsia (one shot). Tested:
+  tutor-box-outline.test.ts, tutor-view.test.ts.
+- **Paragraph layout size (tt-9rc): fixed, not fitted.** Measured at 1:1 (dark-pixel row profiles of the text): Eichah
+  5 at full width (b4/3, column ~1560px), the Noach haftarah at full width (b4/1b) and Eichah 1 beside the English pane
+  (5ny/b1, column ~1010px) all have the SAME line pitch, 62px, and the same letter body (top to bottom stroke 13.5px).
+  The lined layout at those two widths is fitted (Esther 1 125px pitch, 28.5px body at full width; 84px beside the
+  English). So the original's paragraph size does not follow the column: it is fixed, 0.48 of Esther's full-width
+  fit. In our calibration (COLUMN_EM 26.82: 58.5px at a 1570px column) that is 28px. The bead's "as large as Esther's"
+  does not hold in the shots: Eichah is about half Esther's size. **Built:** `.hebrew.para` 28px (was 25), line-height
+  2.2 (62/28); see.ts hebrewPx 'para' = size × 28/30. Justified lines as before. Fitting to the column (the brief) was
+  NOT done: at full width it would give ~58px, twice the original. m5-panel-e2e check C now also checks Eichah and
+  Ruth at 28px (not run: no browser this pass). The haftarot use the same layout (b4/1b agrees). Whether the user's
+  "Display Hebrew font size" scales the original's paragraph text: UNVERIFIED (ours scales it).
+- **Prayer staff marks (PRAYERS.md §8, demo-shabbat-avot.png at 1:1):** the nusach symbols are (0,127,127); the phrase
+  bar after "t'hi-la-te-cha." is (192,49,7), 1px wide, y 545–562 with the lyric baseline at ~568 (17px tall, its foot
+  ~6px above the baseline), at the x of the rest that follows the phrase. **Built:** Staff `lyricMarks` (a leading
+  nusach glyph in a teal tspan), `phraseEnds` (a red bar per EOP word: at the rest after it, else 4px after its last
+  syllable), `currentSyl` (the grey box on the selected syllable's notes only, when nothing is sung). Tested:
+  tests/unit/prayer-staff-marks.test.ts. The bar's place where the EOP is on a note (no rest after): UNVERIFIED.
+- **2009-only prayers (Tefillah Trainer 2.1's data):** only-in-2009.txt compares names case-sensitively; one of its 47
+  (5.1.1.215.3.3a_Chol_Mincha_Cons_Gevurot_melody_Pent.xml) is the 2014 copy's `…_Melody_…` file, which the 2014
+  services name, so it is not 2009-only on Windows. **Built (OURS, UNVERIFIED):** the other 46 as the "2009 edition"
+  prayer book's one list (PRAYERS.md §8). 29 of them carry 2.1's own display names from its services.json.
+- **Intro on exports (tt-4lj), OURS, UNVERIFIED:** Intro.mas is a plain WAV, 16-bit PCM mono at 11,025 Hz (521,302
+  data bytes), the export's own format. The Export dialog's "Add intro" (off by default) puts its PCM first: "00
+  Intro.wav" ahead of track 01 in the zip, or the start of the single WAV (exportAudio.ts wavPcm, INTRO_TRACK). Tested:
+  tests/unit/export-intro.test.ts. Whether the original's iTunes export does this is unknown (it crashes under the reference).
+- **tt-eys (WordInfo.tip): skipped.** Nothing sets WordInfo.tip yet, so there is nothing to show.
+- **Browser pass (cheap batch, port 5187):** `scripts/cheap-batch-e2e.ts` all PASS: About lists and serves every licence
+  link; 2C with colours: the selected box outline (253,229,224), the others black; Eichah 28px with and without the
+  English pane; the prayer staff's symbols (0,127,127), 5 red bars, the box 24px wide (one syllable); the 2009 book's
+  list opens two 2009-only prayers from /content/tftr2009; no console errors. m5-panel-e2e (check C at 28px) and
+  prayers-e2e: all pass.
+- **Doubled segol/telisha (tt-woc; owner request "both like the original. we could add a setting?"):** built. By default
+  the stress copies 31/24/44 are drawn (U+0592/U+05A9/U+05A0) and the positional copy (01/04/14) grey in every mode, the
+  stress copy taking its accent's pausal colour (31 red, as Gen 1:7; 24 green, 44 orange UNVERIFIED). "Show doubled
+  accents once" (What you see, off by default, saved) draws each once, as WLC. The WLC check (`npm run check:wlc`)
+  renders with doubledOnce and passes; with both copies it fails (6 new sample diffs, 5 categories), shown once.
+  NOTATION-RULINGS.md notes the override; the rulings JSON keeps `invisible` (the WLC reading).
+
+## 2026-12-05, staff layout against the original's staffs (bead tt-3k0; existing shots only: `m3a-breisheet-gen1_1-3-staff.png`, `m3c-psalm150-staff.png`, `6nr/8-spaces-0.png`, `8-spaces-5.png`, `b4/1c-breisheet-sheini-end.png`)
+
+Measured in the screenshots (page px at 1600x1200; the staff is drawn at our scale: staff lines 8px apart, systems 96px
+apart, staff lines x 15–1577):
+- **Systems break inside words.** m3a: system 1 ends "ha - y' - tah to -", system 2 starts "hu"; system 2 ends "1:3 Va -",
+  system 3 starts "yo - mer"; system 4 starts with the rest after "ki - tov". b4/1c: a system starts with a melisma's
+  "__". The cut syllable keeps its hyphen at the system's end. Nothing hangs a slur in from the left of a system (b4/1c).
+- **Each item is a body centred on its head and a trail.** Lyric centre to lyric centre (Arial 14 text widths): inside a
+  word the gap between two syllables' ink is 18–19px with the hyphen centred in it ("ha - sha - ma - yim" 37, 39.5,
+  38.5); short syllables sit 30–33px apart ("e - lo" 31.5, Ps 150 "ha - l' - lu" ~31), so a note's least body is ~12px;
+  between words with no rest the gap is 22–26 ("ra | e", "tah | to", "__ | ha"); a word's last lyric to a rest's centre
+  35–38, the rest's centre to the next lyric's left 19–20 (also before "1:2"); a dotted rest takes no more room.
+- **A melisma's extenders take their syllable's spacing:** after a hyphenated syllable 33px apart ("V' - ha - a - __ __
+  __ __ retz", "ru - __ __ ach"); after a word's last syllable 40px apart ("Va - yar __ __ __ __ __", "him __ __ __",
+  "deil __ __", Ps 150 "sho __ __", "yah __ __ __ __"), i.e. a word gap each.
+- **Spaces between words (6nr/8):** Gen 1:1 "shit → __" is 31, 47, 111px head to head at 0, 1, 5 spaces and "__ → rest"
+  32, 42, 106: ~16px a space; "rest → ba" stays 28; inside-word melismas do not change ("a → __" 30 at 0 and 1).
+- **Verse labels:** label left to the first lyric's left is 67–68px whatever the label ("1:1", "1:2", "150:1", "150:2");
+  the label is 41px in from the staff's left. Labels are small bold grey (96,96,96), digits 9px tall.
+- **Bars (m3c):** a bar is 12–13px before the next label / 21px before the next head; after a rest's centre 17.5 (half
+  rest) or 23.5 (quarter rest). A row's bar at a system's start is 44px in (after the clef). The end bar's strokes are 4px
+  apart (1315, 1319), the closing half rest's centre 4.5px before the first.
+- **Ink:** staff lines black (0,0,0); lyrics Arial 14px (regular and bold); no beams (single flags), no key signature,
+  no time signature, a treble clef on every system.
+
+**Built (tt-3k0):** core/staff/layout.ts fills systems item by item (a label and a bar travel with their item; a repeat's
+break still forces a new system) with body + trail spacing: NOTE_MIN 12 (w 15, f 13) + dot 5 + accidental 9, rest 21 +
+trail 8, HYPHEN_ROOM 18, WORD_GAP 22, SPACE_WIDTH 16, LABEL_SLOT 67, BAR_SPACE 18 (inset 5), end bar 14px back into the
+last item's trail. staffGeometry draws the cut syllable's hyphen after it. The staff lyrics are now Arial 14px (Liberation
+Sans / Arimo / Helvetica fallbacks) as the original's, so our widths are its widths; staff lines black, verse labels
+bold 11px (96,96,96). Gate: tests/corpus/staff.test.ts lays Gen 1:1– out at 1562px with Arial's advance widths
+(tests/helpers/arial.ts): systems 1 and 2 break where m3a's do ("to" | "hu", "Va" | "yo") and system 1's 33 lyrics are
+within 8px of m3a's (RMS ~4).
+
+**Remaining differences (measured, not fixed):**
+- m3a system 3 is ~35px narrower in ours by its end, so ours keeps the rest after "ki - tov" on system 3 where m3a starts
+  system 4 with it: the extender spacing under accidentals / dotted 16ths ("yar __" 57px with a ♭ note, ours ~46) and
+  each word-final extender ~2px short.
+- The original's lyric is not always centred on its head (m3a "a" of ha-a-retz 5px left of its dotted head, "him" 4px
+  right); ours centres every lyric.
+- Bars after a half rest sit 6px closer than after a quarter rest in m3c; ours treats all rests alike. The closing half
+  rest touches the end bar in m3c; ours leaves ~4px.
+- 16th/32nd rests: ours stand higher on the staff than the original's (m3c "ha - l' - lu - hu 𝄿"), UNVERIFIED by
+  measurement.
+- In-browser check after the font change: NOT RUN (the one browser pass, before it, showed our PT Serif lyrics ~10%
+  narrower than the original's Arial, so ours fitted "hu" on Gen system 1). The Arial widths are what the corpus gate uses.
+
+## 2026-12-05, batches 6 and 7 (bead tt-6df; reference msgs 50991, 51002; `shots/b6/`, `shots/b7/`)
+
+TT6 6.0.422 on baseline prefs, clock 5-Dec-2026 (Shabbat, Chanukah Day 1); TT2.1 = Tefillah Trainer 2.1.0045 Demo.
+- **Readings opens on TODAY's row (tt-yhk, b6 yhk-r1/r2):** B'reisheet opened from Recent at launch; the first Readings
+  open and the reopen after Cancel (pixel-identical) both select "Chanukah 5-Dec-2026 > 12-Dec-2026" (range
+  15-Nov-2025 .. 25-Dec-2027), not B'reisheet and not Vayeishev 5-Dec-2026 (which sorts first on the same day).
+  **Built (R-PICKER-REOPEN, replaced):** picker.ts initialRow: (1) the row whose dates run over the centre (today), the
+  last such row on a tie; (2) else, on opening, the open reading's row unless it was opened from the picker; (3) else the
+  first row on or after the centre. Consistent with gv/1d and b5 yhk-1a/1b (4-Dec-2026, which no row contains:
+  Vayeishev 5-Dec-2026 by step 3) and picker-breisheet-shabbat.png (3-Dec-2026, no row: B'reisheet by step 2).
+  **UNVERIFIED:** the tie rule (last), "contains" for a day inside a multi-day row (8-Dec → Chanukah), and step 2 itself
+  (one older capture; on a day no row contains, does a reading opened from Recent get its row?).
+- **3c (Pesach Day 1 haftarah) is not a bug:** fully pointed, small at 1:1 (b6 yhk-3c-zoom2x-jos3_5.png).
+- **`].` in HaftarahBlessing (tt-hy8, b6 hy8-*):** H18Sb line 4 (`...V:61].?`) and H18P line 4 (`...V:61?`) draw the same
+  Hebrew text: `].` draws nothing. On the staff the lyric under the last syllable reads "nu." in H18Sb and "nu" in H18P;
+  the same shot shows `],` as "a-do-nay," in both. **Built:** translit.ts withPunct puts "," / "." after the word's last
+  lyric syllable (tests/corpus/tutor-lyric-punct.test.ts). **Left different:** ours spells the name "a-do-nai", the
+  original's tutor lyric "a-do-nay" (not changed: lyric spelling belongs to the staff work). Hebrew-lyrics mode: no
+  punctuation added (UNVERIFIED what the original does there).
+- **Tefillah Trainer 2.1 (tt-rpr; b6 rpr/, b7 7-*):**
+  - *Calendar* (b6 rpr/calendar): "Hebrew Calendar", month grid, Location Diaspora/Israel (neither set), Close. A
+    click or double-click on 10-Dec only bevels the cell; the Prayer options are pixel-identical after Close. **Built:**
+    ours is view-only in prayers mode (double-click and Enter do nothing); the season/special-day setter stays as a
+    port-only button "Use this day (port only)" (dashed outline, a title saying 2.1 does not have it).
+  - *Motifs* (b6 rpr/motifs): the mode name is the Description split at "|" ("Weekday Amidah Mode" / "(Pentatonic -
+    Amidah L'Chol)", "Weekday Minor Mode" / "(Study Mode Minor)", "Shabbat Amidah Major" / "(HaShem Malach - Shab.
+    Amidah)"); Kaddish Yatom and Ein Keiloheinu (no Motif_Name): blank name, empty staves. **Built:** the two-line name,
+    blank with no motif file (no message). **Left different:** 2.1's Play/Stop on the tab and one motif per short staff
+    in a scrolling column (Weekday Avot: 8, then empty staves).
+  - *Printing* (b6 rpr/print): no preview, the standard Print dialog; sizes 18 / 9. Print Hebrew (rendered via Wine's
+    PS driver): maroon title English left / Hebrew right over a maroon rule, English left column, Hebrew right with the
+    symbols, the conditional "Recite between Rosh Hashanah and Yom Kippur:" and its lines red, footer "<title>: [1] -
+    (c) Copyright 2007 Kinnor Software, Inc. All rights reserved." **Built:** sizes 18/9 in pt, the title layout, the
+    conditional instruction in its verse's colour (print), the tab's layout (Print options + three buttons, sizes
+    right). **Left different:** no per-page footer. Print Prayer Music / Motifs: Wine could not print them (unknown).
+  - *Phrase bar* (b7 7-phrasebar-*-2.5x.png): in the lyric row just left of the next phrase's first syllable ("|←Zoch-"
+    after a rest and a barline; "ei-nu. |Mi" under a measure barline with no rest); after the last phrase under the
+    final double bar. **Built:** Staff phraseBarKeys/phraseBars: left of the next phrase's first note (bx1 - 2), the
+    last phrase's at the end of its last item; a next phrase on a new system gets its bar there (UNVERIFIED). Ashrei
+    also has purple bars (not built). Tests: tests/unit/prayer-staff-marks.test.ts, tests/unit/prayers-view.test.ts.
+- **Start-up About box (b7 1-splash-masked.png):** a window "TropeTrainer(tm) software: About" (the About box) appears
+  3.4-4.9 s after the exe starts on 3 cold launches and is gone 6-7 s later, when the main window and then the
+  Recently-opened dialog appear; a click, Escape or Return do not dismiss it. **Built (OURS, UNVERIFIED adaptation):**
+  ui/Splash.tsx shows our About box's content (AboutCredits: no serial/name lines, no vendor branding) at start and
+  closes it at the later of 7 s and the content being loaded; input does not close it, and it does not block the page
+  (pointer-events none, no focus). What you see "Show the About box at start (this version)" (on by default) turns it
+  off; `?nosplash` skips it, and under automation (navigator.webdriver: the E2E scripts) it shows only with `?splash`.
+  Tests: tests/unit/splash.test.ts.
+- **tt-151 generalised (b7 2-tt151-sofpasuk-cyan.png, 2-tt151-zakef-yellow.png):** with group colours on, the selected
+  (first, right-most) box is the group colour x0.75 ((84,191,191) on cyan (112,255,255), (191,191,84) on yellow) with a
+  white outline and its trope mark white. Re-reading gea/2C-highlight-on.png: the same 34 px of (255,255,255); its
+  (253,229,224) was a ClearType fringe. **Built:** tutor.css .tt-box.sel.grp: outline #fff (was #fde5e0) and .tt-mk white,
+  for every group colour (the background already was wordBackground's darker()). Tests: tests/unit/tutor-box-outline.test.ts.
+- **Display Hebrew font size scales the paragraph text (tt-9rc, b7 3-9rc-*):** Eichah Ch. 1 at 20 / 30 / 40 and the
+  Shabbat HaGadol haftarah at 30 / 40: line pitch 42 / 62 / 83 px (autocorrelation of the row profile), linear in the
+  size; the title does not change (the space above the text grows a little with the size: not followed). This settles
+  the earlier UNVERIFIED: ours already scaled it (see.ts hebrewPx 'para' = size x 28/30, the default 30 → 28px); now
+  unrounded (40 → 37.33px, pitch 82.1 vs 83). Gated: tests/unit/para-size.test.ts (a fixed 28px fails at 20 and 40).
+- **Doubled telisha (tt-woc, b7 4-woc-*):** both are drawn twice like segol: Gen 2:7 WA/Y.I24YCER04 (vayyitzer) black
+  telisha qetana over the stressed yod, a GREY copy at the left (word-end) edge; Gen 1:30 14HF/)F44REC (ha'aretz) black
+  telisha gedola over the stressed aleph, a GREY copy at the right (word-start) edge. Ours already did (DOUBLED_STRESS,
+  markColor grey positional copy); now gated on both words (tests/unit/render.test.ts, shown red with 24 blanked) and
+  the UNVERIFIED dropped. Still UNVERIFIED: the stress copies' pausal colours (24 green, 44 orange).
+- **Status bar special-melody note (tt-eys, b7 5-eys-click-gen1_5-vayhi-erev.png):** clicking either half of Gen 1:5
+  ויהי־ערב (the 8th word, the maqaf group as one) selects the group and reads "(GEN 1:5)   Trope: [On Simchat Torah:
+  Chanted with 'Festive' melody.]   MERCHA" (the gap after "]" as wide as after ")"); לילה reads "Trope: ETNACHTA".
+  The note is the style's tropedef MELODY TYPE="TIP" entry (LOC="GEN1:5" STARTWORD="8" ENDWORD="11", TIP with its
+  final period). **Built:** wordInfo(..., tips) sets WordInfo.tip from melodyTips (the reader's click, the staff's,
+  the sung word, a tab jump); StatusBar puts "]" and two spaces (our gap after the ref) before the trope.
+  Tests: tests/unit/status-tip.test.ts. UNVERIFIED: the note with "Underline words with special melodies" off (ours
+  still shows it).
+- **Export: no Intro track (tt-4lj, b7 6-4lj-*):** after Add current text (B'reisheet: Shabbat) the list says "Exporting
+  146 tracks"; the tree shows Levi, Shlishi, Revii, Chamishi, Shishi, Shvii, Maftir (no Rishon/Kohen node); Levi GEN2:4
+  = 31, Shlishi GEN2:20 = 47, Maftir GEN6:5-6:8 = 143-146. No Intro anywhere; Export to iTunes stops with an
+  OLEException (no iTunes). **Built:** our "Add intro" stays, relabelled "Add intro (port only)" with a dashed
+  outline and a title saying the original has no Intro track (OURS, was UNVERIFIED). **Not followed:** 146 vs m704's
+  150 with a Kohen node first, and GEN2:4 = 31 (Gen 1:1-2:3 is 34 verses): asked of the reference.
+- **Side effect of the tt-hy8 lyric punctuation:** the prayer staff's lyrics now carry the texts' `],` / `].` too
+  (Avot: "A-do-nai, s'-fa-tai tif-tach, ... t'-hi-la-te-cha."), as 2.1's staff shows them (b6 tef-printing-tab.png,
+  b7 7-phrasebar-*: "nai,", "tach,", "ei-nu.", "mim."). The readings' Hebrew has no `],`/`].` (only their
+  English, which is not lyric).
+- **Browser pass (door67, port 5187):** `scripts/door67-e2e.ts` ALL PASS: Readings on 5-Dec-2026 opens on Chanukah (first
+  open and after Cancel); the prayer phrase bar 4px left of "◀Ba"; Motifs "Weekday Amidah Mode" / "(Pentatonic - Amidah
+  L'Chol)"; the prayer Calendar's double-click changes no option, "Use this day (port only)" shown; the splash stays
+  through Escape and a click and goes at 8.8 s; Eichah 18.67 / 28 / 37.33 px at 20 / 30 / 40; the Gen 1:5 status note;
+  Gen 1:30 / 2:7 telisha twice with the grey copy on ה / ר; no console errors.
+
+## 2026-12-05, batch psalms: Tehillim Books 1 and 3, Psalm 119 speak strings (`tt-handoff/speak/psalms/`, owner request)
+
+- Three captures (README.txt; SHA256SUMS all OK): Book 1 PSA1:1-40:18 (18,681 marks), Book 3 PSA73:1-89:53 (10,010),
+  Chapter 119 (3,976); each one string with one `[JH]`, ending on the last verse's `.` note and `[JH<1304,>-]` (no
+  coda). Gated in speak-m5-gates (docs/M5-GATES.md "Batch psalms"). The tab row: Book 1 shows plain chapter numbers
+  1..40 with no tick boxes, Book 3 ticked tabs "Ch. 73".."Ch. 89" (shots/ps-book*-top.png); not acted on here.
+- Rules found (docs/M5-GATES.md): R-PESIK-WORD (a paseq word with two accents: 70/71 + 63 + 05 rests s and heads its own
+  group; 82 + 71 + 05 has no rest and its MERCHA and the SILLUQ after it sing DEFAULT); R-GALGAL-OLEH (93 + 60 on a
+  word: the galgal keeps the stress, the oleh has none; 93 before another later accent is secondary); R-REVIA-KATON
+  widened (a REVIA rests s before an oleh word with only MERCHA or ZARKA words between; a galgal word between keeps e.);
+  R-SHEWA-PSALM-QAMATS (a qamats stressed by a munach or galgal is gadol: the shewa after it is vocal); R-MUNACH-MUNACH
+  and R-TARCHA-SILLUQ (a munach before a later munach or etnachta of its word, and a tarcha before its word's silluq,
+  carry no stress); R-PESIK-NEXT (a paseq word's next unit is the paseq: MUNACH + paseq before an ETNACHTA sings
+  TROPE_GROUP=ETNACHTA).
+
+## 2026-12-05, batch 8 (bead tt-5d9; `shots/b8/README.txt`, branch `door8`)
+
+- **Picker tie-breaks (b8 1a/1b, clock shifted with a time-offset shim; B'reisheet opened from Recent each time):**
+  3-Dec-2026 (a Thursday no row contains) selects "Vayeishev 5-Dec-2026" (middle "Shabbat: Chanukah Day 1"), the next
+  Shabbat, NOT B'reisheet; 10-Dec-2026 (inside both "Chanukah 5-Dec-2026 > 12-Dec-2026" and "Rosh Chodesh Tevet
+  10-Dec-2026/11-Dec-2026") selects Rosh Chodesh Tevet, the later row, middle "Chanukah Day 6". **Built:** initialRow
+  drops the open-reading step door67 kept (and openingReading / fromPicker with it): today's row (the last that
+  contains it), else the first row after the day. The older picker-breisheet-shabbat.png (B'reisheet 10-Oct-2026 on
+  3-Dec-2026) is superseded. UNVERIFIED: a weekday holiday row before the next Shabbat (we take the first row of either
+  kind; the reference's words are "the next Shabbat"). Tests: tests/unit/m7-picker.test.ts, tests/corpus/m7-dialog.test.ts
+  (1a shown red: ours selected B'reisheet 10-Oct-2026); scripts/m7-picker-e2e.ts follows.
+- **Export starts at the selected word (b8 2a-2e):** fresh launch (the first word selected): "Exporting 150 tracks", Kohen
+  GEN1:1 = 1. With a word of Gen 1:5 (laylah) selected, Clear track list asks "Are you sure you want to delete all
+  tracks?" (Yes), then Add current text: "Exporting 146 tracks" (150 - Gen 1:1-1:4), no Kohen node in the tree, Levi
+  GEN2:4 = 31 (Kohen's Gen 1:5-2:3 counted as 1-30). This was b7's 146. **Built:** exportReading takes the selection's
+  tab and verse (App: the earlier end of the selection; nothing selected = the whole reading); sections before it
+  dropped; the section begun mid-way is `hidden` (no node, its tracks counted and rendered); Clear asks with
+  window.confirm. Tests: tests/unit/export-tracks.test.ts, tests/unit/export-dialog-b8.test.ts (both shown red);
+  scripts/export-e2e.ts checks the question. **Not followed:** 2e-after-clear.png still reads "Exporting 150 tracks"
+  over the emptied tree (the original's status line is not refreshed by Clear); ours says "No tracks added for export".
+  UNVERIFIED: whether the hidden Kohen tracks are exported (the original's export crashes under the reference).
+- **`],` / `].` under Hebrew lyrics (b8 4):** with "Use Hebrew under music" the tutor's staff (H18Sb / H18P) is in Hebrew
+  too, and `],` puts "," on the word's last syllable (line 1: וָה, לָם, מִים, רוֹת, ...), `].` puts "." (H18Sb line 4
+  "נוּ׃." vs H18P "נוּ׃"); the mark is drawn at the syllable's RIGHT (4x zoom). **Built:** hebrewLyrics applies
+  translit.ts withPunct (the SVG lyric runs left to right, so a trailing mark lands at the right); the tutor's
+  exercise staff now follows the pref (exerciseStaff `hebrew`, extender "-->"), which it ignored before.
+  Tests: tests/corpus/tutor-lyric-punct.test.ts (shown red).
+- **Doubled telisha under pausal colours (b8 5, 3x zooms):** Gen 2:7 vayyitzer (24/04): the stressed copy GREEN, the
+  positional grey; Gen 1:30 ha'aretz (14/44): the stressed copy ORANGE, the positional grey. Ours already did (colors.ts
+  PROSE_LEVEL 24 green, 44 orange; markColor greys the positional copy); now gated (tests/unit/m6-paint.test.ts, shown
+  red with 24/44 swapped) and the UNVERIFIED dropped.
+- **A melisma cut by a system break (b8 8):** no slur on either side; the row ends on the first note and the next row
+  starts with the continuation under "__", no slur from the left edge (Gen 1:5 "yom __", Gen 1:6 "y'-hi __"); inside
+  a row melismas stay slurred ("e-lo-him __ __", "vi-hi __ __"). **Built:** staffGeometry.ts slurRuns drops a run whose
+  first note is a continuation (begun on the previous row) or whose last note still slurs on (goes on to the next).
+  Ours already drew no slur for the 2-note cases seen (one note each side); the change is for a longer melisma cut with
+  two or more notes on one side (UNVERIFIED: none seen; the reference's words are "no slur on either side"). The prayer
+  staff draws its systems the same way (UNVERIFIED for 2.1). Tests: tests/unit/staff-geometry.test.ts (shown red).
+- **2.1 phrase bars (b8 6, correcting b7 7):** no purple bars; every phrase bar in Ashrei and Avot has the same pixels, a
+  2-px pair #C03005 + #823082 (ClearType of one dark-red line); the purple was a downscale artefact. **Built:** the
+  staff's and the text pane's bars both #c03005 (were #c03107 / #be2d05).
+- **2.1, a phrase at a line start (b8 7, Ashrei "Gadol"):** the previous line ends on the phrase's last (slurred) note
+  ("va-ed. __"), no bar at its end; the new line: clef, the eighth rest, a staff barline, then the red bar in the
+  lyric row just left of "Ga" (as mid-line: "va-ed. __ rest | B'-chol"). **Built:** prayerDecor (ui/prayers/staff.ts):
+  a single staff barline before each phrase's first note and a final double bar (the prayer staff drew no barlines
+  before); layout's restWithBar moves a phrase-end rest to the next system with the barred note when they do not fit
+  together. The red bar was already on the new line. UNVERIFIED: whether 2.1's rest would end a line when it fits
+  alone; barlines elsewhere (measures); single vs double by EOP kind; the final double bar when the last word has no
+  EOP. Tests: tests/unit/prayer-staff-marks.test.ts (shown red: the rest ended the previous system; the case met at
+  many widths).
+- **Status note with the underline off (b8 3):** with "Underline words with special melodies" unticked (no underlines in
+  the text), clicking Gen 1:5 vay'hi-erev still reads "(GEN 1:5)   Trope: [On Simchat Torah: Chanted with 'Festive'
+  melody.]   MERCHA". Ours: by construction (App's `tips` come from the style alone); UNVERIFIED dropped in
+  wordInfo.ts; checked in the browser pass (scripts/door8-e2e.ts).
+- **Ragged staff systems (b8 9):** TT6 does not stretch systems: the staff lines run the full width, the notes stop
+  where they end (Rishon's right-most notehead/lyric per system anywhere from x=1529 to 1569 on a staff ending ~1575;
+  9-scan/), and the reading's last system (Gen 6:8) is short: a note, a rest and the final double bar at the left.
+  Ours already: layoutSystems fills item by item, drawSystem draws the lines to the pane's width. Gated in
+  tests/corpus/staff.test.ts (shown red with the lines cut at the items' end).
+- **Browser pass (door8, port 5187):** `scripts/door8-e2e.ts` ALL PASS: Readings on 3-Dec-2026 opens on Vayeishev 5-Dec,
+  on 10-Dec on Rosh Chodesh Tevet (B'reisheet open); Export fresh 150 / Kohen first, from Gen 1:5 לילה: Clear asks, then
+  146 tracks, Levi first, GEN2:4 = 31; the Gen 1:5 note with underlines off; the H18Sb tutor staff in Hebrew with
+  וָה, לָם, מִים, רוֹת,; at width 1554 three systems start inside a melisma, none with a slur from the edge; Ashrei (the
+  demo service) 19 staff barlines, phrase bars rgb(192,48,5) only, "Ga-dol" starting a line as clef, rest, barline,
+  red bar (as 7-tef-line-start-zoom.png); no console errors.
+
+## Reference batch 11 (2026-12-05, shots/b11/, TT6 6.0.422, baseline prefs)
+
+- **b9 correction:** b9's psa22-26 capture did NOT start at the first word: its status bar read OLEH-VEYORED, the second
+  word's trope (the click had selected תְּהִלָּתִי). The original does not skip the clicked word: the b11 22:26 capture
+  from מֵאִתְּךָ starts at mark 671 and its marks 680–704 equal the b9 file. Gated: tests/corpus/speak-b9.test.ts (22:26
+  from word 1) and speak-b11.test.ts.
+- **Status bar, Psalms:** 22:26 מֵאִתְּךָ and 31:19 תֵּאָלַמְנָה (71 + 81]3, before an oleh ve-yored) read "Trope: MERCHA
+  with REVIA KATAN"; 22:25's last word "SILLUQ". The melody is REVIA BEFORE=OLEH (docs/M5-GATES.md b11,
+  R-BRACKET3-REVIA). Ours: not checked for the "MERCHA with REVIA KATAN" name (reference question: is it a tropenames3 name?).
+- **Manage sections (Eichah):** clicking a chapter tab's tick box does not toggle it; it opens "Manage sections" (tree
+  "Megillot: Eichah (Lamentations)" with Chapter 1..5 boxes, OK / Cancel / Help, "Check all boxes" / "Clear all boxes",
+  "Hide sections by unchecking..."). With only Chapter 3 ticked, tabs 1, 2, 4, 5 show greyed with empty boxes, the pane
+  shows Ch. 3 alone, 3:1's first word selected; toolbar Play numbers marks from 0 at 3:1 (gated: speak-b11).
+- **Special-melody note from ATTRIB:** a word of a Spiro Eichah theme verse reads "(LAM 3:39)  Trope: [Use Theme C melody
+  for this word.]  PASHTA" (lam3-39-status.png); the ketiv's read prefix עַל־ (no trope) reads "(LAM 3:39)  Trope: [Use
+  Theme C melody for this word.]" with no name. Built: melodyTips makes the note from ATTRIB "Theme X" values;
+  statusTrope keeps the note on a word with no trope (gated: speak-b11).
+- **Arrow keys in RTL text:** Left arrow moves to the NEXT word, Right arrow to the previous one (ours already:
+  readerPlay.ts hotkey, ArrowLeft = next).
+
+## 2026-12-05, tt-tzv: Tehillim by Book tab rows (shots/b9/tabs-book1..5*.png, README.txt; reference msg 51070)
+
+- **Observed:** Books 1 (40 tabs) and 5 (44) draw plain chapter numbers with no tick boxes, the tabs sharing the row's
+  width (Book 1's about 40 px each, Book 5's about 36 px, at 1600 px); the current tab grey. Books 3 / 4 (17) draw
+  ticked "Ch. N" tabs (about 80 px each), centred. Book 2 draws ticked tabs too, wider than the window, centred and
+  clipped on both sides with no scroll arrows: Ch. 47..66 visible.
+- **Book 2 has 32 tabs, not 31:** sedrot.xml's Book 2 is `R1="PSA41:1-72:20"`, so its tabs are Ch. 41..72 (the README's
+  "42-72, 31" is one short). 32 tabs of 80 px centred in 1600 px hide exactly 6 at each end (41-46 and 67-72), which is
+  what the shot shows; with 31 the hidden run would be 5 / 6. The current tab is Ch. 41.
+- **Rule (ours, src/ui/AliyahTabs.tsx `plainTabs`):** a row of more than 32 tabs is plain: bare numbers ("Ch. 107" →
+  "107"), no tick boxes, the tabs stretching to fill the row. Ticks: a plain row has no tick box, so Manage sections
+  is not reachable from it and every chapter stays ticked (Play chains through all of them). UNVERIFIED: the cut-off
+  between 33 and 40 (no catalog option has 33-39 tabs: counts above 31 are only 32, 40, 44, Tehillim by Book and
+  Hoshana Rabbah's copies of it); whether the original offers Manage sections for a plain-row reading some other way.
+- **Deliberate difference:** Book 2's row is not clipped here: ours stays left-aligned and scrolls (`.tabs`
+  overflow-x: auto), so Ch. 41 (the current tab) and 67-72 are reachable. The original's ticked rows are centred
+  (Book 3/4); ours are left-aligned, unchanged here. Test: tests/unit/tab-row-plain.test.ts (shown red before).
+
+## 2026-12-05, tt-hy8 leftover: H18P byte for byte (b5-hy8-H18P-exercise-play.txt)
+
+The ratcheted H18P gate (5 of 49 runs one note off, 16 more marks' durations) had three causes, all read off the
+capture; with them the whole string (470 marks) is byte-identical and gated so (tests/corpus/speak-tutor.test.ts).
+- **B-S2 (`core/melody/units.ts`):** a phrase-final melody code `V:nn` sings on the word's stressed syllable (35/95,
+  PR1), not on its own letter's (B-S1); the syllables after it are post-tonic, so a falling last note moves there at
+  Round(d × 5/4) (A2). WFCE95DEQV:22 (^e8 f8 d3): `V AH<326>` `T S 'EH<326,185>` `D EH<652,155>K` (we had the f and d both
+  on DEQ, d at 978); likewise )F95T.FHV:42, B:YFM"95YNW.V:61, B.:BFNE95YHFV:67 (runs 7, 13, 20, 22). Codes without `:`
+  keep B-S1 (ME95LEK:V05 sings its b- on LEK in the same capture; T18A's W:NF35TANV21 unchanged).
+- **B-S3 (`core/melody/allocate.ts` `tonic`):** under B-S1 the upbeats still go on the syllables before the code's,
+  but they are compressed as k = the syllables before the STRESS: ME95LEK:V05 ^b-9 on ME `'EH<489>` (k = 0),
+  W:LA(:AL95W.BATV57 ^g10 245 (k = 3, not 4), D.:BFRE95YKFVl29 shewa 122, Y"95$EBV84, $EN.FTA95T.FV117,
+  B.:)"LIY.F95HW.V71. T18A's W:NF35TANV21 gives the same tokens either way (its gate stays byte-identical).
+- **W9 R-SHEWA-ARTICLE (`core/syllables/syllabify.ts`):** HAM:DAB."RV17 is `H AH | M AX | D AH | B EYR` (run 5): an
+  undoubled mem after the article's patach is vocal when the next syllable is closed by a doubled letter with tsere
+  (the masculine piel participle). In the whole corpus it applies to 3 words: Psalms 94:10 HA75/M:LAM."73D and 104:10
+  HA75/M:$AL."74XA (m506-book4, until now ratcheted under R-SHEWA-ARTICLE: the ratchet loses both) and 144:1 (no
+  capture). Silent, as before: Est 1:10 HA/M:$F74R:TI80YM, 103:4 HA75/M:(AT:R/"81KIY, 18:33 HA/M:)AZ.:R/"74NIY (doubled
+  Z. with a shewa), Y: (88:12 HA/Y:SUP.A74R, 94:20), and HA/M:YAL.E33DET (Gen 35:17, b3-vayishlach-chamishi mark 5447
+  `H AH M`: a first try without the tsere condition broke that gate; also Gen 38:28, Ex 1:19). UNVERIFIED: tsere as
+  the discriminator (the YAL.E words could as well be told apart by their Y); other vowels (tutor HAM:$UB.FX).
+
+## 2026-12-05, tt-tzv browser pass (port 5187, 1600×1200)
+
+Books 1 and 5: plain, 40 / 44 tabs, no tick boxes, each tab 33 / 35 px, the row exactly 1600 px (no scroll); the
+first tab current. Books 3 and 4: 17 ticked "Ch. N" tabs, 74 px each, left-aligned. Book 2: 32 ticked tabs, Ch. 41
+current; they shrank and wrapped "Ch." over "41" until `.tabs:not(.plain) .tab { flex: none }` (styles.css); now the
+row is 2458 px and scrolls, each label on one line. No console errors.
+
+## 2026-12-05, reference batch 10 (tt-i8s, shots/b10)
+
+**1. Picker vs a weekday holiday (1a-1e).** Our opening-row rule (b8: the row holding today, the later of two; else the
+first row on or after today) already gives every b10 case: Sat 17-Jul-2027 Chukkat+Balak (today's Shabbat); Sun 18,
+Mon 19, Wed 21-Jul-2027 the Fast of Tammuz 22-Jul-2027 (option "Public Fast Day"), not Shabbat Pinchas; control Sun
+25-Jul-2027 Mattot+Masei 31-Jul-2027. Gated in tests/corpus/m7-dialog.test.ts. The From/To labels were not: the shots
+print "1-July-2026" / "5-July-2026" (July whole, no dot) beside "9-Aug.-2028"; ours printed "1-Jul.-2026". rangeLabel
+now prints May/June/July whole (June and May UNVERIFIED: guessed as names of four letters or fewer, never cut).
+
+**2. Export from Levi's first word (2a-2e).** Gen 2:4 selected (Sheini tab) → "Exporting 116 tracks", the tree
+starts with the Levi node, GEN2:4 = 1; with b8's Gen 1:5 (146, no Kohen node, Levi = 31) one rule fits both, and it is
+ours already (exportTracks.ts exportReading): the tracks run from the selected word's verse; a section entered at its
+first verse keeps its node, a section entered mid-way is counted and numbered but draws no node. Gated
+(tests/unit/export-tracks.test.ts, shown red with the sections before the selected one kept). Whether the hidden
+tracks are exported stays UNVERIFIED: the original's Export to iTunes dies with an OLEException under Wine (2d, 2e).
+
+**3. A melisma cut 1 | 2 (3a-3c).** Gen 1:11 "maz-ri-": the row ends on the "ri" note, the next row starts with two
+notes under "__ __", no slur anywhere; control Gen 1:8 "e-lo-him" + 5 continuations ending exactly at the row end:
+slurred. Ours (staffGeometry.ts slurRuns, b8 8) already does both: a run is dropped only when its first note is a
+continuation or its last note still slurs on; a run whose last note is the row's last but ends the melisma is kept.
+Gated in tests/unit/staff-geometry.test.ts (the control shown red with "last note of the row = cut").
+
+**4. The 2.1 prayer staff, whole Avot and Ashrei (4a-4d, tef-staff-scroll/).** No line ends on a rest; a phrase-end
+rest that does not fit goes to the next line's start (Ashrei "y'-ra-nei-nu." | "𝄾 | Cha-nun", the rest would have
+landed past the staff end); lines often end "rest | first note". Ours ended lines on a comma's rest (at 54 of the
+Avot and 142 of the Ashrei line breaks over widths 500-1400; b8's restWithBar only held a rest before a barline).
+**Built:** decor restWithNext (renamed from restWithBar): a rest goes to the next system unless the item after it,
+with its bar, fits too. UNVERIFIED: that 2.1 moves a rest that fits alone when the next note does not (the reference
+found no case either way). Already as 2.1, now gated (tests/unit/prayer-staff-marks.test.ts): staff barlines only
+right before the red phrase bars (Avot 5: Ba-ruch, ha-Eil, Zoch-rei-nu, Me-lech, *Ba-ruch; none after "tif-tach, 𝄾");
+Avot ends continuation note, eighth rest, double bar, no red bar; Ashrei ends "ha-l'-lu-yah. __" with no rest, the
+double bar, then the red bar just right of it. No EOP="MAJOR" in TfTr.db (15,904 MINOR, 0 MAJOR), so single vs double
+by kind is moot. The no-rest-at-line-end test shown red before the change.
+
+**b10 browser pass (port 5187, 1600x1200; scripts/door10-e2e.ts ALL PASS).** 2: the first word of Sheini's tab (status
+"(GEN 2:4)  Trope: MUNACH") -> "Exporting 116 tracks", nodes Levi, Shlishi ..., GEN2:4 = 1, GEN2:5 = 2. 3: at a 1567-px
+window, system 11 ends "ei-sev maz-ri" and system 12 starts "__ __ a ze-ra": two continuation heads, no slur on either
+side. 4: Avot (6 systems) and Ashrei (17 systems, every system drawn): no system ends on a rest; Avot ends note, rest,
+double bar (two strokes 4 px apart), no red bar after; Ashrei ends "__" with no rest, the double bar, then one red bar 13
+px right of it. No console errors.
+
+## 2026-12-05, Put vowels under stems of Dalet and Resh (tt-0id)
+
+The row above ("qamats and segol under ר move right") does not hold. The 6nr item 11 crops, off
+(`11-text-crop-off-baseline.png`) and on (`11-text-crop-on.png`), are identical except for the selection box. In both,
+the vowel under ר is right-aligned to its stem (בָּרָ֣א, הָאָ֖רֶץ), with a munah to its left. The guide's images
+(image005 ticked: under the stem; image006 unticked: centred) show the documented behaviour. Ours: unticked (the
+default) draws the guide's centred placement with the centred faces; ticked draws Ezra SIL's own anchors, which match
+the original's screen in both states. Details are in UNICODE-DISPLAY.md, tt-0id. Reference question: does the option change
+anything on the original's screen, after a redraw or in another font?
+
+## 2026-12-05, Put vowels under stems of Dalet and Resh: reference batch 15 (shots/b15)
+The option is unticked by default. Its tooltip reads "When checked, vowels under Dalet and Resh are moved to the right,
+under the stem. When …". In the default font "Vowels and Tropes" it changes nothing: the screen is pixel-identical, and
+the vowel under ר/ד is always under the stem. In the "STaM:Left<|>Tropes:Right" font its pointed column has the vowel
+under ר/ד centred unticked, and 3 px right, flush with the stem, ticked. Only that vowel moves; a munach below the same
+ר stays put. So the guide's centred picture (image006) holds only for that font. Ours follows this (UNICODE-DISPLAY.md,
+"tt-0id reworked"), except that a vowel sharing ר/ד with an accent below stays at the stem in both states (UNVERIFIED as
+a match: the original centres it).
+
+## Reference batch 12 (2026-12-05, tt-handoff/shots/b12/README.txt)
+
+- Eichah, Manage sections with Ch. 3 + 4 ticked, Play from 3:66's first word: one call, marks 1433–2573 (3:66 then all of
+  Ch. 4); 3:66 sings exactly as at the end of a Ch.-3-only call (TIPCHA and MERCHA on DEFAULT, SILLUQ on Theme C).
+- Ch. 2 alone: marks 0–1612, status "(LAM 2:1) Trope: KETANA"; Ch. 4 alone: marks 0–1114, "(LAM 4:1) Trope: PASHTA".
+  Lam 4:3 XF74L:CW. `CH 'AH | L AX | T S U`; Lam 4:9 $E74/H"70M `SH EH | EH` unstressed; Lam 2:13 MF75H- `M 'AH`.
+- Status "(LAM 3:66) Trope: [Use Theme C melody for this word.] MAPACH".
+- No bracketed note and no underline on Est 1:7 w4–6 (TIPCHA, MUNACH, ETNACHTA), Est 2:4 w11–14 (MERCHA, TIPCHA, MERCHA,
+  SOF PASUK), Est 8:11 w11–12 (KADMA, AZLA); none on Num 10:15 (KADMA with ZAKEF KATON, TIPCHA, MUNACH, ETNACHTA, TIPCHA,
+  SILLUQ) or 10:16 w1 (KADMA with ZAKEF KATON). With underlining on every verse of Eichah Ch. 3 is underlined (4a); off,
+  none (4b).
+- "X with Y": Num 10:15/10:16 w1 KADMA with ZAKEF KATON; Ps 22:26 w1, 31:19 w1 MERCHA with REVIA KATAN; Ps 40:9 w4, 36:6 w4
+  MERCHA with REVIA MUGRASH. Rules and code: docs/M5-GATES.md "b12".
+
+## 2026-12-05, reference batch 13 items 1-3: Tehillim by Book tab rows confirmed (shots/b13/README.txt, 1-*, 2*, 3*)
+
+- **Book 2 opens on "(PSA 41:1) Trope: REVIA"** (1-book2-status): its row is Ch. 41..72, 32 tabs, and the b9 shot hides
+  41-46 and 67-72. This confirms ours (the tt-tzv section above); the b9 README's "42-46" / "42-72, 31" was the slip.
+- **The plain-number switch is by count, not width:** in a 1000 px window Book 3 (17) still draws ticked "Ch. N" tabs,
+  centred and clipped (2d), and Book 1 (40) plain numbers (2e). Known: 17 and 32 ticked; 40 and 44 plain. Ours already
+  switches by count (`plainTabs`, > 32). The cut-off between 33 and 39 cannot be seen in the original: a custom reading
+  cannot be Tehillim (Custom readings offers Torah, Haftarah, Megillah, High Holidays Torah; the Megillah type's books
+  are Esther, Lamentations, Koheles, Ruth, Song of Songs: 2a-2c). So our > 32 stays UNVERIFIED and is unobservable.
+- **A plain row:** no other way into Manage sections was found. A left click anywhere on a number tab, its left edge
+  included (3b: the edge of "5" → PSA 5:1), and a right click (3a, on "3") both just jump to that chapter; no menu or
+  dialog. Play runs through every chapter (ps-book1.txt was one toolbar Play, PSA 1:1-40:18, marks 0..18680; gated in
+  speak-m5-gates through the app path with every tab ticked).
+- **Fixed:** ours picked only on the number's button: a click on the tab's padding did nothing and a right click opened
+  the browser menu. A plain tab now picks on a click anywhere on it and on a right click (menu suppressed); ticked rows
+  are unchanged (their right click is not observed). Test: tests/unit/tab-row-plain.test.ts (red before: `[]`).
+
+## 2026-12-05, reference batch 13 item 5: the Esther Tutorial's "Blessing after Megillah reading" (shots/b13/5-*)
+
+- **Capture:** Es18B (WRAPPED), the exercise's Play: one string, 4,226 B, marks 0–102 (tests/fixtures/golden/
+  b13-5-Es18B-exercise-play.txt, sha256 4141372d…, pinned in tests/corpus/speak-tutor.test.ts). Both lines of the
+  blessing; the first ends MIC.FR"35YNW.V:01, the second HAM.OW$I35Y(A(V:02).
+- **Ours vs the capture:** the rests and line ends are the same (326 after each `Vl01` word, 978 at the first line's
+  end, `.` + 978 at the second's), and so, now, are the syllables of every word. **The melody is not**: the capture
+  sings a composed tune (F#3..E4; durations 61 to 1304 ms, dotted 16ths and 32nds on "v'-ha-m'-sha-leim"; the staff in
+  the shot: G♭ D D D D D D(q) 𝄾 | A A A …) that is in none of our tropedef files. Every Esther style's V01 / Vl01 is the
+  same C/8 F/8 C/8 placeholder and V:01 / V:02 g/8 f/8 C/2 b-/2, so ours differs from mark 0 (127 marks to 103) in any
+  Esther style; no HaftarahBlessing or TorahBlessing V-code fits either. So the gate is HARD on rests, line ends and
+  syllables and `it.fails` byte for byte. It cannot confirm B-S2 for the 35-stressed words as a byte match; what it
+  shows is consistent with it: HAM.OW$I35Y(A's long note (1304) is on the stressed $I, the furtive patach after it gets
+  its own (652); MIC.FR"35YNW.'s stressed R" has its note and the post-tonic NW. another.
+- **Fixed, W9 (syllabify.ts):** W:HAM:$AL."M sings `V AX | H AH | M AX | SH AH | L EY M` (marks 44-48): the article's
+  mem shewa is vocal before a doubled tsere syllable after the conjunction too. The tutor files write W:HAM: with no
+  `/` (the readings write W:/HA/M:, where H already starts a sub-word); the conjunction now counts. Only tutor words
+  change: Es18B/E18B's W:HAM:$AL."M and t4e's W:HA35M:$AL."70XA (no capture); shown red first (`H AH M`).
+- **Reference question:** where does 2.1/TT6 take the Es18B melody from? Is the installed `tropedef megillot.xml` the same
+  file as ours (sha256 a40a0550…)? Is there another melody file (an Esther blessing tropedef, a TYPE such as
+  "MegillahBlessing") that the tutor reads for the Esther Tutorial's blessings? A capture of "Blessing before Megillah
+  reading" (Es18A) would show whether it has the same source.
+
+## 2026-12-05, reference batch 14 item 1: the picker's range labels (shots/b14/1a, 1b)
+
+- **Observed** (app clock shifted, Readings opened after a fresh launch): clock 10-Jun-2027: From "21-May-2026", To
+  "29-June-2028" (1a); clock 10-Oct-2027: From "20-Sept.-2026", To "29-Oct.-2028" (1b). With b10's "1-July-2026",
+  "9-Aug.-2028" and the earlier "15-Nov.-2025", "25-Dec.-2027", "27-June-2026", "5-Aug.-2028", the months seen are
+  Mar. Apr. May June July Aug. Sept. Oct. Nov. Dec.
+- **Fixed:** September read "Sep."; now "Sept." (src/core/calendar/picker.ts `rangeLabel`). May and June were already
+  whole. January and February are not seen: "Jan." and "Feb." by the same style (UNVERIFIED). Test:
+  tests/unit/m7-picker.test.ts (red before: `20-Sep.-2026`).
+
+## 2026-12-05, reference batch 14 item 2: metred prayer staves (shots/b14/2a, 2b, tef-staff-scroll/)
+
+- **Observed (TT2.1):** no line in the four demo prayers where a phrase-end rest would fit but the next note doesn't.
+  Ein Keiloheinu is a 4/4 metred piece: "4/4" after the clef on its first line only, a barline after every measure,
+  lines breaking at measure barlines, no line ending or starting with a rest (2a). Its last line ends "...ha-sa-mim. __",
+  the double bar, then a red bar in the lyric row (2b), like Ashrei. Kaddish Yatom is text only (no notes).
+  **Correction to b10 item 4:** "staff barlines only before red bars" holds for Avot and Ashrei, not for metred music.
+- **The data carries the metre:** an Elem's Time_Sig_Num/Den. 2.1's own 2009 Ein Keiloheinu has 4/4 on Elem 0; the
+  2014 text we play has an opening unmetred verse (PSA 27:14) and 4/4 from Elem 65. Avot and Ashrei (the gated demo
+  files) carry none. Corpus values: 4/4 3/4 6/8 12/8 2/4 2/2, and -1/-1, 0/0, 1/1 (taken as "no metre").
+- **Built (src/ui/prayers/staff.ts `prayerDecor`):** from an Elem with a metre, the notes and rests are counted in
+  measures and a barline goes after each full one, until an Elem sets "no metre"; the phrase barlines stay (one falls
+  mid-measure, as 2b: "ei-nu. | A- | tah hu", the upbeat "A-" between the two barlines). The time signature is drawn
+  where the metre starts (layout TIME_SIG_SPACE, staffGeometry `timeSigs`, class `.timesig`). Ours, measure by measure,
+  matches 2a's first line ("Ein kei-lo-hei-__ nu," | "ein ka-do-nei-__ nu," | "ein k'-mal-kei-nu," | "ein
+  k'-mo-shi-ei-nu." | "Mi chei-lo-hei-nu,") and 2b's last ("A-" | "tah hu she-hik-ti-ru" | "a-vo-__ tei-nu" |
+  "l'-fa-__ ne-__ cha et-k'-" | "to-ret ha-sa-mim. __" ‖, red bar). Test: tests/unit/prayer-staff-metre.test.ts (red
+  before: no time signature, no measure barlines).
+- **UNVERIFIED:** the "4/4" mid-line where the 2014 text's metre starts (2.1's text starts metred); a note across a
+  barline (none in Ein Keiloheinu: the remainder is carried, no tie drawn); 1/1 as "no metre"; Shabbat Avot (HShMlch,
+  1.2.3.210.1.1b) is 4/4 on Elems 118-158 and now gets measure barlines there (not seen in 2.1).
+- **Reference questions:** (1) a shot of 2.1's Shabbat Avot (HShMlch) over Elems 118-158 ("4/4" mid-staff? measure bars?);
+  (2) a 3/4 or 6/8 prayer's staff, and one whose metre changes mid-prayer; (3) in TT6's Tefillah mode, Ein Keiloheinu
+  (2014 text): where the "4/4" is drawn when the opening verse is unmetred.
+
+## 2026-12-05, Put vowels under stems of Dalet and Resh: reference batch 16 (shots/b16)
+- **Tooltip, in full:** "When checked, vowels under Dalet and Resh are moved to the right, under the stem. When
+  unchecked, the vowels are centered under the letter. Some find the unchecked option easier to read." Ours now shows
+  this whole text (`VOWELS_UNDER_STEMS_TIP`).
+- **Only the vowel moves**, 3 px at size 30, in the pointed column of STaM:Left<|>Tropes:Right:
+  - Lev 10:6 רָאשֵׁיכֶם: the qamats moves; the meteg, a short stroke below the qamats, does not.
+  - Ps 10:2 רָשָׁע: the qamats moves; the dehi does not.
+  - Deut 1:19 דֶּרֶךְ: the segol under ר moves. The segol under the ד that carries the yetiv does not move, and neither
+    does the yetiv.
+  - Ours does the same (UNICODE-DISPLAY.md, tt-kkp), with two differences. A vowel that has a meteg or lower accent
+    beside it moves only as far as Ezra SIL's layout leaves room (Lev 10:6 about 1 px). And a vowel on any ר/ד that
+    carries a yetiv stays put (UNVERIFIED: the reference has seen only this ד).
+- **Fresh launch (deliberate difference).** The original's unticked option draws the vowel at the stem, pixel-identical
+  to ticked, until the box has been ticked and unticked in the session. Only after that does unticked centre the vowel
+  (Gen 1:1 בָּרָא: A = B at x 1342–1350; E at 1339–1347). Redraw Screen and re-selecting the font change nothing. Ours
+  centres whenever the box is unticked, as the tooltip says; we do not copy the session quirk.
+
+## 2026-12-05, tt-6xb reachability re-run: what "Browse all readings…" still covers
+
+Re-run after the cycle dropdown (tt-j9w, f3d5711; tt-clf) and Custom readings landed. Counted without
+`browseCatalogue`: every non-Maftir sedrot option with parts (1075) against what the original's own controls list.
+Those are the calendar lists at every year offset, both modes, every filter, and every cycle (Annual, Triennial years
+1-3). "Use annual maftir" adds no option, and the Calendar picks days inside the same lists. The lists reach 1010. The
+set stops growing by offset −30..+60 (checked out to −150..+250). At offset 0 alone, 284 are unreachable. Custom
+readings type their own ranges and never open a sedrot option, so they reach none of these.
+
+**65 options are still unreachable, so the PORT-ONLY link stays** (jes: no restrictions).
+`tests/corpus/m7-picker.test.ts` pins the list (`UNREACHABLE`), and checks that the link opens every one of them.
+
+- **Demo (8), no other way in:** Demo - Torah, Demo - Haftarah, Demo - Megillat Esther, Eichah, Kohelet, Ruth,
+  Shir HaShirim, Demo - Tehillim (each #0, 3 verses).
+- **Megillot readings (5), same ranges reachable elsewhere:** Megillat Esther (= Purim #1), Eichah (= Tisha B'Av #6),
+  Kohelet (= Sukkot #33), Ruth (= Shavuot #8), Shir HaShirim (= Pesach #40). The Megillot filter lists the "Megillot"
+  reading's options, not these five readings.
+- **Tehillim (5), same ranges reachable elsewhere:** Hoshana Rabbah #3-#7, "Tehillim Book 1"-"Book 5" (= Tehillim by
+  Book's options).
+- **Haftarot no date selects (24):**
+  - Acharei+K'doshim #12 Shabbat Erev Rosh Chodesh (= B'midbar #12), #13 Shabbat HaGadol (= Tzav #18), #14 Regular -
+    Ashkenazim and #15 Regular - Sephardim and Italian (SPECIAL "Shabbat HaGadol"; = Acharei+K'doshim #10/#11).
+  - M'tzora #15, Tazria #21 Shabbat Rosh Chodesh, and R'eh #12 Haftarah Shabbat Rosh Chodesh (= Tazria+M'tzora #12).
+    **R'eh #16** "Haftarah R'eh with first & last Shabbat Rosh Chodesh verses" has no reachable twin.
+  - Mikeitz #21/#22 Shabbat Chanukah and Vayeishev #13 Shabbat Chanukah (= Chanukah #43). Mikeitz #23 Shabbat
+    Chanukah+Rosh Chodesh+Erev Rosh Chodesh (= Chanukah #44). Mikeitz #24 Shabbat Chanukah II (= Chanukah #45). These
+    are the Shabbat Chanukah haftarot that the observed lists never show (Vayeishev 2026, Mikeitz 2025/2026).
+  - P'kudei #30/#31 Shabbat Parah (= Ki Tissa #14/#13).
+  - Tazria+M'tzora #14 Shabbat HaGadol (= Tzav #18), and #15 Regular (SPECIAL "Shabbat HaGadol"; = M'tzora #18).
+  - Vayakhel #32-#34 Shabbat HaChodesh (= Vayakhel+P'kudei #18/#20/#22).
+  - Vayakhel+P'kudei #9 Ashkenazim (= P'kudei #22), #10 Sephardim (= Chanukah #45), and #12/#13 Shabbat Shekalim
+    (= Mishpatim #18/#21).
+- **Torah (23):**
+  - Chanukah's triennial Shabbat options (CYCLE 1-3): #2-#4 Day 1 and #8-#10 Day 2 (Shabbat Vayeishev Triennial year
+    N), #14-#16 Day 3 (Shabbat Mikeitz Triennial year N), #20-#22 Day 4, #27-#29 Day 6 (Shabbat Mikeitz+Rosh
+    Chodesh-Cycle N), #34-#36 Day 7, and #40-#42 Day 8 (Shabbat Mikeitz Cycle N). The holiday rows leave triennial
+    options out (observed: the cycle does not change them). The Shabbat row shows the parasha's year option with the
+    Chanukah Maftir. Day 6 #27-#29 have the same ranges as Mikeitz #10-#12. The rest have no reachable twin.
+  - Sukkot #3 "Diaspora - Shabbat Day 2" (CYCLE 5, SPECIAL "Shabbat Day 2"; = Sukkot #0). Shabbat cannot fall on
+    Sukkot day 2 in the fixed calendar.
+  - Vayakhel #22 "Maftir Parashas Shekalim" (a TYPE="Torah" option holding only EXO30:11-30:16).
+
+Reference questions (not asked, listed for the parent): how does the original open the Demo readings, R'eh #16, and the
+Chanukah triennial Shabbat options? Does any list ever show the five Megillat readings, or Hoshana Rabbah's Tehillim
+books?
+
+## 2026-12-05, reference batch 17 item 1: the picker's ±year rule (tt-1s3, shots/b17/1-range-*.png)
+Clock 5-Dec-2026 (25 Kislev 5787, Shabbat; the list opens on Chanukah 5-Dec-2026). From/To by offset: −3 18-Nov.-2022 ..
+27-Dec.-2024; −2 7-Dec.-2023 .. 15-Jan.-2026; −1 25-Nov.-2024 .. 4-Jan.-2027; 0 15-Nov.-2025 .. 25-Dec.-2027;
++1 5-Dec.-2026 .. 13-Jan.-2029; +2 24-Nov.-2027 .. 2-Jan.-2030. +3 from −3 gives back offset 0's labels exactly.
+- Every range spans 770 days and every centre is 25 Kislev of its year: Chanukah's first day, the selected row.
+- **Rule (replaces the fitted day-of-year rule and its KNOWN GAP):** a ±year press moves the centre to the date of the
+  SELECTED row's reading one year on or back (the same label, nearest the same Hebrew date); the list then selects its
+  opening row (initialRow) around the new centre, and the next press follows that. `picker.ts` `stepCentre`; the dialog
+  keeps the centre as state. This also fits all the r8 points (clock 4-Dec-2026, Vayeishev 5-Dec-2026 selected): −1 is
+  Vayeishev 13-Dec-2025 (23 Kislev, which no date rule gives: the old gap), and +4 from there passes Vayeishev
+  5-Dec-2026, where the list opens on Chanukah (the later row), so +3 and +9 land on Chanukah 5790/5796 (25 Kislev).
+- (Superseded for parasha rows by reference batch 22 below.) UNVERIFIED: a row the user clicked before pressing (assumed followed the same way); a reading absent from the other
+  year (falls back to the centre's own Hebrew date, Adar following Purim). Gated by `tests/unit/m7-picker.test.ts` and
+  `tests/corpus/m7-dialog.test.ts`.
+
+## 2026-12-05, reference batch 17 item 2: Volume (tt-84i, shots/b17/2a..2e, 2-speakhead-*.txt)
+- Two rows, "− ▮▮▮▮▮▮ + Voice" over "− ▮▮▮▮▮▮ + Instr.", "Volume" below; both default to 3 bars lit. The Voice row's
+  tooltip: "Click to set voice volume" (the Instr. row's is not reported). Ours now lays the rows out so.
+- Voice bars lit → the header's `[:volume att NN]`: 0 → 00, 1 → 50, 2 → 60, 3 → 70, 4 → 80, 5 → 90, 6 → 99;
+  `[:volume set 99]` never changes; nothing else changes. Instr. at 2 bars: the default string byte for byte. This is
+  the M4 table (speed.ts VOICE_ATT, the goldens' default att 70) confirmed by a second capture; the heads are copied to
+  tests/fixtures/golden/b17-2-speakhead-*.txt and gated (GATE b17, tests/corpus/speak-speed.test.ts). Still
+  UNVERIFIED: the Instr. gain curve (ours (level/6)², volume.ts).
+
+## 2026-12-05, reference batch 17 item 3: first-open style notices (tt-92h, shots/b17/3-notice-*.png, 3-demo-picker.png)
+Seen with no prefs file (the original then starts in Demo mode). One information box per style group, with a single OK,
+over the picker as the reading opens: `You have not yet set a melody style for X. The "S" style has been set for you.`,
+a blank line, `If this is not correct, change the "Melody" setting by moving your mouse cursor over the "What you hear"
+button.` X is the raw TYPE:
+- Torah, Haftarah: "Ashkenazic - Common Melody"; Esther: "Ashkenazic - Binder: No detours " (the space before the
+  closing quote); Eichah: "Ashkenazic - Spiro"; Ruth-Koheles-ShirHashirim: "Ashkenazic - Spiro" (Kohelet and Shir
+  HaShirim, the same TYPE, then show none); Tehillim: "Sephardic - Syrian". HaftarahBlessing (b5) is another group.
+- High Holiday: not covered (demo mode has no holiday readings); HiHoliday's default stays the TYPE's first style,
+  UNVERIFIED.
+- Ours now: the reading's notice is that same OK box (it was a status line, with our own wording of X such as
+  "Megillat Esther"); X is the raw TYPE; Eichah and Ruth-Koheles-ShirHashirim's defaults are observed. Not in Prayers
+  mode. Gated by `tests/unit/styles.test.ts`; `scripts/m8-tutor-e2e.ts` OKs the Torah box on a fresh profile.
+
+## 2026-12-05, reference batch 17 items 4 and 5: Help is non-modal; which page opens (tt-gu6, tt-fqj, shots/b17/4b, 5*)
+- The guide is a separate, NON-modal window, "TropeTrainer(tm) software Installation and User's Guide", 908x626 at
+  76,58. With it open, word clicks in the main window work, toolbar Play works (the same 305,845 B speak string as
+  without Help), and Stop works (4b). It stays open. (Under Wine its page pane is blank: a Wine artefact.)
+- Ours now: a floating window over the app, nothing inert, not aria-modal; dragged by its title bar; it opens below our
+  toolbar so the transport is never under it. Keys pressed inside it stay with it (Tab cycles in it, Escape closes it,
+  also over Manage sections or the Tutor dialog); keys elsewhere go to the app.
+- Toolbar "?" opens a menu: "Help for this window", "Activate features", "Deactivate this software", "Check for
+  updates", "About TropeTrainer(tm) software". **Deliberate omission:** ours has no activation, deactivation or update
+  check (jes: no restrictions), so the menu offers "Help for this window" and "About TropeTrainer(tm) software" (our
+  About box, which replaces the separate About button).
+- Pages: Help for this window → "TropeTrainer Main Window" (under "Viewing and Hearing readings", 5c); What you see ▸
+  Help → "Adjusting Viewing options" (5a; the reference's caveat: possibly a remembered selection); Manage sections ▸ Help →
+  "Managing Aliyot and Chapters" (5b; the dialog stays open). Ours already opened those two; now marked observed.
+- Index tab: an alphabetical list, one row per entry with duplicates ("Activating" twice): ours now lists the 52 rows
+  flat (was 48 grouped). Search tab: a text box and a search button over an empty list: ours now searches on the
+  button or Enter, not as you type. Print with no page shown does nothing visible (ours: shown, disabled).
+- Gated by `tests/unit/help-viewer.test.ts`, `tests/unit/help.test.ts`, `tests/unit/toolbar-help.test.ts`;
+  `scripts/m10-help-e2e.ts` updated.
+
+## 2026-12-05, Es18B / Es18A: the blessings' tune is the data's MELODY-kind passage (b13-5, reference batch 19)
+
+- **Correction to "reference batch 13 item 5":** the tune is in our data, not missing. Every Esther style except the JTS one
+  has `MELODY TYPE="MELODY" LOC="EST11:2"` (words 1–33) and `TROPE NAME="EST11:2"`, one CONTEXT per word (`ATTRIB="1"`
+  … `"33"`), and the same for EST11:1 (36 words). training.xml sets the lessons' verse (FORCEBOOK EST, FORCECHAPTER 11,
+  FORCEVERSE 2 for Es18B, 1 for Es18A). Ours now sings word n with context n (R-MELODY-KIND, docs/M2-RESEARCH.md).
+  Nothing was transcribed.
+- **b13-5 Es18B:** byte for byte (it was `it.fails`; red before: first differing mark 0, 128 marks to the golden's 103).
+  The staff matches the shot: G♭4 D5 D5 D5 D5 D5 D5(q) 𝄾 | A4 s. A4 s. A4, written at PITCHBEND +4 and spelled with
+  flats, as the reader's staff. The tutor staff now takes the style's PITCHBEND too; it did not before.
+- **b19 1a:** the installed `tropedef megillot.xml` (422) is ours byte for byte (a40a0550…; the 428 build's differs).
+- **b19 1b Es18A** (tests/fixtures/golden/b19-1b-…, sha256 6a392512…): 169 of 171 marks are byte for byte. The words
+  are numbered 1–36 across the three phrases. RATCHET R-MELODY-KIND-DP: two double-accent words (`33` + postpositive
+  `03`) get one more note in the golden, the main note on the stressed syllable.
+- **b19 1c Jacobson Est 1:22, Play to end of Verse** (b19-1c-…, sha256 5f5f8691…): the header and all 64 marks' bodies
+  are byte for byte. **In a reading the verse's own MELODY-kind entry (EST1:22, w11–17) is not sung.** RATCHET
+  R-JACOBSON-EST1-OFFSET: ours numbers the first mark 1401, the golden 1405. The 4 extra marks are in 1:1–1:21 and have
+  no capture.
+- **Status bar (b19), not modelled:** "(EST 11:1)  Trope: MAPACH" at Jacobson Est 1:22 w1; "[A special melody is used
+  for this verse.]" at Binder Est 1:1 w1. The note text is the app's own (in no data file), and in Binder: No detours it
+  can only come from the MELODY-kind entries. No rule fits both points (docs/M2-RESEARCH.md R-MELODY-KIND, reference
+  questions there).
+- Gated by tests/corpus/speak-tutor.test.ts (Es18B, Es18A) and tests/corpus/speak-b19.test.ts.
+
+## 2026-12-05 Reference batches 18, 26, 29 and b19 item 4 (status bar, boxes, Esther notes, tab right-click)
+
+Shots: tt-handoff/shots/b18, b26, b29, b19 (SHA256SUMS verified). TT6 6.0.422.
+- **Two-accent names (b18 1, Common Melody):** Gen 1:14 w14 and 2:7 w6 read "MUNACH with ZAKEF KATON". Gen 7:8 w3 and w7
+  (with maqaf) and Gen 12:7 w5 (one word) read "KADMA with ZAKEF KATON". Gen 43:23 w5 אֱלֹהֵיכֶם (63 + 61) reads "KADMA
+  with AZLA": the 61 is the azla of the kadma on its own word, whatever the previous word carries (ours read "GERESH"
+  before; fixed in dispatch.ts wordTrope). Gen 1:2 w3 תֹהוּ, a double pashta, reads "PASHTA". Gated in
+  tests/unit/status-b18.test.ts.
+- **Psalms (b18 2):** Ps 1:1 w13 לֵצִים reads "REVIA MUGRASH". Ps 18:51 w8 וּלְזַרְעוֹ, a lone revia before the silluq word,
+  reads "REVIA".
+- **Ps 31:19 (b18 2c):** שִׂפְתֵי שָׁקֶר (60, then 71 on the next word: an oleh ve-yored over two words) is ONE grey box
+  with status "OLEH-VEYORED", and שָׁקֶר cannot be selected alone. Modelled (layout.ts boxHead): in Psalms, a word whose
+  first accent is a MERCHA right after a word whose last accent is an OLEH is in that word's box. It is no stop for
+  the arrows, a click on it selects the box, and the box reports the oleh word. This is the pair the chant already takes
+  as one disjunctive (R-OLEH-YORED). There are 33 such pairs in Psalms, all on adjacent words. Only 31:19 is captured.
+  UNVERIFIED in a browser: the drawn box is two adjacent selected cells.
+- **Esther notes (b18 3, b26):** see docs/M2-RESEARCH.md 2026-12-05 R-MELODY-KIND in readings. Under Jacobson and Spiro,
+  Est 1:7 w4 reads "(EST 1:7)  Trope: [Use EICHAH melody for this word.]  TIPCHA" and w4–6 are underlined. Est 2:4 w11
+  reads "[A special melody is used for this verse.]" alone, and the whole verse is underlined. Jacobson Est 1:22 w11
+  and w15 read the same note alone, with w11 to the verse's end underlined. After a fresh launch, Binder reads 1:1
+  TIPCHA, 2:1 PASHTA and 10:2 MAPACH, with no note. The b19 texts ("(EST 11:1)", Binder 1:1's note) came from an earlier
+  Es18A tutorial run in the same session (b26 3). We do not copy that state.
+- **Weisberg Num 10:15 w1 (b18 4):** reads "(NUM 10:15)  Trope: [Chanted with 'Journeys' melody.]  KADMA with KATON", and
+  the verse is underlined. Ours already did this: it is Weisberg's NUM10:15 TIP, a TIP like Gen 1:5's. The Journeys
+  ATTRIBs (JOURNEYS1/2, Num 33) are a different entry, and sound is unchanged.
+- **Lev 21:5 (b18 5, Emor):** w1 לֹא־, a read prefix whose ketiv is יקרחה, reads "(LEV 21:5)  Trope:" with nothing after
+  it (ours already did). Play to end of Verse from it is 2,121 B, marks 159–209, and starts at the prefix's own lent
+  syllable LO (mark 159). Ours started at 21:4's last word (mark 152): the K2 rule "from the prefix's stop, start at the
+  word before it" (b2-2, Gen 33:4) does not cross into the previous verse. Fixed in playFrom.ts, and now byte for byte
+  (tests/corpus/speak-b18.test.ts).
+- **Tab right-click (b19 4, Tehillim Book 2, ticked "Ch. N" tabs):** a right click on the label jumps to the chapter (4a).
+  On the tick box it opens Manage sections (4b), as a left click does. Ours did nothing there; fixed in AliyahTabs.tsx
+  (tests/unit/tab-row-plain.test.ts). UNVERIFIED for the Torah and Haftarah tab rows.
+
+## 2026-12-05, reference batch 19 items 2 and 3: a metre within a prayer, "[Free]", maroon verses, short phrase bars (shots/b19/2-*, 3-*)
+- Shabbat Avot (2.1 Demo): the staff starts unmetred; "b'-a-ha-vah. 𝄾", a short barline, a double bar, "4/4" mid-staff,
+  then Zochreinu in measures ("Zoch-__ rei-nu | l'-__ cha-__ yim, 𝄾 | me-lech cha-feitz | ba-__ cha-__ yim, 𝄾 v'- |
+  chot-vei-nu b'- | sei-__ fer ha-cha-yim, l'- | ma-an-cha e-lo- | him cha-yim. 𝄾"), then the short barline, a double
+  bar with "[Free]" (about 9px, its left ~4px before the double bar, just above the top line) and "Me-lech o-zeir" on
+  unmetred; the prayer ends with a double bar.
+- The data: Elem 118 ("Zoch") carries Time_Sig_Num/Den 4/4, Elem 159 ("Me-") -1/-1; no other Elem of the file has
+  Time_Sig. So a metre starts at an Elem with a metre and ends at one with "no metre". Ours: a metre starting after the
+  prayer's first item gets a double bar before its time signature; one that ends gets a double bar and "[Free]" over it.
+- 2.1's phrase barline is SHORT, its 2nd staff line to its 4th, in free and metred music alike (2-*, 3-wkavot, 3-ashrei,
+  3-einkel "ei-nu. | A- | tah": short, then the measure's full bar). Where a phrase starts at a metre boundary, the short
+  stroke stands ~10px before the double bar. A measure's barline is full height and replaces the short one where both
+  fall ("ei-nu. | Mi"). Ours drew every bar full height; now `phrase` bars are short.
+- Zochreinu's lyrics (hyphens and "__" too) are maroon (sampled #a40052 core, ClearType fringes #c71358), in Shabbat
+  AND Weekday Avot (3-wkavot, unmetred there). Its verse (Avot V3) is the only verse of the four Demo staves with option
+  digits set (O6 digit 15 "Btw Rosh Hashanah and Yom Kippur"; the weekday's O4 also "4000…"). Ours: a verse with any
+  O1..O7/NO1..NO7 digit set has maroon lyrics. UNVERIFIED: which digits count; whether it stays maroon on that day.
+- Ein Keiloheinu (3-einkel-staff-0): "4/4" right after the first line's clef, metred from the first note. That is 2.1's
+  2009 text (data-tftr2009: 6 verses, Elem 0 4/4). The 2014 text we play opens with three unmetred verses (Kavei, Ein
+  Kadosh, Ki Mi) and turns 4/4 at Elem 65 "Ein", so ours shows those unmetred, then phrase bar, double bar, "4/4" at
+  "Ein": the same rule as Shabbat Avot. Weekday Avot and Ashrei: no time signature anywhere (ours too).
+- Gated by `tests/unit/prayer-staff-metre.test.ts` (b19 blocks).
+
+## 2026-12-05, reference batches 25 item 5 and 28 item 3: tutorial `%NOTE_X%` shows nothing (shots/b25/5-*, shots/b28/3-*)
+- Torah Tutorial "Sof-Pasuk Phrases", page 3B: where `%NOTE_SOF_PASUK_MELODY%` sits there is only a blank line, in
+  Ashkenazic - Common Melody (its data has no such note) AND in Ashkenazic - J.Jacobson (its data has one). The style
+  does change the rest of the page: "SOF PASUK" vs "SILLUQ" in the title and text.
+- "Basic Zakef-Katon Phrases", page 4B, Common Melody (fresh launch): `%NOTE_BASIC_ZAKEF_KATON_MELODY%` is a blank line
+  between "...learn the melody of this phrase." and "Special note about PASHTA". `%NOTE_DOUBLE_PASHTA%` (after the
+  הַמָּיִם example) draws nothing. "Note that the ... trope looks just like the ..." is nowhere on the page.
+- So the original never shows the tropedef LESSON_NOTES prose. Ours had filled it in since 8ab3a50. Now every
+  `%NOTE_X%` becomes nothing in every style (src/core/tutor/page.ts), gated by tests/corpus/lesson-notes.test.ts.
+
+
+## 2026-12-05 reference b25 1–2: the Song of Moses (Common Melody) and the Journeys (J.Jacobson)
+
+- **The Song's words are the style's TIP entries, counted in lettered words.** The status bar on Exo 15:2 w2 וְזִמְרָת reads
+  "(EXO 15:2)  Trope: [Chanted with 'Song of Moses' melody.]  PASHTA". In 15:1 the underline runs אָשִׁירָה … גָּאָה, סוּס,
+  וְרֹכְבוֹ רָמָה בַּיָּם: STARTWORD 10 to ENDWORD 17 counts words with letters, and the `S` paragraph markers between them
+  are not words. 14:29 w10–11 is underlined as well (1-exo14_30-w1-screen-half.png).
+- **Not every underlined word sings differently.** In the capture (golden b25-1, Common Melody), these words are sung with
+  these Song contexts. Each word was tried, one at a time, with each value and with none, against the capture's verse:
+  - "ChabadSongOfMosesEndOfBook": 14:29 w10–11 and 14:31 w14–15 (וּבְמֹשֶׁה עַבְדּוֹ), the end-of-book TIPCHA and SILLUQ;
+  - "ChabadSongOfMosesSofPasuk": the closing phrase of the TIP verses, 15:1 w14–17, 15:2 w9–11, 15:6 w5–8, 15:11 w8–11,
+    15:13 w5–8, 15:16 w12–14, 15:17 w10–12, 15:18 w1–4, 15:19 w15–18, 15:21 w8–11;
+  - "ChabadSongOfMosesZakefKaton": 15:2 w7–8 (אֵלִי וְאַנְוֵהוּ) and 15:16 w10–11 (עַמְּךָ יְהוָה) only.
+  - The pashta, munach and zakef of 14:31 w12–13, 15:1 w10–13, 15:11 w2–3 and 15:21 w4–7 are sung plainly, though they
+    are underlined and the style has ZakefKaton contexts for those accents.
+  This is evidence, not a source. No data file says which value a word takes: every Song MELODY entry is `TYPE="TIP"
+  VALUE="TIP"`, and its range is wider than the words that sing differently. The rule or source is not found, and we do not
+  fit one to these observations (R-SONG-VALUES; a reference runtime trace has been asked for).
+- **Journeys, J.Jacobson:** Num 33:11–46 sing Jacobson's ATTRIB=JOURNEYS1/2 contexts, alternating by verse as the data's
+  ATTRIB entries say. Where a plain context comes first in the TROPE and also matches (MERCHA BEFORE=SILLUQ, MUNACH
+  BEFORE=ETNACHTA), the JOURNEYS one is sung (33:15, 16, 17, 19, 20). 33:1–10 and 47–49 are sung plainly, and so is every
+  IN_JOURNEY context there. As the reference saw, 33:5 w1 has no note and 33:1–6 have no underline: the style has no TIP in
+  Numbers, and an ATTRIB JOURNEYS has no note.
+
+## 2026-12-05, batch 25 item 3 (`shots/b25/3*`, SHA256SUMS checked): the two Eichah-melody haftarot
+
+- **The picker** lists both options of each haftarah. D'varim: "Haftarah - Eichah Melody", then "Haftarah - Standard
+  melody". Tisha B'Av: "Haftarah: Haftarat Tisha B'Av-Shacharit-Standard Melody", then "…-Shacharit-Eichah Melody", then
+  the two Minchah haftarot. This is sedrot.xml order, with haftarahLabel.
+- **What you hear** with an Eichah option: a second row "Eichah / Melody: [Ashkenazic - Spiro]" (two-line label) under
+  "Melody: [Ashkenazic - Common Melody]". The Standard options have no such row.
+- **Banner** (D'varim Eichah only): "(Sing first & last verses using standard Haftarah melody, rest of verses using
+  Eichah melody.)", right-aligned above the text, before "[Isaiah]". This is the R1NOTE. Tisha B'Av has none.
+- **Sound** (gated, docs/M5-GATES.md): D'varim sings Isa 1:1 and 1:27 standard and the rest Eichah. Tisha B'Av sings
+  Jer 8:13–9:21 Eichah and 9:22–23 standard. That is the original's own H19 tutorial text. From the first Eichah verse
+  on, everything is 7 semitones above the standard transposition (T +2 instead of −5).
+
+
+## 2026-12-05, reference batch 30 item 3: INVITATIONAL and Journeys notes (shots/b30/3a-*, 3b-*)
+- Jacobson Est 8:14 w10 וְהַדָּת: "(EST 8:14)  Trope: [Use INVITATIONAL melody for this word.]  MERCHA"; w10–13
+  underlined (the style's `ATTRIB VALUE="INVITATIONAL" LOC="EST8:14" STARTWORD="10" ENDWORD="13"`). Ours had no note;
+  melodyTips now makes "Use X melody for this word." for INVITATIONAL, as for EICHAH and "Theme X".
+- The same screen half underlines all of Est 8:15, w17–18 included (ATTRIB INVITATIONAL w17–18 after the MELODY w1–16),
+  and 8:16 w1–6. So for the notes the ATTRIB is kept, though the sound of w17–18 is plain (b30 6b,
+  R-MELODY-KIND-DISPLACES in docs/M2-RESEARCH.md). UNVERIFIED: the status text of Est 8:15 w17.
+- Weisberg (Mattot+Masei) Num 33:42 w1 "[Chanted with 'Journeys' melody.]  TIPCHA", w2 "… ETNACHTA", the journey verses
+  underlined: the style's NUM33:42 TIP. Ours already gave these through wordInfo/statusText, the app's own path (the
+  test passed before any change), so the earlier report of no note there is not reproduced.
+- Gated by `tests/unit/status-b30.test.ts`.
+
+## 2026-12-05, reference batch 30 item 4: two more one-box oleh ve-yoreds (shots/b30/4a-*, 4b-*)
+- Ps 1:3 עַל־פַּלְגֵי מָיִם (w4, a maqaf group, ends with the oleh; w5 the yored) and Ps 30:10 אֵל שָׁחַת are each ONE selection
+  box, status "(PSA 1:3)  Trope: OLEH-VEYORED" / "(PSA 30:10)  Trope: OLEH-VEYORED", like Ps 31:19 (b18 2c). Our
+  layout.ts boxHead rule already covered both. Gated by `tests/unit/status-b30.test.ts`, seen red with boxHead disabled.
+
+## 2026-12-05, reference batch 30 item 5: Torah tab right-click (shots/b30/5a-*, 5b-*)
+- Mattot+Masei (Shabbat), Chamishi tab: a right click on the label acts as a left click and jumps to NUM 33:50 (5a). A
+  right click on its tick box opens Manage sections (5b). This is the same as the Tehillim ticked row (b19 4), and
+  AliyahTabs.tsx already did it for every ticked row. Gated by `tests/unit/tab-row-plain.test.ts`, seen red with the
+  label's handler removed. UNVERIFIED: the Haftarah row.
+
+## 2026-12-05, reference batch 30 item 1: option passages maroon, replaced text teal (shots/b30/1-*, 1a-*, 1b-*, 1c-*)
+- Special day "Btw Rosh Hashanah and Yom Kippur", Shabbat Avot: Zochreinu is still maroon. 1a (day "No") and 1b-0 are
+  the same file (68,577 B each). The maroon marks the option passage whatever the setting, which corrects the b25 4
+  guess. The b6 print of Weekday Avot (day "No") has Zochreinu and its rubric maroon too (sampled #a30052).
+- Kaddish Yatom under that day (1c): V10 לְעֵלָּא מִן כָּל־בִּרְכָתָא וְשִׁירָתָא is TEAL (sampled #005b5b). Under it is the small
+  maroon heading "Between Rosh Hashanah and Yom Kippur replace with:", then V11 לְעֵלָּא וּלְעֵלָּא מִכָּל־… in MAROON (#a40052).
+- The data: V10 has NO6 digit 15 set, and V11 has O6 digit 15. The heading is V11's own `Desc`, which is already our
+  rubric; its `Opt` ("Between Rosh Hashanah and Yom Kippur:") is not shown, as with every Opt. No verse in the corpus
+  sets both O and NO digits (1,352 O, 176 NO). Rule (core/prayers/parse.ts verseOptionKind): any O1..O7 digit set
+  means maroon, any NO1..NO7 digit set means teal, in the text pane, and the verse's rubric takes the same colour.
+  The staff's maroon lyrics (altVerses) now count only the O digits. The metre commit (10cef49) counted any O or NO
+  digit, which would make Kaddish V10 maroon. The earlier on-screen GUESS (green when said, red when left out, by the
+  current options) is gone.
+- UNVERIFIED: Kaddish V10 teal with special day "No" (no shot; ours is teal); a replaced verse's lyrics on a staff
+  (drawn black); the empty staff with lyrics that Kaddish showed in the music pane under that day (not modelled: ours
+  shows no staff for a text-only prayer).
+- Gated by `tests/unit/prayers-view.test.ts` (b30 1 block, both days) and `tests/unit/prayer-staff-metre.test.ts`.
+
+## 2026-12-05, reference batch 31 items 1–2: the Song of Moses values per word (shots/b31, runtime probe)
+
+- **There is no data source.** The SONG_OF_MOSES tag names appear only in tropedef.xml (the reference searched all of
+  ProgramData/Kinnor Software and the program folder). The verse records have only text, translation and alt fields. The
+  original applies a fixed per-verse, per-word assignment, and the accents do not predict it: 15:1's munach–zakef clause
+  is 15:2's, but it gets no ZakefKaton.
+- **The probe.** In a copy of tropedef.xml every NOTE in a `CONTEXT SONG_OF_MOSES="X"` got one pitch unique to X, with
+  durations untouched. Then Play to end of Aliyah, B'shalach R'vi'i (Exo 14:26–15:26). Every changed word carried exactly
+  one tag pitch, and no other word changed. Pitch → tag: Common 466 EndOfBook, 415 SofPasuk, 349 ZakefKaton; Binder 466
+  EarlyZakefKaton, 415 LateZakefKaton, 370 LateZakefKaton2, 349 Etnachta, 311 SofPasuk, 293 ShortSofPasuk. The words are
+  listed in src/data/song-of-moses.json. Common Melody (Chabad tags) has the same words the b25-1 entry above lists.
+  Avery/Binder (Binder tags) has 10 verses: 14:29, 14:31, 15:1, 15:2, 15:3, 15:6, 15:11, 15:16, 15:18, 15:21. It has
+  none in 15:13, 15:17 or 15:19, where Common Melody has SofPasuk.
+- **Captures 2a/2b** (fresh launch, the same play): Common Melody 65,141 B, marks 1966–3625; Avery/Binder 63,350 B,
+  marks 1915–3521. Both are byte for byte now (tests/corpus/speak-b31.test.ts), and so is b25-1.
+
+## 2026-12-05, reference batch 31 item 3: the Journeys in Weisberg, and Jacobson's JOURNEYS1 note (shots/b31/3*)
+
+- **3a. Weisberg, B'ha'alotcha Chamishi (Num 10:11–34), fresh launch.** 10:15 w1 וְעַל־צְבָא shows the status
+  "(NUM 10:15)  Trope: [Chanted with 'Journeys' melody.]   KADMA with KATON". Play to end of Aliyah from there covers
+  10:15–10:34: 32,354 B, marks 3505–4326. What the capture shows, by flips (tests/corpus/speak-b31.test.ts; not
+  implemented, R-JOURNEY-VALUES):
+  - The Journeys TIP verses (10:15, 16, 19, 20, 23, 24, 26, 27) sing IN_JOURNEY, 1 then 2 in each run of consecutive TIP
+    verses (15=1, 16=2, 19=1, 20=2, 23=1 or 2, 24=2, 26=1, 27=2). It is not verse parity: 26 is 1 and 27 is 2.
+  - 10:17 w1 וְהוּרַד, a TIPCHA before ETNACHTA in a verse with no TIP, sings IN_JOURNEY 2 (`C C`). Nothing else in 10:17
+    does, and nothing in 10:18, 21, 22, 25 or 28–34 does.
+  - 10:23 פְּדָהצוּר is read `P AX | D AH H | TS 'U R`: the qamats is gadol, and the H inside the word is spoken.
+- **3b. J.Jacobson, Mattot+Masei R'vi'i, 33:15 w1 וַיִּסְעוּ** shows "(NUM 33:15)  Trope: [Use JOURNEYS1 melody for this
+  word.]   TIPCHA". So an ATTRIB JOURNEYS1/2 entry gives the same kind of note as EICHAH and INVITATIONAL. The screen half
+  shows 33:14–21 underlined.
+
+## 2026-12-05, tt-6ui: Tutor page 4B's הַמָּיִם example is drawn once (shots/b28/3-4B-text-full.png)
+
+- Ours, headless Chromium (Torah Tutorial > Basic Zakef-Katon Phrases > Next, Common Melody): the example is ONE word on
+  the page, at the same place as in the shot. The page's text holds it three times because it is a layered word
+  (src/ui/tutor/sanitize.ts inkWord): the transparent, selectable `.tt-tx` and two aria-hidden ink layers
+  (`.tt-ink-letters`, `.tt-ink-marks`) laid over it (position absolute, inset 0; measured at the same x, y and width).
+  A text dump of the page counts all three; the eye and a screen reader see one. Not a bug; tests/corpus/
+  lesson-notes.test.ts asserts the visible count (1) and the layers.
+- Seen in passing, not fixed here: in the shot the accented (first) PASHTA is orange and the trailing one grey; ours draws
+  both black.
+
+## 2026-12-05, reference batch 33 (shots/b33, SHA256SUMS verified)
+
+- **1. Esther first marks, fresh launch, w1, Play to end of Verse.** Jacobson 3:1 = 3121, 4:1 = 4317 (status "[Use
+  EICHAH melody for this word.] REVIA"), 5:1 = 5390. Spiro 2:5 = 1805, 6:1 = 6644 ("[A special melody is used for this
+  verse.]"), 7:1 = 7690, 8:1 = 8450. All eight full strings, item 2 included, are byte for byte with ours
+  (tests/corpus/speak-b33.test.ts). Session state does not shift the marks: Spiro 2:5 played as a session's second Play
+  is byte-identical. The bisection gives R-ATTRIB-ONLY (docs/M2-RESEARCH.md). Side note, not modelled: clicking the
+  Ch. 2 tab selected the LAST word of 2:1 ("(EST 2:1) SILLUQ"), not 2:2 w1, while tabs 3–10 land on w1 of their chapter.
+- **2. Jacobson Est 8:14** from w1 (status "(EST 8:14) Trope: GERSHAYIM"): 2,657 B, marks 9234–9296. Byte for byte.
+- **3. Spiro status, 8:15 w17 and 10:2 w15:** "[Use INVITATIONAL melody for this word.] TIPCHA". The ATTRIB's note is
+  shown in a verse whose MELODY entry displaces the ATTRIB's sound (tests/unit/status-b33.test.ts). This was already
+  ours. The gate went red with INVITATIONAL taken out of melodyTips' note values.
+- **4. Tefillah Kaddish Yatom, special day "No":** the text is the same as under "Btw RH and YK" (b30): V10 teal, the
+  maroon heading "Between Rosh Hashanah and Yom Kippur replace with:", then V11 maroon. This was already ours and gated
+  (prayers-view b30 1, both days). The staff: the file has no music, and 2.1 still draws EMPTY STAVES with the lyrics
+  under them, the red phrase bars, and the phrase barlines. The lyrics run straight through V10 (teal) and then V11
+  (maroon). The two days' staves are pixel-identical. This corrects our b14 2 reading, "text only (no staff)". **Built:**
+  prayerStaff gives a prayer with no music one silent placeholder per syllable (StaffNote.silent: no head, stem,
+  ledger or accidental). The staff draws a replaced verse's lyrics teal (replacedVerses, `.lyric.rep` #005b5b), so
+  "replaced lyrics drawn black" from b30 is settled. Gated: tests/unit/prayer-staff-b33.test.ts, prayers-view (b33 4,
+  both days, equal), prayer-staff-metre. They went red on the old staff ("This prayer has no music in its file.").
+  UNVERIFIED: the lyric spacing of a silent staff (ours is the note layout's), and the same treatment for a file that
+  has some notes and some unset syllables (unchanged: those syllables are skipped).
+- **b33 4, browser eyeball (port 5196, against 4a/4b).** Our Kaddish staff matches 4a: empty staves, the lyrics, the
+  short phrase barlines, and the red phrase bars before "A-mein." and "B'-a-l'-ma". It also matches 4a-scrolled: V10
+  teal, then V11 maroon. Special day "No" and "Btw RH and YK" give byte-identical screenshots. Two lyric differences,
+  both now fixed:
+  - The staff syllabified prayer text as reading text, which gave "B'-ol-ma" plus an empty syllable. The fix:
+    bookSylCtx('PRAYER') gives the prayer rules, as the engine uses.
+  - V12, which has no VerseStarts, was capitalised as "Tush". It now runs on in lower case as "tush-b'-cha-ta". The
+    rule: only a VerseStarts verse starts with a capital.
+  Yigdal (text-only, Weekday Morning) draws a clean empty staff too. Left as they are:
+  - The phrase bars look a little brighter red than 2.1's. This is shared with every prayer staff.
+  - The line breaks differ, because the pane widths differ.
+
+## 2026-12-05, tt-1vl re-enumerated on 6ba71fa: every Torah style (no new reference material)
+Sweep of Gen–Deut, chapter by chapter, in all 32 TYPE="Torah" styles and all 6 TYPE="HiHoliday" ones (68,585 lettered
+words each). Gated in `tests/corpus/no-notes.test.ts` (Common Melody, Binder and Syrian whole; Binder High Holiday
+pinned; the TROPE data checked for all 38 styles).
+- **Torah styles: nothing is unsung.** In each of the 32, the only lettered words without notes of their own are the 55
+  pure ketivs (not read) and the 20 K1 read prefixes (sung as the qere's lent syllables; see the 2026-12-04 sections).
+  The bead's 31 words: A (silluq written 95) and B (Decalogue `00]L`) are sung since S3/S5, C is K1, D (inverted nun)
+  has no letters. Each Torah style defines every TROPE the Torah uses with notes; only PESIK is note-less (9 styles), and the sweep
+  shows no word left unsung by it.
+- **HiHoliday styles: 11 words are unsung**, the same in all 6: Gen 19:16 w0, 24:12 w0, 39:8 w0, Lev 8:23 w0
+  (SHALSHELET); Gen 27:25 w12, Exo 5:15 w8, Lev 10:1 w18, Num 14:3 w13, 32:42 w6 (MERCHA_CHEFULAH); Num 35:5 w4
+  (YERACH_BEN-YOMO), w5 (KARNEI_FARAH). The data gives these four TROPEs one `CONTEXT DEFAULT="TRUE"` with `<NOTES/>`
+  (empty) in every HiHoliday style, so ours sings nothing for them (a `no note` diagnostic, no FILL: no neighbour note on
+  the word). No HiHoliday reading in sedrot.xml contains one (Gen 1, 21, 22; Lev 16, 18, 19; Num 29; Deu 29–30), so
+  only a custom "High Holidays Torah" reading reaches them. The 3 empty TROPEs (SHALSHELET, YERACH, KARNEI) of most
+  Haftarah styles are the same pattern; no haftarah verse in the data has one. **UNVERIFIED**: no capture has a word
+  whose context is empty. Reference question: a custom High Holidays Torah reading in Binder High Holiday, Gen 39:7–9:
+  "Play to end of Verse" from 39:8 w0 וַיְמָאֵן (speak string), and the staff shot. Does the word sing nothing, sing as some
+  other trope, or get spoken?
+- **Double cantillation.** readings.jsonl has one text per verse. Exo 20 and Deu 5 carry the upper accentuation (ta'am
+  elyon): 20:13 and 5:17 hold four commandments as four `00` verses, and 20:2–6 run as one verse with no `00`. Gen 35:22
+  carries a single accentuation, one accent per word (`)FBI80Y/W` zakef, `YI&:RF)"92L` etnachta, then `P` and the
+  verse's second half to `00`). No data file names elyon or tachton or offers a choice (sedrot.xml, tropedef.xml, help,
+  tutorials, custom), and m663-4 / m553c show the original singing that one text. Question for jes: does the original
+  have any option for ta'am tachton (e.g. for private study of Yitro / Va'etchanan), or is the data's text the product?
+
+## 2026-12-05, tt-erx: Tutor page 4B's double PASHTA colours (shots/b28/3-4B-text-full.png)
+
+- **The original, sampled (PIL):** the accented PASHTA (over the מּ) has a core of exactly #FF9900 (255,153,0), with
+  antialiased edges toward white. The trailing PASHTA, set apart to the left of the word, is exactly #999999. The
+  letters are #000000. These are the run colours in 4B.htm (`color:#FF9900`, `color:#999999`, `color:black`).
+- **Ours (headless Chromium on 5198, Torah Tutorial > Basic Zakef-Katon Phrases > Next):** the layered word's marks layer
+  computes rgb(255,153,0) on the מַּ֨ cluster and rgb(153,153,153) on the ם֙ cluster. The letters layer is black. The
+  pixel cores are ff9c08 and 9c9c9c. So the colours already match; the tt-u0s ink layers draw them. The "both black"
+  report comes from size: Ezra SIL's pashta is a 1-px hairline about 5 px tall, while TGBTfT's is a thick arc. At 1:1
+  the hairline's few coloured pixels read as dark. The tutor shots hold no other page with a coloured prepositive or
+  postpositive accent (12A telisha, 8A telisha qetana), so there is nothing more to compare.
+- Gated: tests/unit/tgbt.test.ts "4B: double pashta". It went red when the marks layer took the letter's colour.
+  UNVERIFIED / not done: a thicker pashta glyph for the tutor (Ezra's own glyph is used throughout the app).
+
+## 2026-12-05, tt-uxo: the prayer-staff phrase-bar red (b10 tef-staff-scroll, b33 4a/4b)
+
+- **The original, sampled (PIL; the same pixels in every bar of b10 ashrei-st01..09, avot-st01..04, b10 4a/4b, and b33
+  4a/4b, over 80 bars):** each bar is a 4-px run (255,252,211) (192,48,5) (130,48,130) (233,252,255). That is
+  ClearType of ONE line. G = 48 in both middle columns and B = 5 in the left one are fully covered. R = 130 in the right
+  column is fully covered. The remaining subpixels give a symmetric coverage profile .18 .5 1 1 | 1 1 .5 .18. So the
+  line colour is **#823005 (130,48,5)**. b8 6 took #C03005, the left column alone, which is why ours looked brighter.
+  The text pane's bar (b33 4a-kaddish-dayNo-text-leela.png) is (255,251,207) (190,45,5) (136,96,180) (252,255,255): the
+  same dark red within a few levels, a slightly narrower glyph.
+- **Built:** styles.css `.system .phrase-bar` and prayers.css `.tf-bar` are both #823005 (were #c03005). The
+  cheap-batch and door8 e2e checks now expect rgb(130,48,5). In headless Chromium on 5198 (demo Avot) the staff bars
+  compute rgb(130,48,5). Side by side with 4a they are now the same dark red. Gated: tests/unit/prayers-view.test.ts
+  "the phrase bars" (red on #c03005).
+- **Seen, not changed:** the original's coverage sums to about 1.8 px of width; our stroke is 1.5 px. UNVERIFIED whether
+  this is worth matching; the ClearType smear makes the original look a little thicker.
+
+## 2026-12-05 reference batch 35: the Journeys values (runtime probe, Weisberg and Binder)
+
+- **b35 (README, SHA256SUMS verified; fixtures tests/fixtures/golden/b35-*).** TT6 6.0.422, fresh launch, Play to end
+  of Aliyah from each tab's first word. bha5 is B'ha'alotcha Chamishi (Num 10:11–34), bha6 Shishi (10:35–11:29) and mm4
+  Mattot+Masei R'vi'i (32:20–33:49). Styles: "Ashkenazic - Weisberg" and "Ashkenazic - Binder". Base captures: wei
+  39,620 / 77,137 / 108,910 B, bin 39,550 / 77,133 / 108,806 B. Each probe is the same size as its base and differs
+  only in pitches. bha6 probe = base (no tagged word).
+- **Built:** the IN_JOURNEY table (src/data/journeys.json, passages.ts journeysAttribs). All six base captures are
+  byte for byte. Our engine on the reference's probe tropedef (IN_JOURNEY="1" notes A, "2" notes E) gives the six probe
+  files byte for byte too. b31-3a (Weisberg Num 10:15–34) is now byte for byte. Its ratchet and its value-pattern
+  flips are gone.
+- Mark numbers count from the reading's start: Shishi sung with the Journeys plain has the same body as the golden
+  but other mark numbers, because Chamishi's Journeys notes come before it.
+
+## 2026-12-05 reference b37: Spiro Est 2:6 confirms R-ATTRIB-ONLY; the b33 Ch. 2 tab side note is withdrawn
+
+- b37 1 (`shots/b37/1-spi-est2_6-play-to-end-of-verse.txt`, 2,889 B, marks 1863-1932, SHA256SUMS verified): Spiro Est 2:6
+  from w1, fresh launch. Its w8 is the munach before the etnachta inside the EICHAH passage that R-ATTRIB-ONLY (b33) sings
+  with the DEFAULT melody, a rule inferred from mark counts alone. Ours is byte for byte, so the DEFAULT pitches are
+  confirmed. Gated in `tests/corpus/speak-b33.test.ts`; the red (R-ATTRIB-ONLY off) differs.
+- b37 2: the reference withdraws its b33 side note. A Ch. N tab selects N:1 w1 (Ch. 1, 2, 3, 5, 8, first click and repeats, and
+  after a Play); the "last word of 2:1" it saw came from its script playing 2:1 before the shot. Nothing to model.
+
+## 2026-12-06 reference batches 39 and 34: the Journeys and the Song in other styles (base + runtime probe)
+
+- **b39 (README, SHA256SUMS verified; fixtures tests/fixtures/golden/b39-*).** TT6 6.0.422, the b35 probe (IN_JOURNEY="1"
+  notes A = 466, "2" notes E = 349), fresh launch, Play to end of Aliyah from the tab's first word.
+  - N.Schwartz, Mattot+Masei R'vi'i (Num 32:20–33:49): 108,787 B, marks 4669–7427. The probe is byte-identical to base:
+    N.Schwartz's IN_JOURNEY contexts are on KADMA and ZAKEF_KATON only, and no word the table tags has either (33:37's
+    entry is w1 only, a tipcha; the verse's zakef is untagged). Ours is byte for byte, and ours on the probe tropedef
+    equals base too. This neither confirms nor contradicts the table in N.Schwartz.
+  - J.Jacobson, B'ha'alotcha Chamishi (Num 10:11–34): 39,100 B, marks 3283–4273. Same verses and values as b35 (1 on
+    10:15, 19, 23, 26; 2 on 10:16, 20, 24, 27); only MUNACH/KADMA/ZAKEF_KATON words change, and 10:17 w1 (a tipcha:
+    J.Jacobson has no TIPCHA IN_JOURNEY context) does not. Base and probe byte for byte.
+  - Avery/Binder, Num 10:11–34: 39,618 B, marks 3341–4348. The probe changes the same syllables, with the same pitches,
+    as b35 Weisberg. Base and probe byte for byte.
+- **b34 (README, SHA256SUMS verified; fixtures tests/fixtures/golden/b34-*).** B'shalach R'vi'i (Exo 14:26–15:26), the b31
+  Song probe, fresh launch, Play to end of Aliyah.
+  - Weisberg (Binder tags): 62,813 B, marks 1917–3507. Chabad (Chabad tags): 64,538 B, marks 1937–3578. Base and probe
+    byte for byte in both. The table rebuilt from probe-vs-base is word for word the b31 Binder table (Weisberg) and the
+    b31 Common Melody table (Chabad).
+  - Spiro (SONG_OF_MOSES="TRUE"): 63,596 B, marks 1923–3536. Ours differed from mark 2163 (14:29 w10): the original sings
+    the Song melody on 14:29 w10–11, 14:31 w14–15 and 15:21 w8–11, where Spiro has no "Song of Moses" TIP. Fixed at the
+    root by R-SONG-TRUE-CLOSING (docs/M2-RESEARCH.md); now byte for byte.
+## 2026-12-06 Tikkun first draw of a whole parashah (tt-vvg)
+
+Not a behaviour of the original: our own cost. Opening B'reisheet (Shabbat, every tab: 1,729 words a column, 247 paired
+lines with the data's breaks, 340 without) in "STaM:Left<|>Tropes:Right".
+
+- **Hypotheses, written before measuring** (from the code): (H1) the live columns laid out twice, at the 30px fallback
+  and again at the fitted size, every line (the Tikkun forced `content-visibility: visible`); (H2) ColumnFit.build lays
+  out each whole-column copy twice (as drawn for the width, then `.fit-measure`); (H3) the pairing (`fit()`) clears,
+  reads and writes every line's min-height: a forced full layout of both columns a pass, run on mount, at the new size,
+  on `fonts.ready` even when loaded, and on each `loadingdone`; (H4) a second refit on `fonts.ready`; (H5) rendering.
+- **Measured** (`scripts/tikkun-perf-e2e.ts --profile`: CDP Profiler + ThreadTime + PerformanceObserver longtask, the
+  reading opened by a hash change from Psalm 150; Vite dev, headless Chromium, load 3-5, nice 19). The long task was
+  render ~550 ms + refit ~850 ms (ColumnFit.build 700: the copies' layouts) + the pairing ~200 ms a pass (6 passes; the
+  one at the fitted size 203 ms of forced layout). H1, H2, H3 confirmed; H4 not (fonts were loaded); without the
+  breaks, `tikFlowMeasure` (every cell measured, ~210-330 ms) and a second full measure + pairing on `fonts.ready`.
+- **Fix**: (1) the pairs are level by construction: each Tikkun column spans one grid row per heading or line and
+  shares the Tikkun's rows as a subgrid (`styles.css .tikkun`, `ReadingView tikRows`); no line is measured for it, so
+  the lines off screen keep `content-visibility: auto` (laid out 116 of 494 lines after opening, was 494). (2) The fit
+  samples a column with one layout of its copy: the width from a copy of the first line, the natural widths from a
+  copy that is measuring from birth (`fitWidth.ts sampleCopies`). (3) The paired flow measures with every line laid out
+  (`.tik-measure`, only while it reads), and again on `fonts.ready` only if the fonts were not loaded at its last
+  measure. (4) A tab jump in the paired flow is made again once on the re-cut lines (and the next frames): SHISHI
+  landed at -2,153 px before (the verse rows' place), 0 now; with the breaks -60 before, -4 now.
+- **Numbers** (3 runs each, longest task / main-thread CPU): with the breaks 1,737-1,980 / 2,066-2,336 ms before,
+  1,003-1,095 / 1,308-1,353 ms after; without 1,149-1,395 / 1,395-1,715 before, 917-1,152 / 1,101-1,441 after. What is
+  left: rendering both columns (~500 ms, Preact dev), the copies' layouts (~500 ms: 4 whole columns, as the Tikkun's
+  lines are near equal width every line is a candidate for the second trial size), App's staff for the reading (~220).
+- **Unchanged output**: the paired lines (every pair's word keys) and the size are identical before/after for
+  B'reisheet with and without the breaks and the Noach haftarah (`--compare=before,after`); the first 15 rows' tops,
+  heights and widths identical to 1/1000 px; `fit-width-e2e` prints the same 21 sizes before and after; pixels differ
+  only in glyph antialiasing (lines with `content-visibility: auto` are paint-contained, as in every other view).
+- Gates: `tikkun-perf-e2e` (in the sweep): only the lines near the view laid out (red on the old code: 494 of 494),
+  and the longest task under 2,500 ms (red with `--slow=3000`); `tests/unit/tikkun-view.test.ts`: each column spans its
+  own children (red with the headings left out of the count). `tikkun-pairs-e2e`, `m6-part2-e2e`, `m6-colors-e2e`,
+  `fit-width-e2e`, `continuous-e2e --stage2` green.
+
+## 2026-12-06 reference batch 40: Shir haShirim, Kohelet, Rosowsky/JTS, and the Haftarah/Esther/Tehillim tutorials
+
+- **b40 (README, SHA256SUMS verified, 40 files; fixtures tests/fixtures/golden/b40-*).** TT6 6.0.422, a fresh launch for
+  each speech capture. Shir haShirim and Kohelet open with no style notice; the default melody is "Ashkenazic - Spiro";
+  the melody list offers Spiro and "Ashkenazic - Rosowsky/JTS" only. The Play menu has no "to end of Chapter" item; a
+  Megillah's tabs are its chapters, so Play to end of Aliyah from N:1 w1 plays the chapter. Kohelet has 12 tabs.
+  - 1 Shir haShirim ch. 1 (Spiro), 25,310 B, marks 0–675. 2 Kohelet ch. 1 (Spiro), 33,796 B, 0–889. Extra: Kohelet ch. 3
+    (Spiro), 42,849 B, 2480–3582. All three byte for byte after the rules below (docs/M5-GATES.md "b40").
+  - 3 Rosowsky/JTS 1:1 Play to end of Verse: Shir haShirim 682 B (0–13), Kohelet 1,078 B (0–24): byte for byte as they
+    were. Extra Kohelet 3:1 (1,123 B, 2453–2476): byte for byte but the mark numbers; ours starts at 2444 (9 early).
+  - 4a Haftarah Tutorial "The melody of Etnachta trope phrases" (Common Melody) and 4b Esther Tutorial (the same lesson,
+    "Binder: No detours", the type's first-open style): 674 B each, marks 0–12, different bytes. Both byte for byte as
+    they were. 4c Tehillim Tutorial "Melody of Oleh v'Yored" (Sephardic - Syrian, all seven phrases of Th03 in one
+    string): 3,609 B, 0–94. Byte for byte but three marks (the H of the OLEH name, below).
+  - Side observation: Stop during the Shir ch. 1 play left the selection on 1:17's last word, "(SOS 1:17) Trope: SILLUQ".
+    Not modelled here.
+
+## 2026-12-06 reference batch 40 staff: three Torah styles, Shir/Kohelet in Spiro and Rosowsky/JTS, three tutors
+
+Read note by note off `tt-handoff/shots/b40` (crops at 2x, dots and accidentals at 4x) and gated in
+`tests/corpus/staff-b40.test.ts`, one expected string per system of the shot. Side by sides: `docs/evidence/b40-*.png`.
+
+- **5 (Gen 1:1–1:6, B'reisheet Rishon: J.Jacobson, Spiro, Avery/Binder; all PITCHBEND 0).** Every note, rest, slur and
+  lyric of the full systems (five each, the fifth from `-scrolled.png`) is ours, unchanged. No key signature in any
+  of them: Spiro Torah's KEY="F MAJOR" still draws "Va-yar"'s B♭4 with its flat. No barline in a reading.
+- **1/2 (Shir 1:1, Kohelet 1:1, "Ashkenazic - Spiro", +4).** Flats on every altered note, as Esther. New: a natural is
+  drawn by LETTER, in any octave. After E♭5 ("kei-ni", Kohelet "rei", "ha-va-lim") the next E4 is drawn ♮E4 (Shir 1:2
+  "mi-ya-", Kohelet 1:1 "bi-ru-sha-la-", 1:2 "ha-kol ha-"). Ours tracked the octave's step: fixed in
+  `markNaturals`. Kohelet 1:3 מַה־ prints "Mah-" (ours "Ma-"). The Tehillim tutor's (OWLEH- prints "o-leh-" too, while Gen
+  1:12 (O75&EH- ("o se") and Gen 1:31 HIN."H- ("nei") stay silent (lyric golden). Rule (translit.ts, a guess over
+  these four words): a final bare he after patach or segol, ending an accentless maqaf sub-word, is spelled `h`.
+  Megillot show the red "R1" over 1:1, as ours.
+- **3 (Rosowsky/JTS, PITCHBEND 0, PREFER_FLATS="FALSE").** Sharps on every altered note: the style's `a-` token is drawn
+  G♯4 (F♯4 A4 G♯4 A4 on "kot", "he", "mar", "ne", with no natural on the A4 after it). Ours drew A♭4 then ♮A4.
+  PREFER_FLATS="FALSE" now spells every altered note as a sharp (`staffSpelling` → `staffPitch`'s preferSharps). The
+  tutor's staff now takes the same spelling. UNVERIFIED with a bend: every FALSE style has PITCHBEND 0. The Yerushalmi
+  `b-` is now drawn A♯ (no shot). Pinned, not the staff (tt-d7y): Shir 1:2 "n'" is a 32nd and 1:3 "sh'" a dotted 32nd
+  in the shot, but eighths in our melody.
+- **4 (the tutors' exercise staff).** 4a (Haftarah, Common Melody -7) and 4b (Esther, Binder: No detours +4): every note is
+  ours. The original's tutor staff has NO verse labels, a single bar after each phrase's rest (4c), and the double bar
+  at the end (4a, 4b). Only the exercise's first syllable is capitalised ("Gal-gal … y'-shu-ot … mei-ri … tzi-nor").
+  Ours drew "1:1", "1:2" … labels, no bars, and capitalised each phrase. Fixed: `tutorDecor` (labels off, bars, end double),
+  and `exerciseStaff` lowercases each later phrase's first syllable. With these, our 4c systems break where the original's
+  do ("mei-ri-" | "__ __ __ vei am"). Pinned (tt-d7y): 4c phrase 2's "y'" is a plain 32nd (82 ms in the reference's speak string,
+  mark 12); ours is dotted.
+- Not gated: the shot's selection box covers one syllable ("Gal") where ours covers the word. Our Torah system breaks are
+  denser than the original's, as before (tt-3k0).
+
+## 2026-12-06 reference batch 44: fill notes in Schubert, Moses Gaster, Rosowsky/JTS and Binder (speech)
+
+Five fresh-launch speak() strings, `tt-handoff/shots/b44`, gated byte for byte in `tests/corpus/speak-b44.test.ts`.
+- Mark numbers of a Play started mid-book count every note from the book's first verse in the chosen style: Gen 2:7 is
+  mark 2003 in Schubert, Gen 6:5 is 7407 in Moses Gaster. A note-count difference anywhere earlier shows in them.
+- A syllable before the stress that the context gives no note sings the stressed syllable's first pitch, timed as an
+  upbeat: vocal shevas `AX<82>` / `AX<122>` in Rosowsky/JTS Song 1:2–1:9, `AX<82>` and three `<245>` syllables in Gaster
+  Gen 6:5 and 6:7.
+- Gen 24:67 HF/)O33H:EL/FH03 in Binder: `H E1<652,277>` (q) between the double pashta's `'O<326>` and the pashta's
+  `L AH<489>`. The Common Melody capture (b24-4) sings `E1<489>` there.
+- Gaster's pashta after a double pashta on a mileil word sings three notes, not the context's four (D C a, no last g).
+- Schubert's kadma before the milra geresh-shaped ):ELOHI61YM (Gen 2:7) is the plain kadma `^g C6`, with upbeats on AL and DO.
+- Rosowsky/JTS Song 1:17 (the chapter's last verse) sings the TIPCHA melisma `D D C# b a b C#` + `b` (marks 638–646).
+
+## 2026-12-06 reference batch 41 part A: Rishon in six Torah styles, Gen, Deut and Tisha B'Av (speech)
+
+Eighteen fresh-launch speak() strings, `tt-handoff/shots/b41` (A-*), gated byte for byte in `tests/corpus/speak-b41.test.ts`.
+Rishon tab, first word, Play to end of Aliyah, in J.Jacobson, Spiro, Avery/Binder, Weisberg, Syrian Halab and Chabad:
+B'reisheet (Gen 1:1–2:3), D'varim (Deut 1:1–11) and Tisha B'Av Shacharit (Deut 4:25–29; the picker row after D'varim).
+- Syrian Halab sings the conjunctives of a PAZER, GERESH or TELISHA_GEDOLA clause inside a REVIA clause with the plain
+  MUNACH melody (c, 165 Hz in this key): Gen 1:21 W:/)"74T K.FL-NE74PE$ HA95/XAY.F74H05 before HF75/ROME83&ET (marks
+  814–821), 1:25 WA/Y.A74(A& (992–994), 1:30 W.95/L:/KFL-XAY.A74T (1345–1348). Not Halab's MUNACH TROPE_GROUP="REVIA" (e/).
+- Everything else in the eighteen strings is what the port already sang (all 17 other captures byte for byte on the
+  first run).
+
+## 2026-12-06 reference batch 41 part B: the instrument's MIDI beyond Genesis (instrument)
+
+ALSA sequencer logs (aseqdump, wall-clock stamps) with markers on the same clock, `tt-handoff/shots/b41` (B-*), and the
+speak string of the same Play; gated in `tests/corpus/instr-b41b.test.ts` (copies in `tests/fixtures/golden/b41B-*` and
+`tests/fixtures/midi/b41B-*`). "Play instrument accompaniment" ticked, Play to end of Verse from w1.
+- Est 1:1 (Jacobson), Isa 1:1 (Haftarah - Standard melody, Common Melody) and Ps 1:1 (Sephardic - Syrian): every logged
+  note is the sung pitch + 12 semitones, as in Genesis (no other transposition, no pitch bend, in any of the three styles);
+  channel 0, velocity 72 on / 64 off; one program change (0) when the app opens the port, none at the Play; the TT6 order
+  (off previous, off new, on new; a rest offs the note bare; the end offs the last two).
+- The three logs lack the first 14, 14 and 15 notes of the Play: the first logged note-on comes 8.24 / 8.29 / 8.32 s
+  after the Play marker, and is the transition into that note (its leading offs present). Isa 1:1 also lacks one of
+  three repeated 67s (marks 51–53; mark 51 is an 82 ms vowel), as s1.log dropped a 28 ms first note.
+- Onsets follow the speak string's ms at ~0.30–0.31 s per s (s1.log: 0.325), but not exactly: a short vowel after a
+  consonant runs long (Est 1:1 `V <0,233>AX<82,233>`: 70 ms, where 0.31 × 82 = 25 ms) and a bare melisma vowel short
+  (`'O <245,207>-`: 52 ms, not 76), as if the instrument followed the voice's own phoneme timing.
+- The last note's off: 0.87 s after its on for a 1304 ms note (Est), 0.72 / 0.76 s for 652 ms (Isa, Ps). s1.log held a
+  489 ms last note 0.47–0.48 s.
+- Tefillah Trainer 2.1 (Demo), Weekday > Ashrei, w1, toolbar Instr. on, toolbar Play: it plays on through the prayer
+  with the highlight following (reference). The speak string in memory is the whole of Ashrei, byte for byte the tef21
+  default capture (marks 4096–4629; one of the two copies ran 2 bytes, `\v\n`, past the string's end). Its MIDI: the
+  same notes (sung + 12; 116 Hz → 58), channel, velocities and startup program 0, but 2.1's own order: off previous,
+  on new (no off of the new note first); a rest offs the note where it starts. All 270 logged notes are Ashrei's first 270.
+- 2.1's Play svc from Ashrei: all 486 of Ashrei's notes in that order; the last (58, 833 ms) is never turned off: the
+  next prayer's first note-on comes 1.0 s later with no off between. Interval timing ~0.255 s per s of ms in both runs.
+- This contradicts the tef21 capture play-selected-word-vhu.txt (full program, V'hu Rachum w1 selected: Play spoke that
+  word alone). Ours followed the earlier capture (R-TEF-PLAY-WORD); since b47 (below) ours plays on.
+
+## 2026-12-07: b41 Sh'mot Rishon (Exo 1:1–1:17), four Ashkenazic styles
+
+- Sh'mot / Shabbat, Rishon = Exo 1:1–1:17 (A-exo-tabs.png), as sedrot.xml says. Play to end of Aliyah from w1 in
+  J.Jacobson (27330 B, marks 0..705), Spiro (27720 B, 0..718), Avery/Binder (27718 B, 0..718), Weisberg (27720 B, 0..718).
+  Our play path speaks all four byte for byte with no change (speak-b41.test.ts). J.Jacobson has 13 fewer marks, as in
+  Gen (1761 vs 1793..1809): the same pattern as the earlier b41 captures.
+
+## 2026-12-07 E2E flakes under sweep load (tt-kdb): four races and CPU gates
+
+Not a behaviour of the original: our own gates. Load made with `node -e "for(;;){}"` burners (3 at nice 0, or 4 / 8 at
+nice 19 like the sweep's own processes; the box's usual load is ~3), 4 vCPUs, killed by PID.
+
+- **m8-tutor "D test (threw): waitForSelector 15000 ms"**: not load but chance. The throw came at the LAST wait in D
+  (54 of 55 checks passed): Next exercise after the chant waited for `.tt-line .tt-box`. Next exercise draws a random
+  OTHER line of 2C.TXT; one draw in five is its one-trope test (`%92 P?` alone), which shows its name word and no box
+  (panelView, reference msg 50739), so the wait could never end. Shown: Math.random forced to 0.1 gives the sweep's exact
+  throw on the old script. Fix: wait for `data-exercise` to change, judge the line (the lone name: one word, no staff;
+  else boxes, no names, no staff); on the lone name draw once more (never the same line twice), so the boxes' return is
+  always checked. A mutant keeping names revealed on Next exercise turns both checks red.
+- **m7-picker "Today at offset 0 re-centres"**: not date-dependent (the page runs at `?today=2026-12-04`): a read before
+  the re-centre landed. Today (and a new range, mode or filter) selects the opening row in a `useEffect`, after the next
+  paint; Playwright's click resolves first. In the page, right after the click the old row (End's Vayishlach
+  18-Dec-2027) is still selected at a microtask and a setTimeout 0; the new one lands 10-38 ms later unloaded. The
+  failure's detail showed the right row because it was read after the check. Fix: `listChose` waits (10 s) for the
+  expected row selected and in view, then judges; used for every list-chosen row (+year, both Todays, Holidays only,
+  Tehillim's opening row). With frames slowed 150 ms by an init script the old script fails this check (and C's Tehillim
+  option, the same race); the new passes; a mutant Today without the re-centre fails it.
+- **Thread CPU time is not load-independent here**: the kernel lacks CONFIG_PARAVIRT_TIME_ACCOUNTING, so host steal and
+  contention are billed to the running thread. The Tikkun's longest task (`breisheet-flow`): wall 1,043 ms idle, 2,285-
+  3,526 under 3 nice-0 burners (the old 2,500 ms wall gate red 2 of 3, as the sweep's 2,747), 5,054-7,875 under 8 nice-19
+  (load 11); its thread CPU (trace `tdur`) 1,068 -> 1,684 over the same range. Stage 3's resize CPU median 328-411 ms
+  (the sweep read 463 against 450).
+- **Yardstick** (`scripts/lib/cpu-reference.ts`): fixed text layout at five widths plus an integer loop, run in the same
+  page; its CPU time ~130-230 ms. Ratios over it: the Tikkun's longest task 5.9-8.6 from idle to load 11 with no trend;
+  Stage 3 resize 1.73-2.48.
+- **tikkun-perf** now gates the longest task's CPU / yardstick median < 11 (and that a 'toplevel' trace saw the task:
+  its wall equals the longtask observer's), gross bounds 5,000 ms CPU and 20,000 ms wall. Red: the pre-tt-vvg code
+  (afd191e^) unloaded 2,014 ms CPU / 148 = 13.6 (its wall 2,110 passed the old 2,500 gate); under 4 nice-19 burners the
+  old code's longest task split smaller (1,473 / 147 = 10.0, not caught; its laid-out-lines gate, 494 of 494, is red at
+  any load). `--slow=1500`, now a fixed amount of work (calibrated in CPU, `spinFor`; the old wall-clock busy loop did
+  less work the busier the box): 13.9-18.9 at every load.
+- **continuous --stage3** now gates the resize median CPU / yardstick median < 3, each resize solving the text exactly
+  once, gross 1,500 ms CPU and 3 s wall. Red: `--slow-resize=300` (fixed work) 4.14 idle, 3.61-4.14 loaded;
+  `--slow-resize=150` 3.54 idle but 2.59 under 4 burners (a 150 ms regression is caught only unloaded).
+- Aside: a stray self-link `local/wlc/wlc -> local/wlc` in the main checkout (dated Dec 5) loops any watcher that
+  follows it; the dev server ignores `local/`, but a copy outside it crashed a vite.
+- Final runs (3 nice-0 burners, load 3-10, then unloaded): m7-picker, m8-tutor (its one-trope draw came up in both),
+  tikkun-perf (ratios 6.91 / 7.88 loaded, the flow task 7,157 ms wall; 8.19 / 8.60 unloaded) and continuous --stage2
+  (Stage 3 ratio 1.96 loaded, 1.94 unloaded; Play follow green) all green; `--slow=1500` red at 14.17 and
+  `--slow-resize=300` red at 4.21 under the same load.
+
+## 2026-12-07, captures on disk that no test read (no new reference work; the reference is paused)
+- `tt-handoff/speak/m519-casablanca-rising-{on,off}.txt` (reference msg 50526): B'reisheet, every tab, Play from 1:1,
+  Sephardic - Moroccan - Casablanca, the Rising box ticked / unticked: one string (sha fa39f441…), 314,295 B, 8,078 marks.
+  Read for tt-cqx only until now. Now the Casablanca style gate (tests/corpus/speak-m519.test.ts; rules in
+  docs/M5-GATES.md 2026-12-07).
+- `tt-handoff/midi/speak-F4-pitch12.txt`: the MIDI batch's F4 at Pitch "+12 tones" (every Hz of m553-f4-rishon doubled);
+  gated in speak-range-play.test.ts.
+- The reference's probe summaries (b34/b35/b39 `*-verse-runs*.txt`, `per-verse-syllables.txt`) agree with the gated bytes
+  they summarise, line for line.
+
+## 2026-12-07 E2E flakes under sweep load, part 2 (tt-kdb): effects after paint, page loads, a slow emulator, a hook
+
+Not a behaviour of the original: our own gates. Load as in part 1: 3 nice-0 `node -e "for(;;){}"` burners on the 4
+vCPUs (load 5-9), killed by PID. 4 nice-0 burners are too many: the nice-19 page then cannot load in 60 s at all. New
+race finder: `E2E_SLOW_FRAMES=<ms>` (scripts/lib/e2e-prefs.ts) delays every requestAnimationFrame callback in every page
+a script opens, and with it Preact's after-paint work.
+
+- **Preact 11 runs a useEffect's cleanup at unmount after the next paint**, not at the unmount (preact/hooks
+  `options.unmount`: "Passive cleanups run after paint", preact#4299). Our dialogs return the focus to their opener in
+  such a cleanup, so right after Escape the focus sits on `<body>` for a frame (or Preact's 100 ms fallback timer).
+- **m10-help "focus returns to the What you hear toolbar button"** and **calendar "focus back on the Calendar button"**:
+  both read `document.activeElement` straight after Escape. Reproduced: the old calendar script with E2E_SLOW_FRAMES=150
+  under 3 burners failed this check in 2 of 13 runs (on `<body>`; 500 ms later on the Calendar button). The fix: wait
+  (5 s) for the focus, then judge. A mutant that returns the focus 1 s late fails both old scripts with the sweep's symptom
+  and passes both new ones. With the focus return removed, both new scripts fail (`"<body>"`). The same wait now guards
+  three more checks, none seen failing: m10's "the guide takes focus" and m8's "the dialog takes focus (OK)" (both set
+  in a mount effect), and calendar's Open reading row, which waits as m7-picker's listChose does.
+- **door67 "splash: gone after ~7 s"** (11.2 s in the sweep): the timing started at `goto`, so the page's own load
+  counted (10.4 s from goto under 3 burners). Its "not dismissed by Escape/click" part raced too: the keys came after
+  the reading and a screenshot, and under load the box had already gone (at2 = 0). Now it is timed in the page from the
+  box's appearance (a MutationObserver). It must be shown >= 7,000 ms, and gone within 1,000 ms of the later of its 7 s
+  and the reading being shown, not counting long tasks in between. Escape and the click come at once, before the 7 s are
+  up. Results: loaded, shown 7,110 ms and 110 ms late; idle, 7,067 ms and 67 ms late. Red: SPLASH_MIN_MS 5000 gives
+  shown 5,081 ms; SPLASH_MIN_MS 9000 gives 2,077 ms late (the old 12 s-from-goto bound passed a 9 s box unloaded).
+- **door10 crashed waiting for `.staff-pane svg.system` (30 s)**: the maz-ri search opened a fresh B'reisheet page for
+  each width (1600, 1589, 1578, met at 1567), and each page drew all ~196 systems (`__staffAll`). That took 8-12 s per
+  page idle, and 16-26 s of the 30 s bound under 3 burners. Now it uses one page, narrowed 11 px at a time, and at each
+  width it waits for the staff laid out at that width (the first system's width equals the pane's inner width). The
+  result is the same: 1567, same systems, 42 s idle. Red: a Staff that never lays out again on a resize fails it.
+- **continuous-stage2 "Play follow: the chant reached Shlishi"** (sung 50.5 at 90 s): the emulator makes the chant's audio
+  slower than real time on a loaded box (player.ts, tt-6v1). From 2:19 to 2:20's 7th word took 61.5 s idle and 70.5 s
+  under 3 burners (load 7), against the fixed 90 s. Now the check waits while the chant moves (the sung word, or
+  `__chant` chunks/samples). It fails once nothing has moved for 30 s; the longest still stretch measured 1.3 s idle and
+  7.0 s loaded. Red: audio that stops coming after 20 s fails at 50 s. The sweep's failure itself was not reproduced
+  here: the old script is green at 3 burners.
+- **cheap-batch**: the sweep's failure is not reproduced, and its log is gone. The old script was green 5 of 5 under 3
+  burners with E2E_SLOW_FRAMES=150. Its fixed sleeps (500 ms, 1.5 s, 800 ms) now wait on what they read. Its second
+  2009 prayer used to pass on the first prayer's words and fetch; it now needs its own button pressed, its words shown
+  and its own file fetched. Red: a click on a second prayer that does nothing passes the old script and fails the new.
+- **x86 int-vectors "Hook timed out in 10000ms"** (full suite, with another vitest running): tests/setup.ts yielded
+  before every test (tt-kj1), so in a file of 5,868 tests of ~1 ms, most of the wall time was inside that hook (tests
+  9.8 s; 2.4 s without it). Any worker stall over 10 s that lands in a hook fails it: hooks keep vitest's 10 s while
+  full-suite.sh gives tests 60 s, and a stall inside a sync test passes. Shown by stopping the worker with SIGSTOP for
+  12 s mid-file: the old setup failed 2 of 4 runs with that exact error; the new setup failed 0 of 4. Now the hook yields
+  only once the loop has been held 250 ms; otherwise it returns at once. speak-range-flags' longest loop block is 0.5 s.
+  What stalled the worker in the original run (another vitest, memory) is not known.
+
+## 2026-12-07 reference batch 45: Rosowsky/JTS Kohelet chs. 1–2, Avery/Binder Gen 24:53–67, Moroccan (Idelsohn) Rishon (speech)
+
+Four fresh-launch speak() strings, Play to end of Aliyah from the tab's first word, `tt-handoff/shots/b45` (SHA256SUMS
+verified), copied to `tests/fixtures/golden/b45-*` and gated in `tests/corpus/speak-b45.test.ts`.
+- Kohelet in Rosowsky/JTS: the Ch. 1 tab sings marks 0–871 and the Ch. 2 tab 873–2451, so one mark number (872) is used
+  by neither string. Ours leaves one unused there too (ours 873). Kohelet 3:1 (b40) starts at 2453, again after one unused number.
+- Qoh 1:7 $E70/HA/N.:XFLIYM03 (mahpakh and pashta on one word) in Rosowsky/JTS: `SH EH<326,247>` `EH<652,185>` (the
+  mahpakh), then `H AH<326,185>` `NN AX<122,185>` `CH AH<326,185>` `L 'IY<326,277>M` and the rest `JH<245>` (marks
+  251–257). The pashta sings only its C# (no b q), and its shewa upbeat is `t.` 122 ms. Ours sings `AX<82>` and
+  `'IY<326,277>` `'IY<652,247>M`: one note more, which is the whole of the one-mark difference before Kohelet 3:1 (b40,
+  R-ROS-MARK-OFFSET). The verse's first K.FL-HA/N.:XFLIYM03 (pashta alone) sings both notes (`'IY<326,277>` `'IYM<652,247>`),
+  and so does Song 1:7 $E70/)FH:ABFH03 (mahpakh + pashta, b44-3 marks 289–294). Everything else in chs. 1–2 is ours.
+  Pinned (RATCHET, it.fails) as R-ROS-PASHTA-MAHPAKH.
+- Avery/Binder Gen 24:53–67 (marks 4040–4761) is ours byte for byte. 24:67 HF/)O33H:EL/FH03 sings `H E1<652,277>` (q)
+  on the chataf HE (mark 4707), as Binder did at b44-4.
+- Moroccan (Idelsohn) B'reisheet Rishon (marks 0–1598): the aliyah's last word, Gen 2:3 LA75/(:A&O75WT00, sings the
+  SILLUQ DEFAULT `^g8 ^C8 a4` (`L AH<326,196>` `AL A1<326,261>` `S 'O<652,220>T`, marks 1596–1598), not the style's
+  SILLUQ TROPE_GROUP="END_OF_ALIYAH" `^a8 g2`. The MERCHA and TIPCHA before it sing the notes their END_OF_ALIYAH and
+  SOF_PASUK contexts share (f, f g), so the capture cannot say which of the two they took. Ours now matches it (R-GROUP-ALIYAH,
+  context.ts: TROPE_GROUP="END_OF_ALIYAH"/"END_OF_BOOK" are compared as head names and never hold).
+
+Reference questions left by this batch:
+- R-ROS-PASHTA-MAHPAKH: Rosowsky/JTS, Play to end of Verse at Qoh 7:10 ($E70/HA/Y.FMIYM03: four syllables, no shewa) and
+  at Song 3:4 ((AD-$E70/H:AB"Y)TIY/W03: a chataf and three syllables before the pashta). Does the pashta drop its b, and
+  how long are the upbeats? A runtime trace of the PASHTA unit on Qoh 1:7 w8 in Rosowsky/JTS would settle it directly:
+  the syllable range and stressed syllable it gets, the upbeat count k, and its notes in and out.
+- R-GROUP-ALIYAH: a runtime trace of the context index chosen for the Idelsohn TIPCHA at Gen 2:3 ):ELOHI73YM
+  (END_OF_ALIYAH or SOF_PASUK). The output cannot tell them apart. Also: whether Rosowsky/JTS's TIPCHA END_OF_CHAPTER context
+  holds through its END_OF_CHAPTER="TRUE" alone.
+
+## 2026-12-07 reference batches 27 and 46: FILL in Hungarian and Propis, Moses Gaster Maftir, J.Jacobson Gen 3:21/4:3, Casablanca Rishon (speech)
+
+Six fresh-launch speak() strings, `tt-handoff/shots/b27` and `tt-handoff/shots/b46` (SHA256SUMS verified), copied to
+`tests/fixtures/golden/b27-*` and `b46-*` and gated in `tests/corpus/speak-b27.test.ts` and `speak-b46.test.ts`. No rule
+was changed: five strings are ours byte for byte on arrival, and the sixth differs only in its mark numbers.
+
+| capture | marks | result |
+|---|---|---|
+| b27 1a Hungarian, Chayei Sarah Chamishi (Gen 24:53–67), Play to end of Aliyah | 3859–4538 | PINNED: each mark's text is the reference's, but ours is numbered 3 early (3856–4535) |
+| b27 1b Propis, the same | 3893–4580 | exact |
+| b27 2 Moses Gaster, B'reisheet Maftir (Gen 6:5–8) from 6:5 | 7407–7594 | exact (it contains b44 2a and 2b mark for mark) |
+| b46 1a J.Jacobson, Gen 3:21, Play to end of Verse | 4061–4100 | exact |
+| b46 1b J.Jacobson, Gen 4:3, Play to end of Verse | 4407–4446 | exact |
+| b46 2 Moroccan Casablanca, B'reisheet Rishon (Gen 1:1–2:3), Play to end of Aliyah | 0–1917 | exact (header and marks 0–1917 are m519's) |
+
+- **FILL is settled (tt-9i4).** In Gen 24:67 HF/)O33H:EL/FH03, the chataf HE between the DOUBLE_PASHTA and its PASHTA
+  sings the next note's pitch, timed as an upbeat with k = 0. Both styles tell this apart from "the previous note's length":
+  - Hungarian (DOUBLE_PASHTA C8 on 'O, PASHTA AFTER=DOUBLE_PASHTA a8): mark 4484 is `H E1<489,233>`. Round(8 × 4/5) = 6
+    is a dotted eighth, 489 ms. The previous length would be 326.
+  - Propis (C6 on 'O, then C4): mark 4524 is `H E1<978,277>`. Round(4 × 4/5) = 3 is a dotted quarter, 978 ms. The previous
+    length would be 489.
+
+  This is R-FILL-PAST-STRESS (allocate.ts, from b44-4), now seen in two more styles. Red: with the rule taken out
+  (`kf = kc`), the Propis byte gate, the FILL test and the Hungarian ratchet all fail. Restored, they pass.
+- **R-GROUP-RANK4 holds in Casablanca**, a second Sephardic style after Halab (b41). These are conjunctives in a rank-4
+  clause inside a REVIA clause:
+  - Gen 1:21, before the PAZER (marks 987–994)
+  - 1:25, in the GERESH clause (1212–1214)
+  - 1:30, before the TELISHA_GEDOLA (1656–1659)
+
+  All three sing MUNACH DEFAULT, every note e- at 196 Hz, and not TROPE_GROUP="REVIA". A munach of the REVIA clause
+  itself, 1:30 RO/MEYS (marks 1696–1697), does sing TROPE_GROUP="REVIA", starting at 147 Hz. Red: with the rule taken out
+  (`r >= 5` in units.ts), the Casablanca byte gate fails at mark 987 and so does the rule test. Restored, they pass.
+- **The J.Jacobson captures cannot test R-GROUP-RANK4.** Its KADMA's TROPE_GROUP="TEVIR" context also needs
+  BEFORE="MERCHA". At 3:21 the KADMA (YHWH63) comes before the AZLA ):ELOHI61YM and sings BEFORE="AZLA" `^c8 f4`
+  (marks 4067–4069). At 4:3 it comes before a GERESH and sings DEFAULT `^f8 a4` (4417–4419). Both are green with the rule
+  taken out. 3:21 closes Shlishi, so this capture also gates the END_OF_ALIYAH contexts (MERCHA, TIPCHA, SILLUQ) under
+  Play to end of Verse.
+- **The Hungarian mark offset is pinned as R-HUNG-MARK-OFFSET (bead tt-zur6).** Every one of the 680 marks has the reference's text, numbered
+  3 lower in ours. So before 24:53, in Gen 23:1–24:52 (Rishon to Revi'i, not captured in Hungarian), ours sings 3 events
+  fewer than the reference. Propis, Binder (b44) and Avery/Binder (b45) count those same verses exactly. Hungarian contexts
+  that the verses use and Chamishi does not are therefore the suspects:
+  - MUNACH DEFAULT at 24:10 w0 (before a TELISHA_GEDOLA)
+  - MUNACH BEFORE=ZARKA, MUNACH TROPE_GROUP=SEGOL
+  - KADMA BEFORE=DARGA
+  - MUNACH_LEGARMEH, GERSHAYIM, PAZER, TELISHA_GEDOLA/KETANA, ZARKA, SEGOL
+  - the SHALSHELET of 24:12 (16 main notes)
+
+  None of these is fitted. The pin is a RATCHET (ours renumbered by +3 equals the golden) plus an it.fails byte gate.
+
+Reference questions left by these batches:
+- R-HUNG-MARK-OFFSET: "Ashkenazic - Hungarian", Chayei Sarah Shabbat. For each of the Rishon, Sheni, Shlishi and Revi'i
+  tabs, Play to end of Aliyah from the tab's first word, fresh launch. Each tab's first mark locates the tab that holds
+  the 3 events, and its text locates the word.
+- R-GROUP-RANK4 for a TEVIR-group KADMA: a KADMA before a MERCHA, inside a GERESH/AZLA clause that sits inside a TEVIR
+  clause, in J.Jacobson. That is the only shape that reaches the context. Not asked yet: such a verse has to be found first.
+
+## 2026-12-07 reference batch 42: the Song of Moses probe in Spiro and Rosowsky (R-SONG-TRUE-CLOSING verified; R-GROUP-REVIA)
+
+Four fresh-launch speak() strings and two reference listings, `tt-handoff/shots/b42` (SHA256SUMS verified), copied to
+`tests/fixtures/golden/b42-*` and gated in `tests/corpus/speak-b42.test.ts`. B'shalach (Shabbat) R'vi'i, Exo 14:26–15:26,
+Play to end of Aliyah from 14:26 w1, in two SONG_OF_MOSES="TRUE" styles. Each style was run twice:
+- base: the original tropedef.xml
+- PROBE: the b31 Song probe file, in which every NOTE of a SONG_OF_MOSES="TRUE" CONTEXT is also pitched "A" (466 Hz)
+
+| capture | marks | result |
+|---|---|---|
+| Spiro base (63,596 B; the same bytes as b34's Spiro capture) | 1923–3536 | exact |
+| Spiro PROBE | 1923–3536 | exact (our probe tropedef: TRUE contexts at A) |
+| Rosowsky base (63,528 B; first Torah capture of this style) | 1911–3522 | exact after R-GROUP-REVIA (before: red at mark 1911) |
+| Rosowsky PROBE | 1911–3522 | exact after R-GROUP-REVIA |
+| `*-changed-marks.txt` (both styles) | | rebuilt line for line from the base and probe bytes (tests/helpers/probeListing.ts changedMarks); its verse labels are our rows' |
+
+- **R-SONG-TRUE-CLOSING is VERIFIED in Spiro and Rosowsky.** The rule says a TRUE style's Song words are its "Song of
+  Moses" TIPs plus the Common table's closing (SofPasuk/EndOfBook) words. It was inferred from the b34 Spiro base. The
+  probe shows which words actually take a TRUE context, and these are exactly the rule's words that the style's TRUE
+  contexts can reach. The cross-check maps every changed mark to its word through our marks:
+  - In Rosowsky the probe changes **every** word the rule gives the Song in the span: 22 verses, 14:29 w10–11, 14:31
+    w14–15, 15:1 w14–17 … 15:21 w8–11.
+  - In Spiro it changes a subset of those words. A TIPCHA after a MERCHA keeps its plain melody (15:1 w15 W:/ROK:B/O73W,
+    marks 2360–2365) because Spiro lists TIPCHA AFTER="MERCHA" before its SONG_OF_MOSES="TRUE" context, and Rosowsky lists
+    it after. So document-order precedence (context.ts) is seen here too.
+  - The probe needs both halves of the rule:
+    - Without the closing words (14:29, 14:31 and 15:21, which are not TIPs in either style), the probe is red at 14:29,
+      the first changed mark of the reference's listing (Spiro 2163, Rosowsky 2151).
+    - With the TIPs cut to the verses the Common table lists, it is red at 15:3, also the listing's first changed mark
+      there (Spiro 2432, Rosowsky 2420).
+  - No word data was added. song-of-moses.json and passages.ts are unchanged; only the comments now say VERIFIED.
+- **R-GROUP-REVIA (new, units.ts): a REVIA head has no outer head.** Rosowsky 14:28 w1 WA/Y.F$U74BW. is a MUNACH before
+  the REVIA HA/M.A81YIM, and that REVIA clause sits inside a ZAKEF_KATON clause. The original sings it with MUNACH
+  BEFORE="REVIA" `^g C10 a6`: `V AH<207> YY AH<207> SH 'U<277> V U<233>`, marks 2044–2047. Before the rule, we sang MUNACH
+  TROPE_GROUP="ZAKEF_KATON" `^C C10 a10 C10`, because that context comes first in the style and the REVIA's outer head
+  (ZAKEF_KATON) satisfied it. Before the rule Rosowsky was off in two ways:
+  - The mark numbers: ours started at 1920 against the reference's 1911, so we sang 9 marks too many in 13:17–14:25.
+  - The tab itself: 6 marks too many, the first at 2044.
+
+  With the rule, both strings are byte for byte. It joins R-GROUP-RANK4 (b41: rank-4 heads have no outer head) and
+  R-GROUP-PSALM. Of the rank-3 heads, only PASHTA's outer head is evidenced (E1, Esther: a MUNACH in a PASHTA clause
+  before ZAKEF_KATON is in ZAKEF_KATON). Red: with the rule out, the Rosowsky byte gate and probe fail at mark 1911
+  (the numbers), the 14:28 test and the cross-check fail, and so does the b27 1a Hungarian byte gate. Restored, they
+  pass. R-SONG-TRUE-CLOSING red the same way: with the SofPasuk closing words dropped in passages.ts, both byte gates,
+  both probe reproductions and both cross-checks fail. Restored, they pass.
+- **R-HUNG-MARK-OFFSET (b27 1a, bead tt-zur6) is settled by the same rule.** Hungarian Chayei Sarah Chamishi was each mark
+  the reference's, but numbered 3 early. With R-GROUP-REVIA, ours sings the 3 missing marks in Gen 23:1–24:52, and 1a is byte for
+  byte. Its RATCHET and it.fails pins became a BYTE GATE (speak-b27). Every other gated speak, m5, rmel and melody test is
+  unchanged.
+- **The other TRUE styles are still UNVERIFIED** (R-SONG-TRUE-OTHER-STYLES):
+  - **Rosowsky (High Silluq)** has Rosowsky's TIPs and TRUE contexts.
+  - **Rosenbaum/Lipton, Propis and King** have different TIPs: 14:29 w10–11, 14:31 w12–15, 15:16 w2–14 (this range
+    covers the Common table's ZakefKaton words 15:16 w10–11) and 15:21 w8–99. Under the rule, their 14:31 w12–13 and
+    15:16 w2–11 are Song words. A probe would test that.
+  - **Kreinces** has TRUE contexts but no Song TIP at all. passages.ts then gives no word the Song (the closing words are
+    added only to a style that has TIPs), so Kreinces sings the Song plainly. Whether the original sings the closing
+    words there is open.
+
+  Reference ask: the same probe in King (or Propis or Rosenbaum/Lipton) and in Kreinces.
+## 2026-12-07 reference batch 49: staff barlines and end bars (tt-c57, screenshots)
+
+Twelve PNGs at 1600x1200 from TT6 6.0.422, in `tt-handoff/shots/b49` (SHA256SUMS verified). The staff is the bottom pane.
+Each shot was compared by eye with our whole-document staff (ui/docStaff.ts) built from the real default melody. The
+cases are gated in `tests/corpus/staff-b49.test.ts`. **No code changed.** The decorations already matched, so this
+batch turns R-BAR and the end-bar rule from UNVERIFIED into VERIFIED for Esther and the Haftarah.
+
+| shot | the original | ours |
+|---|---|---|
+| 1-3a Esther, Ch. 6 tab, one word back (5:14 into 6:1–6:3), Binder: No detours | no barline anywhere: not at the etnachta, a verse end, the chapter boundary, nor at either end of a row (no line before the clef; the staff lines stop at the right edge). 5:14 ends with a dotted quarter rest, then a bare "6:1" (no marker) on the same row | the same: no bars in the whole book's staff except the end; `rq.` before 6:1; no marker, no system break |
+| 2 D'varim, "Haftarah - Standard melody" (Isa 1:1–27), 1:13 selected | no barline in or between rows; 1:14 starts mid-row after a rest | no bars; a rest before 1:14 |
+| 3b Esther 10:3, the book's end | the last notes, a dotted quarter rest, then at once a thin-thin double bar (no thick stroke); the rest of the row and the rows below are empty staves | `rq.`, then the `double` end bar: two equal strokes (`.bars line`, one stroke width) from the top line to the bottom one, after the last item; the staff lines run to the pane's edge |
+| 3c Isa 1:27, the haftarah's end | the same as 3b | the same as 3b |
+| 3d B'reisheet, Rishon's end (Gen 2:3) | no bar: a dotted quarter rest, then on the same row a maroon "Sheini" over "2:4" and Sheini's first words | `rq.`; no bar, no new system; the marker "Sheini" on 2:4's label, on the same system |
+
+- **Red.** Four mutants were each run against the new test and then restored. Barring Esther and the Haftarah
+  (BARRED_TYPES) fails three of its five tests. A double bar at every tab end fails two. Starting every tab on a new
+  system fails two. A double bar only at a book end fails all five.
+- **Still UNVERIFIED.** Barlines inside Ruth, Shir, Kohelet and Eichah (assumed none, by analogy with Esther). The end
+  bar of Ruth and Kohelet. The end of a Torah book other than Genesis (it follows the End of Book rule). The markers
+  R'vi'i to Sh'vi'i (by analogy with Sheini and Shlishi).
+- **Not built.** Below the last system the original fills the pane with empty staves that have only a clef. Our staff
+  pane stops after the last system. This is pane fill, not a decoration (tt-snen).
+
+## 2026-12-07 reference batch 50: the Qoh 1:7 PASHTA probe in Rosowsky/JTS (R-MAHPAKH-SHEWA-STRESS), Hungarian Chayei Sarah Rishon and Sheini (speech)
+
+Four fresh-launch speak() strings, `tt-handoff/shots/b50` (SHA256SUMS verified), copied to `tests/fixtures/golden/b50-*` and
+gated in `tests/corpus/speak-b50.test.ts`. All four are byte for byte.
+- Hungarian (b50 item 1, withdrawn by the reference but captured), Chayei Sarah, Play to end of Aliyah from the tab's first word:
+  Rishon (Gen 23:1–16) marks 0–780, Sheini (Gen 23:17–24:9) marks 782–1520. Both byte for byte; b42's R-GROUP-REVIA
+  already gave the marks before Chamishi (b27 1a).
+- Rosowsky/JTS, Kohelet Ch. 1 tab, Play to end of Verse from Qoh 1:7 w1 (marks 210–278), and the reference's runtime PROBE: a
+  tropedef in which only this style's PASHTA DEFAULT notes were re-pitched, `^f#8 C#8 b4` to `^c8 e8 g4` (built in the
+  test from the real file). The probe sings 210–279. On w8 $E70/HA/N.:XFLIYM03 (mahpakh + pashta) the base sings HA NA
+  CHA as upbeats at k = 2 (`NN AX<122>`, though there are 3 pre-tonic syllables), then `L 'IY<326,277>M` with no b. The
+  probe sings the same upbeats and then both notes, `'IY<326,165>` `'IY<652,196>M`. So the third note is dropped only when
+  it FALLS. That is A2's last note moving to a post-tonic syllable that is not there, as with R-PASHTA-PAST-STRESS (the 03
+  after a 33). w1 K.FL-HA/N.:XFLIYM03 (the pashta alone, same letters) sings k = 4 and both notes, in base and probe.
+- **R-MAHPAKH-SHEWA-STRESS** (events.ts `mahpakhShewaStress`, tt-zlsq closed): the unit after its word's own mahpakh (70)
+  takes as the word's stress the syllable that lies as many syllables before its own as its pre-tonic syllables hold
+  vocal shewas. Put another way, the stress is counted as if the shewas were not syllables: on w8 that is XF, not LIYM.
+  The upbeats still go on every syllable before the unit's own, compressed as k = the syllables before that stress (B-S3's
+  tonic): k = 2. The unit sings past the stress, so a falling last note is not sung. The rule explains:
+  - base and probe;
+  - Spiro's b40-2 on the same word (`NN AX<82>` = k 2 + A6 1). **R-A6-MAHPAKH is retired**: it read that word as k = 3
+    with the mahpakh not assimilating;
+  - Song 1:7 $E70/)FH:ABFH03 (b40-1, b44-3): it has no vocal shewa (chataf HA1), so the rule does not apply, and it sings
+    both notes.
+
+  Reds on real code:
+  - rule off: 11 tests red (b50 base and probe, b45 1a/1b, b40 Spiro ch. 1 and Kohelet 3:1).
+  - the tonic without past-stress: the base, b45 and b40 3:1 are red, and the probe stays green.
+  - R-A6-MAHPAKH restored: b40-2 Spiro is red at mark 259.
+  - The rule widened to every unit that follows another on its word (63, 74, 11 …): 213 gate tests red.
+
+  The rule reaches two words in readings.jsonl: Qoh 1:7 and Ps 65:9 WA/Y.I70YR:)63W.05. No Syrian Tehillim gate changes.
+  UNVERIFIED in mechanism: one word decides it.
+- Retired: the b45 RATCHETs 1a/1b and their it.fails (R-ROS-PASHTA-MAHPAKH). Kohelet chs. 1 and 2 in Rosowsky/JTS are byte for
+  byte. Also the b40 RATCHET Kohelet 3:1 and its it.fails (R-ROS-MARK-OFFSET): 3:1 is byte for byte.
+
+Reference ask (optional, would test the mechanism): Rosowsky/JTS Play to end of Verse at Qoh 7:10 $E70/HA/Y.FMIYM03 (no
+shewa: the rule predicts k = 2 upbeats `e` and both notes) and Song 3:4 (AD-$E70/H:AB"Y)TIY/W03.
+
+## 2026-12-07 reference batch 21: how the original reaches the options our lists left out (tt-6xb, shots/b21)
+TT6 6.0.422, activated Deluxe+Tehillim. 27 dialog crops, README.txt with every option label and Details range,
+SHA256SUMS. Diaspora, "Use annual maftir" unticked. Gated in `tests/corpus/m7-picker.test.ts` "reference batch 21".
+- **Hoshana Rabbah** (2-Oct-2026, hoshana-rabbah.png): under "Torah readings (Hoshana Rabbah)" / "Hoshana Rabbah -
+  Diaspora" a second section "Tehillim - Psalms (Hoshana Rabbah)": Tehillim Book 1..5. Ours now lists the holiday
+  row's TYPE="Tehillim" options so (picker.ts rowOptions). Israel not captured (same rule).
+- **Chanukah in a triennial year** (chanukah-cycle0..3.png, chanukah2025-tri1-scrolled.png, chanukah2026-tri1*.png):
+  15-Dec-2025 lists "Day 6 (Shabbat Mikeitz+Rosh Chodesh-Cycle N)" in year N in place of the annual line;
+  5-Dec-2026 in year 2 lists "Day 1 (Shabbat Vayeishev Triennial year 2)" (preselected; GEN38:1-38:5 … 38:27-38:30,
+  Maftir NUM7:1-7:17) and "Day 8 (Shabbat Mikeitz Cycle 2)". Rule (picker.ts withYear): an annual CYCLE="0" line is
+  replaced by the CYCLE="N" option that follows it in the file. Only Chanukah has such options among the holidays, so
+  "holiday rows never take triennial options" (j9w, Pesach and Rosh Chodesh Iyyar) still holds for every other holiday.
+  Shabbat on Day 2, 3, 4 or 7 is not captured (UNVERIFIED, same rule).
+- **Chanukah's haftarot** (same shots): 2025 (Shabbat Day 6 on Rosh Chodesh) lists only "Haftarah: Shabbat
+  Chanukah+Rosh Chodesh+Erev Rosh Chodesh"; 2026 (Shabbat Day 1 and Day 8) "Haftarah: Shabbat Chanukah" and "Haftarah:
+  Shabbat Chanukah II". We listed all three every year; now one per Shabbat (picker.ts chanukahHaftarot). A week with
+  one plain Shabbat lists "Shabbat Chanukah" alone (UNVERIFIED).
+- **Vayakhel 6-Mar-2027** (read alone, Shabbat Shekalim; vayakhel2027-annual.png): "Shabbat Shekalim" (Maftir
+  EXO30:11-30:16), "Shabbat afternoon (P'kudei)", "Weekday"; "Haftarah: Shabbat Shekalim: Ashkenazim", "…: Sephardim
+  and Chabad". Ours already matched. Option #22 "Maftir Parashas Shekalim" is not listed: the Shekalim Maftir comes
+  through "Shabbat Shekalim".
+- **R'eh**: 8-Aug-2026 and 28-Aug-2027 ordinary (Shabbat / Shabbat afternoon (Shoftim) / Weekday / Haftarah; ours
+  matched). 11-Aug-2029 (Rosh Chodesh Elul 11/12-Aug, so Shabbat is Rosh Chodesh and Erev Rosh Chodesh): "Shabbat Rosh
+  Chodesh" (Maftir NUM28:9-28:15) and four haftarot, file order: "Haftarah Shabbat Rosh Chodesh" (#12), "… and Erev
+  Rosh Chodesh" (#13), "Haftarah R'eh with first & last Shabbat Rosh Chodesh verses" (#16: ISA54:11-55:5,
+  ISA66:1-66:1, ISA66:23-66:24, ISA66:23-66:23, matched by range), "… & Erev Rosh Chodesh verses" (#17). We listed
+  only #13 and #17 (the first tag's). Rule now (picker.ts parshaOptions): a Rosh Chodesh tag takes the haftarot of
+  every Rosh Chodesh tag of the date. Shekalim on Rosh Chodesh keeps its own six (Mishpatim 2026, unchanged).
+- **Megillot only** (meg-esther.png): the "Megillot" row's five options (Details "Megillot: Megillat Esther …
+  EST1:1-10:3"), as ours already did. The five separate READINGs "Megillat Esther" … "Megillat Eichah" have the same
+  ranges and are not what the list opens, so they stay unreached (explained, not a gap).
+- **Demo readings**: in no list of the activated install (All Readings to its end, Holidays, Megillot, Tehillim, the
+  Tutor dialog). "Custom readings" opens the custom-reading editor, not a list. An unactivated install was not tested.
+  Our port has no activation or demo mode (every reading is available, as in an activated install), so the Demo
+  readings are not offered: the same as the original as captured.
+- **Not modelled:** the cycle dropdown's shown year changed with the selected row (year 1 picked on Chanukah 2025, then
+  year 2 on Chanukah 2026, year 3 on R'eh 8-Aug-2026). Ours keeps the chosen cycle; tt-v3k1 asks the reference.
+
+**Reachability now (without "Browse all readings…"): 37 unreached, was 65.** Reached now: Chanukah #2-4, #8-10,
+#14-16, #20-22, #27-29, #34-36, #40-42 (21), Hoshana Rabbah #3-#7 (5), R'eh #12 and #16 (2). Left: Demo 8 (explained:
+activation), the 5 Megillat READINGs (explained: same ranges under "Megillot"), Sukkot #3 "Diaspora - Shabbat Day 2"
+(explained: Sukkot day 1 is never a Friday), Vayakhel #22 (explained: not listed on the one date captured), and 22
+haftarot. Of those, Mikeitz #21-#24 and Vayeishev #13 (Shabbat Chanukah haftarot on the parasha rows) match the
+observed lists, which show only "Haftarah". **Still unexplained (17):** Acharei+K'doshim #12-#15, M'tzora #15,
+P'kudei #30/#31, Tazria #21, Tazria+M'tzora #14/#15, Vayakhel #32-#34, Vayakhel+P'kudei #9/#10/#12/#13. Each has a
+reachable twin by range (2026-12-05 section above). The PORT-ONLY link stays for them.
+Update (reference batch 53 item 3, 2026-12-08 section below): the original offers none of the 17 at their nearest
+misses either; verified at near misses, not proven unreachable everywhere.
+## 2026-12-07 reference batch 36: Psalms residuals (Ps 49, 63, 68; Lech L'cha haftarah; Ps 35:14 status bar) (speech, text)
+
+Four fresh-launch speak() strings, `tt-handoff/shots/b36` (SHA256SUMS verified), copied to `tests/fixtures/golden/b36-*` and
+gated in `tests/corpus/speak-b36.test.ts`; the status-bar crops of item 5 in `tests/unit/status-b36.test.ts`.
+- Tehillim by Chapter, default Sephardic - Syrian, toolbar Play from v1 (the whole chapter): Ps 49 marks 0–542, Ps 63
+  0–340, Ps 68 0–1186. Lech L'cha "Haftarah" (Isa 40:27–41:16, Common Melody), Play to end of Aliyah from 40:27 w1: 0–917.
+- Before this batch: Ps 49 differed in 2 verses (49:12, 49:20), Ps 63 in 1 (63:4), Ps 68 in 4 (68:10, 68:13, 68:21 with two
+  causes, 68:36), the haftarah in 1 (Isa 41:10). Now Ps 49, Ps 63 and the haftarah are byte for byte; Ps 68 is byte for byte but
+  for 68:21 and 68:36 (pinned: a PINNED verse list and an it.fails byte gate).
+- The status bar on Ps 35:14 (stepping with Left): MUNACH DECHI ATNACH MUNACH MERCHA SILLUQ. w4 K.A/):ABEL-11)"81M was
+  REVIA MUGRASH here; the app says MUNACH (and sings MUNACH: below).
+
+Rules (each shown red on the real code by switching it off; counts below):
+- **R-G2-MAQAF** (generate.ts `intervocalic`, G2m): G2 and G2v run on across a maqaf. Isa 41:10 (IM./:KF-)F80NIY `AL 'AH`
+  (mark 593), Ps 49:20 YIR:)W.-)O75WR `AL 'O` (G2v: shureq, holam; mark 517), and the pinned ps-psalm119 119:125
+  (AB:D./:KF-)F71NIY. Ratchet: 119:125 retired.
+- **R-SHEWA-SUFFIX** (syllabify.ts W6s, Psalms): a shewa whose next letter opens a new `/` morpheme (the data writes a
+  suffix's shewa after the slash: W.N/:KF) is vocal after a stressed long vowel. Ps 63:4 Y:$AB.:X75W.N/:KF `CH 'U | N AX<82> |
+  CZ AH` (marks 122–124) and the pinned m506-book4 91:12 YI&.F)92W.N/:KF. Ratchet: 91:12 retired.
+- **R-QAMATS-BGDKPT** (syllabify.ts Q3b, Psalms): Q3 (an unstressed qamats before a dagesh letter is qatan) not before a
+  begadkefat letter. Ps 49:12 B.FT."63Y/MOW05 `B AH` (mark 252; was `B O`). Q3's own cases (N., L.) stay.
+- **R-SILLUQ-95** (stress.ts silluqIndex S3b, units.ts wordUnits): a 95 after the verse-final word's last 75 is the
+  silluq, the 75 a meteg. Ps 68:10 KO75WNAN:T./F95H.00 `CZ O<326> | N AH<326> N | T 'AH<652> HHHHAL` (marks 348–350). The
+  data's only other such word is Exo 4:31 WA/Y.I75$:T.AX:AW95W.00 (not captured).
+- **R-PESIK-CONJ** (units.ts pesikConj): a paseq word whose last unit is a MERCHA or MUNACH after another unit on the word
+  takes no rest (was: 82 + 71 only, amen v'amen). Ps 68:21 HF70/)"74L05 (70 + 74 + 05, the data's only one): no rest
+  after it (marks 675–676).
+- **R-MAQAF-SPACE** (units.ts joinMaqafWords): a word written with a maqaf and then a space is sung as the next word's
+  first sub-word (its syllables that word's upbeats), stressed as a word of its own on its last syllable. Ps 68:13
+  W./N:WAT- 11=B.A81YIT `U<326,174> N | V 'AH<326,174> T | B 'AH<652,165>` (marks 414–416; we sang nothing for it). One
+  case in Psalms (the readings' other is 2Ki 5:18 YIS:LAX-, before a ketiv: not joined).
+- **R-MUGRASH-LETTER** (tokenize.ts mugrashLetter; units.ts wordUnits; layout.ts verseTropes): a mugrash (11) and a
+  revia (81) on one letter with no `=` before it is a MUNACH. The data writes that pair `11=` (120 words); without the
+  `=` only Ps 35:14 K.A/):ABEL-11)"81M and Ps 58:9 11)"81$ET. The app names 35:14 w4 MUNACH (b36 5) and sings it so: the
+  pinned ps-book1 35:14 (R-MUGRASH-MAQAF) is MUNACH DEFAULT `^d8 e4`, `K AH | AL A1 | V EH L` at 147 Hz, `JH 'EY<652,165>
+  M`, no rest. As R-KADMA-PESIK-LETTER (`6305` on one letter, a MUNACH). Ratchet: 35:14 retired. 58:9 UNVERIFIED (asked).
+
+Pinned (reference asks: tt-handoff/requests/js-verification-batch-6.md "Batch 51"):
+- 68:21 W:/L"/YHWI71H (R-DIVINE-PREFIX-DOUBLE, with the pinned 26:1 W./BA/YHWF71H, the corpus's only two double
+  prefixes on the divine name): golden `V AX | L EY<245> | E1<245> | L O | H 'IY M`: the prefix keeps its tsere and the
+  name's E1 is a syllable of its own; we read the prefix vowel as the name's E1 (N1), one mark short from golden 689.
+  26:1 goes the other way (`U B A1<0>` in one mark): no one rule found for both.
+- 68:36 =B.FR71W.K: (R-PSALM-EMPTY-SYL, now three cases with 146:1 and 72:1): an unstressed note with no phonemes
+  `[<0,147><326,147><0,147> ]` before it (golden 1180). Not the glued `=` (78:31 `? =W./` sings none); not the call's
+  first verse (the old hypothesis). Unexplained.
+- 49:15 (the batch's tzinnorit item) is byte for byte already; it has no mercha before its tzinnorit, so it does not
+  decide R-GROUP-PSALM (31:22 stays pinned). 26:1, 31:22 stay pinned.
+Ratchet (m5-gates-known-diffs.json): 15 verse entries before, 12 after (35:14, 91:12, 119:125 retired).
+
+Reds on real code (each rule switched off; speak-b36, status-b36, speak-m5-gates):
+- R-G2-MAQAF off: 4 red (b36 Ps 49 and haftarah byte gates, its rule test, the ps119 ratchet). Widened to a vav mater
+  ending the sub-word: the book1 ratchet red (11:2 B.:MOW-11=)O81PEL, golden `JH 'O`), so the rule needs the vowel letter
+  itself before the maqaf.
+- R-SHEWA-SUFFIX off: 4 red (b36 Ps 63, its rule test, the book4 ratchet, m5 red (p)). Widened to any stressed long
+  vowel: book4 103:3, 103:5, 105:19 and ps119 119:50 red (a stressed qamats keeps the suffix's shewa silent).
+- R-QAMATS-BGDKPT off: 2 red (b36 Ps 49, its rule test).
+- R-SILLUQ-95 off: 2 red (b36 Ps 68 pinned list, its rule test).
+- R-PESIK-CONJ narrowed back to 82 + 71: 2 red (the Ps 68 pinned list, its rule test).
+- R-MAQAF-SPACE off: 4 red (Ps 68 pinned list, its rule test and the reach test; the marks after 68:13 shift); its stress
+  part alone off: 2 red.
+- R-MUGRASH-LETTER off: 3 red (status-b36 w4, the book1 ratchet 35:14, the reach test).
+
+## 2026-12-07 reference batch 23: regional accents (bead tt-eyk) (speech)
+
+Six fresh-launch speak() strings, `tt-handoff/shots/b23` (SHA256SUMS verified), each with a `.times` file (one speak call,
+`1 0.000 <bytes>`) and a panel shot of the accent; copied to `tests/fixtures/golden/b23-*` and gated in
+`tests/corpus/speak-b23.test.ts` through the app's play path (Play to end of Aliyah from section 1 / Rishon w1, the
+reading's default melody, What you hear > Accent):
+- 1 M'tzora "Shabbat HaGadol" haftarah (Mal 3:4–24, then Section 2 = 3:23 again), Galician: 50,120 B, marks 0–1286.
+- 2a/2b Shavuot "Day 2 (Shabbat)" Rishon (Deu 14:22–29), Ashkenazi Modern 24,604 B / U.S. Sephardi 24,924 B, marks 0–651.
+- 3 Noach "Haftarah - Most Ashkenazim" (Isa 54:1–55:5), Ashkenazi Traditional: 43,540 B, marks 0–1112.
+- 4a/4b B'reisheet Rishon (Gen 1:1–2:3), Sephardi 71,250 B / Sephardi Traditional 71,797 B, marks 0–1830.
+
+**All six are byte for byte with no code change** (the tables of docs/M5-ACCENTS.md hold on three readings outside the
+earlier captures: Malachi, Deuteronomy, Isaiah). What they settle:
+- **Jerusalem's carried hiriq under Galician** (was UNVERIFIED, R-ACCENT-UNSEEN): Mal 3:4 WI/YR75W.$FLF92_IM marks 20–22
+  `sh u | l 'u | iy m`. The carried vowel is a hiriq (`iy`) and the qamats on its letter is open (`u`), as predicted.
+- **Chataf qamats under Ashkenazi Traditional**: Isa 54:2 )FH:FL"81K: marks 69–70 `JH O2 | H O1`: the chataf qamats keeps
+  `O1`; the qamats before it is `O2` (that accent has no open/closed split).
+- **R-GAL-QAMATS on a third reading**: every qamats gadol note of the HaGadol call (154 open `u`, 51 closed `O`) is the
+  capture's. Still a fitted rule (Gen 1–6, Hab 3, Mal 3).
+- The HaGadol call sings Section 2's 3:23 in the closing melody: HA/G.FDO71WL `d 'O | 'O | 'oy l` (Galician holam `O` on a
+  melisma's earlier notes, `oy` on its last, as in m428).
+- 4a/4b: marks 0–1830 have exactly the phonemes of m428-accent-3 / -4 (whole B'reisheet, 207 config), so they repeat
+  that evidence at the fresh-launch pitches.
+
+**Not settled**: none of the six holds the divine name read as Elohim (Y:HWIH / Y:EHWIH). Gen 1 has only the word
+)ELOHIYM (already in m428); Deu 14:22–29 has only Y:HWFH (Adonai). So Elohim under Ashkenazi Modern, Sephardi, Sephardi
+Traditional and U.S. Sephardi stays the rule's prediction (tests/unit/accents.test.ts). Nor did any hold a chataf qamats
+under Ashkenazi Modern, Sephardi, Sephardi Traditional or U.S. Sephardi. Reference ask: the Shavuot Day 2 haftarah (Hab 2:20 +
+3:1–19, the m524d call; Hab 3:19 Y:HWIH and Hab 3:7 )FH:FL"Y) under each of those four accents
+(tt-handoff/requests/js-verification-batch-6.md "Batch 23b").
+
+Reds (speak-b23.test.ts, standing; plus each rule switched off once on the real code):
+- Accent blank against each capture: first diff at marks 0, 4, 1, 4, 112, 48. Another accent: Ashkenazi Modern capture vs
+  Traditional at 21, Sephardi Traditional vs Sephardi at 48, U.S. Sephardi vs Sephardi at 1.
+- Galician qamats always `u`: red at mark 1. Ashkenazi Traditional with chataf qamats `O2`: red at mark 70.
+- The carry line of qamatsClosed off: 3 red (b23-1 byte gate at mark 21 `l 'O`, the Mal 3:4 test, the R-GAL-QAMATS test).
+- The carried vowel not taken as a hiriq (accentVowel `carry ? null`): 2 red (b23-1 byte gate at mark 22, the Mal 3:4 test).
+
+## 2026-12-07 reference batch 23b: the Shavuot Day 2 haftarah under four accents (bead tt-eyk) (speech)
+
+Four fresh-launch speak() strings, `tt-handoff/shots/b23b` (SHA256SUMS verified), each with a `.times` file (one speak
+call) and panel/status shots; copied to `tests/fixtures/golden/b23b-*` and gated in `tests/corpus/speak-b23b.test.ts`
+through the app's play path. "Shavuot: Haftarah Day 2" (Hab 2:20 + 3:1–19, both sections, the default "Ashkenazic -
+Common Melody"), opened from the Recent list, w1 = "(HAB 2:20) Trope: TIPCHA", the accent set in What you hear, toolbar
+Play: the m524d call, marks 0–825, 20 verse ends, one string for both sections.
+- Ashkenazi Modern 31,937 B; Sephardi 31,939 B; Sephardi Traditional 32,260 B; U.S. Sephardi 32,286 B. All four differ
+  from each other and from m524d (default 31,948 B, Galician).
+
+**All four are byte for byte with no code change.** With the accent blank the same call is m524d-default byte for byte.
+What they settle (R-ACCENT-UNSEEN, the predictions pinned UNVERIFIED in tests/unit/accents.test.ts since b23, now captured):
+- **The divine name read as Elohim takes the accent like any word, under all six accents.** Hab 3:19 Y:HWIH marks 774–777:
+  Ashkenazi Modern, Sephardi and Sephardi Traditional `E1 | L O | H 'IY | 'IY M` (= the default: their tables change
+  nothing there; Modern has no holam `O2`); U.S. Sephardi `E1 | US_LL O | H 'IY | 'IY M` (its lamed). With Galician
+  (m524d) and Ashkenazi Traditional (m524c Gen 15:2) captured before, no accent is left on prediction.
+- **Chataf qamats is `O1` under Ashkenazi Modern, Sephardi, Sephardi Traditional and U.S. Sephardi** (Hab 3:7 )FH:FL"Y
+  marks 282–283): Modern `JH O2 | H O1`, the Sephardi three `JH AH | H O1` (the qamats before it is each accent's own
+  qamats token). Only Galician changes it (`u`, m524d); Ashkenazi Traditional `O1` (b23-3).
+- No rule needed changing: every accent table, the glottal modes, the ayin `NG` and `US_LL`/`US_EH` hold on Habakkuk.
+
+Reds (speak-b23b.test.ts, standing; plus the Elohim rule switched off once on the real code):
+- Accent blank against each capture: first diff at marks 2 (Ashkenazi Modern, Hab 2:20 Adonai's qamats `N 'O2 Y`), 78
+  (Sephardi, the `sound` glottal mode, Hab 3:2), 35 (Sephardi Traditional, ayin `NG`), 6 (U.S. Sephardi, H"YKA74L `CH`,
+  `US_LL`). Another accent: Sephardi Traditional vs Sephardi at 35, U.S. Sephardi vs Sephardi at 6, Ashkenazi Modern vs
+  Traditional at 1 (the holam: Traditional `O2 Y`).
+- Ashkenazi Modern with chataf qamats `O2`: red at mark 283. A forged U.S. Sephardi golden with the default `L ` at mark
+  775 (89d81da's reverted rule): red at 775.
+- The Elohim reading on the default consonant table (generate.ts divineName, `elohim ? CONSONANT : table`): 3 red in
+  speak-b23b (the U.S. Sephardi byte gate, the Elohim test, the forged-golden test) and 2 in accents.test.ts (Galician,
+  U.S. Sephardi). Restored.
+
+Still open (tt-eyk): Jerusalem's carried hiriq under the non-Galician accents (no capture: Hab holds none); R-GAL-QAMATS
+beyond Gen 1–6, Hab 3, Mal 3; accents with the megillot and Tehillim styles.
+## 2026-12-07 reference batch 20: which vowels under Dalet and Resh move (shots/b20)
+STaM:Left<|>Tropes:Right, the pointed column, size 30, TT6 6.0.422. The reference took three shots of each word: ticked (B),
+unticked after a toggle (E) and re-ticked (B2). B2 was pixel-identical to B every time. It measured every dark blob
+(`measurements-dark-blobs.txt`). Each move is exactly 3 px left. Nothing moves vertically, only vowels move, and accents
+never do.
+- **Dagesh.** Deut 1:2 w5 דֶּ֖רֶךְ (tipcha) and 2:1 w4 דֶּ֣רֶךְ (munach), neither with a yetiv: the ד segol stays and the ר
+  segol moves. Deut 1:36 w9 דָּֽרַךְ־בָּ֖הּ: the ד qamats and its meteg stay, and the ר patah moves. Deut 1:1 w17 וְדִ֥י, a ד
+  with no dagesh: the hiriq moves, while the mercha and the vav's sheva stay. The three ד's that stay all have a dagesh,
+  and so does b16's Deut 1:19 ד. Ours now keys on the dagesh and has dropped the yetiv rule (UNICODE-DISPLAY.md,
+  "reference batch 20").
+- **Other marks.** Deut 3:19 w1 רַ֠ק: the telisha gedola before the ר does not stop the patah moving. Deut 2:10 w7 וְרַ֛ב
+  (tevir) and 2:24 w14 רָ֑שׁ (etnachta): the vowel moves and the accent stays. Gen 12:3 w1: only the ר's vowel moves.
+- **Hataf.** Gen 16:13 w7 רֳאִ֑י: the hataf qamats moves as one unit, 3 px. No ר/ד anywhere has a hataf with a meteg.
+- **Gen 1:1 בָּרָ֣א:** the full 3 px.
+- **Where the marks below sit.** The meteg is directly under the left end of its vowel (Deut 1:36: qamats rows 356–361,
+  meteg 362–368). Tipcha is under the ד, overlapping the segol's left dot, and lower. Mercha, munach, tevir and
+  etnachta are left of the vowel and lower.
+- **Ours.** Every word above moves exactly the vowels the original moves. The distance differs. A lone vowel moves the
+  full centring shift, about 4.5 px at 30 px. A vowel beside a mark below moves 0.2–1.3 px, because Ezra SIL sets those
+  marks beside the vowel at the same depth (the gap clamp, an accepted difference). UNVERIFIED: a yetiv on a ר with no
+  dagesh (Exod 9:26 w1 רַ֚ק). Ours now moves that vowel.
+## 2026-12-07 reference batch 22: picker ±year from a clicked row, HiHoliday melody, toolbar tooltips, the ? menu, Help Home (UI)
+
+Shots: tt-handoff/shots/b22 (README, SHA256SUMS verified). TT6 6.0.422 under Wine, activated, baseline (not fresh)
+profile, clock 7-Dec-2026, Diaspora. From the batch 17 fold-in (beads tt-1s3, tt-84i, tt-92h, tt-gu6, tt-fqj).
+1. **Picker ±year with a clicked row (1a..1j). Changed.** Default range 17-Nov.-2025 .. 27-Dec.-2027. From/To and
+   selection after each press:
+   - a) Vayakhel 6-Mar-2027 (read alone that year) +year → 6-Mar.-2027 .. 14-Apr.-2029, Vayakhel+P'kudei 25-Mar-2028;
+     −year → 14-Feb.-2026 .. 25-Mar.-2028, **P'kudei 13-Mar-2027** (not Vayakhel).
+   - b) M'tzora 17-Apr-2027 +year → 10-Apr.-2027 .. 19-May-2029, Tazria+M'tzora 29-Apr-2028; −year → 21-Mar.-2026 ..
+     29-Apr.-2028, M'tzora 17-Apr-2027.
+   - c) Tazria+M'tzora 18-Apr-2026 +year → range UNCHANGED (21-Mar.-2026 .. 29-Apr.-2028), M'tzora 17-Apr-2027; +year →
+     10-Apr.-2027 .. 19-May-2029, Tazria+M'tzora 29-Apr-2028.
+   - The dialog keeps its last range across Cancel and reopen in a session.
+   - **Rule (picker.ts stepYear):** a parasha row goes to the same parasha a year on or back, split or combined as read
+     that year. The range is centred on the row that holds the row's FIRST parasha (each range is that row ± 385 days),
+     and the list selects the row that holds its LAST (initialRow around that day). So a combined row stepping into a
+     split year centres on the first part and selects the second (Vayakhel 6-Mar / P'kudei 13-Mar; Tazria 10-Apr /
+     M'tzora 17-Apr). c's "unchanged" range is not a special case: the new centre, Tazria 10-Apr-2027, was the old one.
+     Other dated rows keep the b17 rule (same label, nearest the same Hebrew date), and the list's choice still follows
+     initialRow, so r8's Vayeishev 5-Dec-2026 → Chanukah path is unchanged. All ten points reproduce exactly.
+   - Ours before: a combined or split form never matched the label, so the centre fell back to the date a year on
+     (a +year gave 7-Dec.-2026 .. 15-Jan.-2029 and Chanukah); a press that kept the centre did not move the selection;
+     every reopen started from today. Now the dialog keeps the centre for the session (App's `PickerSession`).
+   - UNVERIFIED: which row a reopen selects in a moved range (ours: initialRow around the kept centre, as on first
+     opening); whether Open (not only Cancel) keeps the range (ours: kept); Israel (not captured).
+   - Gated by `tests/unit/m7-picker.test.ts` ("±year from a clicked parasha row") and `tests/corpus/m7-dialog.test.ts`
+     ("b22: ±year moves a clicked row …", with Cancel and reopen); `scripts/m7-picker-e2e.ts` section B2 added (not run
+     here: no browser).
+2. **High Holiday melody. Matched already.** Shabbat Rosh Hashanah Day 1-Holiday Melody (12/13-Sep-2026) opens with no
+   notice (2b at 4 s, 2c at 16 s) and its melody is "Ashkenazic - Binder Hi Holiday (Mod)" (2d), the first HiHoliday style,
+   our default (styles.ts defaultStyle). Not a fresh profile, so the first-open notice wording for HiHoliday is still
+   not seen.
+3. **Tooltips. Instr. matched already; the rest a recorded difference.** No tooltip after 5-8 s on the Instr. row's −,
+   bars, + or label (ours has none), nor on Voice, Speed, Play or Readings, while the What you see panel's tooltips do
+   show. Batch 17 reported the Voice row's "Click to set voice volume", so Wine may be hiding toolbar tooltips. Ours
+   keeps its Voice tooltip and its own on Speed, Play, Stop, Print, Export and ? (no prior decision says otherwise).
+   Reference question (tt-647g): on a non-Wine Windows box, does the toolbar show any tooltip?
+4. **Toolbar "?". Matched already.** The pointer over it opens nothing (4-help-hover); a click opens "Help for this
+   window" / "Activate features", "Deactivate this software" / "Check for updates" / "About TropeTrainer(tm) software",
+   with rules between the groups (4-help-click). Ours opens on a click only (now gated: `tests/unit/toolbar-help.test.ts`,
+   red with hover on). **Deliberate difference, as decided in batch 17:** no activation, deactivation or update check,
+   so ours offers Help for this window and About, with a rule above About.
+5. **A fresh Help window from What you see ▸ Help. Matched already.** "Viewing and Hearing readings" expanded (only),
+   "Adjusting Viewing options" selected (5b, 5c): batch 17's caveat (a remembered selection) is ruled out. The page pane
+   is blank under Wine for every topic, so only the tree can be compared. Gated in `tests/unit/help-viewer.test.ts`.
+6. **Help's Home. Changed.** Home collapses every book and leaves nothing selected (6a); a topic clicked afterwards is
+   selected (6b). Ours went to the first topic, opening its book and selecting it; now Home closes every book and
+   selects nothing. The page it shows is UNVERIFIED (blank under Wine): ours shows the first page, "Installing
+   TropeTrainer software". Gated in `tests/unit/help-viewer.test.ts` (red before). No e2e checks Home.
+## 2026-12-07 reference batch 28 items 1–2: the Haftarah segol note slot, and staff sharps drawn as flats (shots/b28/1-*, 2-*)
+
+- **1 (text, matched, no change).** Haftarah Tutorial > "Segol Phrases", page 2 (10B), Haftarah Common Melody
+  (1-segol-p2-text.png): "... you will learn the melody of this phrase." then an empty line, then "Press the "Play"
+  button ...". The page's `%NOTE_SEGOL_PHRASES%` draws nothing. The style has a SEGOL_MELODY note and no SEGOL_PHRASES.
+  Ours already blanks every `%NOTE_X%` (src/core/tutor/page.ts, b25 5 / b28 3). Evidence test: `lesson-notes.test.ts`
+  "b28 1" (it goes red if page.ts stops blanking).
+- **2a (staff, matched, no change).** "Ashkenazic - N.Schwartz High Holy Days high key" (PREFER_FLATS="TRUE", PITCHBEND 0),
+  RH Day 1, Gen 21:3 Avraham, "ham" and its melisma: F5 E♭5 D5 C5 F5 C5. The `D#` token is drawn as E♭5, which ours
+  already did (staffSpelling TRUE).
+- **2b (staff, changed).** Torah Common Melody (no PREFER_FLATS, PITCHBEND 0), Gen 12:7 w5 l'zar'acha: F4 A♭4 A♭4 A♭4 F4
+  A♭4 C5 A♭4, then on the next row B♭4 A♭4 G4, a rest, "e-" G4, "tein" ♮A4. The reference's list gives the next row's first
+  note as A♭; the shot at 4x has it on the middle line with a flat, which is B♭4 (token `b-`, the same as ours). Ours drew
+  the `g#` tokens as G♯4, with ♮G4 after them. Now a style with **no** PREFER_FLATS spells as TRUE does: a sharp token is
+  drawn as the flat of its pitch (`staffSpelling`: preferFlats unless FALSE). This fits all the staff shots. FALSE draws
+  sharps (b40 3, Rosowsky/JTS). The flagless shots in b40 5, b4 and m3d have no sharp token. The pitches of both words are
+  ours, note for note. Gate: `tests/corpus/staff-b28.test.ts` (2b red on the old code; 2a green on it, kept as evidence)
+  and `staff-model.test.ts` staffSpelling.
+- Who this reaches (styles with sharp tokens at PITCHBEND 0 and no flag): Torah Common Melody (6), Chabad (6), Moroccan
+  (Idelsohn) (5), Haftarah Propis (3) and Schubert (1), Eichah Rosen/JTS (53), Tehillim Syrian (1). These are UNVERIFIED
+  except Common Melody. Rosen/JTS is the largest: if a shot of it shows sharps, the rule is per style, not "absent =
+  flats". The prayer staff (src/ui/prayers/staff.ts) has no style and keeps each token's spelling. That is unchanged.
+  **Reference b32 4 (2026-12-07): Rosen/JTS draws its `d#` as E♭4: the rule holds for it (see the b32 section).**
+
+## 2026-12-07 reference batch 32: the D'varim Eichah-melody haftarah in Rosen/JTS (speech, settings, staff; shots/b32, SHA256SUMS checked)
+TT6 6.0.422, baseline profile. D'varim "Haftarah - Eichah Melody" (ISA1:1-1:27), Melody = "Ashkenazic - Common Melody",
+Eichah Melody = "Ashkenazic - Rosen/JTS" (hearpanel-rosen.png; the row's choices are Spiro / Spiro:No detours / Rosen/JTS,
+eichah-dropdown.png). Banner: "(Sing first & last verses using standard Haftarah melody, rest of verses using Eichah melody.)"
+- **1. Speech, byte for byte with no code change** (`tests/corpus/speak-b32.test.ts`, copies `b32-1-*`): from 1:1 w1, Play to
+  end of Aliyah, one call (.times), 52,353 B, marks 0–1369, 27 verse ends. Ours through playSpan → readerChant with Rosen/JTS
+  as the second melody (H19 split: Isa 1:1 and 1:27 standard). Red: Spiro or no second melody fails at mark 64 (Isa 1:2 w1).
+  **R-EICHAH-T settled:** Rosen/JTS has PITCHBEND 0 (Spiro +4) and its verses sing at the same T +2, the haftarah style's
+  AUDIOPITCHBEND. "The aux style's PITCHBEND − 2" would give −2 here: out.
+- **2. No first-open notice** on the baseline profile (opened-half.png): ours shows none (the notice is keyed on the
+  reading's own TYPE, Haftarah, set already). UNVERIFIED: a fresh profile (the reference answered on the baseline profile only;
+  reference ask Batch 32b 2).
+- **3. One setting, both directions** (3-eichah-melody.png, 3-eichah-set-nodetours.png, 3-haftarah-after-eichah-change.png):
+  Rosen/JTS set in the haftarah's "Eichah Melody" showed in Megillat Eichah's Melody; Spiro:No detours set in Megillat
+  Eichah showed in the haftarah's row. Ours already did this (both rows key prefs.styles by the TYPE "Eichah"); now one
+  helper names the keys (`melodyRowTypes`, core/melody/auxMelody.ts; App.tsx uses it for both rows and for Play). Gate:
+  `tests/unit/aux-melody-setting-b32.test.ts` (red with a separate key for the second row).
+- **4. Staff (isa1_2w1-staff.png, isa1_21w1-staff.png): STAFF-AUX-BEND.** The Eichah verses are drawn as they are sung, at
+  PITCHBEND 0: Isa 1:2 Shim-u sha-ma-yim B♭3 E♭4 G4 C5 B♭4, v'-ha-a-zi-ni E♭4 ×5; Isa 1:21 Ei-chah G4 C5 B♭4, kir-yah
+  A♭4 A♭4 G4 F4. Ours drew them at the haftarah's −7 (a fifth low: E♭3 A♭3 …). The b25 shot of the same passage in Spiro
+  (3a-open-half.png: Shim-u B♭4 B♭4 G4 E♭4) is at 0 too, not at Spiro's own +4 (D5). Isa 1:1 stays at −7 (D4 A4 G4 …).
+  Built: auxRuns tags each note sung at a PITCHBEND other than the reading style's with `bend` (events.ts), and staffItems
+  draws it there (model.ts). Isa 1:27 (standard melody, sung at PITCHBEND 0 after the Eichah verses) is drawn at 0 as it is
+  sung: confirmed by reference batch 32b 1 (below). Gate: `tests/corpus/staff-b32.test.ts` (3 shot gates red on the old model.ts).
+- **Flats verdict (b28's rule): confirmed for Rosen/JTS.** It has no PREFER_FLATS and 53 sharp tokens; its `d#` on Isa 1:2
+  v'-ha-a-zi-ni is drawn E♭4, not D♯4. Every accidental in both shots is a flat. "Absent = flats" stands.
+- **The maroon "R1"** over 1:1's first note is the R section's key (decor.ts R-MARK `partMarker`, as on Isa 54:1, Ps 150,
+  Est 1:1): ours already drew it. R1 = the option's Reading section 1 (sedrot `R1="ISA1:1-1:27"`).
+- **Status bar:** "(ISA 1:2)  Trope: MAPACH" and "(ISA 1:21)  Trope: TIPCHA"; ours the same (gated in staff-b32.test.ts; all
+  three styles' trope names agree on these words).
+
+## 2026-12-07 reference batch 43: Spiro mahpakh + pashta, chapter starts from a fresh launch, Esther "mah-", the Torah tutor's End of Book staff, Wolff/Portnoy sharps (speech, staff)
+TT6 6.0.422, baseline profile, a fresh launch for each capture. `tt-handoff/shots/b43` (README, SHA256SUMS verified). The five
+speak() strings are copied to `tests/fixtures/golden/b43-*` and gated in `tests/corpus/speak-b43.test.ts`. The staff items
+are in `tests/corpus/staff-b43.test.ts`.
+- **1 (Kohelet ch. 2, Rosowsky/JTS):** b45 already delivered it and gates it; mark 872 is in neither capture. Nothing more.
+- **2 (Spiro, Play to end of Verse): both byte for byte, no code change.** Qoh 7:10 2,453 B (marks 6609–6668) and Song 3:4
+  3,160 B (1625–1701). The mark numbers count from the book's start, so 7:10's 6609 also checks R-EOC-CARRY's added
+  marks at the starts of chs. 2–7 (with the carry off, ours starts at 6604).
+  - S4n confirmed on two more words: $E70/HA/Y.FMIYM03 (7:10 w4) and (AD-$E70/H:AB"Y)TIY/W03 (3:4 w12) sing `SH EH` with no `'`,
+    the mahpakh's three notes, then the pashta.
+  - **R-MAHPAKH-SHEWA-STRESS: neither confirmed nor broken.** It does not fire on either word: 7:10's pre-tonic syllables
+    HA YA are full vowels, and 3:4's are a chataf HA1 and a full VEY. The strings agree with "not fired".
+  - 3:4 does not decide whether a chataf counts. Counting it would move the stress TI → VEY there, yet the string stays
+    byte-identical (tried by hand). Song 1:7 (b40-1, b44-3) remains what settles that.
+  - The rule still rests on one word, Qoh 1:7 w8, and the b50 probe of it. The other word in its reach, Ps 65:9, is unchanged
+    by it. The b50 ask (the same two verses in Rosowsky/JTS) was answered in Spiro, so it stays open.
+- **3 (Spiro, the chapter tab clicked, from its first word): both byte for byte.** Qoh 2:1 1,997 B (891–939); Ruth 3:1 2,137
+  B (3048–3098).
+  - These two do not decide R-EOC-CARRY. With the carry off, both strings stay the same: the first units are a MAPACH and a
+    MERCHA, whose END_OF_CHAPTER contexts sing the DEFAULT's notes.
+  - They do answer the fresh-start question. Ruth 3:1 from a fresh Ch. 3 tab is mark for mark what the whole-book Play sang
+    there (golden m5-6-ruth-default, marks 3048–3097; 3098 differs only in what follows it). A fresh start changes nothing.
+  - The fresh-start carry itself stays shown by b40's Kohelet 3:1 extra (TIPCHA END_OF_CHAPTER on 3:1 w1).
+- **4 (H before a maqaf): no such reading word.** Ours agrees: 0 words in readings.jsonl have an H, then a maqaf, then a W
+  sub-word. Positive controls: 21 maqaf + W and 283 H + maqaf. The reference's substitute, Est 4:5 from w12 MAH-Z.E73H (492 B,
+  4867–4875), is byte for byte. Both "mah-" are `[M AH]` with no H, as ours. R-NAME-MAQAF-H (the Tehillim tutor's OLEH
+  name, b40 4c) stays pinned. It is a trope name, not a reading word.
+- **5 (staff lyrics, Est 4:5): "mah- ze" and "v'- al- mah- ze" confirm the final-he "h"** (translit.ts, b40). Ours matches
+  the shot note for note from "la- da- at" to the 𝄽. at the end of the verse: `B B B B B( E 𝄾 C C C B( A`.
+- **6 (Torah Tutorial, End of Book, 16B): CHANGED.** The three phrases (MERCHA TIPCHA SOF PASUK / TIPCHA SOF PASUK / TIPCHA
+  MERCHA SOF PASUK) match note for note. Each phrase ends "suk" + a dotted quarter rest and the next one goes on with NO
+  bar. Only the end has one, a thin-thin double bar right after the last dotted quarter rest. Page 3 (16D, one phrase)
+  ends the same way.
+  - Ours drew a single bar between phrases in every tutor. **R-TUTOR-BARS** (`tutorDecor(items, type)`,
+    ui/tutor/exerciseChant.ts): the tutor's staff is barred like its TYPE's reader staff, so phrase bars appear only in a
+    BARRED_TYPES lesson (Tehillim).
+  - Kept as evidenced: the Tehillim tutor's bars (b40 4c), and Haftarah/Esther one-phrase staffs with no inner bar and the
+    double bar at the end (b40 4a/4b).
+  - Red on the old rule: 16B drew 2 single bars.
+  - ~~UNVERIFIED: a Haftarah or Esther lesson with two phrases or more.~~ Verified by reference batch 43b (below; tt-3xmi).
+  - Extra: Next from "High Holiday Melodies" into "Blessing before Torah reading" pops "You have not yet set a melody style
+    for TorahBlessing. The "Ashkenazic - Binder" style has been set for you." with the hint. Ours pops the same box on any
+    first open of a TorahBlessing lesson, Next included (App.tsx, keyed on the lesson's TYPE). The HiHoliday lesson pops
+    none, as in the original.
+  - Not gated: in the shot the old (High Holiday) page is still behind the box.
+- **7 (PREFER_FLATS="FALSE" with an AUDIOPITCHBEND): exact, no change.** "Ashkenazic - Wolff/Portnoy" (Torah, PITCHBEND 0,
+  AUDIOPITCHBEND 1) and "Ashkenazic - Jacobson High Holiday" (HiHoliday, AUDIOPITCHBEND 5).
+  - The Wolff staff of Gen 1:1–1:5 (four systems) is the b40 Avery/Binder shot's notes, spelled with sharps.
+  - At 1:4 "Va-yar" the shot draws C5 ♯A4 ♮A4 G4. The README says G♯ then G♮, but the heads are in the A space: staff lines
+    at y 227/235/243/251/259, the heads at 246.
+  - Ours draws `C5 A#4 An4 G4`, at PITCHBEND 0 and not at AUDIOPITCHBEND. Red: spelled with flats it is B♭4.
+  - b40's "UNVERIFIED with a bend" stays open for a PITCHBEND bend. No FALSE style has a nonzero PITCHBEND; Wolff's
+    xPITCHBEND="-3" is not read.
+## 2026-12-08 reference batch 43b: Haftarah and Esther tutor staffs with three phrases (R-TUTOR-BARS verified; R-TUTOR-EOB-EOC) (staff)
+TT6 6.0.422, baseline profile. `tt-handoff/shots/b43b` (README, SHA256SUMS verified). Gated in `tests/corpus/staff-b43b.test.ts`,
+each page note for note and rest for rest (read off the shots at 3x).
+- **R-TUTOR-BARS verified for Haftarah and Esther.** In all three staffs there is no bar between phrases: each phrase ends on its
+  rest and the next goes straight on. There is one thin-thin double bar at the very end, after the last rest, as in Torah 16B.
+  Ours already drew this (b43). Red: the old rule (a bar between phrases in every tutor) draws two single bars on each page.
+  The b43 ask (tt-3xmi) is answered.
+  - 1, Haftarah Tutorial > Segol Phrases, page 2 (10B line 1, Common Melody): exact. Phrase 1 ends "se-gol" + 𝄽, phrase 2
+    "zar-ka" + 𝄿., phrase 3 ends `G4 𝄽 ‖`.
+  - 2a, Esther Tutorial "The melody of Segol trope phrases" (10B line 1, Binder: No detours): exact. The last rest is 𝄽,
+    after the dotted quarter A4.
+- **2b, Esther Tutorial "The melody of End of Chapter phrases" (M13B line 1, three `]B` phrases): CHANGED.** The bars and rests
+  already matched: each "suk" (B4 A4, quarters) is followed by 𝄽. (the last one too), then the double bar.
+  - The notes did not match. In the shot each TIPCHA is `tip- cha` E5 E5, then the melisma D5. C5. B4. A4 ♭A4 ♮A4 B4 A4 and
+    a quarter E4, then 𝄾. That is the style's TIPCHA END_OF_CHAPTER="TRUE" context (`C C b- a- g f e f g f c`, at +4). Ours
+    sang the TIPCHA TROPE_GROUP="SOF_PASUK" context `B4 B4 E4`.
+  - **R-TUTOR-EOB-EOC** (`closing`, ui/tutor/exerciseChant.ts): a `]B` phrase ends its chapter as well as its book, since a
+    book's last verse is also its chapter's last. So it also sings the style's END_OF_CHAPTER contexts, in the staff and in
+    Play. Only the megillot styles have such contexts (25, tropedef megillot.xml; 0 in tropedef.xml and tropedef
+    Tehillim.xml), so Torah, Haftarah and Tehillim `]B` phrases are unchanged.
+  - The MERCHAs are unchanged and match: the first is DEFAULT `B4 B4`, the one before SOF PASUK is `E4 C5`.
+  - Red: without the rule, TIPCHA sings `B4 B4( E4`.
+  - UNVERIFIED: the Play speech of these `]B` megillot lessons (no capture; it follows the same events as the staff), and the
+    Eichah and Ruth/Koheles/Shir Hashirim tutors' End of Chapter lessons (M13B in their own styles; not shot).
+- The README's phrase wording ("phrase 2 ends …nah") reads the lines loosely. The phrases are 10B's `P?` splits: MUNACH ZARKA
+  MUNACH SEGOL / TELISHA_KETANA KADMA MERCHA ZARKA / MUNACH MUNACH SEGOL. The notes on the shot agree with that split.
+- Not gated: system breaks. Where a slur crosses a system break the shot draws none, as staffGeometry already does (b8 8):
+  Haftarah "nah" D4 E4 F4 | E4 F4, Esther 2a "ka" … ♭A4 | ♮A4 B4 A4 E4.
+
+## 2026-12-07 reference batch 47: the instrument under Wine, and 2.1's toolbar Play (instrument, prayers; shots/b47, SHA256SUMS checked)
+
+TT6 6.0.422 under Wine (Xvfb, no sound card), b41B's method: one aseqdump logger started before the app, markers on the
+same clock, Instr. ticked, both Plays in ONE session per log, Play to end of Verse. Gated in
+`tests/corpus/instr-b47.test.ts` (logs and markers copied to `tests/fixtures/midi/b47-*`).
+- **Interpretation (adopted): under Wine with no audio device TT6's instrument MIDI is degraded.** Note-ons come squeezed
+  (0.23–0.41 of the chant's ms; b41B's k 0.29–0.33 is the same thing) into a burst, the head of every Play is lost, and
+  single note-ons or lone offs mid-stream drop. The logs evidence the note SEQUENCE where present, not timing or
+  completeness. Ours stays mark-locked and plays every note from the first: the missing head and the burst are Wine
+  artifacts and are not copied (as the dalet/resh session-quirk ruling). R-INSTR-HEAD and R-INSTR-END are this artifact
+  (the b41B gate's tests are no longer ratchets; the matrix cell is EX on the sequence).
+- **Est 1:1 (Jacobson) twice:** both speak strings 2,115 B = b41B's, byte for byte ours. 30 note-ons each, within 3.56 /
+  3.54 s. Every logged event of both Plays is in our TT6 stream in order and ends on our last note and its two offs. Play 1
+  lacks our note-ons 0–13 and 15–16 (68 67), play 2 0–13 and 16–17 (67 65); from b41's 4th logged note on, all three logs
+  are the same note-ons. The second Play does NOT get the head back. Play 1 still sends `off 67` before 65 although 67's on
+  was never logged: whole events drop, not whole notes.
+- **Gen 1:1 then Gen 1:2 (Common Melody):** Gen 1:1 is m553-menu-verse byte for byte (1,088 B, marks 0–23). The second
+  Play was from **t'hom** (Gen 1:2 w7, the ETNACHTA word: status shot "(GEN 1:2) Trope: ETNACHTA", gen1_2w1-full.png
+  shows it boxed, first mark 51), not w1: 1,099 B, marks 51–75, ours byte for byte (golden
+  `b47-gen1_2-thom-play-to-end-of-verse.txt`). Logs: 7 note-ons (68 61 68 65 68 70 66) = our last 7; 6 (61 68 65 68 70 66)
+  = our last 6, each in order with our offs. Gen 1:1's first logged event pair lacks our bare rest-off of 68 before 61.
+- **Control without the gdb speak capture (Gen 1:1 twice):** 5 note-ons per Play (68 61 65 68 66 / 68 68 68 70 66), each an
+  in-order subsequence of ours ending on our last note (missing our note-ons 0–13 and 16, 19 / 15, 17). The capture is not
+  what drops notes.
+- **Last note's hold:** Gen 1:1's last note (66) held 0.78, 0.80 and 0.64 s in three Plays (Gen 1:2's same 66: 0.72; Est
+  0.88 / 0.87): no rule of the note's length; the voice's end is not observable without an audio device. Ours holds it its
+  ms (unchanged).
+- **Tefillah Trainer 2.1 Demo, toolbar Play from Ashrei w1, Instr. off and on:** plays on through the prayer both times
+  (at 25 s at Ps 145:12 / 145:11). Both speak strings are byte-identical, 21,553 B, marks 4096–4629: b41B's copy0, the whole
+  of Ashrei plus the 2 stray bytes `\v\n` read past its end. V'hu Rachum is not in the Demo list (Weekday Avot, Ashrei;
+  Shabbat Avot, Ein Keiloheinu; General Kaddish Yatom), so the tef21 V'hu capture (full program: Play spoke the word
+  alone) could not be repeated. **Changed:** our toolbar Play now plays the prayer from the selected word to its end (one
+  string, not on to the next prayer: that is Play svc), as the three Demo observations; a double-click keeps the word
+  alone (the V'hu string's rule, still gated). What decides between the two 2.1 behaviours (full vs Demo, or the prayer)
+  is unknown (R-TEF-PLAY-WORD).
+
+## 2026-12-08 reference batch 32b item 1: Isa 1:27 on the Eichah-melody haftarah's staff (shots/b32b, SHA256SUMS checked)
+TT6 6.0.422, baseline profile. D'varim "Haftarah - Eichah Melody", Melody = Common, Eichah Melody = Rosen/JTS (picker.png,
+panel-rosen.png). Shots: isa1_1-staff.png (1:1, "R1"), isa1_27w1-staff.png (1:27 w1 Tzi-yon selected; status
+"(ISA 1:27)  Trope: TIPCHA", isa1_27w1-status.png), isa1_27-notes-crop2x.png.
+- **Transcription.** Note heads located by pixel against the staff lines (lines every 8 px; row 1 F5..E4 at y 35..67), not
+  by eye. 1:1: Cha-zon D4 A4 G4 | y'-sha-ya-hu D4 D4 B♭4 A4 | G4 G4 A4 F4 (at the haftarah's −7, as b32 gated). End of 1:26
+  (Rosen/JTS, at 0), same row as 1:27: kir-yah A♭4 A♭4 G4 F4, ne-e-ma-nah F4 F4 F4 E♭4 D4 C4, rest. **1:27:** Tzi-yon C5 D5,
+  rest, b'-mish-pat ♮A4 A4 A4, ti-pa-de C5 C5 ♮E5 D5, rest | v'-sha-ve-ha D5 D5 D5 G5 D5, rest, bitz-da-kah E5 E5 E5 D5 E5
+  D5, rest, thin-thin double bar. The reference's eye reading was close but not exact: "yon" sits ON the D5 line (not C5), and
+  the first natural is on A4 (the space below the middle line), not B.
+- **Rule (STAFF-AUX-BEND, unchanged): every note is drawn at the PITCHBEND it is sung at.** The standard verses before the
+  first Eichah verse (1:1) are at the haftarah style's −7; from the first Eichah verse to the end of the call, the Eichah
+  verses (1:2–26) AND the closing standard verse (1:27) are at 0. So 1:27 is a fifth (7 semitones) above where 1:1's register
+  would put it. This is consistent with b25 3a (Spiro: 1:2 at 0, 1:1 at −7). Ours draws the same 1:27 with Spiro (the
+  closing verse is the haftarah's own melody either way); no shot shows Spiro's 1:27.
+- **Spelling:** the naturals are the existing letter rule (markNaturals, b40): ♮A4 after 1:26's A♭4, ♮E5 after 1:26's E♭4
+  (any octave). No ♯ anywhere; flats context per b28 ("absent = flats"). The later E5s carry no sign (the last E was plain).
+- **Ours already matched with no code change** (b32 built STAFF-AUX-BEND with `after` = PITCHBEND 0). Gates in
+  `tests/corpus/staff-b32.test.ts` ("b32b: …"): the end of 1:26 + all of 1:27 token for token, and Spiro's 1:27. Red shown
+  once: with the post-aux standard verses kept at the haftarah's −7 (`after` = the reading style) both b32b gates fail;
+  a standing red gate shows 1:27 at −7 would start F4 G4.
+- Item 2 (fresh profile): not possible on the reference (the profile holds the activation); on the needs-activation list.
+
+## 2026-12-08 reference batch 48: Tehillim Books 2 and 5 whole (speech); batch 51 items 1 and 3 (Ps 58:9 status, Ps 68:36 from w1)
+
+`tt-handoff/speak/psalms/ps-book2.txt` and `ps-book5.txt` (README appended 2026-12-07, SHA256SUMS verified), copied to
+`tests/fixtures/golden/` as Books 1/3 are, gated verse by verse in `tests/corpus/speak-m5-gates.test.ts` (ratchet
+`m5-gates-known-diffs.json`). Tehillim by Book, Sephardic - Syrian, fresh launch, toolbar Play, one string each.
+- **Book 2 is PSA41:1-72:20, not 42:1.** The README says 509 verse ends for a book of 495 verses: sedrot.xml's
+  `Tehillim Book 2` is `R1="PSA41:1-72:20"`, and the picker's Details (shots/ps-book2-picker.png) say the same. Psalm 41
+  (14 verses, the end of Book 1) is read again: 495 + 14 = 509. Our tabs already started at Ch. 41 (32 tabs). Golden mark 9
+  `M IY ZZ` is 41:1's mizmor. The README's "PSA42:1" is a slip. No coda after 72:20.
+- **Book 5** (PSA107:1-150:6, Psalm 119 inside, 44 tabs): 704 verses and 705 verse segments. The last is Psalm 150's coda
+  (P8), as in Psalm 150 alone; ours has it too (5 coda events). The README's "ends at 150:6" means the last verse read.
+- Exact verses (mark bodies equal, numbers taken out), before → after this batch's rules: **Book 2 489/509 → 500/509;
+  Book 5 691/705 → 695/705.** Book 1 gains 31:22 (R-TZINNORIT-HEAD). Every verse of Psalms is now in a capture.
+- Test file speak-m5-gates: 8.3 s → 8.9 s, peak RSS 373 → 406 MB (one build per book, cached).
+
+b36's rules over Books 2 and 5 (each switched off on the real code, all five books + Ps 119 compared):
+- R-QAMATS-BGDKPT (Q3b): decides 49:12 only (the b36 word), nothing in Book 5. R-SHEWA-SUFFIX (W6s): 63:4 (b36) and 91:12
+  only. R-SILLUQ-95: 68:10 only. R-MAQAF-SPACE: 68:13 only. All exact; no second word in Books 2/5, none contradicts.
+- **R-MUGRASH-LETTER: verified.** Off, 35:14 and **58:9** go red; on, 58:9 11)"81$ET is exact in Book 2 (MUNACH), and the
+  b51 1 shot names it MUNACH (status-b51; it is w6 as the reference counts, our ask said w5).
+- R-MAHPAKH-SHEWA-STRESS (b50): it fires at 65:9 WA/Y.I70YR:)63W.05 (the KADMA's tonic moves 3 → 2), and 65:9 is exact with
+  or without it: the Syrian KADMA `^d8 d8` sings the same either way. 65:9 does not decide it; Qoh 1:7 stays its only word.
+
+New rules (each red once on the real code, speak-m5-gates: the ratchet and the rule's own test, 2–4 tests each):
+- **R-ILLUY-SECONDARY** (stress.ts S4o): an illuy (64) before a later accent of its word is secondary, like the 63/11 before
+  it. 42:6, 42:12, 43:5 MAH-T.I$:T.O64WX:AXI63Y05 `T O` unstressed; 45:5 WA/H:ADF64R/:KF63=05 `D AH | R AX<122>` (the
+  qamats long, the shewa vocal). 4 verses, 2 words. No other Psalms verse changed.
+- **R-AZLA-LEGARMEH** (units.ts; R-PESIK-WORD widened): an azla legarmeh heads its group alone on its word too; the MERCHA
+  before it sings DEFAULT. 117:2, 143:3 (K.I71Y, tzinnorit-mahpakh word, 63 … 05), 137:1 (A71L NAH:ARO63WT05. Every
+  legarmeh widened is red in 7 verses (5:2, 20:7, 35:21, 74:18, 86:8, 119:52, 143:9).
+- **R-TZINNORIT-HEAD** (units.ts): a tzinnorit (82) alone on its word heads a group: the MERCHA before it sings DEFAULT,
+  not TROPE_GROUP=REVIA. Book 1's pinned 31:22 (R-GROUP-PSALM, retired) and 66:20 ):A$E71R LO75)-H"SI82YR.
+- **R-PESIK-AFTER** (units.ts `pesikAfter`, context.ts unitView): in Tehillim the unit after a legarmeh sees PESIK, not the
+  legarmeh's name nor AFTER=DISJUNCTIVE. The SILLUQ after a MUNACH … 05 sings DEFAULT `^e8 ^f8 d4`: 58:7 N:TO74C05
+  Y:HWF75H00, 61:9 YO74WM05 YO75WM00, 66:18 LO73) YI$:MA74(05 ):ADONF75Y00 (also not AFTER=MUNACH AFTER_AFTER=TIPCHA; and
+  the paseq's e rest wins over R-TARCHA's s). Scoped to every legarmeh: only MUNACH ones decide it.
+- **R-OLEH-AFTER** (stress.ts S4p): R-GALGAL-OLEH's general form. An oleh after a mehuppakh (70) on its sub-word is
+  secondary too, and the 70 keeps the stress: 53:5 P.O70(:AL"60Y `P 'O`, the word of 14:4 K.FL-P.O93(:AL"60Y with 70 for 93.
+  One word (70/93 are the only accents before a 60 on its sub-word; 11 words with 93).
+- **R-DECHI-75-OWN** (stress.ts S2d): S2c's general form. A dechi with no companion and no earlier 75 takes its stress at the
+  75 of its own sub-word: 44:27 13QW.MF75H]3 `K U | M 'AH`. The data's only such word.
+- **R-REVIA-KATON-GALGAL** (events.ts oleHNext): R-REVIA-KATON's galgal clause on the oleh's own word. A revia before an
+  oleh whose word has a stressed galgal before it (no yored on the word) rests e. (489), not s: 44:4 )F81REC? …
+  LO)-HOW$I93Y(F60H. 5:11 (galgal + oleh + yored on one word) keeps s. One case.
+- **R-CHATEF-SEGOL** (syllabify.ts V3c): V3b's general form. A chatef segol under a non-guttural reads E1, as the chatef
+  qamats reads O1: 144:15 $:E/Y:HWF71H `SH E1<326>`. The only one in Psalms (2Sa 6:5 C:E is not captured).
+
+Pinned (ratchet 12 → 30 verse entries: 31:22 retired, 19 new for the new files only; each with a reason):
+- R-QAMATS-MAQAF: 51:12 B.:RF)- (golden qatan), 55:19 and 55:22 Q:ARFB- (golden gadol), with Book 1's 16:5 M:NFT-. 33:16
+  B.:/RFB- and 44:22 YAX:AQFR- are qatan in the same shape. The grammar tells them apart; the text does not.
+- R-QAMATS-ANA: 116:4, 116:16, 118:25 (both): )FN.F / )FN./F (ana) is the only Q3 word the app reads gadol (26 others qatan).
+  The alef and the qamats under the doubled letter both single it out: not decidable from one word.
+- R-QAMATS-GUTTURAL 141:6 W:/$FM:(71W. (gadol and vocal; every other qamats + shewa + guttural writes `]-`), R-SHEWA-HINT
+  59:1 LA/M:NAC."74XA (the only one of 55 without `]-`; read vocal), R-DIVINE-DECHI 118:16 13Y:HWFH, R-GROUP-YORED 42:5,
+  R-A6-YORED-WORD 50:23, R-TARCHA-COMPRESS 69:15, R-TARCHA-GROUP 125:3, R-DATA-EQUALS-WORD 137:7 (a word that is only `=`),
+  R-A6-SHALSHELET 137:9: one case each.
+- R-PSALM-EMPTY-SYL: 68:36 (as b36) and **127:1** =)IM-Y:HWF70H05 (a fourth case, with 146:1, 72:1). R-DIVINE-PREFIX-DOUBLE
+  68:21 (as b36). R-MERCHA-MUGRASH-11 119:61 (as ps-psalm119).
+
+Reference batch 51 (shots/b51, SHA256SUMS verified; items 2 and the trace in 3 not done):
+- 1: Ps 58:9 11)"81$ET selected: "(PSA 58:9) Trope: MUNACH" (w6). Gated in `tests/unit/status-b51.test.ts` with 58:1 w1 MERCHA
+  and 68:36 w1 "M'HUPACH with MERCHA", w2 "REVIA KATAN" (all already ours).
+- 3: Play to end of Verse from 68:36 w1 (2,119 B, marks 1137–1185, `b51-3-ps68_36-verse-from-w1.txt`) sings the empty note at
+  1180 too, with the chapter's mark numbers; from w2 (2,029 B, 1139–1185) it is the w1 string from 1139 on. So the note is
+  no artefact of a whole-chapter call (b36's question answered: it is sung from w1). Gated in speak-b36.test.ts: ours is the
+  golden from 1137 but for that note, pinned with the 68:36 pin; ours numbers from 1136 (the pinned 68:21 is one mark short).
+  The staff draws the note with a bare "-" lyric before "ba-ruch" (ps68_36w1-staff.png): ours has no note there and so no
+  lyric. It follows R-PSALM-EMPTY-SYL (unexplained); no rule to add.
+
+## 2026-12-08 reference batch 52: a yetiv on ר, and ר with a dagesh, under "Put vowels under stems" (shots/b52)
+STaM:Left<|>Tropes:Right, the pointed column, b20's method: ticked (B), unticked (E), re-ticked (B2), with dark-blob
+measurements (`measurements-dark-blobs.txt`; SHA256SUMS verified). B2 matched B for every measured word.
+- **Yetiv on a ר without a dagesh: the vowel moves.** Deut 15:5 w1 רַ֚ק ("(DEU 15:5) Trope: YETIV"): patach x 920–928 →
+  917–925, 3 px left; the yetiv (934–941) stays. Deut 4:6 w15 רַ֚ק ("(DEU 4:6) Trope: YETIV"): patach 1079–1087 →
+  1076–1084; the yetiv stays. (Exod 9:26 was not used: Va'eira was not in the open picker view. It is the same word.)
+- **ר with a dagesh: the vowel stays.** Ps 52:5 w2 רָּ֣ע ("(PSA 52:5) Trope: MUNACH"): the qamats (x 1349–1357, y 171–176)
+  and the munach do not move. Positive control: 15 other vowel blobs in the pointed column move exactly 3 px left in the
+  same pair.
+- Hab 3:13 w7 רֹּ֨אשׁ ("(HAB 3:13) Trope: PASHTA"): nothing moves, but its only vowel is the holam above (no test).
+Both b20 inferences hold, and ours already did this (UNICODE-DISPLAY.md, "reference batch 52"; gated in dalet-resh.test.ts).
+## 2026-12-08 reference batch 53 item 4: the Ps 65 KADMA BEFORE=PESIK probe in Syrian (R-MAHPAKH-SHEWA-STRESS scoped to PASHTA)
+
+`tt-handoff/shots/b53` (SHA256SUMS verified), copied to `tests/fixtures/golden/b53-4-*`, gated in
+`tests/corpus/speak-b53.test.ts`. TT6 6.0.422, "Sephardic - Syrian", Tehillim by Chapter > Chapter 65, a fresh launch each.
+The reference's probe tropedef is the real `tropedef Tehillim.xml` with ONE change: KADMA CONTEXT BEFORE="PESIK" `^d8 d3 e4`
+→ `^d8 d3 c4` (the melody now ends FALLING). The test builds it from the real file, and its sha256 is the reference's file's.
+- Toolbar Play from 65:1 w1, base and probe: 16,111 B each, marks 0–410 (411 marks). Play to end of Verse from 65:9 w1
+  WA/Y.I70YR:)63W.05 (status "M'HUPACH with AZLA LEGARMEH"), base and probe: 1,431 B each, marks 214–246. **All four are
+  byte for byte.**
+- Base → probe changes only marks 137 (65:6), 218 (65:9) and 380 (65:14), each 165 → 131. At 65:9 the KADMA after its
+  word's mahpakh sings `R AX<122>` (216), `JH<10,>'U <978,147>-` (217, unchanged) and then the c on the stress as a
+  mark of its own, `'U <652,131>` (218): it is NOT dropped. The controls with no mahpakh (65:6, 65:14) do the same.
+- Mark numbering: the b53 prediction said "409 marks" and put the 65:14 control at 378–379. Those numbers were in the
+  rule-ON numbering, which loses mark 218 at 65:9; the reference's 379–380 is the same pair (`'IY<978,147>-` then
+  `'IY<652,165>M`). There is no other offset: 65:6's mark 137 comes before 65:9 and matches.
+
+**R-MAHPAKH-SHEWA-STRESS, verdict: contradicted for a KADMA, so it is scoped to PASHTA** (events.ts `mahpakhShewaStress`).
+The rule as written (any unit after its word's mahpakh) drops the falling c and is red on the probe: whole chapter (first
+diff mark 217, ours 410 marks, golden 411) and the verse run (2 reds; the base pair stays green). Of its two parts:
+- the drop (pastStress, a falling last note with no post-tonic syllable is not sung): seen only on a PASHTA
+  (R-PASHTA-PAST-STRESS Gen 6:5, 6:7; Qoh 1:7) and contradicted on this KADMA;
+- the stress recount (k counted as if the pre-tonic vocal shewas were not syllables): seen only on Qoh 1:7's PASHTA. Ps
+  65:9 does not test it. The recount lands on R:, the shewa that is the KADMA's only pre-tonic syllable, and both counts
+  sing `R AX<122>`.
+So both parts now apply to a PASHTA only. Three readings fit every gate equally, and they give the same output on every
+word of readings.jsonl, because the rule reaches only Qoh 1:7 and Ps 65:9:
+(a) both parts PASHTA-only, the one chosen as the narrowest;
+(b) the recount for any unit after the mahpakh, with only the drop PASHTA's;
+(c) no recount when it would land on a vocal shewa.
+All three were measured green on b40, b45, b50 and b53. What tells Qoh 1:7 from Ps 65:9 is not settled: the accent is
+postpositive PASHTA vs KADMA on the stress, and the recounted stress falls on a full vowel (XF) vs a shewa (R:).
+Speak, m5, rmel and melody unit tests: before the change, 1760 passed and 2 failed (the b53 probes); after, all green.
+UNVERIFIED in mechanism: one word (Qoh 1:7) still decides it.
+
+Reference ask (optional, would split (a) from (b)): in Syrian, re-time the upbeat of KADMA BEFORE=PESIK so that k = 0 and
+k = 1 give different durations on a shewa, then Play to end of Verse from Ps 65:9 w1. Under (b), R: sings the recount's k
+(one less), and under (a) the plain k.
+## 2026-12-08 reference batch 53 items 1 and 2: toolbar tooltips (tt-647g) and the cycle dropdown's year (tt-v3k1) (UI; shots/b53, SHA256SUMS checked)
+
+TT6 6.0.422 under Wine. Shots `tt-handoff/shots/b53/1-tooltips/*.png` (top 220 px of the screen) and `2-cycle/*.png` (the
+whole Select reading dialog after each step); README.txt; all 114 SHA256SUMS lines OK.
+
+**Item 2, the cycle dropdown (tt-v3k1). Changed: R-CYCLE-FOLLOWS-ROW.** Fresh launch, All Readings, In Diaspora, "Use
+annual maftir" unticked, range 18-Nov.-2025 .. 28-Dec.-2027 (clock 8-Dec-2026), row clicks only. Year 1 chosen on
+Chanukah 15-Dec-2025 (s0c). Shown after each click: Sh'mot 10-Jan-2026 1, R'eh 8-Aug-2026 1, Ha'azinu 19-Sep-2026 (8
+Tishrei 5787) 1, B'reisheet 10-Oct-2026 2, Chanukah 5-Dec-2026 2, Sh'mot 2-Jan-2027 2, Chanukah 15-Dec-2025 1, R'eh
+8-Aug-2026 1, R'eh 28-Aug-2027 2. The middle list agrees ("Shabbat Triennial year N"; Chanukah 2026 preselects "Day 1
+(Shabbat Vayeishev Triennial year 2)"). This is column H of the request at every step: the year counts Torah cycles,
+which begin on Simchat Torah. Step 1 rules out the Gregorian year, step 3 the Hebrew year from Rosh Hashanah, step 7 a
+running count, steps 4-6 "no change" (ours before).
+- **Rule (picker.ts torahCycleOf, shownCycle):** the year chosen on a row belongs to that row's Torah cycle (the Hebrew
+  year whose Simchat Torah opened it: 23 Tishrei Diaspora, 22 Israel). Any other row shows that year moved by the
+  number of cycles between them, modulo 3. The dialog keeps the chosen year and its cycle (`cycleFrom` in the picker
+  prefs) and derives each row's year, so the dropdown, the option list, the preselected option and Open all follow it.
+- UNVERIFIED: the wrap 3 -> 1 (the captures only go 1 -> 2 and back); Israel (22 Tishrei by rule, not captured); the
+  Simchat Torah and Sh'mini Atzeret rows themselves (ours: Simchat Torah opens the new cycle); rows with no date (V'zot
+  Hab'rachah, Tehillim, Megillot: ours show the chosen year); whether the choice survives a relaunch (ours keeps it).
+- b21's "year 2 on Chanukah 2026, year 3 on R'eh 2026" is not reproduced in this controlled run: R'eh 2026 shows year
+  1. The b21 shots came after cycling the dropdown 0..3 on Chanukah 2025, so the year last chosen there was 3; not
+  re-examined.
+- Gated: `tests/unit/m7-picker.test.ts` "R-CYCLE-FOLLOWS-ROW" (each step by shot name) and `tests/corpus/m7-dialog.test.ts`
+  "the cycle dropdown follows the row" (the whole click sequence: dropdown, middle-list line, saved prefs). Red on the old
+  "keeps the chosen year" behaviour (steps 4, 5, 6 and 8b).
+
+**Item 1, toolbar tooltips (tt-647g). Changed: R-TOOLBAR-TIPS.** One session, 8 s dwell, pointer still.
+- Hover without a click shows nothing on any toolbar control: Voice "−" (a-hover-voice-minus.png), Instr. "−", the Speed
+  bars, Play, Readings, Stop, Print, Export, "?" (c-*.png). Positive control: hovering What you see opens its panel
+  (c-whatyousee-control.png).
+- Right after a click, at 1 s (gone at 8 s): Voice "−" and Voice "+" show "Click to set voice volume"
+  (b-voice-minus-clicked-1s.png, b-voice-plus-restored.png); Speed "+" and a Speed bar show "Click to set chanting
+  speed" (e-speed-plus-clicked-1s.png, e-speed-bar-clicked-1s.png). Instr. "−", Instr. "+" and Speed "−" show none even
+  after a click (e-instr-*.png, e-speed-minus-clicked-1s.png).
+- So under Wine a toolbar tooltip shows only after a click. Play, Readings, Stop, Print, Export, "?" and the Voice and
+  Instr. bars were never clicked: whether the original has a tooltip on them is **UNKNOWN** (Wine may hide it), not "no
+  tooltip". Real Windows was not available.
+- **Ours now:** `title` "Click to set voice volume" on the Voice "−" and "+", "Click to set chanting speed" on the Speed
+  "+" and bars; nothing on Speed "−", the Instr. row, or the Voice and Instr. bars. Before, the Voice tooltip was on the
+  whole row (so on its bars and label too) and these were our own inventions, now removed (no invented texts where the
+  original was not seen to show one): Speed row "Speed: applies from the next Play"; Play "Chant this part (<style>,
+  original DECtalk engine)[. UNVERIFIED: no capture …] (F5)"; Stop "Stop chanting (F2)"; Print "Print the Hebrew text or
+  the music"; Export "Export readings: download the chant as audio"; "?" "Help: this window's page of the Installation
+  and User's Guide, or About". Kept, as ours-only controls with no original counterpart or not observed: Prayers,
+  DECtalk lab, Tap to continue, Buffering, the instrument-sounds indicator, Play (with options) (shows the item it
+  holds; not tested in b53), and the About item in the ? menu.
+- Not modelled: in the original a click on a Speed bar sets the speed (e-speed-bar-clicked); ours' bars are a display.
+- Gated: `tests/unit/toolbar-tooltips.test.ts` (every control above; red 4 of 5 on the old toolbar, the Instr. test
+  already green) and `tests/unit/toolbar-volume.test.ts`.
+
+## 2026-12-08 reference batch 53 item 3: the 17 unreached haftarot at their nearest misses (tt-6xb; shots/b53/3-haftarot)
+
+32 whole-dialog shots (middle list scrolled to the Haftarah section, taken 5-8 s after the click), SHA256SUMS checked
+(32/32 OK), README.txt "Item 3". All Readings, Annual, "Use annual maftir" unticked. Gated row by row in
+`tests/corpus/m7-b53-haftarot.test.ts`: the row's label and date, its Torah lines, its Haftarah lines in order (a line cut
+off by the list's edge compared on its visible text), and that none of the 17 is offered. **Ours matched every shot; no
+code change.** Red check: listing every haftarah on a plain Shabbat (the no-SPECIAL fallback in picker.ts parshaOptions)
+turns 22 of the 49 tests red.
+- a. Vayakhel+P'kudei 14-Mar-2026 and 25-Mar-2028 (Shabbat HaChodesh): the six HaChodesh lines only (Most Ashkenazim /
+  +Erev Rosh Chodesh, Most Sephardim / +Erev RC, Some Sephardim and Chabad / +Erev RC). 10-Mar-2029 (Shabbat Parah):
+  "Shabbat Parah: Sephardim and Chabad", "Shabbat Parah: Ashkenazim". No 1KI7 (#9/#10), no Shekalim (#12/#13). P'kudei
+  alone 13-Mar-2027: "Ashkenazim", "Sephardim".
+- b. Vayakhel 22-Mar-2025 (Parah): "Shabbat Parah:Sephardim and Chabad", "Shabbat Parah:Ashkenazim" (no space, as in
+  the data). No HaChodesh #32-#34.
+- c. P'kudei 29-Mar-2025 (HaChodesh, Erev Rosh Chodesh): its six HaChodesh lines ("…: Ashkenazim" first, "Some Sephardim
+  and Chabad(Ezekial" with no space). No Parah #30/#31.
+- d. Tazria 7-Apr-2035 (HaChodesh, 27 Adar II): nine HaChodesh lines, plain / +Erev Rosh Chodesh / +Rosh Chodesh
+  combinations in file order, no plain "Shabbat Rosh Chodesh" (#21). M'tzora 14-Apr-2035 (5 Nisan): "Haftarah" only (no #15).
+- e. M'tzora 17-Apr-2027 (HaGadol; also 13-Apr-2030, 9-Apr-2033, and In Israel 17-Apr-2027): "Shabbat HaGadol",
+  "Regular" (#16/#18).
+- f. Tazria+M'tzora 18-Apr-2026 (Rosh Chodesh Iyyar), Diaspora and In Israel: "Shabbat Rosh Chodesh" only. In Israel
+  14-Apr-2029 (Erev Rosh Chodesh): "Shabbat Erev Rosh Chodesh" only. In Israel 29-Apr-2028 and the plain Diaspora years
+  (3-May-2025, 29-Apr-2028, 21-Apr-2029, 26-Apr-2031, 17-Apr-2032, 22-Apr-2034): "Haftarah". No #14/#15.
+- g. Acharei+K'doshim 25-Apr-2026 (Diaspora) and 21-Apr-2029 (In Israel): "Ashkenazim", "Sephardim and Italian". No #12-#15.
+- Not evidence: g-ak-2026-israel (In Israel switched after the pick resets the selection, here to Rosh Chodesh Tevet:
+  the reference's gotcha) and g-ak-israel-plus1..3 (the ±year steps from there land on Rosh Hashanah and Ha'azinu rows).
+
+**Conclusion.** The 17 (Acharei+K'doshim #12-#15, M'tzora #15, P'kudei #30/#31, Tazria #21, Tazria+M'tzora #14/#15,
+Vayakhel #32-#34, Vayakhel+P'kudei #9/#10/#12/#13) are options sedrot.xml defines and the original does not offer at the
+coincidences nearest to the ones they would need, which the Hebrew calendar does not produce (a combined Vayakhel+P'kudei
+is always Parah or HaChodesh; Vayakhel alone never HaChodesh; P'kudei alone never Parah; Tazria or M'tzora alone never Rosh
+Chodesh; Tazria+M'tzora and Acharei+K'doshim always after Pesach). Our lists agree. The `UNREACHABLE` list in
+`tests/corpus/m7-picker.test.ts` keeps them, marked verified at near misses: this is not a proof that no date
+reaches them. Each has a reachable twin by range, and "Browse all readings…" still opens them.
+
+## 2026-12-08 reference batch 53 item 5: the Psalm pins' comparison words (R-Q3-ALL-BOOKS, R-GAP-SYLLABLE, R-MUGRASH-LETTER 11+71)
+
+Source: `tt-handoff/shots/b53` (README item 5; SHA256SUMS verified, every item-5 file listed and OK). Speech strings copied to
+`tests/fixtures/golden/b53-5*`, gated in `tests/corpus/speak-b53-5.test.ts`; the status bars in `tests/unit/status-b53.test.ts`.
+TT6 6.0.422, Play (with options) > Play to end of Verse from the selected word, defaults (Common Melody; Tehillim Syrian).
+Not done by the reference: the optional custom readings (a Isa 29:18, f 1Sa 20:8, g Eze 36:4), so g (R-DIVINE-DECHI) is untouched.
+
+- **a (R-QAMATS-GUTTURAL, pin 141:6)**: Deu 1:12 w4 +FR:X/:AKE71M sings `T O R | CH A1` (marks 719-720), qatan + silent,
+  as ours; byte gate (marks 708-734). A rule for every book ("unhinted qamats + shewa + guttural is gadol + vocal") is
+  ruled out; one for Psalms alone reaches only 141:6. Pin stays, note updated.
+- **b (R-QAMATS-MAQAF, pins 16:5, 51:12, 55:19, 55:22)**: Exo 34:27 w4 K.:TFB- is qatan, `K AX<82> | T O V` (7571-7572),
+  though its closing letter is begadkefat. 2Ki 4:15 w2 Q:RF)- is gadol, `K AX<122> | R AH` (855-856), as Q2 says. Both are
+  ours already. Outside Psalms neither candidate holds: not "gadol before a begadkefat", not 51:12's "qatan before the alef".
+  The pins stay, notes updated. 2Ki 4:15 is a byte gate (855-874). Exo 34:27 is ours byte for byte but numbered one lower:
+  ours 7555, golden 7556. One mark of Exo 30:11-34:26 (Kohen to Shishi, never captured) is not ours. Pinned (it.fails), bead
+  tt-2vf2.
+- **c (R-PSALM-EMPTY-SYL, pins 146:1, 72:1, 68:36, 127:1)**: two different things.
+  - **R-GAP-SYLLABLE (new, `syllabify.ts` gapSyllable, `tokenize.ts` delim `lead`, `generate.ts`)**: the glued `=`. 127:1
+    w4 =)IM-Y:HWF70H05 and 68:36 w11 =B.FR71W.K: start WITH the note (marks 14 and 1180), and the staff box holds the "-".
+    The note is the word's own syllable. Rule: a `=` written as a word's first character is a letter with no sound and no
+    vowel. As a word-initial shewa it is a syllable of its own, unstressed, with no phonemes: `[<0,hz><ms,hz><0,hz> ]`. Before
+    a shureq vav it is that vowel's onset instead, like any vowelless letter. That case is the data's one negative, 78:31
+    =W./BAXW.R"73Y (ps-book3: no note). A `=` after an accent run (`11=`, the mugrash's) does not start a word. The data has 3
+    positive words: 68:36, and 127:1 twice (=)IM- and =$F70W:]-)05). All three now sing as golden. 127:1 from w4 is a byte
+    gate (14-60). 68:36 from w11 is byte for byte but numbered one lower, from the pinned 68:21 (R-DIVINE-PREFIX-DOUBLE).
+    Ratchet: ps-book2 68:36 and ps-book5 127:1 retired; b36-3 / b51-3 68:36 now exact but for that numbering.
+  - **The bare `=` (146:1, 72:1), still pinned.** One Left from w1 selects a unit of its own, with no trope in the status
+    bar: "(PSA 146:1) Trope:". Playing from it starts with the note (marks 6 and 5, stressed `[<0,hz>'<326,hz><0,hz> ]`).
+    From w2 the note is not sung. Ours renumbered +1 equals golden for 72:1. For 146:1 it differs only in w2's
+    `L AX<82>`, ours 122: the note still counts as a pre-tonic upbeat of HAL:LIY. The book calls show no note: ps-book5 at
+    146:1, ps-book2 at 72:1, and m506-book4 at 98:1 and 103:1, which have the same `W? =` shape. So the note comes only in
+    the call's first verse, after a one-word first stich. That is a position, not a general rule: pins kept, notes updated.
+- **d (R-MERCHA-MUGRASH-11, pin 119:61)**: 119:61 w4 11T.O71WRF]-T/:KF81 reads "MUNACH with REVIA GADOL"; 119:109 w4
+  11W:/TO71WRF]-T/:KF81 reads "MERCHA with REVIA MUGRASH". **R-MUGRASH-LETTER widened** (`tokenize.ts` mugrashLetter /
+  mugrashPaired, `units.ts`, `layout.ts`): an 11 sharing its letter with a 71, with no `=`, reads that letter as a MUNACH,
+  as 11 with an 81 already does. The revia is then plain. 119:61's T is the data's only such letter. With it, 119:61
+  sings as golden in ps-psalm119 and ps-book5: both pins retired, and the ps-psalm119 ratchet is now empty.
+  **R-NAME-BEFORE-BEFORE** (`names.ts`): the status-bar variants BEFORE_BEFORE_X never hold. 119:61's revia has a MUNACH
+  and then the SILLUQ after it. tropenames3's REVIA BEFORE_BEFORE_SILLUQ_VALUE would name it "REVIA", but the app says
+  "REVIA GADOL". The data's only BEFORE_BEFORE variants are this REVIA's two (SILLUQ, OLEH). Switching them off turned no
+  status gate red. UNVERIFIED for BEFORE_BEFORE_OLEH.
+- **e (R-SHEWA-HINT, pin 39:5)**: Deu 32:46 w5 L:/K]+F63L- sings `L AX<122> | CZ O L` (1876-1877), as ours; byte gate
+  (1857-1952). The hint does not silence the shewa before it. That shewa is word-initial (W1), though, so the candidate
+  for a medial shewa (39:5's) is untested. Pin stays, note updated.
+- **f (R-QAMATS-ANA, pins 116:4, 116:16, 118:25)**: Isa 12:2 w7 K.I75Y-(FZ./I70Y reads `O` (mark 1000). **R-Q3-ALL-BOOKS**
+  (`syllabify.ts` qamats): Q3, the unstressed qamats before a doubled non-begadkefat letter being qatan, now holds in every
+  book, not only Psalms. Byte gate (999-1022; red before: `AH`). Outside Psalms Q3 reaches 6 words: Isa 12:2, Isa 49:13
+  RFN.70W., Hab 2:8 Y:$FL.73W./KF, 1Sa 20:8 LF/M.FH-, and Jon 1:14 and 4:2 )FN.F70H. All are uncaptured except Isa 12:2, and
+  none moved a gate. So ana is the exception, and its pins stay. Q3 now reads Jonah's two )FN.F qatan, UNVERIFIED: if the
+  app reads ana gadol there as in Psalms, those two are wrong. A Jonah capture (Yom Kippur Minchah, 1:14 and 4:2) would
+  decide whether ana is gadol in every book.
+
+Ratchet (`m5-gates-known-diffs.json`): 30 verse entries before, 26 after. Retired: ps-psalm119 119:61, ps-book5 119:61,
+ps-book5 127:1, ps-book2 68:36.
+Reds against origin/main (f0f0631), with the new tests copied in: BYTE GATE 5f (Isa 12:2, `AH` vs `O` at mark 1000), BYTE
+GATE 5c-ps127_1w4 (two marks short), 68:36 from w11 (no empty note), and status 119:61 ("MERCHA with REVIA MUGRASH").
+With only R-NAME-BEFORE-BEFORE off, 119:61 reads "MUNACH with REVIA". After the changes the speak, m5, rmel, melody,
+staff and status tests are green. The b36 and b12 tests were updated: the b36 68:36 pins now read exact, R-MUGRASH-LETTER
+now reaches three words, and 119:61 is "MUNACH with REVIA GADOL".
+## 2026-12-08 reference batch 54: the Noach haftarah (Isa 54:1–10) in six Haftarah melodies (speech, staff, status, melody list, pausal colours; shots/b54, SHA256SUMS checked)
+
+TT6 6.0.422, baseline profile, a fresh launch per capture, default accent. Noach (17-Oct-2026) > "Haftarah: Sephardim and
+Chabad" (sedrot.xml R1="ISA54:1-54:10"); 54:1 w1 clicked; Play (with options) > Play to end of Aliyah = the whole haftarah.
+Goldens copied to `tests/fixtures/golden/b54-noach-<style>-play-to-end-of-aliyah.txt` (sha-checked in the test).
+
+**Speech: all six byte for byte at the first run, no engine change** (`tests/corpus/speak-b54.test.ts`).
+
+| melody | bytes | marks | ours |
+|---|---|---|---|
+| Ashkenazic - Binder | 21,718 | 0–570 | exact |
+| Ashkenazic - Weisberg | 21,524 | 0–564 | exact |
+| Ashkenazic - Spiro | 20,996 | 0–548 | exact |
+| Ashkenazic - Chabad | 19,907 | 0–515 | exact |
+| Ashkenazic - Eliot Vogel | 20,530 | 0–534 | exact |
+| Sephardic - Syrian - Halab (Aleppo) | 19,783 | 0–511 | exact |
+
+- Positive controls: the six goldens differ from each other; each is the reference's file (sha, size, first and last mark). Red:
+  each golden against a neighbour style (Binder/Avery, Eliot Vogel for Weisberg, Spiro/Weber, Moroccan, Common Melody) is
+  not byte-identical.
+- **Eliot Vogel's MONOSYLLABIC and BEFORE_BEFORE contexts are NOT exercised by this haftarah.** A trace of Isa 54:1–10 has
+  126 units, 20 BEFORE contexts selected (the probe sees them), and none with BEFORE_BEFORE or MONOSYLLABIC. They stay
+  UNVERIFIED. Over all 411 Haftarah parts in sedrot.xml the style reaches five of them: ETNACHTA MONOSYLLABIC (347 units),
+  SEGOL MONOSYLLABIC (12), MERCHA BEFORE=MUNACH BEFORE_BEFORE=MUNACH TROPE_GROUP=REVIA (17), MUNACH BEFORE_BEFORE=TELISHA_KETANA
+  (70), MUNACH TROPE_GROUP=ZAKEF_KATON BEFORE=MUNACH BEFORE_BEFORE=ZAKEF_KATON (81). **Reference ask:** Eliot Vogel, Machar Chodesh
+  (B'reisheet "Shabbat Erev Rosh Chodesh", 1 Sam 20:18–42), Play to end of Aliyah: it has 20:18 w4 (ETNACHTA
+  MONOSYLLABIC), 20:21 w10 (the MERCHA BEFORE_BEFORE) and 20:41 w2 (SEGOL MONOSYLLABIC).
+
+**Melody list** (haft-melody-list.png, 25 entries): names and order are the TYPE="Haftarah" styles of tropedef.xml in file
+order, as our dropdown lists them (gated in speak-b54, "the Haftarah melody list is the 25").
+
+**Status bar** (b54-noach-<style>-status.png), 54:1 w1: "(ISA 54:1)  Trope: MERCHA" in the five Ashkenazic styles, "(ISA
+54:1)  Trope: MA'ARIKH" in Halab (the SEPHARDIC encoding's name). Ours the same (`tests/unit/status-b54.test.ts`).
+
+**Staff** (b54-noach-<style>-staff.png, 54:1–54:3 visible). Read by eye at 2x, note for note: system 1 (Isa 54:1) in all six
+styles, system 2 (to 54:2 "vi-ri-") in Chabad and Halab, and system 3's first half in Halab; all equal to ours
+(`tests/corpus/staff-b54.test.ts`) except one glyph.
+- Chabad (PITCHBEND -7) is drawn at the bent pitch with flats (R-STAFF-BEND): G♭4 on "ni", ♮ on the next G ("rah"), ♭
+  redrawn on every later G♭ and B♭. Spiro (+2) and the others as written; no key signature, no barline.
+- Eliot Vogel 54:1 "ya- __ LA-" (the melisma on ya, one note on la) differs from the others, as its speech does.
+- **R-QUARTER-ACC (new; was a red).** Halab's two `fx` notes in view (54:1 "sh'mei-mah __", 54:2 "mish-k'-no-ta- __";
+  the speak string's mark 37 sings 179 Hz, between F 174.6 and F♯ 185) are drawn as an F4 head with a **half sharp** (one
+  upright, two rising strokes) in the accidental's slot, and no arrow. Ours drew a plain F4 with a "↑" above it (our own
+  invention, never seen). Now `staffGeometry.ts accidentalText`: a quarter tone on an unaltered letter is its accidental,
+  U+1D132 (Noto Music has it), redrawn on each such note, like ♭; layout gives it the accidental's room. The half flat
+  (U+1D133, for `e/` `b/`) is by analogy: UNVERIFIED. Only the Torah Halab style (PITCHBEND 4) has those, and bent they fall
+  on altered notes (A♭ + a quarter down): those keep the arrow, UNVERIFIED (reference b55 item 9 has a Torah Halab staff of Gen
+  1:1–5). Whether a later plain F after a half sharp gets a ♮: not in view, UNVERIFIED (ours: no ♮). **Settled by reference b55** (R-QUARTER-SPELL: A♭ + a quarter
+  down is drawn G + the half sharp, no arrow; R-QUARTER-NAT: the plain letter after a half sharp gets the ♮).
+- Red: a mutant without the quarter-tone accidental (the arrow back) fails 2 tests; restored.
+
+**Pausal power** (7-noach-sephchabad-trope-colours-full.png, Common Melody, "Color tropes to show pausal power"). The mark
+colours were sampled off the shot, not read by eye: each blob of pixels within 45 of a MARK_RGB colour, in the seven full
+text lines, read right to left. ClearType fringes on the black letters are orange and blue too, but each fringe pixel
+touches dark ink and no mark pixel does (fringe blobs score 1.0, marks 0.0). 121 marks (R/O/G). Ours, paint.ts markColors
+per cluster in reading order (sof pasuq red, the legarmeh's paseq at 54:2 "הרחיבי ׀" orange), is the same sequence, mark
+for mark (`tests/unit/pausal-b54.test.ts`). Grey is left out on both sides. A haftarah adds no new mark colour: what is new is
+that Common Melody's Haftarah text is coloured as Torah prose is.
+
+Matrix: speech Haftarot × {Binder, Weisberg, Spiro, Chabad, Other (Eliot Vogel), Sephardic} and staff Haftarot × the same six
+→ EX; text Haftarot × Trope colours → EX (status was already EX). Hebrew rendering was not compared. Counts: EX 114 → 127 of
+400 (speech 46 → 52, staff 21 → 27, text 31 → 32).
+
+## 2026-12-08 reference batch 55: the end of Leviticus in seven Torah melodies, the staff ends, Gen 1:1–5 staves (shots/b55, SHA256SUMS checked)
+
+TT6 6.0.422, baseline profile, a fresh launch per capture, default accent. B'har+B'chukotai (9-May-2026) > "Shabbat"
+(annual), the Maftir tab (Standard, LEV27:32-27:34); 27:32 w1 clicked (status "(LEV 27:32) Trope: MAPACH", Halab "SHOFAR
+M'HUPAKH"); Play (with options) > Play to end of Aliyah. Goldens copied to `tests/fixtures/golden/b55-lev27-<style>.txt`.
+
+**Speech** (`tests/corpus/speak-b55.test.ts`). The mark numbers continue from the reading's start (the Maftir follows
+Sh'vi'i 27:16–34 in the same call numbering); ours numbers a Maftir play the same way already.
+
+| melody | bytes | marks | ours |
+|---|---|---|---|
+| Ashkenazic - Binder Mod 2 (never captured) | 6,277 | 6875–7029 | exact at the first run |
+| Ashkenazic - Weisberg | 6,347 | 7113–7269 | exact at the first run |
+| Ashkenazic - Spiro | 6,449 | 7115–7274 | exact at the first run |
+| Ashkenazic - J.Jacobson | 6,218 | 6974–7126 | exact at the first run |
+| Ashkenazic - Chabad | 7,089 | 7214–7392 | exact at the first run |
+| Ashkenazic - Landau (never captured) | 6,651 | 7169–7334 | exact at the first run |
+| Sephardic - Syrian - Halab (Aleppo) | 5,874 | 6082–6224 | was red; exact with R-GROUP-BOOK |
+
+- END_OF_BOOK contexts the gate verifies (27:34's closing extent, b'har sinai): Binder Mod 2 and Landau TIPCHA
+  END_OF_BOOK + SILLUQ AFTER=TIPCHA END_OF_BOOK; Weisberg, Spiro, J.Jacobson, Chabad TIPCHA END_OF_BOOK + SILLUQ
+  END_OF_BOOK; Halab SILLUQ END_OF_BOOK (its only one; the notes of its END_OF_ALIYAH) and TIPCHA DEFAULT.
+- **Halab red, and R-GROUP-BOOK (new, `melody/context.ts`).** Ours numbered every mark one early (6081–6222) and,
+  renumbered, differed only at 27:34 B.:/HA73R: ours sang TIPCHA TROPE_GROUP="SOF_PASUK" `^c d4` (`B <0,165> | H 'AH<652,185>R`),
+  the reference sings DEFAULT `^e/ c8 d4` (`B <0,201> | H 'AH<326,165>- | 'AH<652,185>R`, marks 6209–6211), one mark more. The
+  same tipcha ends Sh'vi'i's 27:34 earlier in the call: that is the missing number. Rule: the closing extent of the verse
+  that ends its book (the END_OF_BOOK units) is not in the SOF_PASUK group. Not END_OF_ALIYAH: b41's Halab Rishon (exact)
+  ends Gen 2:3 ):ELOHI73YM with TROPE_GROUP="SOF_PASUK", and a tipcha right after the etnachta keeps it (b41, Gen 1). With
+  the rule all seven are byte for byte; without it the Halab gate, its pinned marks and its context list go red (3 tests,
+  seen). The speak-*/m5-*/rmel-*/melody suites stay green (58 files, 1,811 tests). UNVERIFIED: where END_OF_BOOK is only
+  carried (B2). staff-b43b's "2b red" (the Esther tutor's `]B` phrases WITHOUT END_OF_CHAPTER, a counterfactual) now sings
+  the TIPCHA's DEFAULT `B4 E5 B4`, no longer its SOF_PASUK context; still not the shot's melisma (updated).
+- Red: each golden against a neighbour style (Avery/Binder - Mod 2, Schubert, Spiro, Casablanca, Common Melody) is not it.
+
+**Status bar** (b55-lev27-<style>-status.png): "(LEV 27:32)  Trope: MAPACH" in the six Ashkenazic styles, "SHOFAR
+M'HUPAKH" in Halab. Ours the same (`tests/unit/status-b55.test.ts`).
+
+**Staff ends** (staff-end/e55-<style>-staff{0,3,5,7,9}.png, 8 styles incl. Common Melody; `tests/corpus/staff-b55.test.ts`).
+- Every style ends the Maftir's 27:34 with a dotted quarter rest and a thin-thin double bar, the staves below it empty.
+  Ours the same (the reading's last tab). Weisberg's last row (staff5 row 3, "a-sher tzi-vah … b'-har si-nay") note for note.
+- **R-EOB-NO-BAR (new; was a red).** staff0 shows Sh'vi'i's own 27:34, the end of Leviticus INSIDE the reading: its dotted
+  quarter rest, then the red "Maftir" over 27:32 on the same row, NO bar (Common, J.Jacobson, Chabad, Landau, Halab show it;
+  en6/4b shows the same at Vaychi's 50:26 → 50:23). Ours drew a double bar there (decor.ts / docStaff.ts, read off batch 7's
+  "the staff ends with a final double barline", which is the end of that whole reading). Now only the reading's end has it.
+  Matches the decor.ts UNVERIFIED "other Torah books' ends than Genesis": settled for Leviticus.
+- **R-LYR-AY (new; was a red, and a b54 transcription error).** The lyric spells the closing yod after patach/qamats "y":
+  "a-do-nay" (the divine name) and "si-nay" (סִינָי) in every style here; Isa 54:1 "a-do-nay" in the b54 shots too, where
+  staff-b54 had copied ours ("NAI"); the blessing tutor's "a-do-nay," (b6 hy8, pinned there as a known difference). Ours
+  spelled "nai" (R-LYR M4 guess); now `translit.ts` writes "y". staff-b32's Isa 1:2 "ki a-do-nai" was ours copied too
+  (b32 isa1_2w1-staff.png reads "a-do-nay"); staff-b32, staff-b54, tutor-lyric-punct and staff-translit corrected.
+
+**Gen 1:1–1:5 staves** (gen1/g55-gen1-<style>-staff0.png, -staff2.png; Weisberg, Chabad, Halab, Torah). Read by eye at 2x
+(Halab's accidentals at 4–6x), every note, rest, slur and lyric to 1:5's closing rest: Weisberg and Chabad (PITCHBEND 0)
+equal ours at once. Halab (PITCHBEND 4) settles b54's UNVERIFIED half of R-QUARTER-ACC:
+- **R-QUARTER-SPELL (new; was a red, `staff/model.ts staffPitch`).** The bent `e/` (A♭4 a quarter down = G4 + a quarter) is
+  drawn as a **G4 head with the half sharp** U+1D132, not A♭ with an arrow (ours: 88 such notes in 1:1–5). Rule: a quarter
+  down that the bend puts on an altered note is the natural a quarter tone below, with the half sharp. `d` is G♭4, `fx`
+  A4 + half sharp (1:2 "a-"), `b-` D♭5, as written. UNVERIFIED: a quarter down on a natural, a quarter up on an altered note
+  (neither occurs in a bent style's data).
+- **R-QUARTER-NAT (new; was a red, `markNaturals`).** A half sharp is an alteration: 1:2 "v'- ru-" A4 after "a-" A4 + half
+  sharp is drawn ♮A4; ours drew the ♮ on the A's after the old A♭'s instead. Three ♮A in 1:1–5, ours the same.
+
+**Text pane** (item 8, Common Melody, pausal colours on, highlight off; 8-lev27-maftir-trope-colours-full.png, -scrolled.png).
+- "(Reading continues with an earlier verse:)" above 27:32; the vertical boxed מפטיר right of 27:32's first word; 27:34 to
+  סִינָי׃ and nothing after. Ours the same (`tests/unit/text-b55.test.ts`, Sh'vi'i + Maftir drawn).
+- **R-EOB-RULE-HIGHLIGHT (new; was a red).** No horizontal rule above 27:34's last line. Ours drew the End of Book rule
+  (tt-2ct, from en6/4b) on every book-ending tab. en6/4b had "Highlight trope groups colors" on (the gray End of Book group
+  under the rule), b55 has it off; both are the Maftir's end of the book. Now ReadingView draws the rule only with that
+  highlight on (`display-sweep` gates both). UNVERIFIED: the STaM highlight's tick.
+- Pausal mark colours, sampled off the two shots as b54 (blobs within 45 of a MARK_RGB colour; a blob under 20 px is the
+  antialiased rim of a red mark; same colour < 12 px apart is one mark): 38 marks, R/O/G, Lev 27:32 to the book's last sof
+  pasuq. Ours mark for mark (`tests/unit/pausal-b55.test.ts`).
+
+Matrix: speech Leviticus × {Binder, Weisberg, Spiro, Jacobson, Chabad, Other (Landau), Sephardic} → EX; staff Leviticus ×
+the same + Common Melody → EX; staff Genesis × {Weisberg, Chabad, Sephardic} → EX; text Leviticus × {Hebrew rendering,
+Trope and mark colours, Status bar, Layout} → EX. Counts: EX 128 → 149 of 400 (speech 51 → 58, staff 27 → 38, text 33 → 36).
+
+## 2026-12-08 reference batch 56: the ends of Numbers and Exodus (speech, staff ends, status, text pane; shots/b56, SHA256SUMS checked)
+
+TT6 6.0.422, baseline profile, a fresh launch per speech capture, default accent. The melody was set on the launch reading
+(B'reisheet) first, then the reading opened from the picker (setting it after opening Mattot+Masei lost the keys).
+No standalone Masei row exists in 2026 or 2027: Mattot+Masei (11-Jul-2026) > "Shabbat", Maftir tab Num 36:11–13.
+P'kudei (13-Mar-2027) > "Shabbat", Maftir tab Exo 40:34–38. Goldens copied to `tests/fixtures/golden/b56-*.txt`.
+
+**Speech** (`tests/corpus/speak-b56.test.ts`). The mark numbers continue from the reading's start, as ours numbers a
+Maftir (or any tab's) play already.
+
+| capture | melody | bytes | marks | ours |
+|---|---|---|---|---|
+| Num 36:11 w1, Play to end of Aliyah | Ashkenazic - Spiro | 7,193 | 11939–12113 | exact at the first run |
+| Num 36:11 w1, Play to end of Aliyah | Ashkenazic - Chabad | 7,818 | 12172–12364 | exact at the first run |
+| Num 36:11 w1, Play to end of Aliyah | Sephardic - Moses Gaster(Spanish-Portuguese) | 7,159 | 11803–11976 | exact at the first run |
+| Num 35:5 w1 (Shishi), Play to end of Verse | Ashkenazic - Common Melody | 5,361 | 9553–9686 | exact at the first run |
+| Exo 40:34 w1, Play to end of Aliyah | Sephardic - Yerushalmi | 10,057 | 5755–6012 | exact at the first run |
+
+- No engine change. Num 35:5 is the Torah's only YERACH BEN YOMO + KARNEI PARAH pair (w4–w5); Common Melody sings it as
+  ours did. Verse ends 3/3/3/1/5 as the README. Red: each golden against a neighbour style (Weisberg, Spiro, Yerushalmi,
+  Gaster, J.Jacobson) is not it.
+
+**Status bar** (21 shots: b56-*-status, staff-end/e56-*-status, 4-num35_5-status; `tests/unit/status-b56.test.ts`):
+Num 36:11 w1 "GERESH" in 7 Ashkenazic styles, "GEREISH" in Gaster; Exo 40:34 w1 "MERCHA" in 7, "MA'ARICH" in Yerushalmi;
+Num 35:5 w1 "GERSHAYIM". Ours the same.
+
+**Staff ends** (staff-end/e56-{num36,exo40}-<style>-staff{,3,5,7,9}.png, 8 styles each; `tests/corpus/staff-b56.test.ts`).
+The double bar located by its two 28–45 px strokes 4 px apart, the end cropped at 3x.
+- All 16 end the Maftir's last verse (36:13 "yar-dein y'-rei-cho", 40:38 "b'-chol mas-ei-hem") with a dotted quarter rest
+  and the thin-thin double bar, the staves below empty. Ours the same.
+- R-EOB-NO-BAR (b55) holds for Numbers and Exodus: Sh'vi'i's own 36:13 / 40:38 (the book's end inside the reading) ends with
+  its rest, then the boxed "Maftir 36:11" / "Maftir 40:34" on the same row, no bar (staff0 of every style, item 7).
+- **Item 7's "staff starts before 40:34"** is that: the staff is the whole reading's, and the row holding 40:34 begins
+  with Sh'vi'i's 40:38 ("bo l'-ei-nei chol-beit yis-ra-eil … b'-chol mas-ei-hem", rest, Maftir 40:34 "Vay-chas he-a-nan").
+  Ours lays out the same (no break asked at the Maftir; staff-b56 checks it at a 1,500 px staff). Where a row breaks is
+  the layout's: Num 36:11 happens to start a row in the Common Melody shot, not in Spiro, Chabad, Gaster …
+- **R-STAFF-TAB-TOP (new; was a red, UI).** In every tab-click shot (b55 e55-*-staff0, b56 e56-*-staff, 3-num36 and
+  7-exo40 full) the system holding the tab's first word is the pane's TOP row, only the lyric bottoms of the row above
+  showing. Ours scrolled the least that shows it, which leaves a system below the view at the pane's BOTTOM (three rows of
+  earlier music above it). Now a tab click (App's jump counter → Staff `jumpN`) brings that system to the top
+  (`Staff.tsx staffScroll`, `tests/unit/staff-scroll-b56.test.ts`, red shown on the old rule). b55's item 8 shot is
+  "staff scrolled to the end" by the reference (its README), not the app. Playback and clicks keep the least scroll
+  (UNVERIFIED in the original). The DOM path needs a browser: not run here (the merge's e2e sweep).
+
+**Text pane** (items 3 and 7, Common Melody, pausal colours on, the group highlight off; `tests/unit/text-b56.test.ts`).
+- As b55: "(Reading continues with an earlier verse:)" above the Maftir; the vertical boxed מפטיר right of its first word;
+  the book's last verse to its last word (יְרֵחוֹ׃, מַסְעֵיהֶם׃) and nothing after it (no End of Book rule: R-EOB-RULE-HIGHLIGHT).
+- **R-RUN-TAIL (new; was a red).** Num 36:11's first word וַתִּהְיֶינָה ends a scroll line begun in 36:10 (36:10 ends with no
+  `?`, 36:11 w1 carries one). The shot draws it ALONE at the line's END (the left, x 15–250, the box at 295–350, the right
+  1,200 px empty): the rest of the scroll line, where it stands in the scroll. Ours broke the line after it as well but
+  drew it from the right (flex start). Exo 40:34 (40:33 ends `P?`) starts its scroll line: a full line from the right in
+  both. Rule: a heading's run whose first word does not start a scroll line (the verse before it in the book does not end
+  with the data's break) draws that first line end-aligned, unjustified (`layout.ts startsMidLine`, ReadingView `.line.tail`).
+  UNVERIFIED: a tail of several words (ours packs them at the end); a reading's own first line (no heading) mid-line.
+- Pausal mark colours, sampled as b55 (`tests/unit/pausal-b56.test.ts`): Num 36:11–13 six lines, 38 marks, ours mark for
+  mark; Exo 40:34–38 six full lines (47 marks) mark for mark, and its last line's sof pasuq (the marks below that line's
+  letters are under the pane's bottom edge in the scrolled shot).
+
+Matrix: speech Numbers × {Spiro, Chabad, Sephardic} and Exodus × Sephardic → EX (4; item 4, Numbers × Common, flips none);
+staff Numbers × 8 and Exodus × 8 → EX (16); text Numbers × Trope colours, Exodus × {Hebrew rendering, Trope colours,
+Layout} → EX (4). Counts: EX 149 → 173 of 400 (speech 58 → 62, staff 38 → 54, text 36 → 40).
+
+## 2026-12-08 reference batch 57: Deuteronomy's end on Simchat Torah, the High Holiday styles, the T19 tutor (speech, staff, status, text pane, pausal colours; shots/b57, SHA256SUMS checked)
+
+TT6 6.0.422, baseline profile, a fresh launch per capture, default accent; a style shot per capture. Simchat Torah
+4-Oct-2026 > "Ashkenazim and some Sephardim", tab Chatan HaTorah (Deu 33:27–34:12); the melody set on the launch reading
+first (as b56). High Holiday readings: the style set after opening. Item 9 (a custom "High Holidays Torah" reading) was
+skipped by the reference (the custom-reading dialog stays out of hand-offs). Goldens copied to `tests/fixtures/golden/b57-*.txt`.
+
+**Speech** (`tests/corpus/speak-b57.test.ts`).
+
+| capture | melody | bytes | marks | ours |
+|---|---|---|---|---|
+| Deu 33:27 w1, Play to end of Aliyah (Chatan HaTorah) | Ashkenazic - Kreinces | 31,290 | 1089–1872 | exact at the first run |
+| Num 29:7 w1 (YK Shacharit-Holiday Melody, Maftir) | Ashkenazic - Jacobson High Holiday | 11,327 | 2392–2680 | exact with R-UPBEAT-COUNT (was red at mark 2425) |
+| Deu 29:9 w1 (YK Shacharit Reform Alt.-Holiday Melody, Kohen) | Ashkenazic - Chabad High Holiday | 15,597 | 0–415 | exact at the first run |
+| Lev 16:1 w1 (YK Shacharit-Holiday Melody, Kohen) | Ashkenazic - Spiro High Holiday | 16,811 | 0–446 | exact at the first run |
+| Gen 21:1 w1 (Shabbat RH Day 1-Holiday Melody, Kohen) | Ashkenazic - Binder High Holiday | 7,969 | 0–209 | exact at the first run |
+| Torah Tutorial "High Holiday Melodies" (T19), the exercise's Play | Ashkenazic - Binder Hi Holiday (Mod) (as it comes) | 36,315 | 0–946 | exact with S2e + R-SILLUQ-35-ALONE (was red at mark 806) |
+
+- The Chatan HaTorah speech stops at 34:12 (15 verse ends), as ours (R-EOB-CARRY).
+- **R-UPBEAT-COUNT (new; `core/melody/allocate.ts`).** The UPBEAT flags COUNT the upbeats; the upbeats are the context's
+  first that many notes. The corpus's one context with a flag after a main note, Jacobson HH ZAKEF_KATON DEFAULT
+  `^g8 g4 ^g8 f#8 g8 d3`, sings Num 29:7 לָכֶם (k = 1, TRUNCATE_EXTRA_UPBEATS) `L AH<652>` (g4; the first g8 dropped), then
+  `CZ 'EH<326>` g8, f#8, g8, d3. Ours took the flagged g8, g8 as the upbeats: `L AH<326>`, `CZ 'EH<652>`. The staff shot
+  shows it too (hh/b57-yk-maftir-jacobsonhh-staff.png: "la-" a quarter, "chem" an eighth). Every other context's flags
+  lead, where the two readings agree. UNVERIFIED: "all notes before the last flag" fits the one case as well.
+- **S2e R-PREPOS-MAQAF-COMPANION (new; `core/syllables/stress.ts`).** A prepositive accent with no companion in its own
+  sub-word takes the companion of a later sub-word of its maqaf compound. The data's only case is the tutor's
+  TELISHA_GEDOLA name `14T.:LIY$F35)-G:DOWLF44H` (tropenames3.xml), sung on its 44: golden marks 806–817 `T AX<61> |
+  L IY<163> | SH AH<163> | G AX<61> | D O<163> | L 'AH<326>` and the melisma. Ours stressed LIY.
+- **R-SILLUQ-35-ALONE (new; `stress.ts silluqByMeteg`, `units.ts`).** The S3 fallback (a verse-final word with no 75
+  takes its last 95/35 as the silluq) is only for a word with no accent of its own. The name is alone in its tutor phrase
+  (so its "verse"'s last word) and sings no silluq on its 35. readings.jsonl has no verse-final word without a 75 that has a
+  35/95 and another accent, so no reader capture moves. Both rules are needed: without either, red at mark 806.
+- Regression: every speak-* corpus gate, the tutor gates, syllables-golden and the allocate/stress/syllabify/units unit
+  tests (59 files, 1,953 tests) pass with the three rules.
+
+**Staff** (`tests/corpus/staff-b57.test.ts`).
+- **Deuteronomy's end runs on** (README answer; b57-deu33-kreinces-staff*.png and staff-end/g57-deu34-<style>-staff{,35,40}
+  in Kreinces, Common, Avery/Binder, Weisberg, Spiro, J.Jacobson, Chabad, Halab; f57-deu34-common-staff*): 34:12's last
+  word ends with a dotted quarter rest (3x crop), NO bar, then the purple "ChatanBereisheetBara" over 1:1 and Gen 1:1–1:3
+  (Halab to 1:5) on the staff. R-EOB-NO-BAR (b55) now seen for Deuteronomy; ours the same at the first run, the only bar
+  the reading's end (the Maftir's Num 30:1). Where rows break is the layout's.
+- High Holiday staffs (hh/*-staff.png), the first row of each read note for note at 2x: Jacobson HH (no accidentals but
+  F♯), Chabad HH, Spiro HH, Binder HH (the flats of PITCHBEND 6/8/8, every one drawn): ours the same.
+- T19 (tutor/8-t19-staff.png): the last phrase ("{ End of aliya:}" MERCHA TIPCHA MERCHA SOF_PASUK `]S`) note for note,
+  its dotted quarter rest and the double bar. Ours the same.
+
+**Status bar** (22 shots; `tests/unit/status-b57.test.ts`): Deu 33:27 w1 "PASHTA" in the 7 Ashkenazic styles, "KADMA" in
+Halab; 34:12's last word (clicked on its last staff note) "SILLUQ"; the HH tabs' first words "TELISHA KETANA" (Num 29:7,
+Jacobson HH), "KADMA" (Deu 29:9, Chabad HH), "MAPACH" (Lev 16:1, Spiro HH), "TEVIR" (Gen 21:1, Binder HH). Ours the same.
+(tutor/8-t19-status.png is the tutor's Lesson Controls row.)
+
+**Text pane** (item 3, Common Melody, all tabs ticked, pausal colours on; `tests/unit/text-b57.test.ts`, `pausal-b57`).
+- After 34:12 "לְעֵינֵי כׇּל־יִשְׂרָאֵל׃": the blue "[Genesis ]" book heading (ours already), then **R-SECTION-LABEL-INLINE
+  (new; `ui/doc.ts SECTION_LABEL`, ReadingView `.section-label`)**: "חתן בראשית ברא" dark red, inline, unboxed, before Gen
+  1:1's verse label. Ours drew nothing there (ALIYAH_BOX has no Chatan keys); the aliyahs keep the vertical box. חתן התורה
+  for 33:27 is by analogy (bead tt-y4kx).
+- Known difference (bead tt-8vek): the original writes a chapter's first verse "(1) 1:" (the chapter blue) and other
+  verses ":5" (number then colon); ours "1:1" and "5".
+- Pausal mark colours, sampled as b56 with the text lines found by their ink bands (the seven shots overlap; each line
+  whole once): 15 lines, 108 marks, from 34:4's אתננה to 34:12's sof pasuq, ours mark for mark.
+
+Matrix: speech Deuteronomy × {Other, High Holiday}, Numbers × High Holiday, Tutor Torah × High Holiday → EX (4); staff
+Deuteronomy × 8 + High Holiday, Numbers/Leviticus × High Holiday, Tutor Torah × High Holiday → EX (12); text Deuteronomy ×
+{Trope colours, Status bar, Layout} → EX (3). Counts: EX 173 → 192 of 400 (speech 62 → 66, staff 54 → 66, text 40 → 43),
+TD 134 → 119.
+
+## 2026-12-08 reference batch 58: the megillot in their other styles, the blessings' pages (speech, staff, status, text pane, pausal colours; shots/b58, SHA256SUMS checked)
+
+TT6 6.0.422, baseline profile, a fresh launch per capture, default accent. Readings > "Megillot only" (the "Megillot"
+reading), each megillah opened, the melody set after opening (a style shot per capture), the chapter tab clicked (its
+first word selected), Play to end of Aliyah. The blessings from the tutor: Esther Tutorial > "Blessing after Megillah
+reading" (Es18B), the style set on the lesson page; Torah Tutorial T18A as it comes (the first-open notice sets Binder).
+Goldens copied to `tests/fixtures/golden/b58-*.txt`.
+
+**Speech** (`tests/corpus/speak-b58.test.ts`).
+
+| capture | melody | bytes | marks | ours |
+|---|---|---|---|---|
+| Esther Ch. 4 (4:1–4:17) | Ashkenazic - Chabad | 42,824 | 4307–5373 | exact with R-TROPEGROUP-NONE + R-THEME-EOC-STYLE (was red at 4:1 "sak", the marks 4 early) |
+| Ruth Ch. 1 (1:1–1:22) | Ashkenazic - Rosowsky/JTS | 52,298 | 0–1370 | exact at the first run |
+| Eichah Ch. 5 (5:1–5:22, then 5:21 again) | Ashkenazic - Rosen/JTS | 23,371 | 5493–6082 | exact at the first run |
+| Es18B, the exercise's Play | Ashkenazic - Spiro / Jacobson / Chabad | 4,226 each | 0–102 | exact at the first run (Spiro's = b13's) |
+
+- **R-TROPEGROUP-NONE (new; `core/melody/context.ts attrHolds`).** The attribute spelled TROPEGROUP (no underscore; 16
+  contexts in the data) is no condition: the context matches as if it were absent. Est 4:1 &A73Q "sak" (TIPCHA before the
+  ETNACHTA, in Chabad's EICHAH passage) sings TIPCHA ATTRIB="EICHAH" TROPEGROUP="SILLUQ" `^a- a- g f`, golden marks
+  4347–4349 `S 'AH<326,293>- | 'AH<326,277>- | 'AH<326,247>K` (D, D♭, B at +6). b58-est4-chabad-staff.png draws the same.
+  Ours had read it as TROPE_GROUP (TIPCHA before ETNACHTA is not in the SILLUQ group) and sang the bare EICHAH context,
+  one note. The other uses (Jacobson Esther MUNACH TROPEGROUP="TEVIR", the Binder family's SONG_OF_MOSES contexts) gate
+  unchanged.
+- **R-THEME-EOC-STYLE (new; `context.ts selectIn`/`hasEocContexts`).** R-THEME-EOC (b11/b12, Lam 3:66: a themed unit in
+  its chapter's closing phrase takes only the bare ATTRIB context, else DEFAULT) holds only in a style that has
+  END_OF_CHAPTER contexts. Chabad's EICHAH passage Est 3:15 w10–16 ends Ch. 3. Two shots read independently show the
+  theme kept at the chapter end: b58-est4-chabad-staff.png (v'-ha-IR A4 A4 D♮5, shu-SHAN D5 D5–D♭5–B4) and
+  staff/e58-est4-spiro-staff.png (Spiro's IR C5, R-THEME-EOC would give B4). SHAN's melisma is 2 of the 4 marks by which
+  ours started early; R-TROPEGROUP-NONE gives the other 2 (2:6). The earlier note "Esther's EICHAH/INVITATIONAL passages
+  end mid-chapter" was wrong for Chabad, Spiro and Jacobson. With the gate forced open, the rule moves nothing else in the
+  megillot (every chapter of every style without such a context); the styles that have them (Spiro and Spiro: No detours
+  Eichah, Rosen/JTS, Spiro and Rosowsky/JTS RKS, Esther Binder: No detours, Esther Binder - JTS) keep R-THEME-EOC.
+  UNVERIFIED as the split (bead tt-tul9).
+- Regression: every speak-* corpus gate, the tutor gates, repeat, rsyl-verified and syllables-golden pass with both rules.
+
+**Staff** (`tests/corpus/staff-b58.test.ts`, read note for note at 2–3x).
+- Esther 3:15's end run on into 4:1, two rows each: Chabad, Spiro, Jacobson (Jacobson's shot starts at 3:15 "na-"). No
+  marker and no bar at the chapter start.
+- Ruth 1:1's first row in Rosowsky/JTS and Spiro, "R1" over 1:1.
+- **R-REPEAT-RUN-ON (new; `ui/docStaff.ts`, `core/staff/decor.ts`).** Eichah Ch. 5 in Rosen/JTS (staff/f58-lam5-rosenjts-
+  staff30/35.png): 5:22 "ad m'-od" ends with a dotted quarter rest and no bar. On the SAME system follows the purple "R2"
+  over 5:21, the repeat sung with its closing cadence (DEISH F4; the first 5:21 has A♭4), then a dotted quarter rest and
+  the double bar. A repeat (shownAs or isRepeatAt) is now a marker like a tab start, with no forced system break; it
+  supersedes the b4/3 "new system" note (that shot's row ended at the margin). UNVERIFIED for a tab repeat, the RC
+  haftarah's Section 2 (bead tt-6h46). `scripts/continuous-e2e.ts`'s Eichah check now expects R2 after 5:22's label.
+- Es18B's first row in Spiro, Jacobson, Chabad (tutor/b58-es18b-*-staff.png; PITCHBEND +4/+6), the double bar at the end;
+  T18A's first row in Binder (tutor/b58-t18a-staff.png). The T18A notice (tutor/b58-t18a-notice.png) is `firstOpenDialog`
+  word for word. Ours the same at the first run.
+
+**Status bar** (13 shots; `tests/unit/status-b58.test.ts`). Est 4:1 w1 "(EST 4:1)  Trope: [Use EICHAH melody for this
+word.]  REVIA" (Chabad, Jacobson), "… REVII" (Spiro); Ruth 1:1 w1 "REVIA" (Rosowsky/JTS), "REVII" (Spiro); Lam 5:1 w1
+"MAPACH" (Rosen/JTS, 3 shots). The 1:1 w1 of each megillah in its default style (text/6-*-status.png): Esther TIPCHA, Ruth
+REVII, Shir MERCHA, Kohelet PASHTA, Eichah "MUNACH LEGARMEH". Ours the same.
+
+**Text pane** (item 6: the Ch. 1 tab of each megillah, default style, pausal colours on; `tests/unit/text-b58.test.ts`,
+`pausal-b58`).
+- Titles "Megillot: <option>", ours already.
+- **R-BOOK-HEAD-MEGILLOT (new; `ui/books.ts bookHeading`).** The blue book heading names three books by their Hebrew
+  names: "[Shir HaShirim]", "[Koheles/Ecclesiastes]", "[Eichah/Lamentations]"; "[Esther]" and "[Ruth]" as before. Ours
+  drew "[Song of Songs]", "[Ecclesiastes]", "[Lamentations]".
+- Layout: Esther and Kohelet (sedrot WRAPPED="TRUE") in the data's lines, fitted to the column (a large font); Ruth, Shir
+  haShirim, Eichah (WRAPPED="FALSE") as running paragraphs in the small font, Shir haShirim running on into Ch. 2. Ours
+  the same (`paragraphLayout`, `fit`).
+- Pausal colours, sampled as b57 (the small red qere beside a ketiv masked by its x-span): 617 marks over 38 lines, ours
+  mark for mark after **R-LEGARMEH-REVIA (new; `ui/layout.ts verseTropes`, `core/tropes/colors.ts`; pausal colours
+  only).** In prose a munach with a paseq is a legarmeh (both orange) only when the next disjunctive is REVIA. Ruth 1:2
+  שְׁנֵֽי־בָנָ֣יו ׀ (next PASHTA) draws its munach green and its paseq black; Lam 1:1 אֵיכָ֣ה ׀ (next REVIA) keeps both orange.
+  Ours had drawn both orange. The status bar name is unchanged (bead tt-5y9h asks the reference).
+- Known difference (bead tt-8vek): 1:1's label "(1) 1:" in the original, ours "1:1".
+
+Matrix: speech Esther × Chabad, Ruth × Other, Eichah × Other, Blessings (Megillah) × {Spiro, Jacobson, Chabad} → EX;
+staff Esther × {Chabad, Spiro, Jacobson}, Ruth × {Other, Spiro}, Eichah × Other, Blessings (Megillah) × 3, Blessings
+(Torah) × Binder → EX; text Esther/Ruth/Shir/Kohelet/Eichah × {Render, Trope colours, Status bar, Layout} → EX. Counts:
+EX 192 → 222 of 400 (speech 66 → 72, staff 66 → 76, text 43 → 57), IN 29 → 19, TD 119 → 99.
+
+## 2026-12-08 reference batch 59: the Eichah, RKS and Esther tutors' End of Chapter phrases (M13B), and four tutor pages (speech, staff, text, pausal colours; shots/b59, SHA256SUMS checked)
+
+TT6 6.0.422, baseline profile, a fresh launch per capture: Tutor > the tutorial > "The melody of End of Chapter phrases"
+> Open, the melody set on the lesson page (What you hear), the page's Exercise Controls Play (all three phrases in one
+string). Goldens copied to `tests/fixtures/golden/b59-*.txt` (checksums as SHA256SUMS). Each lesson is the M13B exercise
+file (three `]B` phrases: MERCHA TIPCHA MERCHA X / MERCHA TIPCHA X / TIPCHA MERCHA X, X the silluq) with the page E13B.
+
+**Speech** (`tests/corpus/speak-b59.test.ts`).
+
+| capture | melody | bytes | marks | ours |
+|---|---|---|---|---|
+| Eichah Tutorial M13B | Ashkenazic - Spiro | 1,904 | 0–46 | exact at the first run |
+| Eichah Tutorial M13B | Ashkenazic - Rosen/JTS | 1,898 | 0–46 | exact at the first run |
+| RKS Tutorial M13B | Ashkenazic - Spiro | 2,285 | 0–58 | exact at the first run |
+| RKS Tutorial M13B | Ashkenazic - Rosowsky/JTS | 1,805 | 0–43 | exact with R-GROUP-BOOK-EOC (was red at mark 2, ours 59 marks) |
+| Esther Tutorial M13B | Ashkenazic - Spiro | 1,421 | 0–31 | exact at the first run |
+| Esther Tutorial M13B | Ashkenazic - Jacobson | 1,517 | 0–34 | exact at the first run |
+| Esther Tutorial M13B | Ashkenazic - Chabad | 1,565 | 0–34 | exact at the first run |
+
+- **R-GROUP-BOOK-EOC (new; `core/melody/context.ts`, beside R-GROUP-BOOK).** An extent that ends its BOOK is not in the
+  TROPE_GROUP="END_OF_CHAPTER" group, though END_OF_CHAPTER="TRUE" holds there (R-TUTOR-EOB-EOC: a `]B` phrase ends its
+  chapter too). Rosowsky/JTS (the data's only TROPE_GROUP="END_OF_CHAPTER" context, its TIPCHA `^D D C#12 b12 a12 b12 C#8
+  b4`): the golden sings MERCHA BEFORE="TIPCHA" END_OF_CHAPTER="TRUE" `^d f#8` (`CZ 'AH<326,185>`, mark 1: the eighth, not the
+  DEFAULT's quarter) and then the TIPCHA's DEFAULT `^f# a f#` (`T IY<326,185> | CH 'AH<326,220> | 'AH<326,185>`, marks
+  2–4). The staff shot shows it (b59-rks-m13b-rosowskyjts-staff.png: "tip- cha" F♯4 A4( F♯4). Reader evidence unchanged:
+  b44-3 Song 1:17 (a chapter end, not a book end) keeps the melisma. UNVERIFIED at a reader's book end (Ruth 4:22, Song
+  8:14, Qoh 12:14 in Rosowsky/JTS: never captured). Regression: every tests/corpus gate (2,505 tests) passes.
+
+**Staff** (`tests/corpus/staff-b59.test.ts`; b59-*-staff.png read note for note, RKS Spiro zoomed 2x). All seven as ours
+at the first run (Rosowsky/JTS with R-GROUP-BOOK-EOC): no bar between the phrases, the double bar after the last rest; the
+lyrics the names in the style's ENCODING ("si- luk" in the Spiro, Rosen/JTS, Rosowsky/JTS and Jacobson styles; "sof- pa-
+suk" in Chabad).
+
+**Text** (item 4, `tests/unit/text-b59.test.ts`; text/4-{est,lam,rks}-m13b-*, 4-teh-atnach-*).
+- As opened: the right pane's heading "<Tutorial>: <lesson>", the exercise lines right-aligned, the FIRST word boxed grey
+  (every page; ours the same). The left pane fills E13B's %SOF_PASUK% in the melody's tradition: "SOF PASUK" (Esther as
+  opened in item 4, Binder: No detours), "SILLUQ" (Eichah, RKS: Spiro); the exercise's silluq name the same (סוֹף־פָּסוּק /
+  סִלּוּק). Ours the same.
+- **R-TUTOR-NO-STATUS (new; `ui/StatusBar.tsx statusBarShown`, App).** Tutorial mode has no status bar: the bottom row is
+  "Lesson Controls: Prev Next" / "Exercise Controls: Play Stop Next exercise", the window blank below. Ours drew the
+  reader's status bar under the tutor; now none.
+- **R-TUTOR-PAUSAL (new; `ui/tutor/marks.ts`, TutorView).** "Color tropes to show pausal power" colours the exercise
+  lines' marks as the reader's (paint.ts markColors, ink layers): plain shots have no coloured mark, the colour shots do;
+  the left pane and the staff are the same in both. Ours had never coloured the tutor's lines. Sampled as pausal-b57 (blobs
+  >= 3 px at the panel's 30 px font, by line band, right to left): M13B in all three tutors GOGRR / GORR / OGRR (MERCHA
+  green, TIPCHA orange, silluq and sof pasuq red); Tehillim Atnach, eleven lines GR GR GGR GGR GOR GOR GOGR GOR GGOGR GGOGR GR.
+- **R-TEH-TZINNORIT-PLAIN (new; `core/tropes/colors.ts` PSALM_LEVEL).** The Tehillim tzinnorit (82) has no pausal colour:
+  black in 4-teh-atnach-page-colours.png on צִנֹּרִית־מְהֻפָּךְ and on וַיָּשִׂימוּ (lines 9, 10), every other mark coloured.
+  Ours had it green (unseen until now). The reader's Psalms use the same table (b60 will show Psalms text).
+- Unmatched (bead tt-b8yz, reference ask): item 3's Esther pages opened in Spiro (b59-est-m13b-spiro-style.png, -page.png:
+  סִלּוּק, "SILLUQ phrase"), item 4's and b43b's in Binder: No detours, all "baseline profile". Ours opens the type's chosen
+  style or its first (Binder: No detours). The speech and staff gates set the style, so none depends on it.
+
+Matrix: speech Tutor Eichah × {Spiro, Other}, RKS × {Spiro, Other}, Esther × {Spiro, Jacobson, Chabad} → EX (7); staff the
+same 7 → EX; text Tutor Esther / Eichah / RKS / Tehillim × {render, colours, status, layout} → EX (16). Counts (on b58): EX 222 →
+252 of 400 (speech 72 → 79, staff 76 → 83, text 57 → 73), TD 99 → 73; KD 1 unchanged.
+
+## 2026-12-08 reference batch 60: Psalms staff and text; the picker in Israel (staff, text pane, status, pausal colours, picker; shots/b60, SHA256SUMS checked, 273 files)
+
+A. Tehillim by Chapter 3, 44, 79, 90 and 131 (one per Book), Sephardic - Syrian, fresh launch per chapter, no speech.
+- Staff (tests/corpus/staff-b60.test.ts): the first two systems of each chapter note for note, bars at the row ends, matched
+  at the first run; the targets' grey boxes (3:3, 44:3, 44:4, 79:1, 79:2, 90:4, 131:1) cover the selected words' notes.
+- Text (tests/unit/text-b60.test.ts): "Tehillim by Chapter: Tehillim Chapter N", "[Psalms]", every stichographic row with its
+  indent and wide gaps. The verse label format stays the known difference tt-8vek.
+- Status (tests/unit/status-b60.test.ts): 160 steps Left from w1 plus the 7 targets. Three differences became general rules:
+  R-LEGARMEH-NAMED-ONLY (an accent with no legarmeh variant in its tradition keeps its plain name before a paseq: 44:1 w1
+  "ILLUY", steps/ps44-step0; until b60 the generic "<X> LEGARMEH" was shown, UNVERIFIED; its prose effect, e.g. Gen 1:5 w2,
+  is reference ask tt-kv7c); R-BOX-OLEH-ALONE with R-OLEH-YORED-NAME (an oleh and its yored make one box only when the oleh is
+  alone on its word; 44:4 "GALGAL" then "OLEH-VEYORED" as two stops, steps 27-28; 21 boxes in Psalms, not 33);
+  R-NAME-BEFORE-BEFORE-ALONE (a revia alone on its word, then a munach, then the silluq, is "REVIA": 44:4 w12, 90:1 w8;
+  119:61's revia shares its word, so b53's "REVIA GADOL" stands).
+- Pausal colours (tests/unit/pausal-b60.test.ts; sampled by pixel, 55 rows, 260 marks, plus the 5 plain shots):
+  R-TEH-POSITIONAL-GREY (oleh 60 and tzinnorit 82 grey 133,133,133 in every mode, as the mugrash; this supersedes b59's
+  R-TEH-TZINNORIT-PLAIN: the tutor shot's tzinnorit is the same grey, and b59's gate counts only red/orange/green);
+  R-TEH-YORED-RED (the mercha after an oleh red); R-TEH-REVIA-RANK (revia gadol and the plain revia red, revia mugrash and
+  katan orange); R-TEH-MAHPACH-LEGARMEH (70 + paseq orange, the paseq black). Tarcha and shalshelet ketanah green,
+  shalshelet gedolah red; PAZER orange (44:3, 44:4, 79:1, 79:2, 90:4) as prose; galgal, tzinnor, illuy unchanged.
+
+B. The picker In Israel (tests/corpus/picker-b60.test.ts).
+- Item 4: Israel's one-day Shavuot lists only "Day 1" and "Haftarah Day 1" (R-DAY-N-SPAN: a "Day N" afternoon line or
+  haftarah needs a row of N days; the Diaspora keeps Day 2, m7 pg04-r04). No holiday row lists Ruth/Kohelet/Shir HaShirim in
+  either locale (R-RKS-NOT-LISTED; Purim keeps Esther, Tisha B'Av Eichah). Nasso 23-May-2026 matches with Details. Sh'mini
+  Atzeret lists "Israel (Simchat Torah)" (DEU33:1-34:12 + GEN1:1-2:3), its B'reisheet afternoon and the two Joshua haftarot,
+  but its Details carry no Maftir line where ours add NUM29:35-30:1 (tt-hq3y, it.fails). A Rosh Chodesh row lists only its
+  first day's option: Tevet 2026 "Chanukah Day 6" alone, Adar II "Rosh Chodesh" (R-RC-FIRST-DAY-OPTION, both locales).
+  tests/corpus/m7-picker.test.ts's UNREACHABLE list gains the options these rules now hide (Pesach #40, Rosh Chodesh #2,
+  Shavuot #8, Sukkot #33), each with its shots.
+- Item 5: Nasso triennial years 1-3 with "Use annual maftir" off/on match (years 1-2 Maftir NUM5:8-5:10 / NUM6:22-6:27 become
+  NUM7:87-7:89; year 3 NUM7:87-7:89 both ways).
+- Items 6-7: seven Israel months, every cell: "Shavuot Day 1" (R-CAL-ONE-DAY-NUMBER), black "Isru chag" on 22 Nisan, 7 Sivan,
+  23 Tishrei in Israel only (R-CAL-ISRU-CHAG-ISRAEL), black Pesach Sheni / Lag B"Omer / Tu B'Av, Shabbat Chazon and Nachamu
+  (R-CAL-CHAZON-NACHAMU), "Eve Omer 50" on 5 Sivan (R-CAL-OMER-50). B'har and B'chukotai 2029, Mattot and Masei 2022 apart.
+- Item 8: Holidays only matches row for row and ends with Chanukah 25-Dec-2027 > 1-Jan-2028, past the 28-Dec-2027 range end
+  (R-HOLIDAYS-ONLY-FIRST-DAY; reference ask tt-9ar1).
+- Item 9: the opening rows (3-Dec Vayeishev; 10-Dec Rosh Chodesh Tevet; 17-Jul-2027 Balak alone in Israel, Chukkat+Balak in
+  the Diaspora; 18/19/21-Jul Fast of Tammuz; 25-Jul Mattot+Masei) and their ranges match; "In Israel" is kept on reopen (b and
+  c differ only by the focus rectangle). The b22 ±year sequences in Israel match Diaspora's. Rosh Chodesh Adar II +year (no
+  same-label row) goes to 1 Tishrei of the next year, Rosh Hashanah 2-Oct-2027 (R-YEAR-NO-MATCH-TISHREI). israel-opened.png
+  (clock 8-Dec-2026) shows Rosh Chodesh Tevet selected where we open on Chanukah: reference ask tt-j1d0, no change.
+
+Matrix (on main with b59): staff Psalms Books 1-4 IN → EX (4); text Psalms Books 1-5 render/layout/colours/status → EX where
+not already (13); picker Israel triennial, annual maftir, calendar, schedule, holidays, reopen, range → EX (6 cells), Israel
+options EX → PA (tt-hq3y). EX 252 → 275 of 400 (staff 83 → 87, text 73 → 86, picker 11 → 17), TD 73 → 62, IN 15 → 2.
+
+## 2026-12-08 reference batch 54b: Machar Chodesh in Eliot Vogel, the style's MONOSYLLABIC and BEFORE_BEFORE contexts (speech, status; shots/b54b, SHA256SUMS checked)
+
+TT6 6.0.422, baseline profile, Diaspora, fresh launch. B'reisheet 10-Oct-2026 (Rosh Chodesh Heshvan Sun-Mon 11/12-Oct) >
+"Haftarah: Shabbat Erev Rosh Chodesh" (sedrot.xml R1="1SA20:18-20:42"), style "Ashkenazic - Eliot Vogel", 20:18 w1, Play to
+end of Aliyah. SHA256SUMS: 30 entries, all OK (the request said 29; README.txt is the 30th). Golden copied to
+`tests/fixtures/golden/b54b-machar-vogel.txt` (+ `.times`, one speak() call), sha-checked in the test.
+
+**Speech: byte for byte at the first run, no engine change** (`tests/corpus/speak-b54b.test.ts`): 61,407 B, marks 0–1594,
+25 verse ends. Positive controls: the option is one tab of 25 verses; the golden is the reference's file (sha, size, first and
+last mark, `.times` = `1 0.000 61407`). Red: Weisberg and Common Melody on the same span are not byte-identical.
+
+**Eliot Vogel's contexts, now verified by the byte gate** (the b54 reference ask; the trace's selections in "b54b 2"):
+
+| word | selection | marks |
+|---|---|---|
+| 20:18 w4 חֹדֶשׁ | ETNACHTA MONOSYLLABIC=TRUE (stress on the first syllable: a two-syllable mileil word) | 12–16 |
+| 20:21 w10 הִנֵּה | MERCHA BEFORE=MUNACH BEFORE_BEFORE=MUNACH TROPE_GROUP=REVIA | 170–171 |
+| 20:41 w2 בָּא | SEGOL MONOSYLLABIC=TRUE (a true monosyllable) | 1389–1393 |
+
+Still unexercised for this style: MUNACH BEFORE_BEFORE=TELISHA_KETANA and MUNACH TROPE_GROUP=ZAKEF_KATON BEFORE=MUNACH
+BEFORE_BEFORE=ZAKEF_KATON (b54's survey).
+
+**Status bar** (word selected): 20:18 w4 "(1SA 20:18)  Trope: ETNACHTA", 20:21 w9 "GERESH" (steps/s36), w10 "MERCHA", w11
+"MUNACH LEGARMEH" (steps/s38), 20:41 w2 "SEGOL"; positive control steps/w1 "(1SA 20:18)  Trope: MERCHA". **One fix:**
+20:21 w9 לַנַּ֜עַר (`LA/N.A61(AR`, the 61 on the second of three syllables) after the KADMA of אֹמַ֨ר was ours "AZLA" (the
+old UNVERIFIED "AZLA after KADMA" guess). **R-STATUS-AZLA-MILRA** (core/tropes/dispatch.ts tropeFor, ui/layout.ts
+verseTropes): a 61 after KADMA is AZLA only on its word's last syllable (by the engine's syllables); mileil it is GERESH,
+as the melody names it (core/melody/tropeNames.ts, the style's AZLA_AND_GERESH note). Milra after KADMA stays AZLA (Est
+8:11 w12, b12; Gen 43:23 "KADMA with AZLA", b18). UNVERIFIED: a milra 61 with no KADMA before it (kept GERESH; bead tt-g24p). Colours
+are unaffected (AZLA and GERESH are one colour group).
+
+Side observation (reference, not investigated): stepping with Left from w1 was exact to 250 presses, but after 300 the
+selection was back at 20:19's last word; may be keys lost under Wine. Not a port behaviour.
+
+Matrix (on main with b60): haftarot × Eliot Vogel was already EX (b54) in speech and status, so the counts are unchanged:
+EX 275 of 400 (speech 79, staff 87, text 86, picker 17), TD 62, KD 1 before and after; entries 415 → 417.
+
+## 2026-12-08 reference batch 61: the Hanukkah 5787 readings in Common Melody (speech, staff, status, text pane, tab rows, picker; shots/b61, SHA256SUMS checked, 35 files)
+TT6 6.0.422, baseline profile, Diaspora, a fresh launch per capture, "Ashkenazic - Common Melody" in every capture, every tab
+ticked. Each reading opened from the picker line the reference chose; ours finds the option the same way (row, then line).
+- Speech (tests/corpus/speak-b61.test.ts, copies in tests/fixtures/golden/b61-*.txt). All five byte-identical at the first
+  run, no engine change:
+  1 Chanukah 5-Dec-2026 > 12-Dec-2026, "Haftarah: Shabbat Chanukah II" 1Ki 7:40-50, toolbar Play: 27,039 B, marks 0-697.
+  2 "Day 2 Weekday - Ashkenazim" Num 7:18-29 (three tabs), toolbar Play: 22,090 B, marks 0-582.
+  3 "Day 4 Weekday - Ashkenazim" Num 7:30-41: 22,342 B, marks 0-590.
+  4 Mikeitz 12-Dec-2026 "Shabbat: Chanukah Day 8", the Maftir tab Num 7:54-8:4, Play to end of Aliyah: 85,771 B, marks
+    8326-10520 (absolute from Rishon).
+  5 "Day 7 Weekday - Rosh Chodesh" Num 28:1-15 + R'vi'i Num 7:48-53, toolbar Play: 42,211 B, marks 0-1115.
+- Picker (tests/corpus/picker-b61.test.ts): the range 18-Nov.-2025 .. 28-Dec.-2027, the left column Tol'dot .. Bo (Chanukah,
+  Rosh Chodesh Tevet 10/11-Dec, Fast of Tevet red); Chanukah's twelve Torah lines (Day 1 is Shabbat Vayeishev, no Day 1
+  Weekday; Days 6-7 only "Weekday - Rosh Chodesh") and two haftarot; Details of the four lines opened; Mikeitz's
+  "Shabbat: Chanukah Day 8" (Maftir NUM7:54-8:4), afternoon, Weekday, and only the plain "Haftarah". All as ours.
+- Status (tests/unit/status-b61.test.ts): "(1KI 7:40)  Trope: MUNACH", "(NUM 7:18|7:30|7:54)  Trope: PASHTA",
+  "(NUM 28:1)  Trope: MERCHA". As ours.
+- Staff (tests/corpus/staff-b61.test.ts): the first two systems of each full shot (Mikeitz from 7:54) note for note at the
+  first run. The Mikeitz shot's first system holds Gen 44:17's tail "el-a-vi-CHEM" then 7:54 under "Maftir", no bar.
+- Text and tabs (tests/unit/text-b61.test.ts): titles "Haftarah: Shabbat Chanukah II" (the line names the reading) and
+  "Chanukah: Day N Weekday - …"; "[Numbers]"; the Mikeitz Maftir under "[Numbers]" (another book: no "(Reading continues
+  …)"), the boxed מפטיר before 7:54's בַּיּוֹם; the 7:45 ketiv האהל beside the qere הָאֵלֶּה. Two differences, two rules
+  (src/ui/books.ts):
+  - R-TAB-ABBREV-CODE: a tab's range names its book by the sedrot code, the first letter capital, the rest small, and a dot:
+    "1Ki. 7:40-7:50", "Num. 7:54-8:4", "Gen. 41:1-41:14" (b61 *-tabs.png), and from older shots "Exo." (gv/1b-opened.png),
+    "Deu." (b53 5a-deu1_12-top.png), "2Ki." (b53 5b-2ki4_15w2-top.png), "1Sa." (b54b 20_18w4-full.png), "Isa." (b5 yhk-2b).
+    Ours wrote "I Kings", "I Sam.", "Ex.", "Deut." (guesses; the m11-custom test's "Ex."/"Deut." were never on c20, whose
+    middle tabs OBSERVED elides; maftir-media-e2e's "MaftirEx." contradicted gv/1b). Jos./Jud./Jer./Eze. … UNVERIFIED, same rule.
+  - R-BOOK-HEAD-NUMERAL: the heading of a numbered book is written with a digit, "[1 Kings]" (b61-1kgs7-chanukah2-full.png),
+    "[1 Samuel]" (b54b 20_18w4-full.png); ours "[I Kings]". "[2 Samuel]", "[2 Kings]" UNVERIFIED, same rule.
+  The verse label "(7) :40" stays the known difference tt-8vek.
+- Matrix (on main 1bd0943): text Haftarot x render IN -> EX (b61 1's full shot); the speech/staff/status cells of Numbers
+  and Haftarot in Common Melody were already EX. EX 275 -> 276, IN 2 -> 1.
+- Validation badges (Common Melody): Verified now: Chanukah Day 2 / Day 4 Weekday - Ashkenazim (12/12, were none), Day 4
+  Sephardim (6/6), Day 7 Weekday - Rosh Chodesh (21/21, was 15/21), "Haftarah: Shabbat Chanukah II" 1Ki 7:40-50 (11/11 on
+  the Chanukah and Mikeitz rows, was none). Partly: Day 8 (Shabbat Mikeitz) 184/186 (was 145), "Shabbat: Chanukah Day 8"
+  184/186; Days 3/5/7 Weekday lines gained the Num 7 verses the captures share. Readings verified in some melody 165 -> 175.

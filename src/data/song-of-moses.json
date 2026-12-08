@@ -1,0 +1,39 @@
+{
+  "source": "door b31 runtime probe (tt-handoff/shots/b31/README.txt item 1, 2026-12-05; probe outputs 1a-common-PROBE-tagged-pitches.txt and 1b-avery-binder-PROBE-tagged-pitches.txt). The original applies a fixed per-word table: no data file marks Song words, and the accents do not predict it. Measured, not derived: in a copy of tropedef.xml every NOTE of a CONTEXT SONG_OF_MOSES=X got a pitch unique to X, and Play to end of Aliyah (B'shalach R'vi'i, Exo 14:26-15:26) showed which words carry which X. Cross-checked word by word against the probe files in tests/corpus/speak-b31.test.ts.",
+  "words": "1-based, counting the verse's words that have letters (a paragraph marker S is not a word), a maqaf-joined word as ONE word (R-MELODY-WORDS). [first, last, tag], inclusive.",
+  "caveat": "The probe sees a word only where its trope has a context for the tag (15:2 w6 and 15:16 w9 read 'none' in Common Melody), and only in the measured style. Applying a table to the other styles that use the same tags is UNVERIFIED (R-SONG-VALUES-OTHER-STYLES).",
+  "tables": {
+    "Chabad": {
+      "measuredIn": "Ashkenazic - Common Melody",
+      "verses": {
+        "exo 14:29": [[10, 11, "ChabadSongOfMosesEndOfBook"]],
+        "exo 14:31": [[14, 15, "ChabadSongOfMosesEndOfBook"]],
+        "exo 15:1": [[14, 17, "ChabadSongOfMosesSofPasuk"]],
+        "exo 15:2": [[7, 8, "ChabadSongOfMosesZakefKaton"], [9, 11, "ChabadSongOfMosesSofPasuk"]],
+        "exo 15:6": [[5, 8, "ChabadSongOfMosesSofPasuk"]],
+        "exo 15:11": [[8, 11, "ChabadSongOfMosesSofPasuk"]],
+        "exo 15:13": [[5, 8, "ChabadSongOfMosesSofPasuk"]],
+        "exo 15:16": [[10, 11, "ChabadSongOfMosesZakefKaton"], [12, 14, "ChabadSongOfMosesSofPasuk"]],
+        "exo 15:17": [[10, 12, "ChabadSongOfMosesSofPasuk"]],
+        "exo 15:18": [[1, 4, "ChabadSongOfMosesSofPasuk"]],
+        "exo 15:19": [[15, 18, "ChabadSongOfMosesSofPasuk"]],
+        "exo 15:21": [[8, 11, "ChabadSongOfMosesSofPasuk"]]
+      }
+    },
+    "Binder": {
+      "measuredIn": "Ashkenazic - Avery/Binder",
+      "verses": {
+        "exo 14:29": [[10, 11, "BinderSongOfMosesShortSofPasuk"]],
+        "exo 14:31": [[12, 13, "BinderSongOfMosesLateZakefKaton2"], [14, 15, "BinderSongOfMosesSofPasuk"]],
+        "exo 15:1": [[8, 9, "BinderSongOfMosesEtnachta"], [10, 13, "BinderSongOfMosesLateZakefKaton"], [14, 17, "BinderSongOfMosesSofPasuk"]],
+        "exo 15:2": [[1, 3, "BinderSongOfMosesEarlyZakefKaton"], [4, 5, "BinderSongOfMosesEtnachta"], [7, 8, "BinderSongOfMosesLateZakefKaton2"], [9, 11, "BinderSongOfMosesSofPasuk"]],
+        "exo 15:3": [[1, 3, "BinderSongOfMosesEtnachta"], [4, 5, "BinderSongOfMosesShortSofPasuk"]],
+        "exo 15:6": [[1, 2, "BinderSongOfMosesEarlyZakefKaton"], [3, 4, "BinderSongOfMosesEtnachta"], [5, 8, "BinderSongOfMosesSofPasuk"]],
+        "exo 15:11": [[1, 3, "BinderSongOfMosesEarlyZakefKaton"], [4, 7, "BinderSongOfMosesEtnachta"], [8, 11, "BinderSongOfMosesSofPasuk"]],
+        "exo 15:16": [[5, 8, "BinderSongOfMosesEtnachta"], [9, 11, "BinderSongOfMosesLateZakefKaton"], [12, 14, "BinderSongOfMosesSofPasuk"]],
+        "exo 15:18": [[1, 4, "BinderSongOfMosesSofPasuk"]],
+        "exo 15:21": [[1, 3, "BinderSongOfMosesEtnachta"], [4, 7, "BinderSongOfMosesLateZakefKaton"], [8, 11, "BinderSongOfMosesSofPasuk"]]
+      }
+    }
+  }
+}

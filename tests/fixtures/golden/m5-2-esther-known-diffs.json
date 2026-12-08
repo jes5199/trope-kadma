@@ -1,0 +1,14 @@
+{
+  "esther": [
+    {
+      "ref": "est 9:27",
+      "marks": "golden 11827–11921 (95), ours 96",
+      "at": 11,
+      "ours": "[H <0,220>AH<245,220> ]",
+      "golden": "[H <0,220>AH<326,220> ]",
+      "differing": 80,
+      "reason": "HA/Y.:HW.DIYM04=05 (TELISHA_KETANA + paseq, after the qere **W:/QIB.:L74W.): golden upbeats are k (no A6) and the last main note b-4 is not sung (C e carries the coda M); we apply A6 and sing b- q, so the verse is 1 mark long from golden mark 11838 on",
+      "hypothesis": "R-PASEQ-TK: telisha ketana before paseq is chanted as a legarmeh-like form that drops its final note, and the ketiv/qere pair breaks the conjunctive run (no A6). One case each."
+    }
+  ]
+}
