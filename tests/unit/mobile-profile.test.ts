@@ -1,10 +1,14 @@
 import {
-  DEFAULT_PROFILE, canonicalProfile, decodeProfile, decodeReadingId, encodeProfile, encodeReadingId, parseRoute, profileKey,
-  routeUrl, slugify, type LinkProfile, type ReadingRef,
+  DEFAULT_PROFILE, canonicalProfile, decodeProfile, decodeReadingId, encodeProfile, encodeReadingId, routeUrl as legacyRouteUrl, parseRoute as parseLegacyRoute,
+  slugify, type LinkProfile, type ReadingRef,
 } from '../../src/mobile/profile';
+import { parseRoute, profileKey, routeUrl } from '../../src/mobile/niceUrl';
 import { READ_HOME, READ_PREFIX } from '../../src/mobile/base';
 
-const at = (url: string) => { const u = new URL(url, 'http://x'); return parseRoute(u.pathname, u.search); };
+/** the route of an address, both forms (niceUrl.ts) */
+const at = (url: string) => { const u = new URL(url, 'http://x'); return parseRoute(u.pathname, u.search, u.hash); };
+/** the route of an OLD-form address, as the old reader read it */
+const atOld = (url: string) => { const u = new URL(url, 'http://x'); return parseLegacyRoute(u.pathname, u.search); };
 
 describe('mobile profile: readingId', () => {
   const refs: ReadingRef[] = [
@@ -16,13 +20,18 @@ describe('mobile profile: readingId', () => {
     { kind: 'range', code: 'GEN', from: { ch: 1, v: 1 }, to: { ch: 2, v: 3 } },
     { kind: 'range', code: '1KI', from: { ch: 18, v: 46 }, to: { ch: 19, v: 21 } },
   ];
-  it.each(refs)('round-trips %j through the id and the address', (r) => {
+  it.each(refs)('round-trips %j through the id, the old address and the nice one', (r) => {
     expect(decodeReadingId(encodeReadingId(r))).toEqual(r);
-    expect(at(routeUrl({ reading: r, at: null, profile: null })).reading).toEqual(r);
+    expect(atOld(legacyRouteUrl({ reading: r, at: null, profile: null })).reading).toEqual(r);
+    // Lech L'cha~3 is a Maftir option alone: its address now opens the Torah option with that Maftir (niceUrl.ts)
+    if (r.kind === 'range' || r.reading !== "Lech L'cha") {
+      expect(at(routeUrl({ reading: r, at: null, profile: null })).reading).toEqual(r);
+      expect(at(legacyRouteUrl({ reading: r, at: null, profile: null })).reading).toEqual(r);
+    } else expect(at(routeUrl({ reading: r, at: null, profile: null }))).toEqual({ reading: { ...r, optionIdx: 2 }, at: 'MAFTIR', profile: null, version: null });
   });
-  it('writes option 0 with no suffix, and readable apostrophes', () => {
-    expect(routeUrl({ reading: refs[0], at: null, profile: null })).toBe(`${READ_PREFIX}B'reisheet`);
-    expect(routeUrl({ reading: refs[1], at: 'LEVI', profile: null })).toBe(`${READ_PREFIX}Lech%20L'cha~3?at=LEVI`);
+  it('the old form wrote option 0 with no suffix, and readable apostrophes', () => {
+    expect(legacyRouteUrl({ reading: refs[0], at: null, profile: null })).toBe(`${READ_PREFIX}B'reisheet`);
+    expect(legacyRouteUrl({ reading: refs[1], at: 'LEVI', profile: null })).toBe(`${READ_PREFIX}Lech%20L'cha~3?at=LEVI`);
     expect(encodeReadingId(refs[5])).toBe('GEN.1.1-2.3');
   });
   it.each(['', '~1', 'Noach~x', 'Noach~1~q', 'Noach~1~m', 'Noach~1~2~3', 'GEN.2.3-1.1', 'GEN.0.1-1.2', 'x'.repeat(300)])(
@@ -66,11 +75,14 @@ describe('mobile profile: params', () => {
   });
 });
 
-describe('mobile profile: routes', () => {
+describe('mobile profile: routes (the old form, still read)', () => {
   it('a profile is present exactly when v is', () => {
-    expect(at(`${READ_PREFIX}Noach?speed=9`).profile).toBeNull();
+    expect(atOld(`${READ_PREFIX}Noach?speed=9`).profile).toBeNull();
+    expect(atOld(`${READ_PREFIX}Noach?v=1&speed=9`).profile).toEqual({ ...DEFAULT_PROFILE, speed: 9 });
     expect(at(`${READ_PREFIX}Noach?v=1&speed=9`).profile).toEqual({ ...DEFAULT_PROFILE, speed: 9 });
-    expect(at(`${READ_PREFIX}Noach?v=1`).version).toBe(1);
+    expect(atOld(`${READ_PREFIX}Noach?v=1`).version).toBe(1);
+    // the nice reading of the same: a profile all at its defaults is written bare, so it is the reader's own
+    expect(at(`${READ_PREFIX}Noach?v=1`)).toMatchObject({ profile: null, version: null });
   });
   it('a later version still opens, best effort', () => {
     const r = at(`${READ_PREFIX}Noach?v=7&speed=2&newthing=1`);
@@ -80,11 +92,12 @@ describe('mobile profile: routes', () => {
   it('the home and anything unreadable has no reading', () => {
     for (const u of [READ_HOME, `${READ_PREFIX}`, `${READ_PREFIX}%E0%A4%A`, `${READ_PREFIX}a/b`, `${READ_HOME}other`, `${READ_PREFIX}Noach~zz`]) expect(at(u).reading).toBeNull();
   });
-  it('round-trips a whole route, tab included', () => {
+  it('round-trips a whole route, tab included, in both forms', () => {
     const r = { reading: { kind: 'catalog' as const, reading: 'Noach', optionIdx: 2 }, at: 'SHLISHI',
       profile: { ...DEFAULT_PROFILE, style: 'ashkenazic-binder', tabs: ['LEVI'] } };
-    const back = at(routeUrl(r));
-    expect({ reading: back.reading, at: back.at, profile: back.profile }).toEqual(r);
+    for (const back of [at(routeUrl(r)), at(legacyRouteUrl(r)), atOld(legacyRouteUrl(r))]) {
+      expect({ reading: back.reading, at: back.at, profile: back.profile }).toEqual(r);
+    }
   });
   it('a garbage tab is dropped', () => {
     expect(at(`${READ_PREFIX}Noach?at=%3Cx%3E`).at).toBeNull();
@@ -92,7 +105,8 @@ describe('mobile profile: routes', () => {
   it('the profile key ignores the tab', () => {
     const ref = { kind: 'catalog' as const, reading: 'Noach', optionIdx: 0 };
     expect(profileKey(ref, DEFAULT_PROFILE)).toBe(routeUrl({ reading: ref, at: null, profile: DEFAULT_PROFILE }));
-    expect(profileKey(ref, DEFAULT_PROFILE)).not.toContain('at=');
+    expect(profileKey(ref, { ...DEFAULT_PROFILE, speed: 6 })).toBe(`${READ_PREFIX}noach?speed=6`);
+    expect(profileKey(ref, DEFAULT_PROFILE)).not.toMatch(/at=|#/);
   });
   it('fuzz: random strings never throw and always give a canonical route', () => {
     let seed = 7;

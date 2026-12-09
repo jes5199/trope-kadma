@@ -52,7 +52,7 @@ describe('mobile storage: defaults', () => {
 });
 
 describe('mobile storage: recent shared', () => {
-  const e = (i: number, url = `${READ_PREFIX}Noach?v=1&speed=${i}`): RecentShared => ({ url, label: `L${i}`, opened: 1000 + i });
+  const e = (i: number, url = `${READ_PREFIX}noach?speed=${i}`): RecentShared => ({ url, label: `L${i}`, opened: 1000 + i });
   it('newest first, deduped by url, capped', () => {
     let l: RecentShared[] = [];
     for (let i = 0; i < 14; i++) l = addRecent(l, e(i));
@@ -72,7 +72,11 @@ describe('mobile storage: recent shared', () => {
     expect(loadRecent(s)).toEqual([e(3), e(1)]);
     // slice 1's entries (/m/read/...) carry over under READ_PREFIX (the move); a bare /m/ entry names no reading: dropped
     s.m.set(RECENT_KEY, JSON.stringify([{ url: '/m/read/Noach?v=1&speed=3', label: 'old', opened: 9 }, { url: '/m/', label: 'home', opened: 8 }]));
-    expect(loadRecent(s)).toEqual([{ url: `${READ_PREFIX}Noach?v=1&speed=3`, label: 'old', opened: 9 }]);
+    expect(loadRecent(s)).toEqual([{ url: `${READ_PREFIX}noach?speed=3`, label: 'old', opened: 9 }]);
+    // old-form entries become their nice address (niceUrl.ts); one whose settings are all default is no shared profile now
+    s.m.set(RECENT_KEY, JSON.stringify([{ url: `${READ_PREFIX}Mikeitz?v=1&style=sephardic-syrian-halab-aleppo&speed=6&colors=1&size=m`, label: 'a', opened: 9 },
+      { url: `${READ_PREFIX}Noach?v=1&speed=4&colors=1&size=m`, label: 'b', opened: 8 }, { url: `${READ_PREFIX}noach?speed=6`, label: 'c', opened: 7 }]));
+    expect(loadRecent(s).map((x) => x.url)).toEqual([`${READ_PREFIX}mikeitz?melody=syrian&speed=6`, `${READ_PREFIX}noach?speed=6`]);
     s.m.set(RECENT_KEY, '"nope"');
     expect(loadRecent(s)).toEqual([]);
     expect(cleanRecent({})).toEqual([]);

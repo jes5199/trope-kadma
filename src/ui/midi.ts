@@ -7,8 +7,11 @@
 // - the note is the sung pitch + 12 semitones (one octave above the voice), so the Pitch setting moves it too;
 // - into a note straight after a note: off(previous), off(new), on(new) at one instant. After a rest: the previous
 //   note's off where the rest starts, then the bare on. After the last note: off(the note before it), off(last);
+// - R-INSTR-END-REST (reference b63, tests/corpus/instr-b63.test.ts: nine tutor Plays, complete logs): those "last two" are
+//   the last two ITEMS played, a rest an item with no note: a Play that ends on a rest (every tutor exercise) closes with
+//   the last note's off alone, again (sent at the rest's start, then at its end); the closing never offs the note before;
 // - Play repeats those two final offs of the previous Play first (transposed by the CURRENT Pitch: E-F4-pitch after a
-//   pitch-0 Play sent off 73, off 80);
+//   pitch-0 Play sent off 73, off 80); b63's tutor session agrees in 2 Plays of 7, the others pinned (tt-muha);
 // - the onsets are proportional to the speak string's ms (rests included); the last note is held for its full ms,
 //   not scaled. Under Wine the scale was ~0.325 s per s of ms (an instrument ~3× ahead of nominal durations): trust
 //   the proportions, not the tempo. The app plays the instrument on the voice's own timeline instead (scale 1/1000,
@@ -21,7 +24,8 @@
 // 14–15 notes of every b41B/b47 TT6 Play, R-INSTR-HEAD, a second Play in the same session included; single notes or
 // lone offs mid-stream), plays the rest squeezed (~0.23–0.41 of the ms) into a burst, and holds the last note
 // 0.64–0.88 s whatever its ms (the same Gen 1:1 last note 0.64–0.80 s in four Plays: R-INSTR-END). Those logs evidence
-// the note SEQUENCE (every logged event is ours, in order, ending on our last note), not timing or completeness. Pitches
+// the note SEQUENCE (every logged event is ours, in order, ending on our last note), not timing or completeness (b63
+// again on 12 reader Plays; its tutor pages' Plays, Exercise Controls Play, came complete: every event ours). Pitches
 // (+12 in every style, no bend), channel, velocities and the order match every log.
 //
 // Tefillah Trainer 2.1 (reference b41B, tests/corpus/instr-b41b.test.ts: Ashrei, toolbar Play and Play svc) sends the same
@@ -64,7 +68,8 @@ export function noteEvents(notes: readonly ChantNote[], scale = 1 / 1000, flavou
   const ev: MidiEvent[] = [];
   let t = 0;
   let sounding: number | null = null;
-  let played: number[] = [];
+  // R-INSTR-END-REST: the last two ITEMS played, a rest an item with no note (null)
+  let played: (number | null)[] = [];
   let end = 0;
   let lastNote = -1;
   notes.forEach((n, i) => { if (n.kind === 'note') lastNote = i; });
@@ -72,6 +77,8 @@ export function noteEvents(notes: readonly ChantNote[], scale = 1 / 1000, flavou
     if (n.kind === 'rest') {
       if (sounding !== null) ev.push(off(t, sounding));
       sounding = null;
+      played = [...played.slice(-1), null];
+      if (i > lastNote) end = t + n.ms * scale; // a Play that ends on a rest closes when the rest ends
     } else {
       const k = instrNote(n.hz);
       if (sounding !== null) ev.push(...(flavour === 'tef' ? [off(t, sounding)] : [off(t, sounding), off(t, k)]));
@@ -83,8 +90,9 @@ export function noteEvents(notes: readonly ChantNote[], scale = 1 / 1000, flavou
     t += n.ms * scale;
   });
   if (flavour === 'tef') return { events: ev, tail: [] };
-  for (const k of played) ev.push(off(end, k));
-  return { events: ev, tail: played };
+  const closing = played.filter((k): k is number => k !== null);
+  for (const k of closing) ev.push(off(end, k));
+  return { events: ev, tail: closing };
 }
 
 /** What the original sends over a session: program 0 at startup, the choice at the next Play, offs-then-notes. */

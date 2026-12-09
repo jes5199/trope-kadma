@@ -207,6 +207,12 @@ export const sortedNames = (list: readonly CustomReading[]): string[] => {
 export const CUSTOM_PREFIX = 'custom:';
 export const isCustomName = (readingName: string): boolean => readingName.startsWith(CUSTOM_PREFIX);
 
+/** R-CUSTOM-UNSAVED-TITLE (reference b64, b64-*-opened.png): a reading opened from the form with no name typed (the name
+ *  box still at its placeholder, nothing saved) is titled "Customized reading" (ours said "Custom reading" before). */
+export const UNSAVED_TITLE = 'Customized reading';
+/** The reading the form opens: its name trimmed, or UNSAVED_TITLE when empty. */
+export const openedName = (r: CustomReading): CustomReading => ({ ...r, name: r.name.trim() || UNSAVED_TITLE });
+
 /** The reading TYPE (sedrot.xml's, so melody style and closing rules apply) a custom reading plays as. A Megillah
  *  plays in its first slot's book's type (UNVERIFIED: the original's choice for a custom megillah is not captured). */
 export function optionType(r: CustomReading): string {

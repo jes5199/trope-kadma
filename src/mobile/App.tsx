@@ -4,10 +4,10 @@
 // Playback is the workalike's: ui/readerPlay.ts readerChant → ui/player.ts ChantPlayer (the DECtalk worker).
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
-import { loadAll, loadStyles, type Loaded } from '../ui/store';
+import { loadAll, loadStyles, tabRows, type Loaded } from '../ui/store';
 import { ChantPlayer, type PlayState } from '../ui/player';
 import { loadChantSource, type ChantSource, type ChantWord } from '../ui/chant';
-import { PlayGen, readerChant, runPlay } from '../ui/readerPlay';
+import { PlayGen, readerChant, runPlay, tabWords } from '../ui/readerPlay';
 import { tapAction, tapSpan } from './tap';
 import { VOICE_BUS_LEVEL, VOL_STEPS } from '../ui/volume';
 import { ACCENTS, GM_PROGRAMS, VOICES, instrLevelFor, melodyLabel } from '../ui/hear';
@@ -17,7 +17,7 @@ import type { Style } from '../core/melody/tropedef';
 import { chosenStyle, styleType, stylesOfType, typeLabel } from '../core/melody/styles';
 import { auxMelody, melodyRowTypes } from '../core/melody/auxMelody';
 import { SPEED_POSITIONS } from '../core/speak/speed';
-import { parseRoute, profileKey, routeUrl, slugify, LAYOUTS, PALETTE_IDS, SIZES, THEMES, type LayoutId, type LinkProfile, type Route, type SizeId, type ThemeId } from './profile';
+import { slugify, LAYOUTS, PALETTE_IDS, SIZES, THEMES, type LayoutId, type LinkProfile, type Route, type SizeId, type ThemeId } from './profile';
 import { PALETTE_LABEL, paletteColors, profilePrefs } from './settings';
 import { COLOR_TABLE, groupColor, rgb } from '../core/tropes/colors';
 import { addRecent, defaultsWith, loadDefaults, loadRecent, profileFromDefaults, saveDefaults, saveRecent, type RecentShared } from './storage';
@@ -26,6 +26,7 @@ import { todayAbs } from './week';
 import { TextView } from './TextView';
 import { tabClosing } from './closing';
 import { preferPlayback } from './audioSession';
+import { ARTWORK, nowPlayingKeeper, playbackStateFor, setHandlers, stepVerse, type MediaAction } from './mediaSession';
 import { StaffView, createSungStore } from './StaffView';
 import { tabInfo } from './tabInfo';
 import { tabHeadings } from './headings';
@@ -33,6 +34,7 @@ import { tabStaff } from '../ui/tabStaff';
 import { READ_HOME, isReadingsPath, readingsParams, readingsUrl } from './base';
 import { BADGE_LABEL, badgeDetail, readingBadge, type Badge, type ValidationIndex } from './validation';
 import { encodeReadingId } from './profile';
+import { canonicalAddress, parseRoute, profileKey, routeUrl } from './niceUrl';
 import validationIndex from './generated/validation.json';
 import { ReadingsPicker } from './ReadingsPicker';
 import type { PickEntry } from './readingsList';
@@ -56,7 +58,17 @@ function useSoundFont(): SoundFontState {
 }
 const LAYOUT_LABEL: Record<LayoutId, string> = { text: 'Text', staff: 'Staff', both: 'Both' };
 
-const here = (): Route => parseRoute(location.pathname, location.search);
+/** A title, with a line-break chance after a ";" or ":" glued to the next word (the catalogue's
+ *  "Hosea14:2-10;Micah7:18-20:Between …"), so a long title wraps between its parts, not inside a word. */
+export const titleText = (t: string): ComponentChildren => t.split(/(?<=[;:,])(?=\S)/).flatMap((x, i) => (i ? [<wbr key={i} />, x] : [x]));
+
+/** The address's route. An old or other-spelt address is first rewritten to its nice one (niceUrl.ts; the edge 301s
+ *  them, this covers the dev server and in-app history), or to the Readings search when it names nothing. */
+const here = (): Route => {
+  const c = canonicalAddress(location.pathname, location.search, location.hash);
+  if (c) history.replaceState(history.state, '', c);
+  return parseRoute(location.pathname, location.search, location.hash);
+};
 type Sheet = null | 'style' | 'settings' | 'check';
 
 export function App() {
@@ -69,6 +81,9 @@ export function App() {
   /** the tabs played while on "mine" (per reading, this session: the defaults keep no tabs) */
   const [mineTabs, setMineTabs] = useState<string[] | null>(null);
   const [sheet, setSheet] = useState<Sheet>(null);
+  /** the control an overlay was opened from: Escape closes the overlay and gives it the focus back (owner request) */
+  const opener = useRef<HTMLElement | null>(null);
+  const openSheet = (s: Sheet, e: Event) => { opener.current = e.currentTarget as HTMLElement; setSheet(s); };
   /** the Readings picker (mobile-5) is open */
   const [picking, setPicking] = useState(false);
   /** at READINGS_PATH: the picker is the page (its view and search in the address) */
@@ -83,7 +98,7 @@ export function App() {
   useEffect(() => {
     loadAll().then(setData, (e: Error) => setLoadError(e.message));
     loadStyles().then(setStyles, (e: Error) => setLoadError(e.message));
-    const onPop = () => { arrived.current = true; stop(); setPage(isReadingsPath(location.pathname)); setRouteState(here()); };
+    const onPop = () => { arrived.current = true; stop(); const r = here(); setPage(isReadingsPath(location.pathname)); setRouteState(r); };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
@@ -91,7 +106,7 @@ export function App() {
   /** Go to `r`: push (a new place: another profile, reading) or replace (the same place, refined). */
   const go = (r: Route, how: 'push' | 'replace', arrive = false) => {
     const url = routeUrl(r);
-    if (url !== location.pathname + location.search) history[how === 'push' ? 'pushState' : 'replaceState'](null, '', url);
+    if (url !== location.pathname + location.search + location.hash) history[how === 'push' ? 'pushState' : 'replaceState'](null, '', url);
     arrived.current = arrive;
     setRouteState(r);
   };
@@ -135,7 +150,14 @@ export function App() {
     return tabStaff(tab, data.db, style, ok.option.type, { aux, tabs: ok.tabs, shortenPauses: profile.shorten });
   }, [layout === 'text', data, ok, tab, style, styles, profile.shorten]);
   const tabsRef = useRef<HTMLElement>(null);
-  useEffect(() => { tabsRef.current?.querySelector('.m-tab.on')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); }, [tabKey]);
+  useEffect(() => {
+    // the shown tab into the strip's view, sideways only: scrollIntoView would scroll the page too (it scrolls, owner request)
+    const strip = tabsRef.current, on = strip?.querySelector('.m-tab.on');
+    if (!strip || !on) return;
+    const s = strip.getBoundingClientRect(), r = on.getBoundingClientRect(), pad = 16;
+    if (r.left < s.left + pad) strip.scrollLeft -= s.left + pad - r.left;
+    else if (r.right > s.right - pad) strip.scrollLeft += r.right - (s.right - pad);
+  }, [tabKey]);
   useEffect(() => { setMineTabs(null); setSelected(null); }, [route.reading && routeUrl({ reading: route.reading, at: null, profile: null })]);
   useEffect(() => { document.title = ok ? `${ok.title} · ${APP_NAME}` : APP_NAME; }, [ok?.title]);
 
@@ -178,7 +200,8 @@ export function App() {
   };
   const openRecent = (e: RecentShared) => {
     stop(); setSheet(null);
-    const r = parseRoute(e.url.split('?')[0], e.url.includes('?') ? e.url.slice(e.url.indexOf('?')) : '');
+    const u = new URL(e.url, location.origin);
+    const r = parseRoute(u.pathname, u.search, u.hash);
     go(r, 'push', true);
   };
   /** The Readings picker's style for a reading of `optionType`: this reading's when the TYPE is the same, else the one
@@ -251,7 +274,7 @@ export function App() {
   };
   const routeRef = useRef(route); routeRef.current = route;
   const tabRef = useRef(tabKey); tabRef.current = tabKey;
-  function stop() { gen.cancel(); player.current?.stop(); setSung(null); sungStore.set(null); }
+  function stop() { gen.cancel(); player.current?.stop(); setSung(null); sungStore.set(null); setPaused(false); }
   useEffect(() => () => stop(), []);
 
   // The accompaniment's General MIDI sounds are fetched only once it is wanted (as the workalike: never at page load).
@@ -285,13 +308,17 @@ export function App() {
     stop();
     void start(a.kind, key);
   }
-  async function start(kind: 'from' | 'word', key: string | null) {
-    if (!data || !ok || !tab || !style || !styles) return;
+  /** Play `kind` from `key` in the shown tab, or in tab `at` (the media controls' verse step into another tab). */
+  async function start(kind: 'from' | 'word', key: string | null, at?: string) {
+    const tb = at ? ok?.tabs.find((t) => t.key === at) : tab;
+    if (!data || !ok || !tb || !style || !styles) return;
     setMsg(null);
+    setPaused(false);
     preferPlayback(); // iOS: play through the ring/silent switch (owner request), inside the gesture, before any audio
+    keeper.play(); // iOS: Now Playing and the media buttons need a playing media element (mediaSession.ts), from the gesture
     const p = ready(profile);
     setPlay('loading');
-    const option = ok.option, from = tab.key, pf = profile;
+    const option = ok.option, from = tb.key, pf = profile;
     const ticked: Record<string, boolean> = pf.tabs ? Object.fromEntries(ok.tabs.map((t) => [t.key, pf.tabs!.includes(t.key)])) : {};
     const sp = tapSpan(kind, key);
     const auxType = melodyRowTypes(option).aux;
@@ -311,27 +338,145 @@ export function App() {
     });
   }
 
+  // ---- the phone's media controls (mediaSession.ts): the lock screen, Control Center, headphone and AirPods buttons
+  /** stopped by the media controls' pause: the lock screen keeps a play button (playbackState 'paused') */
+  const [paused, setPaused] = useState(false);
+  const [keeper] = useState(() => nowPlayingKeeper());
+  const sungRef = useRef(sung); sungRef.current = sung;
+  /** each tab's words in reading order (as TextView keys them), for the verse steps */
+  const orders = useMemo(() => new Map<string, string[]>(), [ok, data]);
+  const orderOf = (key: string): string[] => {
+    const part = ok?.tabs.find((t) => t.key === key);
+    if (!part || !data) return [];
+    let o = orders.get(key);
+    if (!o) {
+      const tr = tabRows(part, data.db);
+      o = 'error' in tr ? [] : tabWords(tr.rows, tr.nMain, part.range.book).order;
+      orders.set(key, o);
+    }
+    return o;
+  };
+  /** previoustrack / nexttrack: a verse back or on; playing, the chant goes on from there */
+  const stepTrack = (dir: 1 | -1) => {
+    if (!ok || !tabKey) return;
+    const at = sungRef.current ?? { tab: tabKey, key: selected };
+    const to = stepVerse(dir, at, ok.tabs.map((t) => t.key), orderOf);
+    if (!to) return;
+    const playing = play !== 'idle', wasPaused = paused;
+    if (playing) stop();
+    if (to.tab !== tabKey) { tabRef.current = to.tab; go({ ...route, at: to.tab }, 'replace'); }
+    setSelected(to.key);
+    if (playing) void start('from', to.key, to.tab); else setPaused(wasPaused);
+  };
+  const mediaActions: Record<MediaAction, () => void> = {
+    play: () => { if (play === 'idle') void start('from', selected); },
+    pause: () => {
+      const s = sungRef.current;
+      stop();
+      setPaused(true);
+      if (s) { if (s.tab !== tabKey) go({ ...route, at: s.tab }, 'replace'); setSelected(s.key); }
+    },
+    stop: () => stop(),
+    previoustrack: () => stepTrack(-1),
+    nexttrack: () => stepTrack(1),
+  };
+  const media = useRef(mediaActions); media.current = mediaActions;
+  useEffect(() => {
+    const ms = navigator.mediaSession;
+    if (!ms) return;
+    const call = (a: MediaAction) => () => media.current[a]();
+    const { clear } = setHandlers(ms, { play: call('play'), pause: call('pause'), stop: call('stop'), previoustrack: call('previoustrack'), nexttrack: call('nexttrack') });
+    return () => { clear(); ms.metadata = null; ms.playbackState = 'none'; keeper.pause(); };
+  }, []);
+  useEffect(() => {
+    const ms = navigator.mediaSession;
+    if (!ms || typeof MediaMetadata === 'undefined') return;
+    ms.metadata = ok ? new MediaMetadata({ title: ok.title, artist: APP_NAME, album: style ? melodyLabel(style.name) : '', artwork: ARTWORK }) : null;
+  }, [ok?.title, style?.name]);
+  useEffect(() => {
+    if (play === 'idle') keeper.pause(); else keeper.play();
+    if (navigator.mediaSession) navigator.mediaSession.playbackState = playbackStateFor(play, paused);
+  }, [play, paused]);
+
+  // The page scrolls (owner request: iOS Safari hides its toolbar only when the document scrolls). The sticky header and tab
+  // strip, and the dock at the bottom (the staff in Both, the player bar), are measured into CSS variables: the tab strip
+  // sticks under the header, and the page's scroll padding keeps a word scrolled into view out from under them.
+  const headRef = useRef<HTMLElement>(null), dockRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const root = document.documentElement;
+    const measure = () => {
+      const head = headRef.current?.offsetHeight ?? 0, tabs = tabsRef.current?.offsetHeight ?? 0, dock = dockRef.current?.offsetHeight ?? 0;
+      root.style.setProperty('--head-h', `${head}px`);
+      root.style.setProperty('--top-h', `${head + tabs}px`);
+      root.style.setProperty('--dock-h', `${dock}px`);
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(measure);
+    for (const el of [headRef.current, tabsRef.current, dockRef.current]) if (el) ro.observe(el);
+    return () => ro.disconnect();
+  }, [!!ok, layout]);
+  // a sheet or the picker over the reader: the page under it does not scroll (the sheet scrolls in itself)
+  const locked = !!sheet || picking || page;
+  useEffect(() => { document.documentElement.classList.toggle('m-lock', locked); }, [locked]);
+
+  /** The Readings picker closes: back to the reader; on the /readings page, to this week's reading (READ_HOME). */
+  const closePicker = () => {
+    if (!page) { setPicking(false); return; }
+    setPage(false); go({ ...route, reading: null, at: null }, 'push');
+  };
+  // Escape closes the topmost overlay (owner request): the Readings picker (over everything), else a sheet (settings, melody,
+  // the badge's check), else the tab's info bar, else the share toast; the focus goes back to the control that opened it.
+  // In the picker's search field with text in it, Escape is left to the field: it clears the search (the browser's own
+  // behaviour for a search field), and the next Escape closes the picker.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      const t = e.target as HTMLInputElement | null;
+      if (t?.tagName === 'INPUT' && t.type === 'search' && t.value) return;
+      const back = (fallback: string) => {
+        const el = opener.current?.isConnected ? opener.current : document.querySelector<HTMLElement>(fallback);
+        opener.current = null;
+        setTimeout(() => el?.focus(), 0); // after the overlay (which may hold the focus) is gone
+      };
+      if (picking || page) { e.preventDefault(); closePicker(); back('.m-readings'); return; }
+      if (sheet) { e.preventDefault(); setSheet(null); back(sheet === 'settings' ? '.m-gear' : sheet === 'style' ? '.m-style' : '.m-badge'); return; }
+      if (tabInfoOpen) { e.preventDefault(); setTabInfoOpen(false); back('.m-tab.on'); return; }
+      if (toast) { e.preventDefault(); setToast(null); back('.m-share'); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
   // ---- render
   if (loadError) return <main class="m-app"><p class="m-error" role="alert">{APP_NAME} could not load its texts: {loadError}</p></main>;
   const err = opened && 'error' in opened ? opened.error : null;
   const tabsPlayed = (k: string) => !profile.tabs || profile.tabs.includes(k);
 
+  const staffEl = ok && tab && layout !== 'text' && tabStaffOf && ('error' in tabStaffOf
+    ? <p class="m-error" role="alert">The staff could not be built: {tabStaffOf.error}</p>
+    : <StaffView tab={tab.key} items={tabStaffOf.items} rows={tabStaffOf.rows} decor={tabStaffOf.decor} againEv={tabStaffOf.againEv}
+      sung={sungStore} selected={selected} onTap={onTap} scale={layout === 'staff' ? 1.6 : 1.1} />);
+
   return (
     <main class="m-app">
-      {/* one line at 390 px (owner request): the title (ellipsis), the badge dot, then Readings, settings and share as
-          44 px icons; the profile switcher ("My settings") moved into the settings sheet's first row */}
-      <header class="m-head">
-        <h1 class="m-title">{ok?.title ?? (err ? 'Reading not found' : 'Opening…')}</h1>
+      {/* one line, also at 320 px (owner request, 22053): the wordmark linking home, then the badge dot, Readings (an open
+          scroll, owner request), settings and share as 44 px icons, at the end. The reading's title is not here: it heads the text, as the classic
+          pane's (owner request), so it shows in full; the profile switcher ("My settings") is the settings sheet's first row */}
+      <header class="m-head" ref={headRef}>
+        <a class="m-home" href="/">{APP_NAME}</a>
         {badge && (
-          <button class={`m-icon m-badge ${badge.level}`} onClick={() => setSheet('check')} aria-haspopup="dialog"
+          <button class={`m-icon m-badge ${badge.level}`} onClick={(e) => openSheet('check', e)} aria-haspopup="dialog"
             aria-label={`${BADGE_LABEL[badge.level]} in ${style ? melodyLabel(style.name) : 'this melody'}: what this means`} title={BADGE_LABEL[badge.level]}>
             <span class="m-dot" aria-hidden="true" />
           </button>
         )}
-        <button class="m-icon m-readings" onClick={() => setPicking(true)} aria-label="Readings" aria-haspopup="dialog" disabled={!data}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z" /><path d="M12 6v13.5" /></svg>
+        <button class="m-icon m-readings" onClick={(e) => { opener.current = e.currentTarget as HTMLElement; setPicking(true); }} aria-label="Readings" aria-haspopup="dialog" disabled={!data}>
+          {/* an open scroll, our own drawing (owner request): two rollers with their handles, the sheet between them, three lines of text */}
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="3.5" height="14" rx="1.75" /><rect x="18" y="5" width="3.5" height="14" rx="1.75" />
+            <path d="M4.25 2.5V5M4.25 19v2.5M19.75 2.5V5M19.75 19v2.5M6 6.5h12M6 17.5h12M9 10h6M9 12.5h6M9 15h4" /></svg>
         </button>
-        <button class={`m-icon m-gear${shared ? ' shared' : ''}`} onClick={() => setSheet('settings')} aria-label={shared ? 'Settings (shared settings)' : 'Settings'} aria-haspopup="dialog">
+        <button class={`m-icon m-gear${shared ? ' shared' : ''}`} onClick={(e) => openSheet('settings', e)} aria-label={shared ? 'Settings (shared settings)' : 'Settings'} aria-haspopup="dialog">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2.2" /><circle cx="10" cy="17" r="2.2" /></svg>
         </button>
         <button class="m-icon m-share" onClick={share} aria-label="Share link" disabled={!ok}>
@@ -356,6 +501,13 @@ export function App() {
       )}
 
       <section class={`m-body${ok ? ` m-views m-layout-${layout}` : ''}`}>
+        {/* the reading's title over the text, as the classic pane's h1 (ReadingView .title: "B'reisheet: Shabbat" over
+            "[Genesis]"; the original's 5ny-c1 shot): in full, wrapping, never cut */}
+        {(() => {
+          const t = ok?.title ?? (err ? 'Reading not found' : 'Opening…');
+          // the catalogue's longest (a haftarah's line with its custom: 112 characters) a size smaller, so it takes fewer lines
+          return <h1 class={`m-title${t.length > 60 ? ' m-long' : ''}`}>{titleText(t)}</h1>;
+        })()}
         {err && <p class="m-error" role="alert">{err} <a href={READ_HOME}>Open this week's reading</a></p>}
         {tabInfoOpen && tab && (() => {
           const info = tabInfo(tab);
@@ -366,10 +518,7 @@ export function App() {
             </div>
           );
         })()}
-        {ok && tab && layout !== 'text' && tabStaffOf && ('error' in tabStaffOf
-          ? <p class="m-error" role="alert">The staff could not be built: {tabStaffOf.error}</p>
-          : <StaffView tab={tab.key} items={tabStaffOf.items} rows={tabStaffOf.rows} decor={tabStaffOf.decor} againEv={tabStaffOf.againEv}
-            sung={sungStore} selected={selected} onTap={onTap} scale={layout === 'staff' ? 1.6 : 1.1} />)}
+        {layout === 'staff' && staffEl}
         {ok && tab && data && layout !== 'staff' && (
           <TextView part={tab} db={data.db} closing={closing} colors={profile.colors} palette={paletteColors(profile.palette)} pausal={profile.pausal} px={SIZE_PX[profile.size]}
             sung={sung && sung.tab === tab.key ? sung.key : null} selected={selected} onTap={onTap} headings={headings} />
@@ -377,23 +526,28 @@ export function App() {
         {!ok && !err && <p class="m-wait">Loading the text…</p>}
       </section>
 
-      {msg && <p class="m-msg" role="alert">{msg}</p>}
       {toast && <div class="m-toast" role="status" data-url={toast.url}>{toast.text}{toast.url && <input readOnly value={toast.url} onFocus={(e) => (e.target as HTMLInputElement).select()} />}</div>}
 
+      {/* the dock, stuck to the bottom of the screen as the page scrolls (owner request): a message, the staff (Both: below
+          the scripture, owner request), the player bar */}
+      <div class="m-dock" ref={dockRef}>
+      {msg && <p class="m-msg" role="alert">{msg}</p>}
+      {layout === 'both' && staffEl}
       <footer class="m-player">
         <button class={`m-play ${play}`} onClick={onPlay} disabled={!ok || !style} aria-label={play === 'idle' ? (selected ? 'Play from the selected word' : 'Play') : 'Stop'}>
           {play === 'idle'
             ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
             : <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5" /></svg>}
         </button>
-        <button class="m-chip m-style" onClick={() => setSheet('style')} disabled={!style}>
+        <button class="m-chip m-style" onClick={(e) => openSheet('style', e)} disabled={!style}>
           <small>{type ? typeLabel(type) : 'Melody'}</small>
           <span>{style ? melodyLabel(style.name) : '…'}</span>
         </button>
-        <button class="m-chip m-speed" onClick={() => setSheet('settings')} aria-label={`Speed ${profile.speed}, settings`}>
+        <button class="m-chip m-speed" onClick={(e) => openSheet('settings', e)} aria-label={`Speed ${profile.speed}, settings`}>
           <small>Speed</small><span>{profile.speed}</span>
         </button>
       </footer>
+      </div>
 
       {(picking || page) && data && (() => {
         // on the /readings page the address carries the view and the search (base.ts readingsUrl); a view chosen is also
@@ -408,10 +562,7 @@ export function App() {
             }}
             styleSlugFor={styleSlugFor} current={route.reading ? encodeReadingId(route.reading) : null} onPick={pickReading}
             initialQuery={at?.q ?? ''} onQuery={at ? (q) => history.replaceState(null, '', readingsUrl({ view, q })) : undefined}
-            onClose={() => {
-              if (!page) { setPicking(false); return; }
-              setPage(false); go({ ...route, reading: null, at: null }, 'push'); // READ_HOME: this week's reading
-            }} />
+            onClose={closePicker} />
         );
       })()}
 

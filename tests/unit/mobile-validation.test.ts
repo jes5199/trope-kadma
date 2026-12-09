@@ -95,6 +95,18 @@ describe('rangeBadge: the rule', () => {
     expect(rangeBadge(idx, range('GEN', 1, 1, 1, 4), 'other').level).toBe('none');
     expect(rangeBadge({ ...idx, verses: undefined }, range('GEN', 1, 1, 1, 4), CM).level).toBe('none');
   });
+  it('a range captured whole (index.ranges "all", door b64) is Verified BY CAPTURE, every verse counted', () => {
+    const cap: ValidationIndex = { ...idx, ranges: { [`Torah|${CM}`]: { 'GEN1:2-1:2': 'all', 'GEN1:1-1:5': 4 } } };
+    // Gen 1:2 alone has no position letter 'o' (none above), yet the range itself was captured
+    expect(rangeBadge(cap, range('GEN', 1, 2, 1, 2), CM)).toEqual({ level: 'verified', n: 1, m: 1, checked: true, text: 'EX', by: 'capture' });
+    expect(badgeDetail(rangeBadge(cap, range('GEN', 1, 2, 1, 2), CM), true).chant)
+      .toBe('Chant checked for its one verse, recorded from TropeTrainer 6 as this very range.');
+    // RED: a range captured only in part (a count, not "all") is read verse by verse as before
+    expect(rangeBadge(cap, range('GEN', 1, 1, 1, 5), CM)).toMatchObject({ level: 'partial', n: 4, m: 5, by: 'verses' });
+    // RED: another style, or a range the capture is not of (one verse longer), gets nothing from it
+    expect(rangeBadge(cap, range('GEN', 1, 2, 1, 2), 'other').level).toBe('none');
+    expect(rangeBadge(cap, range('GEN', 1, 2, 1, 3), CM)).toMatchObject({ level: 'none', n: 0, m: 2, by: null });
+  });
   it('readingBadge dispatches; badgeFor says whether a catalogue verdict is by capture or verse by verse', () => {
     expect(readingBadge(idx, 'GEN.1.1-1.4', range('GEN', 1, 1, 1, 4), CM, true).level).toBe('verified');
     const cat: ValidationIndex = { ...idx, readings: { A: { m: 3, s: { [CM]: 3 } }, B: { m: 3, s: { [CM]: 3 }, v: { [CM]: 1 } } } };
@@ -108,13 +120,19 @@ describe('rangeBadge: the rule', () => {
 });
 
 describe('the committed index on custom ranges (Common Melody)', () => {
-  it('GEN.1.1-1.1 (jes\'s example): Not verified. Gen 1:1 alone closes with END_OF_ALIYAH, which no capture of Gen 1:1 sings '
-    + "(B'reisheet's captures have it opening a longer tab)", () => {
-    expect(rangeBadge(index, range('GEN', 1, 1, 1, 1), CM)).toMatchObject({ level: 'none', n: 0, m: 1 });
+  // reference b64: the five ranges the original was recorded playing as custom readings (was: GEN.1.1-1.1 Not verified, 0/1,
+  // since Gen 1:1 alone closes with END_OF_ALIYAH and no capture sang it so; the other four Verified verse by verse)
+  it('the five b64 ranges are Verified by a capture of the range itself', () => {
+    expect(index.ranges?.[`Torah|${CM}`]).toEqual({ 'DEU34:10-34:12': 'all', 'GEN1:1-1:1': 'all', 'GEN1:1-1:5': 'all', 'GEN1:29-2:3': 'all', 'GEN1:5-1:5': 'all' });
+    expect(rangeBadge(index, range('GEN', 1, 1, 1, 1), CM)).toMatchObject({ level: 'verified', n: 1, m: 1, checked: true, by: 'capture' });
+    expect(rangeBadge(index, range('GEN', 1, 1, 1, 5), CM)).toMatchObject({ level: 'verified', n: 5, m: 5, checked: true, by: 'capture' });
+    expect(rangeBadge(index, range('GEN', 1, 29, 2, 3), CM)).toMatchObject({ level: 'verified', n: 6, m: 6, by: 'capture' });
+    expect(rangeBadge(index, range('DEU', 34, 10, 34, 12), CM)).toMatchObject({ level: 'verified', n: 3, m: 3, by: 'capture' });
+    expect(rangeBadge(index, range('GEN', 1, 5, 1, 5), CM)).toMatchObject({ level: 'verified', n: 1, m: 1, by: 'capture' });
   });
-  it('GEN.1.1-1.5: Verified verse by verse. 1:1 opens a capture, 1:2-1:4 are inside one, 1:5 closes a tab of '
-    + 'Gen 1:1-5 (the weekday/triennial Rishon), each at its own position', () => {
-    expect(rangeBadge(index, range('GEN', 1, 1, 1, 5), CM)).toMatchObject({ level: 'verified', n: 5, m: 5, checked: true, by: 'verses' });
+  it('Gen 1:1 as a range\'s only verse (o) is now recorded, from b64-1: GEN.1.1-1.2 still lacks 1:2 as a last verse', () => {
+    expect(index.verses?.[`Torah|${CM}`]['gen 1'].split(',')[0]).toBe('of');
+    expect(rangeBadge(index, range('GEN', 1, 1, 1, 2), CM)).toMatchObject({ level: 'partial', n: 1, m: 2, by: 'verses' });
   });
   it('GEN.1.2-1.4: Partly verified. 1:4 was never captured closing a tab', () => {
     expect(rangeBadge(index, range('GEN', 1, 2, 1, 4), CM)).toMatchObject({ level: 'partial', n: 2, m: 3 });

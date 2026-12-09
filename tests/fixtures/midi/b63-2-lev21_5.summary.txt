@@ -1,0 +1,2 @@
+play1-to-end-of-verse: 27 note-ons, first +8.24s last +11.69s span 3.45s: 70 68 66 61 61 68 68 66 69 69 69 66 69 73 69 71 69 68 68 65 68 68 70 68 68 70 66
+total note-ons 27

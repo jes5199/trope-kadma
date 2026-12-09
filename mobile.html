@@ -8,6 +8,13 @@
     <meta name="theme-color" content="#12161d" media="(prefers-color-scheme: dark)" />
     <meta name="description" content="A reconstruction of Thomas Buchler's Trope Trainer, using the original voices and data." />
     <title>Trope Kadma</title>
+    <!-- installable (owner request): the web app manifest (public/), and iOS's "Add to Home Screen" opens it full screen.
+         Its icons (and iOS's apple-touch-icon) are the Readings button's open scroll, made by scripts/render-icons.ts. -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/img/icon-192.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Trope Kadma" />
     <link rel="preload" href="/fonts/SILEOT.ttf" as="font" type="font/ttf" crossorigin />
     <noscript><style>#info[hidden] { display: block; }</style></noscript>
   </head>
@@ -35,7 +42,7 @@
       </section>
       <div class="m-info-notes">
         <section class="m-info-note n-test">
-          <p><b>Early test version.</b> {{N}} of {{M}} readings have been checked to be identical with TropeTrainer 6.0, in at least one melody. A badge on each reading shows whether it has been checked yet.</p>
+          <p><b>Early test version.</b> {{R}} readings have been recorded from TropeTrainer 6.0 and matched exactly; {{N}} of {{M}} readings match it verse by verse, in at least one melody. A badge on each reading shows whether it has been checked yet.</p>
         </section>
         <section class="m-info-note n-aff">
           <p><b>Not affiliated.</b> Trope Kadma is not affiliated with Kinnor Software or with Hazzan Solutions. This is a non-commercial software preservation and research project. Hazzan Solutions makes its own TropeTrainer, at <a href="https://www.tropetrainer.com" rel="noopener">tropetrainer.com</a>.</p>
@@ -43,8 +50,10 @@
         <section class="m-info-note n-orig">
           <p><b>The original program.</b> Copies of Trope Trainer's installers and manuals are preserved at the <a href="https://archive.org/search?query=%22trope+trainer%22" rel="noopener">Internet Archive</a>. We use data from these disc images to power this web app.</p>
         </section>
-        <section class="m-info-note n-pocket">
-          <p>See also <a href="https://pockettorah.com" rel="noopener">PocketTorah</a>, a free Torah and Haftarah trainer by Russel Neiss and Charlie Schwartz, with its <a href="https://github.com/rneiss/PocketTorah" rel="noopener">source code on GitHub</a>. Commercial software companies come and go, but open source code could survive for millennia.</p>
+        <section class="m-info-note n-oss">
+          <p><b>Open Source</b> <a href="https://github.com/jes5199/trope-kadma" rel="noopener">Trope Kadma's source code</a> is on GitHub.</p>
+          <p>See also <a href="https://pockettorah.com" rel="noopener">PocketTorah</a>, a free Torah and Haftarah trainer by Russel Neiss and Charlie Schwartz, with its <a href="https://github.com/rneiss/PocketTorah" rel="noopener">source code on GitHub</a>.</p>
+          <p>Commercial software companies come and go, but open source code could survive for millennia.</p>
         </section>
       </div>
       <p class="m-info-classic">Prefer the original desktop layout? <a href="/legacy/">Open the classic view</a>.</p>

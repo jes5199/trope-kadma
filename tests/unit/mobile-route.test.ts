@@ -50,12 +50,15 @@ describe('the dev/preview server (workalike stays at /)', () => {
   });
   it('serves mobile.html for the reader and /info, index.html for /legacy/', () => {
     expect(devRoute('/read')).toEqual({ serve: '/mobile.html' });
-    expect(devRoute(`${READ_PREFIX}Noach?v=1`)).toEqual({ serve: '/mobile.html' });
+    expect(devRoute(`${READ_PREFIX}noach?speed=6`)).toEqual({ serve: '/mobile.html' });
+    expect(devRoute(`${READ_PREFIX}genesis/1:1-5`)).toEqual({ serve: '/mobile.html' });
     expect(devRoute('/info')).toEqual({ serve: '/mobile.html' });
     expect(devRoute('/legacy/')).toEqual({ serve: '/index.html' });
   });
-  it('301s old /m links, query kept', () => {
-    expect(devRoute('/m/read/X?v=1')).toEqual({ redirect: '/read/X?v=1' });
+  it('301s old /m links and old reader addresses to the nice one, as the edge does', () => {
+    expect(devRoute('/m/read/Noach?v=1&speed=6&at=LEVI')).toEqual({ redirect: '/read/noach?speed=6#sheini' });
+    expect(devRoute(`${READ_PREFIX}Noach?v=1&speed=6&at=LEVI`)).toEqual({ redirect: '/read/noach?speed=6#sheini' });
+    expect(devRoute(`${READ_PREFIX}bereshit`)).toEqual({ redirect: '/readings?q=bereshit', status: 302 });
     expect(devRoute('/m/?today=2026-12-04')).toEqual({ redirect: '/read?today=2026-12-04' });
     expect(devRoute('/m')).toEqual({ redirect: '/read' });
     expect(devRoute('/legacy')).toEqual({ redirect: '/legacy/' });

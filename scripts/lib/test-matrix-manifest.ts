@@ -38,6 +38,10 @@ export interface Evidence {
   ungated?: boolean;
   /** known-diff through another capture's ratchet (the test asserts equality with our call, which that ratchet pins) */
   pinnedBy?: string;
+  /** speech: the entry's one capture is of a custom range (one tab, the classic form's single slot or the mobile range
+   *  address), played whole from its first word; the range as the slot writes it, `GEN1:1-1:1`. The validation index
+   *  lays the capture over that range itself (scripts/validation-index.ts step 3b). */
+  range?: string;
 }
 
 const CM = 'Ashkenazic - Common Melody';
@@ -69,6 +73,50 @@ const B59 = [
   { k: 'est-m13b-chabad', row: 'tutor-esther', style: 'Ashkenazic - Chabad', what: 'Esther Tutorial M13B, the exercise, in Chabad' },
 ];
 const B59_PAGES = [['est-m13b', 'tutor-esther'], ['lam-m13b', 'tutor-eichah'], ['rks-m13b', 'tutor-rks'], ['teh-atnach', 'tutor-tehillim']];
+// reference b62: the Torah tutor's End of Aliyah phrases (13B) and the Haftarah tutor's End of Reading phrases (H13B), 14 melodies
+const B62 = [
+  ...([['averybinder', 'Ashkenazic - Avery/Binder'], ['chabad', 'Ashkenazic - Chabad'], ['spiro', 'Ashkenazic - Spiro'], ['weisberg', 'Ashkenazic - Weisberg'],
+    ['jjacobson', 'Ashkenazic - J.Jacobson'], ['rosowsky', 'Ashkenazic - Rosowsky'], ['halab', HALAB]] as const)
+    .map(([s, style]) => ({ k: `t13b-${s}`, row: 'tutor-torah', style, what: `Torah Tutorial 13B (End of Aliyah phrases), the exercise, in ${style}` })),
+  ...([['common', CM], ['binder', 'Ashkenazic - Binder'], ['chabad', 'Ashkenazic - Chabad'], ['spiro', 'Ashkenazic - Spiro'], ['weisberg', 'Ashkenazic - Weisberg'],
+    ['eliotvogel', 'Ashkenazic - Eliot Vogel'], ['halab', HALAB]] as const)
+    .map(([s, style]) => ({ k: `h13b-${s}`, row: 'tutor-haftarah', style, what: `Haftarah Tutorial H13B (End of Reading phrases), the exercise, in ${style}` })),
+];
+// reference b64: custom verse ranges (classic Custom readings, type Torah, Rishon only, unsaved), Common Melody
+const B64 = [
+  { k: 'gen1_1', f: '1-gen1_1', range: 'GEN1:1-1:1', url: '/read/genesis/1:1', row: 'gen', tab: 'Gen. 1:1-1:1' },
+  { k: 'gen1_5', f: '2-gen1_5', range: 'GEN1:5-1:5', url: '/read/genesis/1:5', row: 'gen', tab: 'Gen. 1:5-1:5' },
+  { k: 'gen1_1-5', f: '3-gen1_1-5', range: 'GEN1:1-1:5', url: '/read/genesis/1:1-5', row: 'gen', tab: 'Gen. 1:1-1:5' },
+  { k: 'gen1_29-2_3', f: '4-gen1_29-2_3', range: 'GEN1:29-2:3', url: '/read/genesis/1:29-2:3', row: 'gen', tab: 'Gen. 1:29-2:3' },
+  { k: 'deu34_10-12', f: '5-deu34_10-12', range: 'DEU34:10-34:12', url: '/read/deuteronomy/34:10-12', row: 'deu', tab: 'Deu. 34:10-34:12' },
+];
+// reference b63: the instrument note stream per row ([id, row, speak string, log, style])
+const B63_READERS: [string, string, string, string, string][] = [
+  ['Exo 14:31', 'exo', 'b63-exo14_31-play-to-end-of-verse.txt', 'b63-1-exo14_31', 'Ashkenazic - Common Melody'],
+  ['Lev 21:5', 'lev', 'b18-5-lev21_5-play-to-end-of-verse.txt', 'b63-2-lev21_5', 'Ashkenazic - Common Melody'],
+  ['Num 28:11', 'num', 'b63-num28_11-play-to-end-of-verse.txt', 'b63-3-num28_11', 'Ashkenazic - Common Melody'],
+  ['Deu 5:1', 'deu', 'b63-deu5_1-play-to-end-of-verse.txt', 'b63-4-deu5_1', 'Ashkenazic - Common Melody'],
+  ['Ruth 1:1', 'ruth', 'b63-rut1_1-spiro-play-to-end-of-verse.txt', 'b63-5-rut1_1', 'Ashkenazic - Spiro'],
+  ['Song 1:4', 'shir', 'b63-sos1_4-spiro-play-to-end-of-verse.txt', 'b63-6-sos1_4', 'Ashkenazic - Spiro'],
+  ['Qoh 1:7', 'kohelet', 'b63-qoh1_7-spiro-play-to-end-of-verse.txt', 'b63-7-qoh1_7', 'Ashkenazic - Spiro'],
+  ['Lam 1:2', 'eichah', 'b63-lam1_2-spiro-play-to-end-of-verse.txt', 'b63-8-lam1_2', 'Ashkenazic - Spiro'],
+  ['Ps 42:3', 'psa2', 'b63-ps42_3-syrian-play-to-end-of-verse.txt', 'b63-9-psalms', 'Sephardic - Syrian'],
+  ['Ps 73:28', 'psa3', 'b63-ps73_28-syrian-play-to-end-of-verse.txt', 'b63-9-psalms', 'Sephardic - Syrian'],
+  ['Ps 90:2', 'psa4', 'b63-ps90_2-syrian-play-to-end-of-verse.txt', 'b63-9-psalms', 'Sephardic - Syrian'],
+  ['Ps 148:14', 'psa5', 'b63-ps148_14-syrian-play-to-end-of-verse.txt', 'b63-9-psalms', 'Sephardic - Syrian'],
+];
+const B63_TUTOR: [string, string, string, string][] = [
+  ['Torah Tutorial 13B', 'tutor-torah', 'm591-torah-endofaliyah.txt', 'b63-tut'],
+  ['Haftarah Tutorial 2B', 'tutor-haftarah', 'b40-4a-tut-haftarah-etnachta-phrases-exercise.txt', 'b63-tut'],
+  ['Esther Tutorial 2B', 'tutor-esther', 'b40-4b-tut-esther-etnachta-exercise.txt', 'b63-tut'],
+  ['Eichah Tutorial M13B', 'tutor-eichah', 'b59-lam-m13b-spiro.txt', 'b63-tut'],
+  ['RKS Tutorial M13B', 'tutor-rks', 'b59-rks-m13b-spiro.txt', 'b63-tut'],
+  ['Tehillim Tutorial Th04', 'tutor-tehillim', 'b63-th04-syrian.txt', 'b63-tut'],
+  ['T18A (Blessing before Torah reading)', 'bless-torah', 'm591-torah-blessing-before.txt', 'b63-tut'],
+  ['H18P (Blessing after Pesach Haftarah reading)', 'bless-haftarah', 'b5-hy8-H18P-exercise-play.txt', 'b63-tut17'],
+  ['Es18B (Blessing after Megillah reading)', 'bless-megillah', 'b13-5-Es18B-exercise-play.txt', 'b63-tut'],
+];
+const B62_PAGES = [['t13b', 'tutor-torah'], ['h13b', 'tutor-haftarah'], ['t18a', 'bless-torah'], ['h18a', 'bless-haftarah'], ['es18b', 'bless-megillah']];
 const B54_STYLES = ['Ashkenazic - Binder', 'Ashkenazic - Weisberg', 'Ashkenazic - Spiro', 'Ashkenazic - Chabad', 'Ashkenazic - Eliot Vogel', 'Sephardic - Syrian - Halab (Aleppo)'];
 const TORAH_BOOKS = ['gen', 'exo', 'lev', 'num', 'deu'];
 const PSALMS = ['psa1', 'psa2', 'psa3', 'psa4', 'psa5'];
@@ -343,6 +391,8 @@ export const EVIDENCE: Evidence[] = [
     'Exo 40:34–38, the Maftir to the end of Exodus, in Sephardic - Yerushalmi'),
   // reference b59 (2026-12-08): the Eichah, RKS and Esther tutors' End of Chapter phrases (M13B), seven melodies
   ...B59.map((c) => sp('speak-b59.test.ts', 'BYTE GATE: ${c.k} (${c.style})', [`b59-${c.k}.txt`], [c.row], [c.style], c.what)),
+  // reference b62 (2026-12-08): the Torah and Haftarah tutors' End of Aliyah / End of Reading phrases (13B, H13B), 14 melodies
+  ...B62.map((c) => sp('speak-b62.test.ts', 'BYTE GATE: ${c.k} (${c.style})', [`b62-${c.k}.txt`], [c.row], [c.style], c.what)),
   // reference b57 (2026-12-08): Simchat Torah's Chatan HaTorah (Deu 33:27–34:12) in Kreinces; four High Holiday styles; the T19 tutor
   sp('speak-b57.test.ts', 'BYTE GATE: ${c.k} (${c.style})', ['b57-deu33-kreinces.txt'], ['deu'], [KREINCES],
     'Deu 33:27–34:12, Chatan HaTorah to the end of Deuteronomy (the speech stops at 34:12), in Kreinces'),
@@ -499,6 +549,11 @@ export const EVIDENCE: Evidence[] = [
     test: ['${pg.id}: three phrases, note for note and rest for rest', '${pg.id}: no bar between the phrases'],
     captures: [`shots/b59/b59-${c.k}-staff.png`], rows: [c.row], styles: [c.style], status: 'exact',
     what: `${c.what.split(',')[0]}: the staff note for note, no bar between the phrases, the double bar` })),
+  // reference batch 62: the 13B / H13B tutor staffs, four `]S` phrases, the whole exercise note for note (-staff, -staff3, -staff6)
+  ...B62.map((c): Evidence => ({ channel: 'staff', file: 'tests/corpus/staff-b62.test.ts',
+    test: ['four phrases, note for note and rest for rest', ': no bar between the phrases; the double bar after the last rest'],
+    captures: [`shots/b62/b62-${c.k}-staff.png`], needles: ['-staff.png'], rows: [c.row], styles: [c.style], status: 'exact',
+    what: `${c.what.split(',')[0]}: the staff note for note, no bar between the phrases, the double bar` })),
   // reference batch 57: Deuteronomy's end on Simchat Torah runs on into Chatan Bereisheet Bara (no bar) in 8 Torah styles; HH styles; T19
   { channel: 'staff', file: 'tests/corpus/staff-b57.test.ts', test: ['34:12 ends with a dotted quarter rest, then "ChatanBereisheetBara" over 1:1, no bar'],
     captures: B57_KEYS.map((k) => `shots/b57/staff-end/g57-deu34-${k}-staff40.png`), needles: ['staff-end/g57-deu34-<style>-staff'],
@@ -650,6 +705,18 @@ export const EVIDENCE: Evidence[] = [
       captures: [`shots/b59/text/4-${k}-page-plain.png`], rows: [row], cols: ['status'], status: 'exact',
       what: 'tutorial mode has no status bar (the bottom row is the Lesson / Exercise Controls): R-TUTOR-NO-STATUS' },
   ]),
+  // reference batch 62 C: the 13B / H13B pages (after Lesson Next) and the T18A, H18A, Es18B blessing pages, as opened and coloured
+  ...B62_PAGES.flatMap(([k, row]): Evidence[] => [
+    { channel: 'text', file: 'tests/unit/text-b62.test.ts', test: ['${p.key} as opened: the heading, the first word selected'],
+      captures: [`shots/b62/b62-c-${k}-page-plain.png`], needles: ['-page-plain.png'], rows: [row], cols: ['render', 'layout'], status: 'exact',
+      what: 'the page as opened: heading (the listed lesson\'s on 13B/H13B), exercise lines, the first word boxed; Lesson / Exercise Controls' },
+    { channel: 'text', file: 'tests/unit/text-b62.test.ts', test: ['${p.key} with "Color tropes to show pausal power"'],
+      captures: [`shots/b62/b62-c-${k}-page-colours.png`], needles: ['-page-colours.png'], rows: [row], cols: ['colours'], status: 'exact',
+      what: 'the exercise lines\' pausal mark colours, line by line, sampled (R-TUTOR-PAUSAL)' },
+    { channel: 'text', file: 'tests/unit/text-b62.test.ts', test: ['R-TUTOR-NO-STATUS: no status bar in tutorial mode'],
+      captures: [`shots/b62/b62-c-${k}-bottom.png`], needles: ['-bottom.png'], rows: [row], cols: ['status'], status: 'exact',
+      what: 'no status bar: the bottom 30 px are the Lesson / Exercise Controls (R-TUTOR-NO-STATUS)' },
+  ]),
   { channel: 'text', file: 'tests/unit/pausal-b57.test.ts', test: ['ours, in reading order, is the shots\' lines mark for mark'], captures: ['shots/b57/3-deu34-common-colours-full-g.png', 'shots/b57/3-deu34-common-colours-full-a.png'],
     rows: ['deu'], cols: ['colours'], status: 'exact', what: 'pausal mark colours of Deu 34:5–34:12 (Common Melody)' },
   { channel: 'text', file: 'tests/unit/status-b58.test.ts', test: ['%s %i:%i w1, %s %s'],
@@ -748,6 +815,14 @@ export const EVIDENCE: Evidence[] = [
   { channel: 'text', file: 'tests/unit/prayers-view.test.ts', test: ['a prayer: the list with its sections, the title, About and Source'], captures: ['shots/tef21/demo-shabbat-avot.png'], needles: ['shots/tef21'],
     rows: ['prayers'], cols: ['layout'], status: 'exact', what: 'the prayer view as 2.1 shows it' },
   { channel: 'text', file: 'tests/corpus/prayers-corpus.test.ts', test: ['parses every file, and every Elem has a known shape'], rows: ['prayers'], cols: ['render'], status: 'inferred', what: 'all 1,940 prayer files parse' },
+  // reference b63 item 19 (tests/unit/text-b63.test.ts): 2.1 Demo Ashrei, text and the Source box (2.1 has no status bar)
+  { channel: 'text', file: 'tests/unit/text-b63.test.ts', test: ['as opened (b63-19-ashrei-opened-full.png)'], captures: ['shots/b63/b63-19-ashrei-opened-full.png'],
+    needles: ['b63-19-ashrei-opened-full.png'], rows: ['prayers'], cols: ['render'], status: 'exact',
+    what: 'Demo Ashrei as opened: the first five lines (letters, words, punctuation), their English lines, the motif symbols' },
+  { channel: 'text', file: 'tests/unit/text-b63.test.ts', test: ['as opened (b63-19-ashrei-opened-full.png)', 'a click on Ps 145:1 w1', 'a click mid-line on', 'a click on the last word',
+    'red: the Source box follows the selection'], captures: ['shots/b63/b63-19-ashrei-145_1-w1.png', 'shots/b63/b63-19-ashrei-midline.png', 'shots/b63/b63-19-ashrei-lastword.png'],
+    needles: ['b63-19-ashrei-midline.png'], rows: ['prayers'], cols: ['status'], status: 'exact',
+    what: "the Source box (2.1's only status): PSA84:5 as opened, PSA145:1 for 145:1 w1 and mid-line, PSA115:18 for the last word; a click selects the syllable" },
   { channel: 'text', file: 'tests/unit/tgbt.test.ts', test: ['2A: the etnachta (red) under the box', '4B: double pashta'], captures: ['shots/b28/README.txt'], needles: ['4B'],
     rows: ['tutor-torah'], cols: ['render', 'colours'], status: 'exact', what: 'tutorial pages: TGBTfT marks and their colours (2A, 4B)' },
   { channel: 'text', file: 'tests/unit/tutor-view.test.ts', test: ['2C with Highlight on: every box fuchsia', 'b5 sml-2 (door msg 50921)'], captures: ['shots/b5/sml-2-after-play.png'], needles: ['sml-2'],
@@ -806,6 +881,20 @@ export const EVIDENCE: Evidence[] = [
   { channel: 'speech', file: 'tests/corpus/instr-b47.test.ts', test: ['BYTE GATE: both captures are the whole of Ashrei'], captures: ['b41B-tef-ashrei-play-copy0.txt'],
     rows: ['prayers'], families: ['prayer'], status: 'exact',
     what: "toolbar Play from Ashrei w1 plays on through the prayer (b41B; b47 Instr. off and on, byte-identical): ours since b47 (tef21 V'hu word-only capture kept for a double-click)" },
+  // reference b63 (tests/corpus/instr-b63.test.ts): the note stream on the remaining rows, each Play's speak string byte for
+  // byte first. Readers: the b47 sequence gate (the head lost under Wine); tutor pages: complete logs, event for event
+  // from the first note-on (R-INSTR-END-REST)
+  ...B63_READERS.map(([id, row, speak, log]): Evidence => ({ channel: 'instrument', file: 'tests/corpus/instr-b63.test.ts',
+    test: ['BYTE GATE (${c.id})', 'MIDI (${c.id})', 'SEQUENCE (${c.id})'], captures: [speak, `fixtures/midi/${log}.midi.log`], rows: [row], cols: ['midi'],
+    status: 'exact', what: `${id}, Play to end of Verse from w1: the logged events are an in-order subsequence of our stream ending on our last note (head lost: Wine)` })),
+  ...B63_TUTOR.map(([id, row, speak, log]): Evidence => ({ channel: 'instrument', file: 'tests/corpus/instr-b63.test.ts',
+    test: ['BYTE GATE (${c.id})', 'MIDI (${c.id})', 'COMPLETE (${c.id})', 'LEAD (${c.id})'], captures: [speak, `fixtures/midi/${log}.midi.log`], rows: [row], cols: ['midi'],
+    status: 'exact', what: `${id}, Exercise Controls Play: the whole log is our stream, event for event (R-INSTR-END-REST; the offs before the first note-on pinned, tt-muha)` })),
+  // the new speak strings (speech cells already exact in these melodies, except Th04: the Tehillim tutor's Atnach page)
+  sp('instr-b63.test.ts', 'BYTE GATE (${c.id})', ['b63-th04-syrian.txt'], ['tutor-tehillim'], [SYRIAN],
+    'Tehillim Tutorial Th04 (Melody of Atnach), the exercise: 8,318 B, marks 0–207 (R-DECHI-METEG-OWN: the DECHI name stressed on its 35)'),
+  ...B63_READERS.filter(([, , speak]) => speak.startsWith('b63-')).map(([id, row, speak, , style]) =>
+    sp('instr-b63.test.ts', 'BYTE GATE (${c.id})', [speak], [row], [style], `${id}, Play to end of Verse from w1`)),
 
   // ───────────────────────── calendar and readings picker (columns: diaspora, israel)
   { channel: 'picker', file: 'tests/corpus/m7-picker.test.ts', test: ['every row in order: label, date column and preselected option'], captures: ['fixtures/m7-rows-diaspora.json', 'shots/m7'],
@@ -922,6 +1011,22 @@ export const EVIDENCE: Evidence[] = [
     'Details: "Day 4 Weekday - Ashkenazim"', 'Details: "Day 7 Weekday - Rosh Chodesh"', 'Details: "Haftarah: Shabbat Chanukah II"', 'Mikeitz 12-Dec-2026: four lines'],
     captures: ['1kgs7-chanukah2', 'num7-day2', 'num7-day4', 'mikeitz-maftir-day8', 'day7-rc'].map((k) => `shots/b61/b61-${k}-picker.png`), rows: ['pk-options'], cols: ['diaspora'],
     status: 'exact', what: 'door b61: Chanukah 5787 (twelve Torah lines, two haftarot) and Mikeitz 12-Dec-2026 ("Shabbat: Chanukah Day 8") option lists and Details, Diaspora' },
+  // reference b64 (2026-12-08): custom verse ranges (classic Custom readings, type Torah, Rishon only, unsaved), Common Melody
+  ...B64.map((c) => sp('speak-b64.test.ts', ['BYTE GATE: ${c.k} (${c.range})', 'the mobile range address ${c.url}'], [`b64-${c.f}.txt`], [c.row], [CM],
+    `custom range ${c.range} (one Rishon tab), toolbar Play; the mobile address gives the same call${c.k === 'gen1_1' ? ' (a one-verse range closes with END_OF_ALIYAH)' : ''}`,
+    { range: c.range })),
+  ...(['gen', 'deu'] as const).flatMap((row): Evidence[] => {
+    const cs = B64.filter((c) => c.row === row);
+    return [
+      { channel: 'text', file: 'tests/unit/text-b64.test.ts', test: ['${C.k}: the one tab "${C.tab}", ticked and current', '${C.k}: "Customized reading", "${C.book}", ${C.firstWord} first',
+        'R-CUSTOM-UNSAVED-TITLE'], captures: cs.map((c) => `shots/b64/b64-${c.f}-opened.png`), needles: ['b64-*-opened.png'], rows: [row], cols: ['render'], status: 'exact',
+      what: `"Customized reading" (R-CUSTOM-UNSAVED-TITLE), one tab ${cs.map((c) => `"Rishon / ${c.tab}"`).join(', ')}, the book heading (door b64)` },
+      { channel: 'text', file: 'tests/unit/text-b64.test.ts', test: ['${C.k}: first "${C.first[3]}", last "${C.last[3]}"'],
+        captures: cs.flatMap((c) => [`shots/b64/b64-${c.f}-first-status.png`, `shots/b64/b64-${c.f}-last-status.png`]), needles: ['b64-*-first-status.png', 'b64-*-last-status.png'],
+        rows: [row], cols: ['status'], status: 'exact',
+        what: `the first and last word's status line of each range${row === 'gen' ? ", with Gen 1:5's Simchat Torah note" : ''} (door b64)` },
+    ];
+  }),
   { channel: 'picker', file: 'tests/corpus/picker-b61.test.ts', test: ["the range 18-Nov.-2025 .. 28-Dec.-2027 and the left column"],
     captures: ['shots/b61/b61-num7-day2-picker.png'], rows: ['pk-range', 'pk-holidays'], cols: ['diaspora'], status: 'exact',
     what: "door b61: the range on 8-Dec-2026 and the left column Tol'dot .. Bo (Chanukah, Rosh Chodesh Tevet, Fast of Tevet red), Diaspora" },

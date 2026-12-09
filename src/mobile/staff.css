@@ -9,9 +9,8 @@
 
 /* the body holds the switch, then the staff and/or the text */
 /* the body takes the free height: mobile.css's .m-app is a flex column with .m-body flex: 1 (owner request) */
-.m-body.m-views { min-height: 0; }
 .m-body.m-views { display: flex; flex-direction: column; }
-.m-body.m-views > .m-text { flex: 1; min-height: 0; height: auto; }
+.m-body.m-views > .m-text { flex: 1 0 auto; }
 .m-viewbar { flex: none; display: flex; justify-content: flex-end; padding: 6px 12px 0; }
 .m-viewseg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface); }
 .m-viewseg button {
@@ -27,8 +26,8 @@
   scrollbar-width: thin;
 }
 .m-body.m-layout-staff .m-staff { margin: auto 0; border-top: 1px solid var(--line); }
-/* Both: the staff below the scripture, above the player bar (owner request) */
-.m-body.m-layout-both .m-staff { order: 2; border-top: 1px solid var(--line); border-bottom: 0; }
+/* Both: the staff below the scripture, above the player bar (owner request), in the dock stuck to the screen's bottom */
+.m-dock .m-staff { border-top: 1px solid var(--line); border-bottom: 0; }
 .m-staff:focus-visible { outline-offset: -2px; }
 .m-staff-row { display: flex; width: max-content; padding: 0 12px; }
 .m-staff .system { display: block; flex: none; overflow: visible; }
@@ -60,9 +59,9 @@
 .m-staff .system .hit { fill: transparent; cursor: pointer; }
 .m-staff .system .cur-layer { pointer-events: none; }
 
-/* the shown tab's info bar (owner request): over the top of the body, under the tab strip */
+/* the shown tab's info bar (owner request): under the tab strip, where the page is scrolled to */
 .m-tabinfo {
-  position: absolute; z-index: 5; top: 6px; left: 12px; right: 12px; padding: 10px 14px; border-radius: 12px;
+  position: fixed; z-index: 7; top: calc(var(--top-h, 120px) + 6px); left: max(12px, calc(50% - 368px)); right: max(12px, calc(50% - 368px)); padding: 10px 14px; border-radius: 12px;
   background: var(--surface); border: 1px solid var(--line); box-shadow: 0 6px 18px rgb(8 12 20 / .18); font-size: 14px; line-height: 1.4;
 }
 .m-tabinfo p { margin: 0; }

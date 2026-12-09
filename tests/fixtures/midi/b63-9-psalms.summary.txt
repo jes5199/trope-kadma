@@ -1,0 +1,5 @@
+play1-to-end-of-verse: 22 note-ons, first +8.28s last +11.06s span 2.78s: 62 65 67 65 65 62 62 64 65 65 67 64 65 65 65 64 62 62 64 64 65 62
+play2-to-end-of-verse: 24 note-ons, first +8.35s last +11.77s span 3.42s: 62 62 62 64 62 62 65 65 65 65 65 65 67 64 65 65 64 62 62 62 62 62 64 64
+play3-to-end-of-verse: 20 note-ons, first +8.37s last +10.70s span 2.33s: 65 65 65 65 65 65 65 67 64 62 62 62 62 65 65 64 62 62 65 62
+play4-to-end-of-verse: 26 note-ons, first +8.28s last +11.06s span 2.77s: 65 65 65 65 65 64 62 60 62 64 65 65 65 65 62 65 65 65 64 62 60 62 62 62 62 64
+total note-ons 92

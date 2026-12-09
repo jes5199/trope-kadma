@@ -3954,3 +3954,146 @@ ticked. Each reading opened from the picker line the reference chose; ours finds
   Sephardim (6/6), Day 7 Weekday - Rosh Chodesh (21/21, was 15/21), "Haftarah: Shabbat Chanukah II" 1Ki 7:40-50 (11/11 on
   the Chanukah and Mikeitz rows, was none). Partly: Day 8 (Shabbat Mikeitz) 184/186 (was 145), "Shabbat: Chanukah Day 8"
   184/186; Days 3/5/7 Weekday lines gained the Num 7 verses the captures share. Readings verified in some melody 165 -> 175.
+
+## 2026-12-08 reference batch 62: the Torah and Haftarah tutors' End of Aliyah / End of Reading phrases (13B, H13B) in fourteen melodies, and five tutor/blessing pages (speech, staff, text, pausal colours; shots/b62, SHA256SUMS checked, 187 files)
+
+TT6 6.0.422, Diaspora, baseline prefs, a fresh launch per run: Tutor > Torah "End of Aliyah Phrases" / Haftarah "End of
+Reading Phrases" > Open. The listed lesson is a prose intro page (TUTORIAL="LESSON", no exercise); Lesson Next shows the
+hidden page after it ("The melody of End of Aliyah phrases" 13B / "The melody of End of Reading phrases" H13B, DISPLAY=
+"FALSE"), whose right-pane heading stays the listed lesson's ("Torah Tutorial: End of Aliyah Phrases"). Ours the same
+(training.ts: Next walks every OPTION; parentLesson). The exercise: four `]S` phrases, MERCHA TIPCHA MERCHA SOF PASUK /
+MERCHA TIPCHA SOF PASUK / TIPCHA MERCHA SOF PASUK / SOF PASUK, the same lines in 13B.TXT and H13B.TXT. Goldens copied to
+`tests/fixtures/golden/b62-*.txt` (checksums as SHA256SUMS).
+
+**Speech** (`tests/corpus/speak-b62.test.ts`). Exercise Controls Play, all four phrases in one string, 4 phrase ends each.
+All fourteen exact at the first run; no rule added.
+
+| lesson | melody | bytes | marks | ours |
+|---|---|---|---|---|
+| Torah 13B | Ashkenazic - Avery/Binder | 1,760 | 0–39 | exact at the first run |
+| Torah 13B | Ashkenazic - Chabad | 1,760 | 0–39 | exact at the first run (the very file of m591-torah-endofaliyah, Common Melody) |
+| Torah 13B | Ashkenazic - Spiro | 1,952 | 0–47 | exact at the first run |
+| Torah 13B | Ashkenazic - Weisberg | 2,084 | 0–49 | exact at the first run |
+| Torah 13B | Ashkenazic - J.Jacobson | 1,700 | 0–39 | exact at the first run |
+| Torah 13B | Ashkenazic - Rosowsky | 1,632 | 0–37 | exact at the first run |
+| Torah 13B | Sephardic - Syrian - Halab (Aleppo) | 2,948 | 0–76 | exact at the first run |
+| Haftarah H13B | Ashkenazic - Common Melody | 2,112 | 0–50 | exact at the first run |
+| Haftarah H13B | Ashkenazic - Binder | 1,856 | 0–42 | exact at the first run |
+| Haftarah H13B | Ashkenazic - Chabad | 1,824 | 0–41 | exact at the first run |
+| Haftarah H13B | Ashkenazic - Spiro | 2,272 | 0–55 | exact at the first run |
+| Haftarah H13B | Ashkenazic - Weisberg | 2,396 | 0–59 | exact at the first run |
+| Haftarah H13B | Ashkenazic - Eliot Vogel | 2,272 | 0–55 | exact at the first run |
+| Haftarah H13B | Sephardic - Syrian - Halab (Aleppo) | 1,924 | 0–44 | exact at the first run |
+
+- The melody as opened (bead tt-b8yz): every run's -style-asopened.png, after Next and before any change, reads
+  "Ashkenazic - Common Melody", for Torah and Haftarah alike: the TYPE's observed default (OBSERVED_DEFAULTS, also its first
+  style in tropedef.xml), as ours with prefs.styles unset at a fresh launch. Esther's own case (b59 item 3 in Spiro) is not
+  separated by b62: Es18B's staff opens alike in Binder: No detours and Spiro.
+
+**Staff** (`tests/corpus/staff-b62.test.ts`; b62-*-staff.png, the rest of the exercise from -staff3.png / -staff6.png
+where the pane cuts it). All fourteen as ours, the WHOLE exercise note for note, rest for rest and lyric for lyric: no bar
+between the phrases, the double bar after the last rest; Halab's half sharps (‡G4) and the ♮D5 after a ♭D5 as drawn; the
+lyrics the names in each style's ENCODING ("sof- pa- suk", "si- luk", Halab's "ma- a- rich tar- cha"). Method: our staff
+printed as tokens, each token read against the shots (not transcribed blind).
+
+**Text** (C, items 15–16, `tests/unit/text-b62.test.ts`; b62-c-{t13b,h13b,t18a,h18a,es18b}-*).
+- Headings: "Torah Tutorial: End of Aliyah Phrases", "Haftarah Tutorial: End of Reading Phrases" (the listed lesson's,
+  over the hidden pages), "Torah Tutorial: Blessing before Torah reading", "Haftarah Tutorial: Blessing before Haftarah
+  reading", "Esther Tutorial: Blessing after Megillah reading". The first word boxed as opened; T18A's {captions} as their
+  own right-aligned lines. Ours the same.
+- R-TUTOR-NO-STATUS reconfirmed on all five pages (-bottom.png: Lesson Controls / Exercise Controls, no status bar).
+- R-TUTOR-PAUSAL reconfirmed. Sampled (blobs within 45 of MARK_RGB, by line band, right to left): 13B and H13B GOGRR /
+  GORR / OGRR / RR; T18A (TorahBlessing: no accents, only the sof pasuq) R / R / R / – / – / – / R over its seven visible
+  lines (the eighth, ברוך … נותן התורה׃, is below the pane); H18A (TYPE="Haftarah", real accents) GGO / OGR / GOGR / GOGR /
+  GOR / GOGR / GR / GORR; Es18B nine lines, red only on lines 6 and 9 (the sof pasuq). Plain shots: no coloured mark.
+  Sampling note: H18A's mahpakh (a thin `<`) breaks into 1-px blobs, so its lines are sampled from 1 px; the orange-ish
+  pixels hugging a red stroke (253,153,81 left of 238,11,22, pink 238,81,166 right) are the stroke's ClearType fringe, not
+  a mark (pixel dump of lines 4, 5, 8). A first pass at >= 3 px without the red-fringe rule read GO / OGR / OGR / GOGR /
+  OR / OGR / GR / GOROR; both corrections were checked by eye on a 3x zoom before they were adopted.
+- The T18A first-open notice (b62-c-t18a-notice.png): "You have not yet set a melody style for TorahBlessing. The
+  "Ashkenazic - Binder" style has been set for you. If this is not correct, change the "Melody" setting by moving your
+  mouse cursor over the "What you hear" button." with OK. Ours word for word (styles.ts firstOpenDialog).
+  H18A (TYPE Haftarah) and Es18B (TYPE Esther) opened with no notice on a fresh launch, as the tutor 13B/H13B pages
+  (Torah, Haftarah): the box is the blessing TYPEs' only (FIRST_OPEN_DIALOG_TYPES), now seen for Torah, Haftarah and Esther.
+
+Matrix: speech Tutor Torah × {Binder, Weisberg, Spiro, Jacobson, Chabad, Other}, Tutor Haftarah × {Binder, Weisberg,
+Spiro, Chabad, Other, Sephardic} → EX (12); staff the same 12 + Tutor Torah × Sephardic → EX (13); text Tutor Torah ×
+{status, layout}, Tutor Haftarah × {colours, status, layout}, Blessings Torah / Haftarah × {colours, status, layout},
+Blessings Megillah × {render, colours, status, layout} → EX (15). Counts (on b61): EX 276 → 316 of 400 (speech 79 → 91,
+staff 87 → 100, text 87 → 102), TD 62 → 22.
+
+## 2026-12-08 reference batch 64: custom verse ranges (speech, status, text pane, the Custom readings form; shots/b64, SHA256SUMS checked, 53 files)
+TT6 6.0.422, Diaspora, baseline prefs, a fresh launch per range, "Ashkenazic - Common Melody" (default, *-style.png).
+Readings > Custom readings > type Torah > Rishon Edit > book, Starting chapter : verse, To chapter : verse > Set > Open,
+only the Rishon slot set, the name left at its placeholder, nothing saved (Open works on an unsaved entry); toolbar Play.
+- Speech (tests/corpus/speak-b64.test.ts, copies in tests/fixtures/golden/b64-*.txt). All five byte-identical at the first
+  run, no engine change, through the classic form's path (core/custom openedName → customCatalog → readerChant) AND the
+  mobile range address (/read/genesis/1:1 …: mobile/reading.ts openRef, the same customCatalog and readerChant):
+  1 GEN1:1-1:1 1,051 B, marks 0-22; 2 GEN1:5-1:5 1,699 B, 0-39; 3 GEN1:1-1:5 7,106 B, 0-180; 4 GEN1:29-2:3 (across the
+  chapter end) 13,528 B, 0-351; 5 DEU34:10-34:12 (to the end of the Torah) 6,234 B, 0-162. Marks from 0 at the range's
+  first word.
+- **How a one-verse range closes (row 1), settled**: the range's last verse closes with END_OF_ALIYAH even when it is its
+  first and only verse. Gen 1:1 alone agrees with Gen 1:1 opening a range (row 3, = B'reisheet's 207 capture marks 0-23)
+  on marks 0-10 and parts at mark 11 (אֵת הַשָּׁמַיִם, the closing phrase after the etnachta): 23 marks, not 24, its sof
+  pasuq on 155 Hz (185 Hz inside a range). Rows 2-4 close their last verse the same way (155 Hz); row 5, the end of
+  Deuteronomy, closes at 207 Hz (END_OF_BOOK as well). This is what our engine already did (core/speak/sections.ts
+  readingFlags: END_OF_ALIYAH on every Torah part, END_OF_BOOK at a book's end; units.ts endOfAliyahVerse: the part's last
+  verse, here its only one), and what the verse-credit study assumed (position 'o', scripts/validation-index.ts step 5).
+- Status (tests/unit/text-b64.test.ts): first and last word of each range: "(GEN 1:1)  Trope: TIPCHA" … "(GEN 1:1)  Trope:
+  SILLUQ"; "(GEN 1:5)  Trope: KADMA" … "(GEN 1:5)  Trope: [On Simchat Torah: Chanted with 'Festive' melody.]  SILLUQ" (also
+  row 3's last word); "(GEN 1:29)  Trope: MUNACH" … "(GEN 2:3)  Trope: SILLUQ"; "(DEU 34:10)  Trope: KADMA" … "(DEU 34:12)
+  Trope: SILLUQ". As ours. The Simchat Torah note's words in 1:5 are underlined from וַיְהִי־עֶרֶב (b64-2-gen1_5-opened.png),
+  as ours (words 8-11).
+- Text pane (text-b64): one tab "Rishon" over the range "Gen. 1:1-1:1", "Gen. 1:5-1:5" (a one-verse range is written out,
+  not shortened), "Gen. 1:1-1:5", "Gen. 1:29-2:3", "Deu. 34:10-34:12", ticked; the heading "[Genesis ]" / "[Deuteronomy]".
+  As ours. One difference, one rule:
+  - R-CUSTOM-UNSAVED-TITLE: a custom reading opened with no name typed is titled "Customized reading" (all five
+    *-opened.png). Ours said "Custom reading" (core/custom/custom.ts openedName, UNSAVED_TITLE; useCustom uses it).
+  The range-start verse labels "(1) 1:", "(1) 5:", "(1) 29:", "(34) 10:" (the chapter blue) stay the known difference
+  tt-8vek (now with the range-start form observed; ours "1:1", "1:5" …).
+- The Haftarah type (item 6, b64-6-haftarah-booklist*.png; the reference ran no capture, reference #51971): its book list is the 19
+  prophets 1 Kings, 1 Samuel, 2 Kings, 2 Samuel, Amos, Ezekiel, Habakkuk, Hosea, Isaiah, Jeremiah, Joel, Jonah, Joshua,
+  Judges, Malachi, Micah, Nechemiah, Obadiah, Zechariah: the same list and order as ours (CUSTOM_TYPES haftarah, from c22).
+  The reference read the edit panel as "Starting chapter / To chapter only"; in the shot the open book list covers where the
+  chapter and ":verse" boxes stand, so it does not show their absence, and m553c c26-isa1-verses.png shows a Haftarah
+  panel (Isaiah) with ":verse" boxes on both rows. Ours keeps the verse boxes.
+- Validation index (scripts/validation-index.ts step 3b, manifest `range`): a capture of a custom range is laid over that
+  range itself, from mark 0 with the same header (MIN_RUN does not apply: the position is declared); its verses feed the
+  per-verse records, and a range matched mark for mark whole is listed in `ranges` and badged Verified BY CAPTURE
+  (mobile/validation.ts rangeBadge). The five ranges: GEN.1.1-1.1 Not verified (0/1) -> Verified by capture (1/1);
+  GEN.1.5-1.5, GEN.1.1-1.5, GEN.1.29-2.3, DEU.34.10-34.12 Verified verse by verse -> Verified by capture. Gen 1:1 gains the
+  position 'o' (alone). The catalogue badges are unchanged: 175 of 1,075 readings verified in some melody, 69 by capture.
+- Matrix: no cell moves (Genesis and Deuteronomy speech, status and render in Common Melody were already EX): EX 316 of 400.
+
+## 2026-12-09 reference batch 63: the instrument note stream on the remaining rows, and the Tefillah 2.1 Demo text (instrument, speech, text; shots/b63, SHA256SUMS checked, 216 files)
+TT6 6.0.422 under Wine, Diaspora, baseline prefs; the b41B/b47 method (one aseqdump logger started before each launch,
+markers on its clock, "Play instrument accompaniment" ticked once per session, a speak string per Play). Gate
+`tests/corpus/instr-b63.test.ts` (logs, markers and the reference's summaries copied to `tests/fixtures/midi/b63-*`; the 12 new
+speak strings to `tests/fixtures/golden/b63-*`; the 9 others are byte for byte earlier goldens, by SHA-256).
+- Speech: all 21 strings byte for byte ours. 12 new: Exo 14:31, Num 28:11 (Rosh Chodesh, R'vi'i), Deu 5:1 (Common
+  Melody); Ruth 1:1, Song 1:4, Qoh 1:7, Lam 1:2 (Spiro); Ps 42:3, 73:28, 90:2, 148:14 (Syrian); the Tehillim tutor's Th04
+  "Melody of Atnach" (8,318 B, marks 0-207, never captured before). Th04 needed one rule:
+  - **R-DECHI-METEG-OWN** (core/syllables/stress.ts metegOwn): a dechi (13) with no companion and no 75 takes its own
+    sub-word's last meteg (35/95) as the stress. The tutor's name of DECHI, `13D.EXI35Y` (tropenames3.xml), sings
+    `DD EH<326> | CH 'IY<652>` (golden marks 39-40, 62-63, 91-92, 178-179); ours stressed DE. In readings.jsonl, the
+    prayers and the tutorials, the name is the only 13 + 35/95 sub-word without a companion: nothing else moves.
+- Readers (12 Plays): as b41B/b47, the head of each Play is lost (our first 12-18 note-ons) and a few single events
+  mid-stream; every logged event is in our stream, in order, ending on our last note. Not copied (b47 ruling).
+- Tutor pages (9 Plays, Exercise Controls Play; the session's Play 8, H18P, missed the button and was redone alone):
+  the logs are COMPLETE, no head lost: from each Play's first note-on the log is our stream event for event (H18P: all
+  426 note-ons), after one rule:
+  - **R-INSTR-END-REST** (ui/midi.ts noteEvents): TT6's closing offs are those of the last two ITEMS played, a rest an
+    item with no note. A Play ending on a rest (every tutor exercise closes with one) sends the last note's off at the
+    rest, then that one off again: `on 63, off 63, off 63`; ours sent off(the note before), off(last). Reader Plays end
+    on a note and are unchanged (s1.log, b41B, b47 gates green).
+- Before a tutor Play's first note-on the log has 0-2 offs (silent). Plays 2 and 7 begin with the previous Play's closing
+  off, as MidiSession repeats it; Plays 3, 4, 5, 6, 9 do not (Es2B none, Eichah `off 64 off 69`, RKS `off 73 off 75`,
+  Th04 none, Es18B `off 71`). Pinned (LEAD), bead tt-muha. Our app sends no MIDI (the model is test-only).
+- Tefillah Trainer 2.1 Demo (item 19, no activation; `tests/unit/text-b63.test.ts`): 2.1 has no status bar; the Source box
+  shows the selected word's verse: PSA84:5 as opened, PSA145:1 for Ps 145:1 w1 and the mid-line אֱלוֹהַי, PSA115:18 for
+  the last word הַלְלוּיָהּ. A click selects the clicked syllable's note (staff "lah", "hai", "lu"), and lights its
+  English line. The first five lines as opened (letters, punctuation, English lines, the motif symbols ◀ ● ← || ∪ ■) are
+  ours. Not gated: the extent of 2.1's grey text box (as opened it covers the aleph of אַשְׁרֵי; our syllable is אַשְׁ).
+- Matrix: instrument Note stream x 21 rows TD -> EX, text Prayers render IN -> EX and status TD -> EX, speech Tutor
+  Tehillim x Psalms KD -> PA (Th04 exact beside Th03's pin). EX 316 -> 339, PA 9 -> 10, IN 1 -> 0, KD 1 -> 0, TD 22 -> 0
+  of 400. Validation index: inputs hash only (175 of 1,075 verified, 69 by capture).

@@ -47,11 +47,7 @@ export function ReadingsPicker({ catalog, db, today, locale, view, onView, style
   const cal = useMemo(() => calendarSections(catalog, today, locale, filter), [catalog, today, locale, filter]);
   const books = useMemo(() => bookSections(catalog), [catalog]);
   const shown = useMemo(() => searchBoth(view === 'book' ? books : cal, books, q, view === 'book'), [view, cal, books, q]);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  // Escape is App's (one handler for every overlay, owner request): it closes the picker, after a search field's own clear
 
   const badge = (e: { id: string; option: SedrotOption; kind?: string }) => {
     const slug = styleSlugFor(e.option.type);

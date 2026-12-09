@@ -27,6 +27,10 @@ export type ValidationIndex = {
    *  separated (verse 1 first), the positions in a range at which the verse's chant is matched mark for mark: o its only
    *  verse, f its first, l its last, i inside it. A style, chapter or verse not listed has none. */
   verses?: Record<string, Record<string, string>>;
+  /** Ranges captured themselves (reference b64: the original's Custom readings, one slot): `${styleType}|${style slug}` →
+   *  the range as the slot writes it (`GEN1:1-1:1`) → 'all' when the capture is our call for it mark for mark (every
+   *  verse), else how many of its verses it matched. */
+  ranges?: Record<string, Record<string, 'all' | number>>;
 };
 
 /** The test matrix's content row of a verse read as `optionType` (scripts/lib/test-matrix-model.ts ROWS). */
@@ -83,13 +87,15 @@ export type RangePos = 'o' | 'f' | 'l' | 'i';
 
 /**
  * The badge of a custom range (an option of one tab, mobile/reading.ts openRef) in a style: as badgeFor, its verses
- * counted from the index's `verses` (a verse counts when it is matched at its own position in the range). Always 'verses':
- * no capture is of the range itself.
+ * counted from the index's `verses` (a verse counts when it is matched at its own position in the range), by 'verses';
+ * a range captured whole (the index's `ranges`: 'all') has every verse counted, by 'capture'.
  */
 export function rangeBadge(index: ValidationIndex, option: SedrotOption, styleSlug: string): Badge {
   const cover = index.verses?.[`${styleType(option.type)}|${styleSlug}`] ?? {};
+  const tabs = tabParts(option);
+  const whole = tabs.length === 1 && index.ranges?.[`${styleType(option.type)}|${styleSlug}`]?.[tabs[0].raw] === 'all';
   let n = 0, m = 0;
-  for (const t of tabParts(option)) {
+  for (const t of tabs) {
     const { book: B, from, to } = t.range;
     const book = B.toLowerCase(), lens = MT_VERSES[book];
     if (!lens) continue;
@@ -99,7 +105,7 @@ export function rangeBadge(index: ValidationIndex, option: SedrotOption, styleSl
     all.forEach((x, k) => {
       const pos: RangePos = all.length === 1 ? 'o' : k === 0 ? 'f' : k === all.length - 1 ? 'l' : 'i';
       m++;
-      if ((cover[`${book} ${x.ch}`]?.split(',')[x.v - 1] ?? '').includes(pos)) n++;
+      if (whole || (cover[`${book} ${x.ch}`]?.split(',')[x.v - 1] ?? '').includes(pos)) n++;
     });
   }
   const rows = optionRows(option);
@@ -107,7 +113,7 @@ export function rangeBadge(index: ValidationIndex, option: SedrotOption, styleSl
   const codes = rows.map((row) => index.text[row]).filter((c): c is MatrixCode => !!c);
   const text = codes.length ? codes.reduce((a, b) => (TEXT_ORDER.indexOf(b) < TEXT_ORDER.indexOf(a) ? b : a)) : null;
   const level: BadgeLevel = n === 0 ? 'none' : checked && n === m ? 'verified' : 'partial';
-  return { level, n, m, checked, text, by: n === 0 ? null : 'verses' };
+  return { level, n, m, checked, text, by: n === 0 ? null : whole ? 'capture' : 'verses' };
 }
 
 /** The badge of what an address opens: a custom range (rangeBadge) or a catalogue reading (badgeFor, by its id). */
@@ -119,10 +125,12 @@ export const BADGE_LABEL: Record<BadgeLevel, string> = { verified: 'Verified', p
 
 /** The sheet's lines for a badge, in plain words (no matrix codes). */
 export function badgeDetail(b: Badge, custom: boolean): { chant: string; text: string } {
-  const verseByVerse = b.by === 'verses' ? (custom ? ', verse by verse, each where it stands in this range' : ', some verse by verse in other readings that sing them the same') : '';
+  const verseByVerse = b.by === 'verses' ? (custom ? ', verse by verse, each where it stands in this range' : ', some verse by verse in other readings that sing them the same')
+    : custom && b.by === 'capture' ? ', recorded from TropeTrainer 6 as this very range' : '';
+  const all = b.m === 1 ? 'its one verse' : `all ${b.m} verses`;
   const chant = custom && b.m === 0 ? 'Custom ranges are not checked yet: only the readings in the calendar are.'
-    : b.level === 'verified' ? `Chant checked for all ${b.m} verses${verseByVerse}.`
-      : b.level === 'partial' && b.n === b.m ? `Chant checked for all ${b.m} verses, but this melody is not yet checked for the whole book.`
+    : b.level === 'verified' ? `Chant checked for ${all}${verseByVerse}.`
+      : b.level === 'partial' && b.n === b.m ? `Chant checked for ${all}, but this melody is not yet checked for the whole book.`
       : b.level === 'partial' ? `Chant checked for ${b.n} of ${b.m} verses${verseByVerse}.`
         : 'Chant not checked yet in this melody.';
   const text = b.text === 'EX' ? 'Text colours: checked against the original.'

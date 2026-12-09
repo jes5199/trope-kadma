@@ -116,6 +116,26 @@ describe('instrument MIDI stream (R-INSTR, s1.log)', () => {
     expect(e.slice(0, 3).map((x) => (x.type === 'program' ? 'p' : `${x.type} ${x.note}`))).toEqual(['off 73', 'off 80', 'on 80']);
   });
 
+  // R-INSTR-END-REST (reference b63, tests/corpus/instr-b63.test.ts: the nine tutor Plays, complete logs): TT6 remembers the
+  // last two ITEMS played, a rest an item with no note. A Play ending on a rest (every tutor exercise) closes with the last
+  // note's off alone, again, when the rest ends; the next Play repeats that one off.
+  it('R-INSTR-END-REST: a Play that ends on a rest closes with one off, the last note\'s, at the rest\'s end', () => {
+    const n: ChantNote[] = [{ kind: 'note', hz: 220, ms: 100 }, { kind: 'note', hz: 330, ms: 200 }, { kind: 'rest', ms: 300 }];
+    const ev = noteEvents(n).events;
+    const line = ev.map((e) => (e.type === 'program' ? 'p' : `${e.type} ${e.note}`));
+    const [a, b] = [instrNote(220), instrNote(330)];
+    expect(line).toEqual([`on ${a}`, `off ${a}`, `off ${b}`, `on ${b}`, `off ${b}`, `off ${b}`]); // not off a, off b
+    expect(ev.at(-2)!.t).toBeCloseTo(0.3, 9); // the rest's off where the rest starts
+    expect(ev.at(-1)!.t).toBeCloseTo(0.6, 9); // the closing off when the rest ends
+    // ending on a note (s1.log): off the note before, off the last, both at the last note's end
+    expect(noteEvents(n.slice(0, 2)).events.slice(-2).map((e) => (e.type === 'off' ? e.note : -1))).toEqual([a, b]);
+    // the next Play repeats the one closing off
+    const s = new MidiSession();
+    s.startup();
+    s.play(n, { enabled: true });
+    expect(s.play(n, { enabled: true }).slice(0, 2).map((e) => (e.type === 'program' ? 'p' : `${e.type} ${e.note}`))).toEqual([`off ${b}`, `on ${a}`]);
+  });
+
   it('unticked: nothing at all; a pending program waits for a ticked Play (assumed: the trace has no unticked change)', () => {
     const s = new MidiSession();
     s.startup();

@@ -227,6 +227,12 @@ function nucleusOf(chars: HebChar[], idx: number[], at: number, trace?: Trace): 
  */
 function metegOwn(chars: HebChar[], silluq: number, i: number): number {
   for (let j = chars.length - 1; j > i; j--) if (chars[j].subword === chars[i].subword && j !== silluq && chars[j].accents.includes('75')) return j;
+  // R-DECHI-METEG-OWN (reference b63): with no 75 either, the last meteg (35/95) of its own sub-word: the Tehillim tutor's
+  // name of DECHI, 13D.EXI35Y (tropenames3.xml), sings `DD EH<326> | CH 'IY<652>` (golden b63-th04-syrian marks 39–40,
+  // 62–63, 91–92, 178–179; ours stressed DE, the dechi's own letter). In readings.jsonl every sub-word with a 13 and a
+  // 35/95 also has a companion (25), which S2 takes first: the reader is unchanged.
+  for (let j = chars.length - 1; j > i; j--)
+    if (chars[j].subword === chars[i].subword && j !== silluq && chars[j].accents.some((a) => a === '35' || a === '95')) return j;
   return -1;
 }
 

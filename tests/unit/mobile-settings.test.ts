@@ -1,8 +1,9 @@
 // Slice 3 (tt-ri6s.11): the settings sheet's profile params (voice, accompaniment, colour scheme, theme), their storage,
 // and what they mean in the workalike's terms (src/mobile/settings.ts).
 import {
-  DEFAULT_PROFILE, canonicalProfile, decodeProfile, encodeProfile, parseRoute, routeUrl, type LinkProfile,
+  DEFAULT_PROFILE, canonicalProfile, decodeProfile, encodeProfile, routeUrl as legacyRouteUrl, type LinkProfile,
 } from '../../src/mobile/profile';
+import { parseRoute, routeUrl } from '../../src/mobile/niceUrl';
 import { DEFAULTS_KEY, DEFAULT_DEFAULTS, defaultsWith, loadDefaults, profileFromDefaults, saveDefaults } from '../../src/mobile/storage';
 import { paletteColors, pitchLabel, profilePrefs } from '../../src/mobile/settings';
 import { READ_PREFIX } from '../../src/mobile/base';
@@ -27,7 +28,14 @@ describe('mobile settings: profile params', () => {
     expect(q(enc)).toEqual(full);
     const r = parseRoute(`${READ_PREFIX}Noach`, `?${enc}&at=LEVI`);
     expect(r.profile).toEqual(full);
-    expect(routeUrl({ reading: r.reading, at: 'LEVI', profile: r.profile })).toBe(`${READ_PREFIX}Noach?${enc}&at=LEVI`);
+    expect(r.at).toBe('LEVI');
+    expect(legacyRouteUrl({ reading: r.reading, at: 'LEVI', profile: r.profile })).toBe(`${READ_PREFIX}Noach?${enc}&at=LEVI`);
+    // the nice form of the same route (niceUrl.ts): the same profile, the tab in the hash
+    const nice = routeUrl({ reading: r.reading, at: 'LEVI', profile: r.profile });
+    expect(nice).toBe(`${READ_PREFIX}noach?melody=binder&speed=6&voice=bass&accent=u-s-sephardi&pitch=-3&sing=off&shorten=on`
+      + '&vol=5&instr=on&instrument=violin&ivol=1&palette=five&pausal=on&theme=dark#sheini');
+    const u = new URL(nice, 'http://x');
+    expect(parseRoute(u.pathname, u.search, u.hash)).toMatchObject({ profile: full, at: 'LEVI' });
   });
   it('round-trips each voice, accent, pitch, palette and theme', () => {
     for (const voice of ['', 'Child', 'Soprano', 'Alto', 'Tenor', 'Baritone', 'Bass']) expect(q(encodeProfile({ ...DEFAULT_PROFILE, voice })).voice).toBe(voice);

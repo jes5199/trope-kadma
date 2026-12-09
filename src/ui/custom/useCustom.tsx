@@ -2,7 +2,7 @@
 // resolves (`#custom%3A<name>/0/<slot>`), the form, and a .ttreading file dropped anywhere on the window (OURS).
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { JSX } from 'preact';
-import { CUSTOM_PREFIX, customCatalog, upsert, type CustomReading } from '../../core/custom/custom';
+import { CUSTOM_PREFIX, customCatalog, openedName, upsert, type CustomReading } from '../../core/custom/custom';
 import { EXTENSION } from '../../core/custom/exchange';
 import { tabParts, type SedrotReading } from '../../core/catalog/sedrot';
 import type { Style } from '../../core/melody/tropedef';
@@ -16,9 +16,6 @@ type Args = {
   data: Loaded | null; prefs: Prefs; setPrefs(p: Prefs): void; styles: Style[] | null;
   choose(s: Selection): void; notify(text: string): void;
 };
-
-/** Opened but not saved: shown under this name when the form's name is empty. */
-const UNNAMED = 'Custom reading';
 
 export function useCustom({ data, prefs, setPrefs, styles, choose, notify }: Args): {
   catalog: SedrotReading[] | null; open(): void; dialog: JSX.Element | null;
@@ -40,7 +37,7 @@ export function useCustom({ data, prefs, setPrefs, styles, choose, notify }: Arg
     return true;
   };
   const openReading = (r: CustomReading) => {
-    const named = { ...r, name: r.name.trim() || UNNAMED };
+    const named = openedName(r);
     const [entry] = data ? customCatalog([named], data.db) : [];
     const first = entry ? tabParts(entry.options[0])[0] : undefined;
     if (!first) { notify(`Custom reading ${named.name} has no verses to open.`); return; }

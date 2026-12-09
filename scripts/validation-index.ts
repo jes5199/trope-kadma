@@ -36,13 +36,21 @@
 // The badge also says HOW (badge `by`, readings[id].v): 'capture' when every counted verse was matched in a capture laid
 // over this very reading (3), 'verses' when some count only by 4 (a capture of another reading whose marks our call
 // for this one repeats exactly: the claim that the ORIGINAL sings them the same here too rests on our context model).
-//  5. Custom ranges (the app's Go to, e.g. GEN.1.1-1.5): no capture is of a range, so each recorded verse is tried at
+//  5. Custom ranges (the app's Go to, e.g. GEN.1.1-1.5) other than the captured ones (3b): each recorded verse is tried at
 //     the four places a one-tab range can put it (alone, first, last, inside: our call for V, V+next, prev+V,
 //     prev+V+next compared with the recorded marks) and the places that match are written to `verses`; validation.ts
 //     rangeBadge reads any range's badge from them in the browser. Position matters: a range's last verse closes with
-//     END_OF_ALIYAH (Torah, Haftarah) or END_OF_CHAPTER (a megillah at a chapter end), its first verse opens the call,
+//     END_OF_ALIYAH (Torah, Haftarah; also a one-verse range, reference b64 row 1) or END_OF_CHAPTER (a megillah at a chapter
+//     end), its first verse opens the call,
 //     so a verse matched only inside a reading does not count as a range's last verse (scripts/verse-context-study.ts
 //     measures which positions change a verse's marks).
+//  3b. Captures of a range (a manifest speech entry with `range`: the original's Custom readings, one slot, played
+//     whole from its first word, reference b64). Such a capture is laid over that range itself (opened as the mobile range
+//     address opens it: mobile/reading.ts openRef, the classic form's customCatalog), by mark number from mark 0, with
+//     the same header; MIN_RUN does not apply (the position is declared, not found: a one-verse range has 23 marks).
+//     Its verses captured mark for mark are recorded as in 3 (so they feed 4 and 5), and the range is listed in
+//     `ranges` with how many of its verses were captured: rangeBadge calls a range whose every verse was captured so
+//     Verified BY CAPTURE (not verse by verse).
 // Not covered: a date-specific Maftir (no entry: the UI says so), non-default accents and speeds (their captures'
 // headers or marks differ, so they credit nothing), Psalms ranges (no custom type opens them).
 import fs from 'node:fs';
@@ -65,7 +73,7 @@ import { playChant } from '../src/ui/chant';
 import { readerChant } from '../src/ui/readerPlay';
 import { encodeReadingId, slugify } from '../src/mobile/profile';
 import { openRef } from '../src/mobile/reading';
-import { BOOK_CODES, type ChV } from '../src/core/catalog/range';
+import { BOOK_CODES, parseRange, type ChV } from '../src/core/catalog/range';
 import { MT_VERSES } from '../src/core/versification';
 import { badgeFor, optionRows, type BadgeLevel, type MatrixCode, type ValidationIndex } from '../src/mobile/validation';
 import { buildMatrix } from './lib/test-matrix-model';
@@ -221,8 +229,11 @@ export async function buildValidationIndex(log: (s: string) => void = () => {}):
 
   // ── 1. the declared styles and rows of each golden capture
   const decl = new Map<string, { styles: Set<string>; rows: Set<string> }>();
+  /** 3b: captures of a custom range (the entry's `range`), with the styles they are declared in */
+  const rangeCaps: { golden: string; range: string; styles: string[] }[] = [];
   for (const e of M.evidence) {
     if (e.channel !== 'speech' || e.ungated || (e.status !== 'exact' && e.status !== 'known-diff') || !e.styles?.length) continue;
+    if (e.range) for (const c of e.captures ?? []) if (!c.includes('/') && c.endsWith('.txt')) rangeCaps.push({ golden: c, range: e.range, styles: e.styles });
     for (const c of e.captures ?? []) {
       if (c.includes('/') || !c.endsWith('.txt')) continue;
       const d = decl.get(c) ?? { styles: new Set<string>(), rows: new Set<string>() };
@@ -293,6 +304,41 @@ export async function buildValidationIndex(log: (s: string) => void = () => {}):
         verses++;
       }
       if (verses) credited.push({ golden: g, style: style.name, reading: o.id, verses });
+    }
+  }
+
+  // ── 3b. captures of a custom range, laid over that range (the header and every mark from 0 by number; no MIN_RUN)
+  const capturedRanges: NonNullable<ValidationIndex['ranges']> = {};
+  for (const rc of rangeCaps) {
+    await breathe();
+    const vr = parseRange(rc.range);
+    const code = Object.entries(BOOK_CODES).find(([, v]) => v === vr.book)?.[0];
+    const op = code ? openRef({ kind: 'range', code, from: vr.from, to: vr.to }, sedrot, db) : { error: `no book ${vr.book}` };
+    if ('error' in op) throw new Error(`${rc.golden}: its range ${rc.range} does not open: ${op.error}`);
+    const text = fs.readFileSync(path.join(GOLDEN, rc.golden), 'latin1');
+    const gc = callOf(text);
+    for (const sname of rc.styles) {
+      const style = styleOf(styleType(op.option.type), sname);
+      if (!style) continue;
+      const ours = build({ option: op.option }, style);
+      if (!ours || gc.head !== ours.call.head) continue;
+      const sk = `${styleType(op.option.type)}|${style.name}`;
+      let verses = 0;
+      for (const oc of ours.occ) {
+        if (!oc.marks.every((n) => gc.seg.has(n) && gc.seg.get(n) === ours.call.seg.get(n))) continue;
+        const content = oc.marks.map((n) => ours.call.seg.get(n)).join('\n');
+        const m = rec.get(sk) ?? new Map<string, Set<string>>();
+        const set = m.get(oc.id) ?? new Set<string>();
+        set.add(content);
+        m.set(oc.id, set); rec.set(sk, m);
+        captured.push({ sk, golden: rc.golden, reading: rc.range, occ: oc, content, rowsOf: ours.rowsOf, playing: ours.playing });
+        verses++;
+      }
+      if (!verses) continue;
+      credited.push({ golden: rc.golden, style: style.name, reading: rc.range, verses });
+      // captured whole: every verse, and no mark more or less than our call
+      const whole = verses === ours.occ.length && gc.seg.size === ours.call.seg.size;
+      (capturedRanges[`${styleType(op.option.type)}|${slugify(style.name)}`] ??= {})[rc.range] = whole ? 'all' : verses;
     }
   }
 
@@ -377,7 +423,8 @@ export async function buildValidationIndex(log: (s: string) => void = () => {}):
   const sortObj = <T,>(o: Record<string, T>) => Object.fromEntries(Object.entries(o).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)));
   const index: ValidationIndex = { v: 1, checked: sortObj(checked), text: sortObj(textOf),
     readings: sortObj(Object.fromEntries(Object.entries(readings).map(([k, e]) => [k, { m: e.m, s: sortObj(e.s), ...(e.v && { v: sortObj(e.v) }) }]))),
-    verses: sortObj(Object.fromEntries(Object.entries(rangeKinds).map(([k, chs]) => [k, sortObj(chs)]))) };
+    verses: sortObj(Object.fromEntries(Object.entries(rangeKinds).map(([k, chs]) => [k, sortObj(chs)]))),
+    ranges: sortObj(Object.fromEntries(Object.entries(capturedRanges).map(([k, rs]) => [k, sortObj(rs)]))) };
 
   const counts: Record<BadgeLevel, number> = { verified: 0, partial: 0, none: 0 };
   const readingsCount = { total: 0, verifiedInSomeMelody: 0, byCaptureInSomeMelody: 0 };
@@ -399,7 +446,7 @@ export async function buildValidationIndex(log: (s: string) => void = () => {}):
   const stats = { verified: readingsCount.verifiedInSomeMelody, total: readingsCount.total, byCapture: readingsCount.byCaptureInSomeMelody };
   const body = `"stats":${JSON.stringify(stats)},\n"checked":${JSON.stringify(index.checked)},\n"text":${JSON.stringify(index.text)},\n"readings":{\n${
     Object.entries(index.readings).map(([k, e]) => `${JSON.stringify(k)}:${JSON.stringify(e)}`).join(',\n')}\n},\n"verses":{\n${
-    Object.entries(index.verses ?? {}).map(([k, chs]) => `${JSON.stringify(k)}:${JSON.stringify(chs)}`).join(',\n')}\n}}\n`;
+    Object.entries(index.verses ?? {}).map(([k, chs]) => `${JSON.stringify(k)}:${JSON.stringify(chs)}`).join(',\n')}\n},\n"ranges":${JSON.stringify(index.ranges ?? {})}}\n`;
   const json = `{"v":1,"inputs":"${inputHash()}","output":"${sha(body)}",\n${body}`;
   return { index, counts, readings: readingsCount, gaps, credited, json, ctx: { db, sedrot, styles, opts, styleOf, build, rec, captured } };
 }
@@ -473,6 +520,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   console.log(`readings verified in at least one melody: ${r.readings.verifiedInSomeMelody} of ${r.readings.total} (${r.readings.byCaptureInSomeMelody} of them by a capture of the reading itself in some melody)`);
   console.log(`verses of indexed readings not counted: never captured in that style ${r.gaps.never}, captured but sung differently here ${r.gaps.differs}`);
   const vk = Object.values(r.index.verses ?? {}).flatMap((chs) => Object.values(chs).flatMap((l) => l.split(',').filter(Boolean)));
+  console.log(`captured ranges: ${Object.entries(r.index.ranges ?? {}).map(([k, rs]) => `${k} ${Object.entries(rs).map(([x, n]) => `${x}=${n}`).join(' ')}`).join('; ') || 'none'}`);
   console.log(`range positions: ${vk.length} (style, verse) entries; ${['o', 'f', 'l', 'i'].map((k) => `${k} ${vk.filter((x) => x.includes(k)).length}`).join(', ')}`);
   const statsAt = process.argv.indexOf('--stats');
   if (statsAt > 0) fs.writeFileSync(process.argv[statsAt + 1], JSON.stringify({ ...r.readings, pairs: r.counts }) + '\n');

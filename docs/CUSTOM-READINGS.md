@@ -33,7 +33,7 @@ As the original (c01, c03-*, c04, c09):
   readings do not yield Genesis 03 04 18; its verse lists are whole chapters. The To lists cannot go backwards: To chapter starts at the starting chapter,
   To verse at the starting verse in that chapter (else at the first verse). Slots may overlap.
 - **Open** (enabled once a slot is set) shows the reading: its name as the title, one tab per slot ("Shishi / Num.
-  6:22-7:2"), all ticked. An unsaved form opens too (under "Custom reading" if it has no name) until the page reloads.
+  6:22-7:2"), all ticked. An unsaved form opens too (under "Customized reading" if it has no name, as the original: reference b64) until the page reloads.
 - **Cancel** closes; **Help** opens the user guide's "Create and Open Custom Readings".
 
 Ours, on purpose: Edit reloads the slot's range (the original's panel does not); Save and Delete are disabled while the

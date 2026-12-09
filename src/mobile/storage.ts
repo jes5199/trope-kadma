@@ -5,7 +5,8 @@
 // A shared link never writes tt.m.defaults: only "Make this my default" and changes made while on "mine" do.
 import { DEFAULT_PROFILE, SETTING_KEYS, canonicalProfile, type LinkProfile, type PickerView, type Settings } from './profile';
 import { clampSpeed } from '../core/speak/speed';
-import { READ_PREFIX, oldMobileTarget } from './base';
+import { READ_PREFIX, oldMobileTarget, pathOf } from './base';
+import { canonicalAddress } from './niceUrl';
 
 export const DEFAULTS_KEY = 'tt.m.defaults';
 export const RECENT_KEY = 'tt.m.recentShared';
@@ -56,8 +57,12 @@ export function cleanRecent(raw: unknown): RecentShared[] {
     if (!e || typeof e !== 'object') continue;
     const { url: raw, label, opened } = e as Record<string, unknown>;
     // slice 1 saved `/m/read/...`: the same profile now lives under READ_PREFIX
-    const url = typeof raw === 'string' ? (oldMobileTarget(raw.split('?')[0], raw.slice(raw.split('?')[0].length)) ?? raw) : raw;
-    if (typeof url !== 'string' || !url.startsWith(READ_PREFIX) || url.length > 2000) continue;
+    const moved = typeof raw === 'string' ? (oldMobileTarget(raw.split('?')[0], raw.slice(raw.split('?')[0].length)) ?? raw) : raw;
+    if (typeof moved !== 'string' || !moved.startsWith(READ_PREFIX) || moved.length > 2000) continue;
+    // an old address (`/read/Noach?v=1&speed=3`) is kept as its nice one (`/read/noach?speed=3`, niceUrl.ts); one whose
+    // settings are all default is no longer a shared profile (its nice address is bare): dropped
+    const url = (canonicalAddress(pathOf(moved), moved.slice(pathOf(moved).length)) ?? moved).replace(/#.*$/, '');
+    if (!url.startsWith(READ_PREFIX) || (url !== moved && !url.includes('?'))) continue;
     if (typeof label !== 'string' || typeof opened !== 'number' || !Number.isFinite(opened)) continue;
     if (out.some((x) => x.url === url)) continue;
     out.push({ url, label: label.slice(0, 200), opened });

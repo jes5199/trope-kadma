@@ -1252,3 +1252,11 @@ them (tests/helpers/probeListing.ts) and tie their vN to verses: b35's listing i
 span (v0 = the tab's first verse) and is the same, line for line, for Binder; b34's listed verses are all in the style's
 Song table; b39's J.Jacobson runs are b35 Weisberg's verses without 10:17 (v6) with fewer syllables changed in each.
 Reds: counted from 1, another style's pair.
+
+## 2026-12-09: reference b63 gate (instrument note stream, 21 rows; Th04 speech)
+
+`tests/corpus/instr-b63.test.ts` (88 tests), `tests/unit/text-b63.test.ts` (6). Details in docs/OBSERVED.md "reference batch
+63". Two rules, each seen red: **R-DECHI-METEG-OWN** (stress.ts; without it the Th04 byte gate fails at mark 39) and
+**R-INSTR-END-REST** (midi.ts; without it all nine tutor COMPLETE gates and the LEAD model check fail, and the new
+midi.test.ts case). In-test reds: a semitone up, the Tefillah order, another Play's notes never match a log; the old
+closing (off the note before) matches no tutor log. Pinned: the offs before a tutor Play's first note-on (tt-muha).

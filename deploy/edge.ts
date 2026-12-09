@@ -3,13 +3,17 @@
 // Every address comes from src/mobile/base.ts ("the move", owner request):
 //   www.tropekadma.com/...  -> 301 to the apex, path and query kept
 //   /  (and /info)          -> mobile.html: the info page (its text is in mobile.html's static HTML: curl shows it)
-//   /read, /read/<id>?...   -> mobile.html: the reader (this week's reading; a permalink). isMobileRoute decides.
+//   /read, /read/<nice>?..  -> mobile.html: the reader (this week's reading; a permalink). isMobileRoute decides.
+//   /read/<old id>?v=1&at=  -> 301 to its nice address in one hop (niceUrl.ts, jes 2026-12-08): /read/B'reisheet?at=LEVI
+//                              -> /read/breisheet#sheini (the tab is a #fragment in the Location; browsers keep it)
+//   /read/<other words>     -> 302 to the Readings search (/readings?q=<words>): another spelling, an ambiguous short form
 //   /readings?view=&q=      -> mobile.html: the Readings picker as a page (isMobileRoute too)
-//   /m, /m/...              -> 301 to the same path under /read (slice 1's links: /m/read/X?v=1 -> /read/X?v=1)
+//   /m, /m/...              -> 301 to the same path under /read, as its nice address (/m/read/X?v=1 -> /read/x?…)
 //   /legacy                 -> 301 to /legacy/
 //   /legacy/                -> the workalike (index.html; its assets are absolute paths, its routes are #hashes)
 //   anything else           -> the static asset, as is
 import { LEGACY_HOME, isInfoPath, isMobileRoute, oldMobileTarget } from '../src/mobile/base';
+import { readRedirect } from '../src/mobile/niceUrl';
 
 export const APEX = 'tropekadma.com';
 
@@ -25,7 +29,13 @@ export function route(url: URL): Route {
   }
   const p = url.pathname;
   const old = oldMobileTarget(p, url.search);
-  if (old) return { redirect: new URL(old, url).toString(), status: 301 };
+  if (old) {
+    const u = new URL(old, url);
+    const nice = isMobileRoute(u.pathname) ? readRedirect(u.pathname, u.search) : null;
+    return { redirect: new URL(nice ? nice.to : old, url).toString(), status: nice?.status ?? 301 };
+  }
+  const read = isMobileRoute(p) ? readRedirect(p, url.search) : null;
+  if (read) return { redirect: new URL(read.to, url).toString(), status: read.status };
   if (p === LEGACY_HOME.replace(/\/$/, '')) return { redirect: new URL(LEGACY_HOME + url.search, url).toString(), status: 301 };
   if (p === LEGACY_HOME) return { asset: '/' };
   if (isInfoPath(p) || isMobileRoute(p)) return { asset: '/mobile' };

@@ -15,6 +15,7 @@ import { inkLayers } from '../ui/paint';
 import { closedGroups, type Closing } from './closing';
 import { bookNames } from './bookNames';
 import { bookHeadEnglish, type MobileHeading } from './headings';
+import { keepInBand } from './band';
 
 type Props = {
   part: Part; db: ReadingsDb; /** how the tab closes (closing.ts) */ closing: Closing | undefined; colors: boolean; palette: GroupColors; pausal: boolean; px: number;
@@ -46,13 +47,16 @@ export function TextView({ part, db, closing, colors, palette, pausal, px, sung,
     (w.para || !w.hebrew ? null : inkLayers({ segments: w.segments, accents: w.accents, trope: v.tropes[wi] ?? null, last: wi === v.lastTroped },
       { tehillim: book === 'psa', pausal }))))), [data, pausal, book]);
 
+  // The page scrolls, not the text (owner request): a new tab shows from the top (the title, the tab's first line); then the
+  // sung word is kept in the band between the sticky tab strip and the dock (band.ts). The tab first, so a chant moving on
+  // to the next tab lands on its sung word.
   const box = useRef<HTMLDivElement>(null);
+  useEffect(() => { window.scrollTo?.({ top: 0 }); }, [part]);
   useEffect(() => {
     if (!sung) return;
     const el = box.current?.querySelector(`[data-key="${sung}"]`);
-    el?.scrollIntoView({ block: 'center', behavior: matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    if (el) keepInBand(el, !matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   }, [sung]);
-  useEffect(() => { box.current?.scrollTo?.({ top: 0 }); }, [part]);
 
   if ('error' in data) return <p class="m-error" role="alert">This section cannot be shown: {data.error}</p>;
   return (
