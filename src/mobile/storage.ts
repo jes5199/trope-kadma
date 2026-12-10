@@ -43,6 +43,8 @@ export function cleanDefaults(raw: unknown): Defaults {
   // Both became the default layout (owner request): defaults saved before then (no `lv`) carry slice 4's old default,
   // 'text', as a value, so it is dropped and they get Both; defaults saved since carry lv 2 and keep their choice.
   if (o.lv !== LAYOUT_V) delete typed.layout;
+  // The English settings (`enStaff` default on, `enText` default off) came after lv 2: defaults saved before them carry
+  // no such keys, so they take DEFAULT_PROFILE's; no version bump (an old save never held them as values, unlike slice 4's 'text').
   return { styles, ...settingsOf(canonicalProfile({ ...DEFAULT_PROFILE, ...typed })), ...(o.view === 'book' && { view: 'book' as const }) };
 }
 export const loadDefaults = (storage: Get = store()): Defaults => cleanDefaults(read(storage, DEFAULTS_KEY));

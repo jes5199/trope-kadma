@@ -6,9 +6,8 @@
 //   4    Lech L'cha "Haftarah" (Isa 40:27–41:16, the default "Ashkenazic - Common Melody"), Play to end of Aliyah from 40:27
 //        w1: marks 0–917
 // (item 5, the status bar on Ps 35:14: tests/unit/status-b36.test.ts)
-// Results: docs/OBSERVED.md "reference batch 36". 1, 2 and 4 are byte for byte; 3 is byte for byte but for two verses, pinned
-// below (68:21 R-DIVINE-PREFIX-DOUBLE; 68:36 was R-PSALM-EMPTY-SYL's until R-GAP-SYLLABLE, reference b53 5c) with the exact
-// diffs and an it.fails.
+// Results: docs/OBSERVED.md "reference batch 36". All four are byte for byte: 3 since R-NAME-ELOHIM-PREFIX (68:21, tt-6rq1) and
+// R-GAP-SYLLABLE (68:36, reference b53 5c).
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
@@ -99,22 +98,19 @@ describe('b36: the four captures', () => {
       expect(`${r[0].book} ${r[0].chapter}:${r[0].verse}-${r.at(-1)!.chapter}:${r.at(-1)!.verse}`).toBe(c.span);
     });
   }
-  for (const c of [C1, C2, C4]) {
+  for (const c of [C1, C2, C3, C4]) {
     it(`BYTE GATE: ${c.style}, ${c.f.replace(/^b36-|\.txt$/g, '')}`, () => {
       const o = run(c).chant.text, g = golden(c.f);
       expect(report(o, g)).toBe('byte-identical');
       expect(o).toBe(g);
     });
   }
-  it('PINNED: Ps 68 is byte for byte but for 68:21 (R-DIVINE-PREFIX-DOUBLE); 68:36 exact (R-GAP-SYLLABLE, b53 5c)', () => {
-    expect(verseDiffs(C3)).toEqual([
-      // W:/L"/YHWI71H: the golden keeps the prefix's tsere (`L EY`) and sings the name's E1 as a syllable of its own; we
-      // read the prefix vowel as the name's E1 (N1), one syllable fewer
-      '68:21 golden 674–706 ours 32 marks; first at golden 689: ours [L <0,147>E1<245,147> ] golden [L <0,147>EY<245,147> ]; 18 differ',
-    ]);
-  });
-  it.fails('BYTE FOR BYTE (fails: R-DIVINE-PREFIX-DOUBLE 68:21): Ps 68', () => {
-    expect(run(C3).chant.text).toBe(golden(C3.f));
+  it('R-NAME-ELOHIM-PREFIX: Ps 68:21 W:/L"/YHWI71H keeps the prefix tsere (`L EY`) and sings the name\'s E1 alone; no verse differs', () => {
+    const [o, g] = at(C3, [688, 689, 690, 691]);
+    expect(g).toEqual(['[:index mark 688][V <0,147>AX<82,147> ]', '[:index mark 689][L <0,147>EY<245,147> ]', '[:index mark 690][E1<245,147> ]',
+      '[:index mark 691][L <0,147>O <245,147> ]']);
+    expect(o).toEqual(g);
+    expect(verseDiffs(C3)).toEqual([]);
   });
   it('red: Play to end of Verse (not the chapter), or the haftarah in another style, is not the golden', () => {
     expect(run({ ...C1, req: { kind: 'mode', mode: 'verse' } }).chant.text === golden(C1.f)).toBe(false);
@@ -201,17 +197,18 @@ describe('b51 3: Play to end of Verse from Ps 68:36 w1', () => {
     expect(m1.map((m) => body(m).replace(/ {2}\[JH\]$/, ''))).toEqual(marksOf(golden(C3.f)).slice(1137, 1186).map(body));
     expect(body(m1[1180 - 1137])).toBe('[<0,147><326,147><0,147> ]');
   });
-  // Ours numbers from 1136: our Ps 68 is one mark short before 68:36 (the pinned 68:21, R-DIVINE-PREFIX-DOUBLE)
-  it('R-GAP-SYLLABLE: ours from w1 is the golden from 1137, empty note at 1180 included, but numbered one lower', () => {
+  // Ours numbered from 1136 until R-NAME-ELOHIM-PREFIX (68:21, tt-6rq1) gave Ps 68 its missing mark
+  it('R-GAP-SYLLABLE: ours from w1 is the golden from 1137, empty note at 1180 included, numbered as the golden', () => {
     const o = marksOf(verse(0)), g = marksOf(golden(W1));
-    expect([markNo(o[0]), o.length, g.length]).toEqual([1136, 49, 49]);
+    expect([markNo(o[0]), o.length, g.length]).toEqual([1137, 49, 49]);
     expect(o.map(body)).toEqual(g.map(body));
   });
   it('from w2: ours is ours from w1 from its third mark on (as the door\'s two strings)', () => {
     const a = verse(0), b = verse(1);
-    expect(b.slice(b.indexOf('[:index mark 1138]'))).toBe(a.slice(a.indexOf('[:index mark 1138]')));
+    expect(b.slice(b.indexOf('[:index mark 1139]'))).toBe(a.slice(a.indexOf('[:index mark 1139]')));
   });
-  it.fails('BYTE FOR BYTE (fails: R-DIVINE-PREFIX-DOUBLE numbering): Play to end of Verse from 68:36 w1', () => {
+  it('BYTE GATE (R-NAME-ELOHIM-PREFIX numbering): Play to end of Verse from 68:36 w1 and from w2', () => {
     expect(verse(0)).toBe(golden(W1));
+    expect(verse(1)).toBe(golden(W2));
   });
 });

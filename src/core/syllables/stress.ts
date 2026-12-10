@@ -35,9 +35,14 @@ export function isSecondary(chars: HebChar[], i: number, code: string, silluq = 
   // 22:27 D.O74R:$F92Y/W `DD O<326>`: every captured case.
   // S4l (R-MUNACH-MAPACH, reference b12): and a munach before a mehuppakh (70) of its word: golden b12-2b (Ch. 4 alone) Lam 4:9
   // $E74/H"70M `SH EH | EH` with no `'` (marks 422–423), the 70's H'EY stressed. The data's only 74 + 70 word.
-  if (code === '74') return chars.some((c, j) => j > i && (c.accents.includes('80') || c.accents.includes('74') || c.accents.includes('92')
-    || c.accents.includes('70')
-    || (c.accents.includes('25') && chars.some((d) => d.accents.includes('13')))));
+  // S4q (R-MUNACH-SECONDARY, reference b65 1, tt-2vf2): the general form of S4/S4h/S4j/S4l: a munach before ANY later
+  // stress-bearing accent of its word (a stress companion only as its dechi's 25) is secondary: golden b65-1-kitissa
+  // Exo 32:31 )F74N.F81) `JH AH<245>- AH<163>- AH<326> | NN 'AH<978>` (marks 4303-4306: the munach's notes carry no `'`,
+  // the revia's NN'AH stressed; ours stressed both, the one wrong mark of the 9,566). The later accents the data adds to
+  // S4's 80/74/92/70/25: 81 (Exo 32:31, Gen 45:5 )AL-T."(F74C:B81W., Qoh 4:10 W:/)I74YL/O81W), 83 (Gen 50:17 )F74N.F83))
+  // and 85 (cls ZF]-Q"74P-G.FD85OWL); only Exo 32:31 is captured.
+  if (code === '74') return chars.some((c, j) => j > i && c.accents.some((a) => !NON_STRESS.has(a) && a !== '75'
+    && (!COMPANION.has(a) || (a === '25' && chars.some((d) => d.accents.includes('13'))))));
   // S4c: and a mugrash (11, Psalms) written on the first letter before the word's revia (golden m5-3 Psalm 150:1
   // 11HA95L:L81W./HW.: `H AH` with no `'`, stress on LU; docs/M5-GATES.md P3)
   // S4o (R-ILLUY-SECONDARY, reference b48): and an illuy (64, Psalms only) before a later stress-bearing accent of its word
@@ -102,9 +107,13 @@ export function silluqIndex(chars: HebChar[], ctx: StressCtx): number {
   // S3b (R-SILLUQ-95, reference b36): a 95 after the word's last 75 is the silluq and that 75 a meteg: golden b36-3 Ps 68:10
   // KO75WNAN:T./F95H.00 `CZ O<326> | N AH<326> N | T 'AH<652> HHHHAL` (marks 348–350; ours stressed KO). The data's
   // only other such word is Exo 4:31 WA/Y.I75$:T.AX:AW95W.00 (the stress on its last syllable too; not captured).
+  // R-SILLUQ-METEG-AFTER (reference b65 1, tt-2vf2): a 35 after the last 75 is the silluq too, as a 95 is (the general form
+  // of S3b): golden b65-1-kitissa Exo 32:17 B.A75/M.AX:ANE35H00 `B AH | MM AH | CH A1 | N 'EH<489,233>- 'EH<652,185>.]`
+  // (marks 3471-3475; ours stressed BA and sang one mark fewer, the whole of Ki Tissa one short from there). The data's
+  // only other such word is Deu 23:12 HA75/M.A35X:ANE35H00 (not captured).
   const lastWith = (a: string) => { for (let i = chars.length - 1; i >= 0; i--) if (chars[i].accents.includes(a)) return i; return -1; };
   const l75 = lastWith('75');
-  if (l75 >= 0) return Math.max(l75, lastWith('95'));
+  if (l75 >= 0) return Math.max(l75, lastWith('95'), lastWith('35'));
   // R-SYL S3: a verse-final word with no 75 has its silluq written 95 or 35 (tt-z46: b2-1 Gen 41:9 HA/Y.O95WM00,
   // ps-book1 6:3 (:ACFM/F95Y00), when it has no accent of its own (R-SILLUQ-35-ALONE, silluqByMeteg).
   if (!silluqByMeteg(chars.flatMap((c) => c.accents))) return -1;

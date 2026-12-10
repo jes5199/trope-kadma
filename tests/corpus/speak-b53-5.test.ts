@@ -4,6 +4,7 @@
 // DEFAULT_PREFS), the reading's default style (Torah/Haftarah: Ashkenazic - Common Melody; Tehillim: Sephardic - Syrian).
 //   a  D'varim, Shabbat, Levi tab, Deu 1:12 from w1                      marks 708–734
 //   b  Ki Tissa (Shabbat Parah row: the same Torah option), Shvii, Exo 34:27 from w1   7556–7638
+//      (since b65: byte for byte, R-SILLUQ-METEG-AFTER)
 //      Vayeira haftarah (Most Ashkenazim), 2Ki 4:15 from w2              855–874
 //   c  Tehillim by Chapter 146 / 72: from the empty unit after w1 (one Left) and from w2; 127:1 from w4; 68:36 from w11
 //   e  Ha'azinu, Shabbat, Shvii tab, Deu 32:46 from w1                   1857–1952
@@ -94,19 +95,19 @@ describe('b53 5: the captures', () => {
     expect(g(P127, [14, 15])).toEqual(['[<0,147><245,147><0,147> ]', '[JH<10,>IY<245,147>M <0,147> ]']); // =)IM-
     expect(g(P68, [1180, 1181])).toEqual(['[<0,147><326,147><0,147> ]', '[B <0,147>AH<326,147> ]']); // =B.FR71W.K:
   });
-  // Exo 34:27: the verse is ours byte for byte, but our marks start one lower (7555): one mark of Exo 30:11–34:26 (the
-  // Kohen to Shishi tabs, never captured) is not ours. Pinned (bead filed); the comparison word decides nothing about it.
-  it('PINNED (one mark short before Exo 34:27, uncaptured): Exo 34:27 is ours, renumbered +1', () => {
+  // Exo 34:27: ours started one mark lower (7555) until reference b65 1 captured the whole Ki Tissa: the one mark was Exo 32:17's
+  // silluq (R-SILLUQ-METEG-AFTER, speak-b65; tt-2vf2).
+  it('BYTE GATE (R-SILLUQ-METEG-AFTER, door b65 1): Exo 34:27 from w1, marks 7556–7638', () => {
     const o = run(BX);
-    expect(markNo(marksOf(o)[0])).toBe(7555);
-    expect(renumber(o, 1)).toBe(golden(BX.f));
+    expect(markNo(marksOf(o)[0])).toBe(7556);
+    expect(report(o, golden(BX.f))).toBe('byte-identical');
+    expect(o === golden(BX.f)).toBe(true);
   });
-  it.fails('BYTE FOR BYTE (fails: the mark origin, one short): Exo 34:27', () => expect(run(BX)).toBe(golden(BX.f)));
-  // 68:36 from w11: ours is the golden byte for byte but one mark lower (68:21 R-DIVINE-PREFIX-DOUBLE, pinned, one short)
-  it('68:36 from w11 (R-GAP-SYLLABLE): starts with the empty note, ours renumbered +1 (the pinned 68:21) = golden', () => {
-    expect(renumber(run(P68), 1)).toBe(golden(P68.f));
+  // 68:36 from w11: ours was one mark lower until R-NAME-ELOHIM-PREFIX gave 68:21 its missing mark (tt-6rq1)
+  it('BYTE GATE (R-GAP-SYLLABLE, R-NAME-ELOHIM-PREFIX numbering): 68:36 from w11 starts with the empty note', () => {
+    expect(run(P68)).toBe(golden(P68.f));
+    expect(renumber(run(P68), 1) === golden(P68.f)).toBe(false);
   });
-  it.fails('BYTE FOR BYTE (fails: R-DIVINE-PREFIX-DOUBLE numbering): 68:36 from w11', () => expect(run(P68)).toBe(golden(P68.f)));
   it('red: with the leading `=` of 127:1 =)IM- and =$F70W:]-)05 taken out of the text, the call is not the golden', () => {
     const raw = readData('readings.jsonl').split('\n').map((l) => (/"book": "psa", "chapter": 127, "verse": 1,/.test(l) ? l.replace(/ =\)IM-/, ' )IM-').replace(/ =\$F70W/, ' $F70W') : l)).join('\n');
     expect(raw).not.toBe(readData('readings.jsonl'));
@@ -122,23 +123,22 @@ describe('b53 5: the captures', () => {
   });
 });
 
-// c, the bare `=` of 146:1 and 72:1 (R-PSALM-EMPTY-SYL, still pinned): the reference's empty unit is selectable on its own,
-// with no trope in the status bar ("(PSA 146:1) Trope:"), and playing from it sings the note; from w2 the note is not
-// sung. Ours has no such unit: from tok 1 we start with w2; our marks are one lower (no note before them).
-describe('b53 5c: 146:1 and 72:1, the bare `=` (pinned)', () => {
-  it('PINNED: from w2, ours = the golden renumbered, but for 146:1 w2\'s pre-tonic shewa (golden 82, ours 122)', () => {
-    expect(renumber(run(P72), 1)).toBe(golden(P72.f));
-    const o = marksOf(renumber(run(P146), 1)).map(body), g = marksOf(golden(P146.f)).map(body);
-    expect(o.map((x, i) => (x === g[i] ? null : `${x} | ${g[i]}`)).filter(Boolean)).toEqual(['[L <0,147>AX<122,147> ] | [L <0,147>AX<82,147> ]']);
-  });
-  it('PINNED: from the empty unit the golden is the w2 string after one note `[<0,hz>\'<326,hz><0,hz> ]` (stressed)', () => {
+// c, the bare `=` of 146:1 and 72:1 (R-PSALM-EMPTY-SYL, units.ts joinEmptyStich, reference b65 7): the reference's empty unit is
+// selectable on its own, with no trope in the status bar ("(PSA 146:1) Trope:"), and playing from it sings the note; from
+// w2 the note is not sung but still numbered. The call's first verse only (speak-b65 7).
+describe('b53 5c: 146:1 and 72:1, the bare `=` (R-PSALM-EMPTY-SYL)', () => {
+  it('from the empty unit the golden is the w2 string after one note `[<0,hz>\'<326,hz><0,hz> ]` (stressed)', () => {
     for (const [u, w, hz] of [[P146U, P146, 147], [P72U, P72, 174]] as const) {
       const gu = golden(u.f), gw = golden(w.f);
       expect(body(marksOf(gu)[0])).toBe(`[<0,${hz}>'<326,${hz}><0,${hz}> ]`);
       expect(gu.slice(gu.indexOf(`[:index mark ${w.first}]`))).toBe(gw.slice(gw.indexOf(`[:index mark ${w.first}]`)));
     }
   });
-  it.fails('BYTE FOR BYTE (fails: R-PSALM-EMPTY-SYL): 146:1 and 72:1 from the empty unit', () => {
-    expect([run(P146U), run(P72U)]).toEqual([golden(P146U.f), golden(P72U.f)]);
-  });
+  for (const c of [P146U, P146, P72U, P72]) {
+    it(`BYTE GATE (R-PSALM-EMPTY-SYL): ${c.f}`, () => {
+      const o = run(c);
+      expect(report(o, golden(c.f))).toBe('byte-identical');
+      expect(o === golden(c.f)).toBe(true);
+    });
+  }
 });

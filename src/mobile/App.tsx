@@ -4,11 +4,11 @@
 // Playback is the workalike's: ui/readerPlay.ts readerChant → ui/player.ts ChantPlayer (the DECtalk worker).
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
-import { loadAll, loadStyles, tabRows, type Loaded } from '../ui/store';
+import { englishOnly, loadAll, loadStyles, tabRows, type Loaded } from '../ui/store';
 import { ChantPlayer, type PlayState } from '../ui/player';
 import { loadChantSource, type ChantSource, type ChantWord } from '../ui/chant';
 import { PlayGen, readerChant, runPlay, tabWords } from '../ui/readerPlay';
-import { tapAction, tapSpan } from './tap';
+import { DOUBLE_TAP_MS, tapAction, tapSpan } from './tap';
 import { VOICE_BUS_LEVEL, VOL_STEPS } from '../ui/volume';
 import { ACCENTS, GM_PROGRAMS, VOICES, instrLevelFor, melodyLabel } from '../ui/hear';
 import { sfBusy, soundFont, type SoundFontState } from '../ui/soundfont';
@@ -21,8 +21,11 @@ import { slugify, LAYOUTS, PALETTE_IDS, SIZES, THEMES, type LayoutId, type LinkP
 import { PALETTE_LABEL, paletteColors, profilePrefs } from './settings';
 import { COLOR_TABLE, groupColor, rgb } from '../core/tropes/colors';
 import { addRecent, defaultsWith, loadDefaults, loadRecent, profileFromDefaults, saveDefaults, saveRecent, type RecentShared } from './storage';
-import { openRef, thisWeek } from './reading';
-import { todayAbs } from './week';
+import { lineRef, locateStep, openItem, openRef, stepNear, stepRef, thisWeek } from './reading';
+import { comingShabbat, onDate, shortDate, stepOn, todayAbs } from './week';
+import type { OptionItem } from '../core/calendar/picker';
+import { chooseVariant, sameItem, userVariant, type CalLine, type Variant } from './calLines';
+import type { CatalogRef } from './profile';
 import { TextView } from './TextView';
 import { tabClosing } from './closing';
 import { preferPlayback } from './audioSession';
@@ -70,6 +73,21 @@ const here = (): Route => {
   return parseRoute(location.pathname, location.search, location.hash);
 };
 type Sheet = null | 'style' | 'settings' | 'check';
+/** The calendar date the reader stands at (the ‹ › bar's, week.ts R-CAL-STEPS), kept in the history entry's state: the
+ *  address names the reading, which may recur (Vayigash every year); back, forward and reload keep the date. */
+const historyCal = (): number | null => {
+  const c = (history.state as { cal?: unknown } | null)?.cal;
+  return typeof c === 'number' && Number.isInteger(c) ? c : null;
+};
+/** The variant the user chose (calLines.ts R-CAL-VARIANT), kept in the history entry beside its date: ‹ › carry it on
+ *  through the steps whose lines cannot show it (a year past the haftarah and Mincha). Null: none kept. */
+const historyVariant = (): Variant | null => {
+  const v = (history.state as { v?: unknown } | null)?.v;
+  if (!v || typeof v !== 'object') return null;
+  const out: Variant = {};
+  for (const k of ['trad', 'year', 'melody', 'place'] as const) { const x = (v as Record<string, unknown>)[k]; if (typeof x === 'string') out[k] = x; }
+  return out;
+};
 
 export function App() {
   const [data, setData] = useState<Loaded | null>(null);
@@ -98,24 +116,49 @@ export function App() {
   useEffect(() => {
     loadAll().then(setData, (e: Error) => setLoadError(e.message));
     loadStyles().then(setStyles, (e: Error) => setLoadError(e.message));
-    const onPop = () => { arrived.current = true; stop(); const r = here(); setPage(isReadingsPath(location.pathname)); setRouteState(r); };
+    const onPop = () => { arrived.current = true; stop(); const r = here(); setPage(isReadingsPath(location.pathname)); setCal(historyCal()); setCalV(historyVariant()); setRouteState(r); };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
-  /** Go to `r`: push (a new place: another profile, reading) or replace (the same place, refined). */
-  const go = (r: Route, how: 'push' | 'replace', arrive = false) => {
+  /** the calendar date the reader stands at (historyCal), null: none named (the bar finds the reading's nearest date) */
+  const [cal, setCal] = useState<number | null>(historyCal);
+  const calRef = useRef(cal); calRef.current = cal;
+  /** the variant the user chose (historyVariant), null: none kept */
+  const [calV, setCalV] = useState<Variant | null>(historyVariant);
+  const calVRef = useRef(calV); calVRef.current = calV;
+  /** Go to `r`: push (a new place: another profile, reading) or replace (the same place, refined). `at`: the calendar
+   *  date it opens as; absent, the same reading keeps its date and another has none. `v`: the variant the user chose
+   *  (R-CAL-VARIANT), kept with the date; absent, the same reading keeps its own and another has none. */
+  const go = (r: Route, how: 'push' | 'replace', arrive = false, at?: number | null, v?: Variant | null) => {
     const url = routeUrl(r);
-    if (url !== location.pathname + location.search + location.hash) history[how === 'push' ? 'pushState' : 'replaceState'](null, '', url);
+    const was = routeRef.current.reading;
+    const same = !!r.reading && !!was && encodeReadingId(r.reading) === encodeReadingId(was);
+    const c = at !== undefined ? at : same ? calRef.current : null;
+    const kept = v !== undefined ? v : same ? calVRef.current : null;
+    const vk = c !== null && kept && Object.keys(kept).length ? kept : null;
+    const state = c !== null ? { cal: c, ...(vk && { v: vk }) } : null;
+    // a new place: another address, or (the bar's step between two days of one reading, Rosh Chodesh's) another date
+    const moved = url !== location.pathname + location.search + location.hash || c !== calRef.current;
+    if (moved && how === 'push') history.pushState(state, '', url); else history.replaceState(state, '', url);
     arrived.current = arrive;
+    calRef.current = c; setCal(c);
+    calVRef.current = vk; setCalV(vk);
     setRouteState(r);
   };
 
-  // READ_HOME (or an unreadable address): this week's reading.
+  // READ_HOME (or an unreadable address): this week's reading; READ_HOME?on=<date> (the front page's "Today: …"): that
+  // date's own calendar reading (week.ts R-CAL-STEPS), else that week's.
   useEffect(() => {
     if (!data || route.reading || page) return;
-    const ref = thisWeek(data.catalog, todayAbs(), loadPickerPrefs().locale);
-    if (ref) go({ ...route, reading: ref, at: null }, 'replace', arrived.current);
+    const locale = loadPickerPrefs().locale;
+    const on = onDate(location.search);
+    const s = on !== null ? stepOn(on, locale) : null;
+    const own = s && stepRef(s, data.catalog, locale);
+    if (s && own) { go({ ...route, reading: own, at: null }, 'replace', arrived.current, s.abs); return; }
+    const day = on ?? todayAbs();
+    const ref = thisWeek(data.catalog, day, locale);
+    if (ref) go({ ...route, reading: ref, at: null }, 'replace', arrived.current, comingShabbat(day));
   }, [data, route, page]);
 
   const opened = useMemo(() => (data && route.reading ? openRef(route.reading, data.catalog, data.db) : null), [data, route.reading]);
@@ -137,6 +180,8 @@ export function App() {
   const tab = ok ? (ok.tabs.find((t) => t.key === route.at) ?? ok.tabs[0]) : null;
   /** how the shown tab closes: its last group End of Aliyah / End of Book, as the workalike draws it (closing.ts) */
   const closing = useMemo(() => (ok && tab && data ? tabClosing(ok.option, tab.key, data.db, style) : undefined), [ok, tab?.key, data, style]);
+  /** the data's English-only rows around this tab (the classic pane's, ui/store.ts englishOnly), when English is shown */
+  const enOnly = useMemo(() => (ok && tab && data && profile.enText ? englishOnly(ok.option, tab, data.db) : null), [ok, tab, data, profile.enText]);
   const tabKey = tab?.key ?? null;
   /** the classic pane's headings for the shown tab (owner request): book head, notes, section label, aliyah box */
   const headings = useMemo(() => (data && ok && tab ? tabHeadings(ok.tabs, tab.key, data.db) : []), [data, ok, tab]);
@@ -217,10 +262,52 @@ export function App() {
   /** A pick opens that reading on its first tab with the same profile: mine stays mine; a shared one keeps its settings
    *  (its melody too when the reading is of the same TYPE; the tabs are the reading's own). A Go to line (a custom
    *  range too, tt-ri6s.14) opens the same way. */
-  const pickReading = (e: Pick<PickEntry, 'option'> & { ref: NonNullable<Route['reading']> }) => {
+  const pickReading = (e: Pick<PickEntry, 'option' | 'abs'> & { ref: NonNullable<Route['reading']> }) => {
     stop(); setPicking(false); setPage(false);
-    const p =route.profile ? { ...route.profile, tabs: null, style: styleType(e.option.type) === type ? route.profile.style : null } : null;
-    go({ ...route, reading: e.ref, at: null, profile: p }, 'push');
+    go({ ...route, reading: e.ref, at: null, profile: carried(e.option.type) }, 'push', false, e.abs ?? null);
+  };
+  /** the profile another reading opens with: mine stays mine; a shared one keeps its settings, its melody too when the
+   *  reading is of the same TYPE, the tabs the reading's own */
+  const carried = (optionType: string | undefined): LinkProfile | null => (route.profile
+    ? { ...route.profile, tabs: null, style: optionType && styleType(optionType) === type ? route.profile.style : null } : null);
+
+  // ---- the calendar bar (‹ Chanukah Day 5 · Wed 9 Dec ›, week.ts R-CAL-STEPS): where this reading stands in the
+  //      calendar, and the steps before and after it (a date's parts, calLines.ts R-CAL-DAY-PARTS), on the lines of the
+  //      user's variant (R-CAL-VARIANT); under the date, the step's other versions. A reading no date reads (a custom
+  //      range, a haftarah of no date) has no bar.
+  const locale = loadPickerPrefs().locale;
+  const readingId = route.reading ? encodeReadingId(route.reading) : null;
+  const calStep: CalLine | null = useMemo(() => (data && route.reading && ok ? locateStep(route.reading, data.catalog, locale, todayAbs(), cal) : null),
+    [data, readingId, !!ok, cal, locale]);
+  const calReading = useMemo(() => (data && calStep ? data.catalog.find((r) => r.name === calStep.row.reading) ?? null : null), [data, calStep]);
+  const calOpen = useMemo(() => (data && calStep && route.reading ? openItem(calStep, route.reading, data.catalog) : null), [data, calStep, readingId]);
+  const variant = useMemo(() => userVariant(calV, calStep, calOpen, calReading), [calV, calStep, calOpen, calReading]);
+  const calPrev = useMemo(() => (data && calStep ? stepNear(calStep, -1, data.catalog, locale, variant) : null), [data, calStep, locale, variant]);
+  const calNext = useMemo(() => (data && calStep ? stepNear(calStep, 1, data.catalog, locale, variant) : null), [data, calStep, locale, variant]);
+  /** the step's other versions: its lines but the open one */
+  const calAlts = useMemo(() => (calStep && calOpen ? calStep.items.filter((it) => !sameItem(it, calOpen)) : []), [calStep, calOpen]);
+  const [altsOpen, setAltsOpen] = useState(false);
+  useEffect(() => setAltsOpen(false), [readingId, cal]);
+  useEffect(() => {
+    if (!altsOpen) return;
+    const close = (e: Event) => { if (!(e.target as Element | null)?.closest?.('.m-cal-alts, .m-cal-more')) setAltsOpen(false); };
+    document.addEventListener('click', close, true);
+    return () => document.removeEventListener('click', close, true);
+  }, [altsOpen]);
+  const stepTo = (n: { step: CalLine; ref: CatalogRef }) => {
+    stop(); setSelected(null);
+    const option = data?.catalog.find((r) => r.name === n.ref.reading)?.options[n.ref.optionIdx];
+    go({ ...route, reading: n.ref, at: null, profile: carried(option?.type) }, 'push', false, n.step.abs, variant);
+  };
+  /** another version of this step, from the menu: it opens on the same date, and its variant is the user's now */
+  const chooseAlt = (it: OptionItem) => {
+    if (!calStep || !calReading) return;
+    const ref = lineRef(calReading, it);
+    if (!ref) return;
+    setAltsOpen(false); stop(); setSelected(null);
+    const option = (data?.catalog.find((r) => r.name === ref.reading) ?? calReading).options[ref.optionIdx]; // another reading's line: its own
+    go({ ...route, reading: ref, at: null, profile: carried(option?.type) }, 'push', false, calStep.abs, chooseVariant(variant, calStep, it, calReading));
+    setTimeout(() => document.querySelector<HTMLElement>('.m-cal-more')?.focus(), 0);
   };
   /** the shown tab's info bar (owner request): a tap on the tab already shown opens it; a tap anywhere closes it */
   const [tabInfoOpen, setTabInfoOpen] = useState(false);
@@ -236,6 +323,16 @@ export function App() {
     return () => document.removeEventListener('click', close, true);
   }, [tabInfoOpen]);
   useEffect(() => setTabInfoOpen(false), [tabKey, route.reading]);
+  /** the info bar sits under the tab strip where it is now: the strip is lower than --top-h while the calendar bar above
+   *  it is on screen (the strip sticks under the header only once the page has scrolled the calendar bar away) */
+  const [infoTop, setInfoTop] = useState<number | null>(null);
+  useEffect(() => {
+    if (!tabInfoOpen) return;
+    const place = () => { const b = tabsRef.current?.getBoundingClientRect().bottom; setInfoTop(b === undefined ? null : Math.round(b)); };
+    place();
+    window.addEventListener('scroll', place, { passive: true });
+    return () => window.removeEventListener('scroll', place);
+  }, [tabInfoOpen]);
 
   const share = async () => {
     if (!route.reading) return;
@@ -268,7 +365,7 @@ export function App() {
       tabRef.current = pk.key;
       setSelected(null);
       const r = { ...routeRef.current, at: pk.key };
-      history.replaceState(null, '', routeUrl(r));
+      history.replaceState(history.state, '', routeUrl(r));
       setRouteState(r);
     }
   };
@@ -301,10 +398,18 @@ export function App() {
   }
   /** A tap on a word (tap.ts): playing, the chant goes on from it at once; else it becomes the cursor, or (the cursor
    *  tapped again) it is sung alone, as the workalike's double-click on a word. */
+  const lastTap = useRef<{ key: string; at: number; kind: string } | null>(null);
   function onTap(key: string) {
-    const a = tapAction(key, selected, play !== 'idle');
+    const now = performance.now();
+    const prev = lastTap.current;
+    const a = tapAction(key, selected, play !== 'idle', prev, now);
+    const second = !!prev && prev.key === key && now - prev.at < DOUBLE_TAP_MS;
+    // a double tap's second tap ends the pair (a third quick tap starts a new one)
+    lastTap.current = second ? null : { key, at: now, kind: a.kind };
     setSelected(key);
     if (a.kind === 'select') return;
+    // the cursor's word: its first tap already sings it alone; the second tap of the pair leaves that play running
+    if (second && prev.kind === 'word') return;
     stop();
     void start(a.kind, key);
   }
@@ -442,6 +547,7 @@ export function App() {
       if (picking || page) { e.preventDefault(); closePicker(); back('.m-readings'); return; }
       if (sheet) { e.preventDefault(); setSheet(null); back(sheet === 'settings' ? '.m-gear' : sheet === 'style' ? '.m-style' : '.m-badge'); return; }
       if (tabInfoOpen) { e.preventDefault(); setTabInfoOpen(false); back('.m-tab.on'); return; }
+      if (altsOpen) { e.preventDefault(); setAltsOpen(false); back('.m-cal-more'); return; }
       if (toast) { e.preventDefault(); setToast(null); back('.m-share'); }
     };
     window.addEventListener('keydown', onKey);
@@ -456,7 +562,7 @@ export function App() {
   const staffEl = ok && tab && layout !== 'text' && tabStaffOf && ('error' in tabStaffOf
     ? <p class="m-error" role="alert">The staff could not be built: {tabStaffOf.error}</p>
     : <StaffView tab={tab.key} items={tabStaffOf.items} rows={tabStaffOf.rows} decor={tabStaffOf.decor} againEv={tabStaffOf.againEv}
-      sung={sungStore} selected={selected} onTap={onTap} scale={layout === 'staff' ? 1.6 : 1.1} />);
+      sung={sungStore} selected={selected} onTap={onTap} scale={layout === 'staff' ? 1.6 : 1.1} english={profile.enStaff} book={tab.range.book} />);
 
   return (
     <main class="m-app">
@@ -491,6 +597,49 @@ export function App() {
         </div>
       )}
 
+      {/* the calendar bar (week.ts R-CAL-STEPS), above the aliyah tabs and outside them: the occasion and its date; ‹ and ›
+          step to the calendar reading before and after (Shabbat to Shabbat, the holiday days between) */}
+      {ok && calStep && (() => {
+        const today = todayAbs();
+        const side = (n: typeof calPrev, dir: 'prev' | 'next') => (
+          <button type="button" class={`m-cal-step ${dir}`} disabled={!n} data-to={n ? n.step.name : undefined}
+            aria-label={n ? `${dir === 'prev' ? 'Previous' : 'Next'} reading: ${n.step.name}, ${shortDate(n.step.abs, today)}` : `No ${dir === 'prev' ? 'earlier' : 'later'} reading`}
+            onClick={() => n && stepTo(n)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={dir === 'prev' ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'} /></svg>
+          </button>
+        );
+        return (
+          <>
+          <nav class={`m-cal${calStep.abs === today ? ' today' : ''}`} aria-label="Calendar">
+            {side(calPrev, 'prev')}
+            <div class="m-cal-mid">
+              <p class="m-cal-now" aria-live="polite">
+                <b>{calStep.name}</b><span class="m-cal-sep" aria-hidden="true"> · </span><span class="m-cal-date">{shortDate(calStep.abs, today)}</span>
+              </p>
+            </div>
+            {side(calNext, 'next')}
+          </nav>
+          {/* the step's other versions (R-CAL-VARIANT): outside the one-line bar, a small row below it (jes), only when any */}
+          {calAlts.length > 0 && (
+            <div class={`m-cal-versions${altsOpen ? ' alts-open' : ''}`}>
+              <button type="button" class="m-cal-more" aria-expanded={altsOpen} aria-controls={altsOpen ? 'm-cal-alts' : undefined}
+                onClick={(e) => { opener.current = e.currentTarget as HTMLElement; setAltsOpen((o) => !o); }}>
+                Other versions ({calAlts.length})
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d={altsOpen ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'} /></svg>
+              </button>
+              {altsOpen && (
+                <ul class="m-cal-alts" id="m-cal-alts" aria-label={`Other versions of ${calStep.name}`}>
+                  {calAlts.map((it) => (
+                    <li key={`${it.optionIdx}/${it.maftir?.name ?? ''}`}><button type="button" onClick={() => chooseAlt(it)}>{it.label}</button></li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+          </>
+        );
+      })()}
+
       {ok && (
         <nav class="m-tabs" aria-label="Sections" ref={tabsRef}>
           {ok.tabs.map((t) => (
@@ -512,7 +661,7 @@ export function App() {
         {tabInfoOpen && tab && (() => {
           const info = tabInfo(tab);
           return info && (
-            <div class="m-tabinfo" role="status" data-tab={tab.key}>
+            <div class="m-tabinfo" role="status" data-tab={tab.key} style={infoTop !== null ? { top: `${infoTop + 6}px` } : undefined}>
               <p><b>{info.label}</b> <span class="m-tabinfo-range">{info.range}</span></p>
               <p>{info.text}</p>
             </div>
@@ -521,7 +670,8 @@ export function App() {
         {layout === 'staff' && staffEl}
         {ok && tab && data && layout !== 'staff' && (
           <TextView part={tab} db={data.db} closing={closing} colors={profile.colors} palette={paletteColors(profile.palette)} pausal={profile.pausal} px={SIZE_PX[profile.size]}
-            sung={sung && sung.tab === tab.key ? sung.key : null} selected={selected} onTap={onTap} headings={headings} />
+            sung={sung && sung.tab === tab.key ? sung.key : null} selected={selected} onTap={onTap} headings={headings}
+            english={profile.enText} englishOnly={enOnly ?? undefined} />
         )}
         {!ok && !err && <p class="m-wait">Loading the text…</p>}
       </section>
@@ -552,16 +702,25 @@ export function App() {
       {(picking || page) && data && (() => {
         // on the /readings page the address carries the view and the search (base.ts readingsUrl); a view chosen is also
         // kept in the profile, as from the reader
+        // and By calendar's anchor date (`date=`, absent: today); each change rewrites the address in place, keeping the rest
+        // of it and the test clock (`today=`)
         const at = page ? readingsParams(location.search) : null;
         const view = at?.view ?? profile.view ?? 'calendar';
+        const putAt = (s: { view?: 'calendar' | 'book'; q?: string; date?: string | null }) => {
+          const cur = readingsParams(location.search);
+          const merged = { view, ...cur, ...s };
+          history.replaceState(null, '', readingsUrl({ ...merged, date: merged.date ?? undefined,
+            today: new URLSearchParams(location.search).get('today') ?? undefined }));
+        };
         return (
           <ReadingsPicker catalog={data.catalog} db={data.db} onGo={pickReading} today={todayAbs()} locale={loadPickerPrefs().locale} view={view}
             onView={(v) => {
-              if (at) history.replaceState(null, '', readingsUrl({ view: v, q: readingsParams(location.search).q }));
+              if (at) putAt({ view: v });
               setProfile({ ...profile, view: v === 'book' ? 'book' : undefined });
             }}
             styleSlugFor={styleSlugFor} current={route.reading ? encodeReadingId(route.reading) : null} onPick={pickReading}
-            initialQuery={at?.q ?? ''} onQuery={at ? (q) => history.replaceState(null, '', readingsUrl({ view, q })) : undefined}
+            initialQuery={at?.q ?? ''} onQuery={at ? (q) => putAt({ q }) : undefined}
+            initialDate={at?.date} onDate={at ? (date) => putAt({ date }) : undefined}
             onClose={closePicker} />
         );
       })()}
@@ -673,8 +832,8 @@ function Level({ name, label, value, max, set, disabled }: { name: string; label
 
 /** The settings (slice 3, owner request): everything that changes what you hear and see, all profile settings. */
 function SettingsSheet({ profile: p, set, close, shared, sf, styles, style, typeName, tabs, profiles }: SheetProps) {
-  // the layout only changes what is shown: the chant goes on (owner request: the Text / Staff / Both switch lives here)
-  const put = <K extends keyof LinkProfile>(k: K, v: LinkProfile[K]) => set({ ...p, [k]: v }, k === 'layout');
+  // the layout and the English only change what is shown: the chant goes on (owner request: the Text / Staff / Both switch lives here)
+  const put = <K extends keyof LinkProfile>(k: K, v: LinkProfile[K]) => set({ ...p, [k]: v }, k === 'layout' || k === 'enStaff' || k === 'enText');
   const tabsPlayed = (k: string) => !p.tabs || p.tabs.includes(k);
   const pitchText = p.pitch === 0 ? 'Normal' : `${Math.abs(p.pitch)} semitone${Math.abs(p.pitch) === 1 ? '' : 's'} ${p.pitch > 0 ? 'higher' : 'lower'}`;
   const instrHint = !p.instr ? "The melody's notes on an instrument"
@@ -704,6 +863,8 @@ function SettingsSheet({ profile: p, set, close, shared, sf, styles, style, type
             ))}
           </div>
         </div>
+        <Toggle name="enStaff" label="English under the staff" hint="Each phrase's translation under its notes" on={p.enStaff} set={(v) => put('enStaff', v)} />
+        <Toggle name="enText" label="English in the text pane" hint="Each verse's translation under it" on={p.enText} set={(v) => put('enText', v)} />
       </section>
 
       <section aria-labelledby="set-chant">

@@ -7,7 +7,7 @@ import { parseRoute, routeUrl } from '../../src/mobile/niceUrl';
 import { DEFAULTS_KEY, DEFAULT_DEFAULTS, defaultsWith, loadDefaults, profileFromDefaults, saveDefaults } from '../../src/mobile/storage';
 import { paletteColors, pitchLabel, profilePrefs } from '../../src/mobile/settings';
 import { READ_PREFIX } from '../../src/mobile/base';
-import { tapAction, tapSpan } from '../../src/mobile/tap';
+import { DOUBLE_TAP_MS, tapAction, tapSpan } from '../../src/mobile/tap';
 import { DEFAULT_HEAR, GM_PROGRAMS, PITCHES, hearSpeakOpts, instrLevelFor } from '../../src/ui/hear';
 import { DEFAULT_PREFS } from '../../src/ui/store';
 import { VOICE_BLOCK } from '../../src/core/speak/hearOpts';
@@ -127,6 +127,14 @@ describe('mobile taps (tap.ts)', () => {
     expect(tapAction('3.0', '3.0', true)).toEqual({ kind: 'from', key: '3.0' });
     expect(tapAction('3.0', null, false)).toEqual({ kind: 'select', key: '3.0' });
     expect(tapAction('3.0', '3.0', false)).toEqual({ kind: 'word', key: '3.0' });
+    // a double tap: the second tap on the same word within DOUBLE_TAP_MS is that word alone, even while playing
+    // (the cursor's word: its first tap starts the word, so the second lands while it plays and must not go on from it)
+    expect(tapAction('3.0', '3.0', true, { key: '3.0', at: 1000 }, 1000 + DOUBLE_TAP_MS - 1)).toEqual({ kind: 'word', key: '3.0' });
+    expect(tapAction('3.0', '1.2', true, { key: '3.0', at: 1000 }, 1200)).toEqual({ kind: 'word', key: '3.0' });
+    expect(tapAction('3.0', null, false, { key: '3.0', at: 1000 }, 1200)).toEqual({ kind: 'word', key: '3.0' });
+    // too slow, or another word: the ordinary rules
+    expect(tapAction('3.0', '3.0', true, { key: '3.0', at: 1000 }, 1000 + DOUBLE_TAP_MS)).toEqual({ kind: 'from', key: '3.0' });
+    expect(tapAction('3.0', '3.0', true, { key: '2.0', at: 1000 }, 1100)).toEqual({ kind: 'from', key: '3.0' });
     expect(tapSpan('word', '3.0')).toEqual({ start: { verse: 3, word: 0 }, end: { verse: 3, word: 0 }, repeat: false });
     expect(tapSpan('from', '3.0')).toEqual({ start: { verse: 3, word: 0 }, end: null, repeat: false });
     expect(tapSpan('from', null)).toEqual({ start: null, end: null, repeat: false });

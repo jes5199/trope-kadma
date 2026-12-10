@@ -28,6 +28,11 @@ import type {} from '../src/ui/player'; // window.__chant
 import { READINGS_PATH, READ_HOME, READ_PREFIX, readingsUrl } from '../src/mobile/base';
 import { VOICE_BLOCK } from '../src/core/speak/hearOpts';
 import { pageScrollChecks } from './lib/page-scroll-checks';
+import { readingsDateChecks } from './lib/readings-date-checks';
+import { fixWhen, fixedOn } from '../src/mobile/fixWhen';
+import { readLastFix } from '../tools/mobile-route-plugin';
+
+const LAST_FIX = readLastFix()!;
 
 function findChromium(): string {
   const root = path.join(os.homedir(), '.cache/ms-playwright');
@@ -70,6 +75,55 @@ const SHARED_KEY = `${READ_PREFIX}noach?melody=binder&speed=8&size=l`;
 const where = (page: Page) => { const u = new URL(page.url()); return u.pathname + u.search + u.hash; };
 /** the init script's record of the Media Session handlers and the media elements played */
 type MediaRec = { __media: Record<string, MediaSessionActionHandler>; __mediaEls: HTMLMediaElement[] };
+
+/** 0a. The motif's Genesis 1:1 chants (src/mobile/infoPlay.ts, jes 2026-12-09): nothing of the reader's engine or data
+ *  is loaded before the tap; a tap loads them and lights the first word in place, then the next; a second tap stops; the
+ *  keyboard toggles it (Enter, Space: a native button); after the end a tap plays again. Prints the first-tap latency. */
+async function infoVerse(page: Page, requested: readonly string[]) {
+  const heavy = (p: string) => p.startsWith('/content/') || /dectalk|\/src\/ui\/player|infoChant/i.test(p);
+  check(!requested.some(heavy), 'the info page loads no reader engine or data before the verse is tapped', requested.filter(heavy));
+  const verse = page.locator('#info button.m-info-verse');
+  const lit = () => page.evaluate(() => [...document.querySelectorAll('#info .m-info-w')].findIndex((e) => e.classList.contains('sung')));
+  const state = () => verse.getAttribute('data-state');
+  const words = await page.locator('#info .m-info-w').count();
+  check(words === 7 && await verse.getAttribute('aria-label') === 'Play Genesis 1:1' && await state() === 'idle', 'the verse is a button of seven words, idle', { words });
+  const t0 = Date.now();
+  await verse.click();
+  const loading = await state();
+  // the cold start loads the engine (US002.ttt) and readings.jsonl, and the emulator starts: at nice 19 on a loaded host
+  // that took 140 s once (12 s unniced), so this wait is long; the first word is read from the player's record of the
+  // sung words, not sampled from the page (a late sample would see a later word)
+  await page.waitForSelector('#info .m-info-w.sung', { timeout: 300000 }).catch(() => {});
+  const firstMs = Date.now() - t0, first = await page.evaluate(() => window.__chant?.sung[0]?.key ?? null), shown = await lit();
+  check(loading === 'loading' && first === '0.0' && shown >= 0 && requested.some((p) => p === '/content/readings.jsonl'),
+    'a tap loads the engine and the verse and lights its first word', { loading, first, shown, firstMs });
+  console.log(`INFO first-tap latency (cold: click -> first word lit): ${firstMs} ms`);
+  const next = await page.waitForFunction(() => [...document.querySelectorAll('#info .m-info-w')].findIndex((e) => e.classList.contains('sung')) >= 2, null, { timeout: 30000 })
+    .then(() => true, () => false);
+  check(next && (await page.locator('#info .m-info-w.sung').count()) === 1, 'the highlight walks the motif\'s words, one at a time', await lit());
+  await shot(page, 'info-play');
+  await verse.click();
+  check(await state() === 'idle' && await lit() === -1 && await verse.getAttribute('aria-label') === 'Play Genesis 1:1', 'a second tap stops it (no word lit)', await state());
+  // the keyboard: Enter plays, Space stops
+  await verse.focus();
+  const t1 = Date.now();
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('#info .m-info-w.sung', { timeout: 60000 }).catch(() => {});
+  const warmMs = Date.now() - t1;
+  const kb = { enter: await state(), lit: await lit() };
+  await page.keyboard.press(' ');
+  check(kb.enter === 'playing' && kb.lit >= 0 && await state() === 'idle', 'Enter plays the verse, Space stops it', { ...kb, after: await state() });
+  console.log(`INFO second play (warm: Enter -> first word lit): ${warmMs} ms`);
+  // to the end, then a tap plays it again
+  await verse.click();
+  await page.waitForSelector('#info .m-info-w.sung', { timeout: 60000 }).catch(() => {});
+  const ended = await page.waitForFunction(() => document.querySelector('#info .m-info-verse')?.getAttribute('data-state') === 'idle', null, { timeout: 60000 }).then(() => true, () => false);
+  await verse.click();
+  const again = await page.waitForSelector('#info .m-info-w.sung', { timeout: 60000 }).then(() => true, () => false);
+  check(ended && again, 'after the end (idle, nothing lit) a tap plays it again', { ended, again });
+  await verse.click();
+  check(await state() === 'idle', 'stopped again', await state());
+}
 
 // --webkit: the page-scroll checks alone, in WebKit (Safari's engine) at iPhone size (owner request), an extra pass (it needs
 // WebKit's host libraries: `sudo npx playwright install-deps webkit`). --scroll-only: the same checks alone, in Chromium.
@@ -114,6 +168,8 @@ try {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  const requested: string[] = [];
+  page.on('request', (r) => requested.push(new URL(r.url()).pathname));
 
   // 0. the info page (the move, owner request): its text, its links; the button opens this week's reading under /read
   await page.goto(`${base}/info?today=2026-12-04`);
@@ -122,14 +178,28 @@ try {
     open: await page.getAttribute('#info .m-info-open', 'href'), legacy: await page.getAttribute('#info a[href="/legacy/"]', 'href') };
   check(info.h1 === 'Trope Kadma' && info.title === 'Trope Kadma' && info.app === 0 && info.open === READ_HOME && info.legacy === '/legacy/'
     && /A reconstruction of Thomas Buchler's Trope Trainer/.test((await page.textContent('#info')) ?? ''), 'the info page shows its text and links (no reader)', info);
-  const count = (await page.textContent('#info .n-test'))?.match(/[\d,]+ of [\d,]+ readings/)?.[0] ?? null;
+  const count = (await page.textContent('#info .n-test'))?.match(/[\d,]+ of [\d,]+ verses, and [\d,]+ of [\d,]+ whole readings/)?.[0] ?? null;
   check(!!count && !/\{\{/.test((await page.textContent('#info')) ?? ''), 'the info page shows the generated count', count);
+  // the most recent fix (src/mobile/fixWhen.ts): under a day after last-fix.json's timestamp the page says its Pacific
+  // time of day, later the build's date. A context of its own, its clock fixed, so the rest of the run keeps real time.
+  for (const [after, want] of [[13 * 60e3, fixWhen(new Date(LAST_FIX.at), new Date(Date.parse(LAST_FIX.at) + 13 * 60e3))], [3 * 864e5, fixedOn(new Date(LAST_FIX.at))]] as const) {
+    const cctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await cctx.clock.setFixedTime(new Date(Date.parse(LAST_FIX.at) + after));
+    const cp = await cctx.newPage();
+    await cp.goto(`${base}/info`);
+    await cp.waitForSelector('#info:not([hidden])', { timeout: 30000 });
+    const fix = { text: (await cp.textContent('#info .m-info-fix'))?.trim(), at: await cp.getAttribute('#info .m-info-fix', 'data-at'),
+      card: (await cp.textContent('#info .n-test'))?.includes(`The most recent: ${LAST_FIX.phrase}, `) };
+    check(fix.text === want && fix.at === LAST_FIX.at && fix.card === true, `${after < 864e5 ? 'under' : 'over'} a day after the fix, the card says "${want}"`, fix);
+    await cctx.close();
+  }
   const week = { text: (await page.textContent('#info .m-info-week'))?.trim(), aria: await page.getAttribute('#info .m-info-week', 'aria-label') };
   check(week.text === 'Vayeishev · 5-Dec-2026' && week.aria === "This week's reading: Vayeishev, 5-Dec-2026", "the info page names this week's reading under the button", week);
   await shot(page, 'm0-info');
   await page.emulateMedia({ colorScheme: 'dark' });
   await shot(page, 'm0-info-dark');
   await page.emulateMedia({ colorScheme: 'light' });
+  await infoVerse(page, requested);
   await page.click('#info .m-info-open');
   await page.waitForSelector('.m-text .m-w', { timeout: 30000 });
   check(new URL(page.url()).pathname.startsWith(READ_PREFIX) && !(await page.locator('#info').count()), "\"Open this week's reading\" opens the reader at /read/<this week>", page.url());
@@ -332,8 +402,183 @@ try {
   await page.goto(`${base}${READ_HOME}?today=2026-12-04`);
   await page.waitForSelector('.m-text .m-w', { timeout: 30000 });
   check(new URL(page.url()).pathname.startsWith(`${READ_PREFIX}vayeishev`) && /Vayeishev/.test((await page.textContent('h1.m-title')) ?? ''), "the home opens this week's reading", page.url());
+  // mid-week the coming Shabbat's (week.ts R-WEEK-COMING-SHABBAT): Wed 9-Dec-2026 is Mikeitz with Chanukah Day 8, not
+  // the Chanukah row's first day (last Shabbat) that the classic dialog preselects
+  await page.goto(`${base}/info?today=2026-12-09`);
+  await page.waitForSelector('#info:not([hidden])', { timeout: 30000 });
+  const midWeek = (await page.textContent('#info .m-info-week'))?.trim();
+  check(midWeek === 'Mikeitz · 12-Dec-2026', "mid-week the info page names the coming Shabbat's reading", midWeek);
+  await page.goto(`${base}${READ_HOME}?today=2026-12-09`);
+  await page.waitForSelector('.m-text .m-w', { timeout: 30000 });
+  const mid = { url: page.url(), h1: (await page.textContent('h1.m-title')) ?? '' };
+  check(new URL(mid.url).pathname.startsWith(`${READ_PREFIX}mikeitz`) && /Mikeitz/.test(mid.h1) && /Chanukah Day 8/.test(mid.h1),
+    "mid-week the home opens the coming Shabbat's reading (Mikeitz, Chanukah Day 8)", mid);
   await page.emulateMedia({ colorScheme: 'dark' });
   await shot(page, 'm5-dark');
+
+  // 7b. the calendar (src/mobile/week.ts R-CAL-STEPS), the clock fixed at Wed 9-Dec-2026 = Chanukah Day 5:
+  //     "Today: Chanukah Day 5" beside this week's reading (absent on an ordinary Tuesday and on Shabbat); the reader's
+  //     date bar above the aliyah tabs steps Shabbat to Shabbat with the holiday days between, back and reload keep its
+  //     date, a custom range has none; the Readings index shows Today and the Chanukah row unfolded, today's line marked.
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto(`${base}/info?today=2026-12-09`);
+  await page.waitForSelector('#info .m-info-today', { timeout: 30000 });
+  const todayBtn = { text: (await page.textContent('#info .m-info-today'))?.trim(), href: await page.getAttribute('#info .m-info-today', 'href'),
+    aria: await page.getAttribute('#info .m-info-today', 'aria-label'), week: (await page.textContent('#info .m-info-week'))?.trim(),
+    above: await page.evaluate(() => { const t = document.querySelector('#info .m-info-today'), o = document.querySelector('#info .m-info-open');
+      return !!t && !!o && t.getBoundingClientRect().bottom <= o.getBoundingClientRect().top; }) };
+  check(todayBtn.text === 'Today: Chanukah Day 5' && todayBtn.href === `${READ_HOME}?on=2026-12-09` && todayBtn.week === 'Mikeitz · 12-Dec-2026'
+    && todayBtn.aria === "Open today's reading: Chanukah Day 5, 9-Dec-2026" && todayBtn.above, 'on a holiday weekday the info page offers "Today: Chanukah Day 5" above this week\'s button', todayBtn);
+  await shot(page, 'm7-today-front');
+  const noToday: Record<string, number> = {};
+  for (const iso of ['2026-12-15', '2026-12-12']) {
+    await page.goto(`${base}/info?today=${iso}`);
+    await page.waitForSelector('#info .m-info-week', { timeout: 30000 });
+    noToday[iso] = await page.locator('#info .m-info-today').count();
+  }
+  check(noToday['2026-12-15'] === 0 && noToday['2026-12-12'] === 0, 'no Today button on an ordinary Tuesday or on Shabbat (this week\'s is today\'s)', noToday);
+  await page.goto(`${base}/info?today=2026-12-09`);
+  await page.waitForSelector('#info .m-info-today', { timeout: 30000 });
+  await page.click('#info .m-info-today');
+  await page.waitForSelector('.m-cal .m-cal-now', { timeout: 30000 });
+  await page.waitForSelector('.m-text .m-w', { timeout: 30000 });
+  const calBar = async () => ({
+    now: (await page.textContent('.m-cal-now b'))?.trim(), date: (await page.textContent('.m-cal-date'))?.trim(),
+    prev: await page.getAttribute('.m-cal-step.prev', 'aria-label'), next: await page.getAttribute('.m-cal-step.next', 'aria-label'),
+    h1: (await page.textContent('h1.m-title'))?.trim(), url: where(page),
+  });
+  const bar0 = await calBar();
+  const boxes = await page.evaluate(() => {
+    return { cal: document.querySelector('.m-cal')?.getBoundingClientRect().bottom ?? -1, tabs: document.querySelector('.m-tabs')?.getBoundingClientRect().top ?? -1,
+      buttons: document.querySelectorAll('.m-cal button[aria-label]').length };
+  });
+  check(bar0.now === 'Chanukah Day 5' && /^Wed 9 Dec/.test(bar0.date ?? '') && /Day 5 Weekday - Ashkenazim/.test(bar0.h1 ?? '')
+    && /^Previous reading: Chanukah Day 4, Tue 8 Dec/.test(bar0.prev ?? '') && /^Next reading: Chanukah Day 6 \(Rosh Chodesh\), Thu 10 Dec/.test(bar0.next ?? '')
+    && boxes.buttons === 2 && boxes.cal > 0 && boxes.cal <= boxes.tabs + 0.5,
+  '"Today: Chanukah Day 5" opens that day\'s reading, its date bar above the aliyah tabs, ‹ Day 4 and › Day 6 labelled', { bar0, boxes });
+  await shot(page, 'm7-paging-b');
+  /** ‹ or ›, then wait for the bar to name `name` (and its date to start with `date`: two steps of one name, Mon and Thu) */
+  const stepTo = async (dir: 'prev' | 'next', name: string, date = '') => {
+    await page.click(`.m-cal-step.${dir}`);
+    await page.waitForFunction(([n, dt]) => document.querySelector('.m-cal-now b')?.textContent?.trim() === n
+      && (document.querySelector('.m-cal-date')?.textContent?.trim() ?? '').startsWith(dt), [name, date], { timeout: 15000 }).catch(() => {});
+    await page.waitForSelector('.m-text .m-w', { timeout: 30000 });
+    return calBar();
+  };
+  // the step's other versions (src/mobile/calLines.ts R-CAL-VARIANT): "Other versions (1)" under the date opens a menu
+  // (aria-expanded) with Day 5's Sephardim line; Escape closes it and gives the button the focus back; choosing the line
+  // opens it on the same date, and ‹ › then follow Sephardim (Day 4's Sephardim line), back to Day 5's
+  const menu = async () => page.evaluate(() => {
+    const b = document.querySelector('.m-cal-more');
+    const n = document.querySelector('.m-cal-now')?.getBoundingClientRect(), r = b?.getBoundingClientRect(), bar = document.querySelector('.m-cal')?.getBoundingClientRect();
+    // one line (jes): the bar no taller than its ‹ › buttons and frame; Other versions outside it, below
+    const oneLine = !!n && !!r && !!bar && bar.height <= 48 && r.top >= bar.bottom - 1;
+    return { oneLine, text: b?.textContent?.trim(), expanded: b?.getAttribute('aria-expanded'), items: [...document.querySelectorAll('.m-cal-alts button')].map((x) => x.textContent?.trim()),
+      focus: document.activeElement === b };
+  });
+  const m0 = await menu();
+  await page.click('.m-cal-more');
+  const m1 = await menu();
+  await shot(page, 'm7-cal-versions');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(100);
+  const m2 = await menu();
+  check(m0.oneLine && m0.text === 'Other versions (1)' && m0.expanded === 'false' && m1.expanded === 'true' && JSON.stringify(m1.items) === JSON.stringify(['Day 5 Weekday - Sephardim'])
+    && m2.expanded === 'false' && m2.items.length === 0 && m2.focus, 'Chanukah Day 5\'s "Other versions (1)" menu lists its Sephardim line; Escape closes it, the focus back on its button', { m0, m1, m2 });
+  await page.click('.m-cal-more');
+  await page.click('.m-cal-alts button');
+  await page.waitForFunction(() => /Sephardim/.test(document.querySelector('h1.m-title')?.textContent ?? ''), null, { timeout: 15000 }).catch(() => {});
+  const seph = await calBar();
+  const m3 = await menu();
+  const sephBack = await stepTo('prev', 'Chanukah Day 4');
+  const sephOn = await stepTo('next', 'Chanukah Day 5');
+  check(seph.now === 'Chanukah Day 5' && /Day 5 Weekday - Sephardim/.test(seph.h1 ?? '') && JSON.stringify(m3.items) === '[]' && m3.text === 'Other versions (1)'
+    && sephBack.now === 'Chanukah Day 4' && /Day 4 Weekday - Sephardim/.test(sephBack.h1 ?? '') && /Day 5 Weekday - Sephardim/.test(sephOn.h1 ?? ''),
+  'choosing Sephardim opens it on Chanukah Day 5; ‹ then opens Day 4\'s Sephardim line and › Day 5\'s', { seph, m3, sephBack: sephBack.h1, sephOn: sephOn.h1 });
+  const walked = [await stepTo('next', 'Chanukah Day 6 (Rosh Chodesh)'), await stepTo('next', 'Chanukah Day 7 (Rosh Chodesh)'), await stepTo('next', 'Shabbat Mikeitz')];
+  const mik = walked[2];
+  check(walked.map((b) => b.now).join(' > ') === 'Chanukah Day 6 (Rosh Chodesh) > Chanukah Day 7 (Rosh Chodesh) > Shabbat Mikeitz'
+    && mik.url.startsWith(`${READ_PREFIX}mikeitz`) && /Chanukah Day 8/.test(mik.h1 ?? '') && /^Sat 12 Dec/.test(mik.date ?? ''),
+  '› steps Day 6, Day 7 (Rosh Chodesh), then Shabbat Mikeitz with its Chanukah Day 8 Maftir', walked.map((b) => [b.now, b.date, b.url]));
+  // a triennial year chosen on Mikeitz (R-CAL-VARIANT) carries past its haftarah and Mincha (R-CAL-DAY-PARTS, their own
+  // steps of the same date) and the week's Monday and Thursday (week.ts R-CAL-WEEKDAY: Vayigash's Weekday line) to
+  // Vayigash's year-2 line
+  await page.click('.m-cal-more');
+  const mikAlts = (await menu()).items;
+  await page.locator('.m-cal-alts button', { hasText: 'Triennial year 2' }).click();
+  await page.waitForFunction(() => /Triennial year 2/.test(document.querySelector('h1.m-title')?.textContent ?? ''), null, { timeout: 15000 }).catch(() => {});
+  const mik2 = await calBar();
+  const parts = [await stepTo('next', 'Shabbat Mikeitz Haftarah'), await stepTo('next', 'Shabbat Mikeitz Mincha')];
+  const mon = await stepTo('next', 'Vayigash Weekday', 'Mon 14 Dec');
+  await shot(page, 'm7-cal-weekday-next');
+  const thu = await stepTo('next', 'Vayigash Weekday', 'Thu 17 Dec');
+  check(mon.now === 'Vayigash Weekday' && /^Mon 14 Dec/.test(mon.date ?? '') && mon.url.startsWith(`${READ_PREFIX}vayigash`) && /Weekday/.test(mon.h1 ?? '')
+    && /^Previous reading: Shabbat Mikeitz Mincha, Sat 12 Dec/.test(mon.prev ?? '') && /^Next reading: Vayigash Weekday, Thu 17 Dec/.test(mon.next ?? '')
+    && thu.now === 'Vayigash Weekday' && /^Thu 17 Dec/.test(thu.date ?? '') && /Weekday/.test(thu.h1 ?? '') && /^Next reading: Shabbat Vayigash, Sat 19 Dec/.test(thu.next ?? ''),
+  '› from Shabbat Mikeitz\'s Mincha opens Mon 14 Dec\'s Weekday line (Vayigash\'s), then Thu 17 Dec\'s (R-CAL-WEEKDAY)', { mon, thu });
+  const vay = await stepTo('next', 'Shabbat Vayigash');
+  check(mikAlts.length === 3 && mik2.now === 'Shabbat Mikeitz' && /Triennial year 2/.test(mik2.h1 ?? '')
+    && parts.map((b) => b.now).join(' > ') === 'Shabbat Mikeitz Haftarah > Shabbat Mikeitz Mincha' && parts.every((b) => /^Sat 12 Dec/.test(b.date ?? ''))
+    && vay.now === 'Shabbat Vayigash' && vay.url.startsWith(`${READ_PREFIX}vayigash`) && /^Sat 19 Dec/.test(vay.date ?? '') && /Triennial year 2/.test(vay.h1 ?? ''),
+  '› from Shabbat Mikeitz (year 2 chosen) steps its Haftarah, its Mincha, Monday and Thursday, then Shabbat Vayigash in year 2', { mikAlts, mik2: mik2.h1, parts: parts.map((b) => [b.now, b.h1]), vay });
+  const onThu = () => document.querySelector('.m-cal-now b')?.textContent?.trim() === 'Vayigash Weekday' && /^Thu 17 Dec/.test(document.querySelector('.m-cal-date')?.textContent?.trim() ?? '');
+  await page.goBack();
+  await page.waitForFunction(onThu, null, { timeout: 15000 }).catch(() => {});
+  const back = await calBar();
+  await page.reload();
+  await page.waitForSelector('.m-cal .m-cal-now', { timeout: 30000 });
+  const reloaded = await calBar();
+  const reVay = await stepTo('next', 'Shabbat Vayigash');
+  await page.goBack();
+  await page.waitForFunction(onThu, null, { timeout: 15000 }).catch(() => {});
+  check(back.now === 'Vayigash Weekday' && /^Thu 17 Dec/.test(back.date ?? '') && back.url.startsWith(`${READ_PREFIX}vayigash`) && reloaded.now === 'Vayigash Weekday'
+    && /^Thu 17 Dec/.test(reloaded.date ?? '') && reloaded.url === back.url && /Triennial year 2/.test(reVay.h1 ?? ''),
+    'the browser\'s back button returns to the previous calendar reading (Thursday\'s); a reload keeps it and its date, and the year chosen', { back, reloaded, reVay: reVay.h1 });
+  await page.click('.m-tab:nth-child(2)');
+  await page.waitForTimeout(200);
+  const tabbed = await calBar();
+  const pre = await stepTo('prev', 'Vayigash Weekday', 'Mon 14 Dec');
+  check(tabbed.now === 'Vayigash Weekday' && /^Thu 17 Dec/.test(tabbed.date ?? '') && pre.now === 'Vayigash Weekday' && /^Mon 14 Dec/.test(pre.date ?? ''),
+    'an aliyah tab keeps the bar\'s step; ‹ steps back a step (Thursday to Monday)', { tabbed: [tabbed.now, tabbed.date], pre: [pre.now, pre.date] });
+  await page.goto(`${base}${READ_PREFIX}genesis/1:1-2:3`);
+  await page.waitForSelector('.m-text .m-w', { timeout: 30000 });
+  await page.waitForTimeout(300);
+  check(await page.locator('.m-cal').count() === 0, 'a custom range has no calendar bar', where(page));
+  await page.goto(`${base}${READINGS_PATH}?today=2026-12-09`);
+  await page.waitForSelector('.m-rp-item', { timeout: 30000 });
+  const idx = await page.evaluate(() => {
+    const sec = [...document.querySelectorAll('.m-rp-sec')].find((s) => s.querySelector('h4')?.textContent === 'This week');
+    const week = sec ? [...sec.querySelectorAll(':scope > ul > li > .m-rp-item .m-rp-title')].map((t) => t.textContent) : [];
+    const today = [...document.querySelectorAll('.m-rp-item.today')];
+    const more = today[0]?.closest('.m-rp-more');
+    const weekAlts = sec ? [...sec.querySelectorAll('.m-rp-more .m-rp-title')].map((t) => t.textContent) : [];
+    return { week, weekAlts, today: today.map((t) => t.querySelector('.m-rp-title')?.textContent), inline: !!more && !!(more as HTMLElement).offsetHeight,
+      chanukahAlts: more ? more.querySelectorAll('.m-rp-item').length : 0, folds: document.querySelectorAll('.m-rp-list details, .m-rp-list summary').length };
+  });
+  check(JSON.stringify(idx.week) === JSON.stringify(['Today: Chanukah Day 5', 'Mikeitz']) && idx.weekAlts.length === 3 && idx.inline && idx.folds === 0
+    && idx.chanukahAlts === 13 && JSON.stringify(idx.today) === JSON.stringify(['Day 5 Weekday - AshkenazimToday', 'Day 5 Weekday - SephardimToday']),
+  'the Readings index: This week is Today: Chanukah Day 5 then Mikeitz with its 3 other lines inline; nothing folds; today\'s Chanukah line marked', idx);
+  await page.evaluate(() => document.querySelector('.m-rp-item.today')?.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(200);
+  await shot(page, 'm7-index-unfold');
+  await page.click('.m-rp-item.today');
+  await page.waitForSelector('.m-cal .m-cal-now', { timeout: 30000 });
+  const fromIdx = await calBar();
+  check(fromIdx.now === 'Chanukah Day 5', "today's line in the index opens the reader at Chanukah Day 5", fromIdx);
+  // from Mon 14-Dec-2026 (week.ts R-CAL-WEEKDAY): the info page offers "Today: Vayigash Weekday"; it opens the reader on
+  // Vayigash's Weekday line, the bar on Mon 14 Dec, ‹ Shabbat Mikeitz's Mincha and › Thursday's
+  await page.goto(`${base}/info?today=2026-12-14`);
+  await page.waitForSelector('#info .m-info-today', { timeout: 30000 }).catch(() => {});
+  const monBtn = { text: (await page.textContent('#info .m-info-today').catch(() => null))?.trim(), href: await page.getAttribute('#info .m-info-today', 'href').catch(() => null) };
+  if (monBtn.href) await page.click('#info .m-info-today');
+  await page.waitForSelector('.m-cal .m-cal-now', { timeout: 30000 }).catch(() => {});
+  await page.waitForSelector('.m-text .m-w', { timeout: 30000 }).catch(() => {});
+  const monBar = await calBar();
+  await shot(page, 'm7-cal-weekday');
+  check(monBtn.text === 'Today: Vayigash Weekday' && monBtn.href === `${READ_HOME}?on=2026-12-14` && monBar.now === 'Vayigash Weekday' && /^Mon 14 Dec/.test(monBar.date ?? '')
+    && monBar.url.startsWith(`${READ_PREFIX}vayigash`) && /Weekday/.test(monBar.h1 ?? '')
+    && /^Previous reading: Shabbat Mikeitz Mincha, Sat 12 Dec/.test(monBar.prev ?? '') && /^Next reading: Vayigash Weekday, Thu 17 Dec/.test(monBar.next ?? ''),
+  'from Mon 14 Dec the bar shows Vayigash\'s Weekday line (Today: Vayigash Weekday)', { monBtn, monBar });
 
   // 8. the validation badge (slice 2, tt-ri6s.6): B'reisheet in Common Melody is Verified; the sheet explains it;
   //    Shabbat Chanukah II's haftarah (1 Kgs 7:40-50) is Not verified. Readings by their catalogue ids (validation.json).
@@ -429,6 +674,8 @@ try {
   await page.locator('.m-rp-item[data-id="Noach"]').first().click();
   await page.waitForFunction(() => /Noach/.test(document.querySelector('h1.m-title')?.textContent ?? ''), null, { timeout: 30000 });
   check(new URL(page.url()).pathname === `${READ_PREFIX}noach` && !(await page.locator('.m-rp').count()), 'a pick on the Readings page opens the reader', page.url());
+  // the By calendar date bar: ‹ › by Shabbat week, a date field, Today; the anchor in the address as date=
+  await readingsDateChecks(page, base, check, shot);
   check(errors.length === 0, 'no console or page errors (picker)', errors);
 
   // 11. Go to (refparse, tt-ri6s.14): /readings?q=Mal 4:1 reads Christian numbering as MT with a note and opens
@@ -458,6 +705,19 @@ try {
   await page.waitForFunction(() => /Mikeitz/.test(document.querySelector('h1.m-title')?.textContent ?? ''), null, { timeout: 30000 });
   check(new URL(page.url()).pathname === `${READ_PREFIX}mikeitz`, '"Mikeitz" in Go to opens the reading', page.url());
   check(errors.length === 0, 'no console or page errors (Go to)', errors);
+  // a word unit never splits across lines (jes): at the largest size, Num 7:36-47's maqaf compounds (בֶּן־דְּעוּאֵל) each
+  // sit on one line (one line tall), none wider than the text column, nothing sideways
+  await page.goto(`${base}${READ_PREFIX}numbers/7:36-47?size=xl`);
+  await page.waitForSelector('.m-text .m-w', { timeout: 30000 });
+  await page.waitForTimeout(500);
+  const units = await page.evaluate(() => {
+    const col = document.querySelector('.m-text')!.getBoundingClientRect();
+    const ws = [...document.querySelectorAll('.m-text .m-w')].map((w) => w.getBoundingClientRect());
+    const hs = ws.map((r) => r.height).sort((a, b) => a - b), h = hs[Math.floor(hs.length / 2)];
+    return { n: ws.length, tall: ws.filter((r) => r.height > h * 1.5).length, over: ws.filter((r) => r.left < col.left - 1 || r.right > col.right + 1).length,
+      sideways: document.documentElement.scrollWidth > innerWidth };
+  });
+  check(units.n > 100 && units.tall === 0 && units.over === 0 && !units.sideways, 'no word unit (a maqaf compound) splits across lines at the largest size', units);
   // 9a. taps (slice 3, owner request; src/mobile/tap.ts), on "mine" (the default profile = the m553 captures' setup):
   //     a tap sets the cursor; the cursor tapped again sings that word alone, byte for byte the original's double-click
   //     (golden m553-dbl-hebrew.txt, elohim); a tap while playing goes on from that word at once (Va-yar: mark 94).
@@ -681,6 +941,102 @@ try {
   await page.click('.m-gear');
   check(await page.locator('.m-settings [data-layout="text"].on').count() === 1, 'the settings sheet shows Text selected', true);
   await page.click('.m-settings .m-done');
+
+  // 9b. the English translation (src/mobile/english.ts), two settings in Settings > Layout: under the staff (`enStaff`,
+  //     default on: each phrase under its notes, below the lyrics) and in the text pane (`enText`, default off: under
+  //     each verse). The sung / selected word's phrase is marked; the English is not tappable; neither switch stops the chant.
+  await page.goto(`${base}${READ_PREFIX}genesis/1:1-1:5`);
+  await page.waitForSelector('.m-text .m-w', { timeout: 30000 });
+  await page.waitForSelector('.m-staff svg.system', { timeout: 30000 });
+  await page.evaluate(() => document.fonts.ready);
+  const sEn = await page.evaluate(() => {
+    const sys = document.querySelector('.m-dock .m-staff .m-sys');
+    const svg = sys?.querySelector('svg.system')?.getBoundingClientRect(), band = sys?.querySelector('.m-staff-en') as HTMLElement | null;
+    const phs = [...document.querySelectorAll('.m-staff-en-ph')] as HTMLElement[];
+    const lyrics = [...(sys?.querySelectorAll('svg .lyric') ?? [])].map((l) => l.getBoundingClientRect().bottom);
+    return { phs: phs.length, first: phs[0]?.textContent, key0: phs[0]?.dataset.ph, lang: band?.lang, dir: band?.dir, lyrics: lyrics.length,
+      below: !!svg && !!band && band.getBoundingClientRect().top >= svg.bottom - 1 && band.getBoundingClientRect().top >= Math.max(...lyrics) - 1,
+      textEn: document.querySelectorAll('.m-text p.m-en').length, inUrl: /english/.test(location.search) };
+  });
+  check(sEn.phs >= 10 && sEn.key0 === '0.0' && /^In the beginning/.test(sEn.first ?? ''), 'default: the English under the staff, phrase by phrase from Gen 1:1', sEn);
+  check(sEn.lang === 'en' && sEn.dir === 'ltr' && sEn.lyrics > 0 && sEn.below && sEn.textEn === 0 && !sEn.inUrl,
+    'the staff English: lang en, LTR, below the lyrics; none in the text pane by default', sEn);
+  // the English stays plain (jes): a selected word marks no phrase under the staff, nor does the sung word
+  await page.click('.m-w[data-key="1.0"]');
+  await page.waitForSelector('.m-w.sel');
+  const sLit = await page.locator('.m-staff-en-ph.cur, .m-en-ph.cur').count();
+  check(sLit === 0, 'a selected word marks no English phrase', sLit);
+  await page.click('.m-play');
+  const sSung = await page.waitForFunction(() => {
+    const s = document.querySelector('.m-w.sung');
+    return s ? { key: s.getAttribute('data-key'), lit: document.querySelectorAll('.m-staff-en-ph.cur, .m-en-ph.cur').length } : null;
+  }, null, { timeout: 120000 }).then((x) => x.jsonValue()).catch(() => null);
+  check(!!sSung && sSung.lit === 0, 'Play: the English stays plain while the chant goes on', sSung);
+  await page.waitForTimeout(600);
+  await shot(page, 'english-staff');
+  // the switches, in Layout; each changes only its own place, is saved, and the chant goes on
+  const flip = async (name: string) => {
+    await page.click('.m-gear');
+    await page.waitForSelector(`.m-settings input[name="${name}"]`);
+    const inLayout = await page.evaluate((n) => !!document.querySelector(`section[aria-labelledby="set-layout"] input[name="${n}"]`), name);
+    const was = await page.isChecked(`.m-settings input[name="${name}"]`);
+    await page.click(`.m-settings input[name="${name}"]`);
+    await page.click('.m-settings .m-done');
+    return { inLayout, was };
+  };
+  const enSaved = async () => { const d = JSON.parse((await store(page, 'tt.m.defaults')) ?? '{}') as { enStaff?: boolean; enText?: boolean }; return [d.enStaff, d.enText].join(); };
+  const fS = await flip('enStaff');
+  const offS = await page.evaluate(() => ({ staffEn: document.querySelectorAll('.m-staff-en').length, staff: document.querySelectorAll('.m-staff svg.system').length,
+    textEn: document.querySelectorAll('.m-text p.m-en').length }));
+  const sungS = await page.waitForSelector('.m-w.sung', { timeout: 30000 }).then(() => true).catch(() => false);
+  const sv1 = await enSaved();
+  check(fS.inLayout && fS.was && offS.staffEn === 0 && offS.staff > 0 && offS.textEn === 0 && sv1 === 'false,false',
+    '"English under the staff" (Layout): on; off hides it, keeps the staff, and is saved', { fS, offS, sv1 });
+  check(sungS, 'turning the staff English off does not stop the chant', sungS);
+  const fT = await flip('enText');
+  const sungT = await page.waitForSelector('.m-w.sung', { timeout: 30000 }).then(() => true).catch(() => false);
+  const sv2 = await enSaved();
+  const tEn = await page.evaluate(() => {
+    const ps = [...document.querySelectorAll('.m-text p.m-en')] as HTMLElement[];
+    const heb = parseFloat(getComputedStyle(document.querySelector('.m-text')!).fontSize);
+    return { n: ps.length, verses: ps.map((p) => p.dataset.verse), caret: ps.some((p) => p.textContent!.includes('^')),
+      first: ps[0]?.textContent, lang: ps.every((p) => p.lang === 'en'), ltr: ps.every((p) => getComputedStyle(p).direction === 'ltr'),
+      below: ps.every((p) => { const v = p.previousElementSibling; return !!v?.classList.contains('m-verse') && p.getBoundingClientRect().top >= v.getBoundingClientRect().bottom - 1; }),
+      ratio: ps[0] ? parseFloat(getComputedStyle(ps[0]).fontSize) / heb : 0, muted: ps[0] ? getComputedStyle(ps[0]).color !== getComputedStyle(document.querySelector('.m-w')!).color : false,
+      staffEn: document.querySelectorAll('.m-staff-en').length, staffBelow: !!document.querySelector('.m-dock .m-staff') };
+  });
+  check(fT.inLayout && !fT.was && sv2 === 'false,true' && tEn.n === 5 && tEn.verses.join() === '1:1,1:2,1:3,1:4,1:5' && !tEn.caret
+    && /^In the beginning God created the heavens and the earth\.?$/.test(tEn.first ?? '') && tEn.staffEn === 0,
+    '"English in the text pane" (Layout): off; on shows one line under each verse of Gen 1:1-5, the ^ gone, and is saved', { fT, sv2, tEn });
+  check(tEn.lang && tEn.ltr && tEn.below && tEn.ratio > 0.3 && tEn.ratio < 0.7 && tEn.muted && tEn.staffBelow,
+    'the text English: lang en, LTR, below its verse, smaller (scales with the text size), muted; Both keeps its staff', tEn);
+  check(sungT, 'turning the text English on does not stop the chant', sungT);
+  await page.click('.m-play'); // stop
+  await page.waitForSelector('.m-play.idle');
+  // the text English stays plain too (jes): a selected word marks no phrase there; a tap on the English selects and plays nothing
+  await page.click('.m-w[data-key="1.1"]');
+  await page.waitForFunction(() => document.querySelector('.m-w.sel')?.getAttribute('data-key') === '1.1');
+  const tLit = await page.evaluate(() => ({ phs: document.querySelectorAll('.m-text p.m-en .m-en-ph').length, lit: document.querySelectorAll('.m-en-ph.cur').length }));
+  check(tLit.phs > 0 && tLit.lit === 0, 'a selected word marks no English phrase in the text', tLit);
+  await page.click('p.m-en[data-verse="1:1"]');
+  await page.waitForTimeout(400);
+  const afterEnTap = await page.evaluate(() => ({ sel: document.querySelector('.m-w.sel')?.getAttribute('data-key'), sung: document.querySelectorAll('.m-w.sung').length,
+    play: document.querySelector('.m-play')?.className }));
+  check(afterEnTap.sel === '1.1' && afterEnTap.sung === 0 && /idle/.test(afterEnTap.play ?? ''), 'a tap on the English selects and plays nothing', afterEnTap);
+  await shot(page, 'english-text');
+  // back to the defaults (staff on, text off), saved
+  await flip('enStaff'); await flip('enText');
+  const sv3 = await enSaved();
+  check(sv3 === 'true,false' && await page.locator('.m-staff-en').count() > 0 && await page.locator('.m-text p.m-en').count() === 0,
+    'both switched back: staff English on, text English off, saved', sv3);
+  // verses with no translation in the data (Hab 2:18-19 by Go to): none for them, in either place, without error
+  await page.goto(`${base}${READ_PREFIX}habakkuk/2:18-2:20?english-text=on`);
+  await page.waitForSelector('.m-text .m-w', { timeout: 30000 });
+  await page.waitForSelector('.m-staff svg.system', { timeout: 30000 });
+  const hab = await page.evaluate(() => ({ verses: document.querySelectorAll('.m-verse').length, en: [...document.querySelectorAll('p.m-en')].map((p) => (p as HTMLElement).dataset.verse),
+    staff: [...new Set([...document.querySelectorAll('.m-staff-en-ph')].map((p) => (p as HTMLElement).dataset.ph!.split('.')[0]))],
+    err: document.querySelectorAll('.m-error').length }));
+  check(hab.verses === 3 && hab.en.join() === '2:20' && hab.staff.join() === '2' && hab.err === 0, 'verses with no translation (Hab 2:18-19) show none, in either place, without error', hab);
   // 10. titles in full (owner request, 22049): the title heads the text, as the classic pane's h1, never cut. The catalogue's
   //     longest (scripts/longest-titles.ts), and the one with the longest unbroken run ("Hosea14:2-10;Micah7:18-20:Between"),
   //     at 375 and 390 px: all of its text inside its box and the screen, no ellipsis, no nowrap

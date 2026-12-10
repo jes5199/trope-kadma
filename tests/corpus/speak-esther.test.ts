@@ -92,7 +92,10 @@ describe('ratchet vs m5-2-esther-known-diffs.json (by verse)', () => {
     expect(fresh.map(key), `NEW Esther mismatches:\n${report}`).toEqual([]);
     expect(fixed.map(key), 'FIXED or CHANGED: update m5-2-esther-known-diffs.json').toEqual([]);
   });
-  it(`progress: at most ${2} verses differ (165 of 167 byte-identical; 6:13 fixed by A11, docs/M5-GATES.md)`, () => expect(got.length).toBeLessThanOrEqual(2));
+  it('progress: no verse differs (167 of 167; 6:13 fixed by A11, docs/M5-GATES.md; 9:27 by R-PASEQ-TK, door b65 2), the call byte for byte', () => {
+    expect(got.length).toBe(0);
+    expect(firstDiff(sp.text, GOLDEN)?.report ?? null).toBeNull();
+  });
 });
 
 describe('the ratchet goes red (it can fail, at the expected verse)', () => {

@@ -25,6 +25,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
 import { buildMatrix, type Cell, type Item, type Row, type Col } from './lib/test-matrix-model';
+import { ACCENTS, TYPES, accentLabel, classLabel, divineNamesReport, type L1Cell } from './lib/divine-names';
+import { typeLabel } from '../src/core/melody/styles';
 {
 
   const args = process.argv.slice(2);
@@ -143,6 +145,62 @@ ${t.styleCols ? '<p class="note">The small number in a cell: styles with a captu
   const todoSpeech = speechT.t.rows.flatMap((r, ri) => speechT.grid[ri].map((cell, ci) => ({ r, col: speechT.t.cols[ci], cell }))).filter((x) => x.cell.code === 'TD');
   const listCaps = (xs: string[]) => xs.length ? `<ul class="caps">${xs.map((x) => `<li><code>${esc(x)}</code></li>`).join('')}</ul>` : '<p class="muted">None.</p>';
   const tablesHtml = perTable.map(tableHtml).join('\n'); // fills `detail`: before the JSON is made
+
+  // ───────────── Divine names (scripts/lib/divine-names.ts): Layer 1, the YHWH pronunciation classes × Accent (EX: a gated
+  // golden in that accent sings an occurrence of the class as we do; KD: a golden sings it otherwise; NC: no capture), and
+  // Layer 2, (reading type, trope on a divine name) × melody (EX: an occurrence sits in a verse validation.json has matched
+  // in that melody; NC otherwise). Not in the counts above.
+  const DN = await divineNamesReport();
+  const dnCode = (c: L1Cell) => (c.exact ? 'EX' : c.diff ? 'KD' : 'NC');
+  const dnRef = (o: { book: string; chapter: number; verse: number; word: number }) => `${o.book} ${o.chapter}:${o.verse} w${o.word}`;
+  const dnCell = (code: string, where: string, note: string, label: string) => {
+    const idx = detail.length;
+    const st = STATUS[code as keyof typeof STATUS];
+    detail.push({ where, status: st.label, code, styles: null, items: [], note, from: null, dn: true });
+    return `<td><button type="button" class="c ${st.cls}" data-i="${idx}" data-t="divine" title="${esc(`${st.label}. ${note}`)}" aria-label="${esc(`${label}: ${st.label}`)}"><span class="code">${code}</span></button></td>`;
+  };
+  const dnCount = (codes: string[]) => CODES.filter((k) => codes.includes(k)).map((k) => `<span class="pill ${STATUS[k].cls}"><span class="code">${k}</span> ${n(codes.filter((x) => x === k).length)}</span>`).join(' ');
+  const l1Codes: string[] = DN.grid.map(dnCode);
+  const l1Rows = DN.classes.map((c) => `<tr><th scope="row">${esc(classLabel(c.cls))} <span class="muted">(${n(c.n)})</span></th>${ACCENTS.map((a) => {
+    const g = DN.grid.find((x) => x.key === c.key && x.accent === a)!;
+    const note = g.exact ? `Sung as ours in ${g.goldens.slice(0, 6).join(', ')}${g.goldens.length > 6 ? ` and ${g.goldens.length - 6} more` : ''} (e.g. ${dnRef(g.example!)}).`
+      : g.diff ? `${g.diff.golden} sings ${dnRef(g.diff.o)} otherwise: ours ${g.diff.ours}; the capture ${g.diff.theirs}.`
+      : `No gated capture in this accent sings this class. Shortest verse: ${dnRef(c.shortest)}.`;
+    return dnCell(dnCode(g), `Divine names, Layer 1: ${classLabel(c.cls)} × ${accentLabel(a)}`, note, `${classLabel(c.cls)}, ${accentLabel(a)}`);
+  }).join('')}</tr>`).join('\n');
+  const l2Codes: string[] = DN.l2.flatMap((r) => r.cells.map((c) => (c.exact ? 'EX' : 'NC')));
+  const l2Tables = TYPES.filter((T) => DN.l2.some((r) => r.type === T)).map((T) => {
+    const rs = DN.l2.filter((r) => r.type === T);
+    const codes = rs.flatMap((r) => r.cells.map((c) => (c.exact ? 'EX' : 'NC')));
+    const body = rs.map((r) => `<tr><th scope="row" title="${esc(r.trope)}">${esc(DN.display(T, r.trope))} <span class="muted">(${n(r.n)})</span></th>${r.cells.map((c) =>
+      dnCell(c.exact ? 'EX' : 'NC', `Divine names, Layer 2: ${typeLabel(T)} · ${DN.display(T, r.trope)} × ${c.melody.trim()}`,
+        c.exact ? `A divine name sung ${r.trope} in ${dnRef(c.example!)}, a verse matched in this melody (validation.json).` : `None of the ${n(r.verses)} verses with a divine name sung ${r.trope} is matched in this melody.`,
+        `${DN.display(T, r.trope)}, ${c.melody.trim()}`)).join('')}</tr>`).join('\n');
+    return `<h3>${esc(typeLabel(T))} <span class="muted">(${dnCount(codes)})</span></h3>
+<div class="scroll" tabindex="0" role="region" aria-label="${esc(`Divine names, ${typeLabel(T)}`)} table, scrolls sideways"><table>
+<thead><tr><th scope="col" class="corner">Trope on the name</th>${rs[0].cells.map((c) => `<th scope="col">${esc(c.melody.trim())}</th>`).join('')}</tr></thead>
+<tbody>
+${body}
+</tbody></table></div>`;
+  }).join('\n');
+  const occN = DN.scan.occurrences.length, occV = new Set(DN.scan.occurrences.map((o) => `${o.book} ${o.chapter}:${o.verse}`)).size;
+  const divineHtml = `<section class="tbl" id="t-divine">
+<h2>Divine names</h2>
+<p class="intro">${n(occN)} divine-name occurrences in ${n(occV)} verses (YHWH, the Elohim family, El, Adonai written, Shaddai, Yah), found with the engine's own parse by <code>scripts/lib/divine-names.ts</code>. Not in the counts above.</p>
+<h3>Layer 1: pronouncing YHWH, class × Accent</h3>
+<p class="intro">A class is a combination of the conditions the engine's divine-name rules decide on (Adonai or Elohim; the AL onset and why; a prefix bet sung plosive); the number is its occurrences. EX: a gated golden captured in that Accent sings an occurrence of the class phoneme for phoneme as we do. KD: a golden sings it otherwise. NC: no capture yet.</p>
+<p class="tsum">${n(l1Codes.length)} combinations: ${dnCount(l1Codes)}</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Divine names Layer 1 table, scrolls sideways"><table>
+<thead><tr><th scope="col" class="corner">Class</th>${ACCENTS.map((a) => `<th scope="col">${esc(accentLabel(a))}</th>`).join('')}</tr></thead>
+<tbody>
+${l1Rows}
+</tbody></table></div>
+<h3>Layer 2: the melody on a divine name, (reading type, trope) × melody</h3>
+<p class="intro">Each row is a trope sung on a divine name in that reading type (the number: occurrences). EX: some occurrence sits in a verse the validation index has matched in that melody (Tehillim: a whole chapter matched). NC: none yet.</p>
+<p class="tsum">${n(l2Codes.length)} combinations: ${dnCount(l2Codes)}</p>
+${l2Tables}
+<div class="detail" id="d-divine" aria-live="polite"><p class="hint">Select a cell to see its evidence.</p></div>
+</section>`;
   const json = JSON.stringify(detail).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
 
   const html = `<!DOCTYPE html>
@@ -234,6 +292,7 @@ footer{margin-top:40px;font-size:.8125rem;color:var(--muted);border-top:1px soli
 <p class="meta">Generated ${esc(generated)} from commit <code>${esc(commit)}</code> on ${esc(branch)}${esc(dirty)} by <code>scripts/test-matrix.ts</code>. Status is what the tests declare at that commit; <code>scripts/full-suite.sh</code> is what says they pass.</p>
 <ul class="legend">${legend}</ul>
 ${tablesHtml}
+${divineHtml}
 <section id="needs-activation">
 <h2>Needs an activated Tefillah Trainer 2.1 (${n(naItems)} items)</h2>
 <p class="muted">Not in the counts above. Source: <code>docs/NEEDS-ACTIVATION.md</code> (bead tt-rpr). Activation is not authorized, so these stay unverified.</p>
@@ -291,7 +350,7 @@ ${listCaps(NOT_IN_MATRIX)}
     return ol;
     };
     if (d.items.length) box.append(list(d.items));
-    else if (!d.from) box.append(el('p', '', 'No test covers this combination.'));
+    else if (!d.from && !d.dn) box.append(el('p', '', 'No test covers this combination.'));
     if (d.from) {
       box.append(el('h3', '', 'Inherited from ' + d.from.where + ' (' + d.from.code + ')'));
       box.append(d.from.items.length ? list(d.from.items) : el('p', '', 'No test covers that combination either.'));
@@ -308,6 +367,8 @@ ${listCaps(NOT_IN_MATRIX)}
   console.log(`wrote ${rel(OUT)} (${n(Buffer.byteLength(html))} B): ${CODES.map((k) => `${k} ${counts[k]}`).join(', ')} of ${total}`);
   for (const pt of perTable) console.log(`  ${pt.t.channel}: ${CODES.map((k) => `${k} ${pt.c[k]}`).join(', ')}`);
   console.log(`  captures with no gate: ${NO_GATE.join(', ') || 'none'}`);
+  console.log(`  divine names, Layer 1 (class x accent): ${CODES.filter((k) => l1Codes.includes(k)).map((k) => `${k} ${l1Codes.filter((x) => x === k).length}`).join(', ')} of ${l1Codes.length}`);
+  console.log(`  divine names, Layer 2 ((type, trope) x melody): ${CODES.filter((k) => l2Codes.includes(k)).map((k) => `${k} ${l2Codes.filter((x) => x === k).length}`).join(', ')} of ${l2Codes.length} (${DN.l2.length} (type, trope) rows)`);
   if (args.includes('--validation')) {
     const { buildValidationIndex, INDEX_PATH } = await import('./validation-index');
     const v = await buildValidationIndex();

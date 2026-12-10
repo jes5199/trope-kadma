@@ -189,7 +189,8 @@ byte for byte (b19 1a, sha256 a40a0550…). Implemented in src/core/melody/passa
 | Allocation | As any context (upbeats on the syllables before the unit's stress, A7, A3/A2, A11) with two differences: no A6 (ASSIMILATE_RHYTHM is not applied, even after a conjunctive), and B-S3 (the upbeats are compressed by the syllables before the word's true stress). | A6: b13-5 G.:MW.L t. 122, )AT.FH e 326, CFR"YHEM e 326 (A6 would give t, s., s.). B-S3: b19-1b ):ELOH"33YNW.03 HEI C6 e. 489, $EHEX:EYF33NW.03's upbeats s. 245. |
 | A word with two accents | Sung once, by its last unit, over all the syllables its units own. | b19-1b, three such words; see R-MELODY-KIND-DP. |
 
-**Open, R-MELODY-KIND-DP (ratcheted in tests/corpus/speak-tutor.test.ts):** in Es18A the golden also sings the main note
+**R-MELODY-KIND-DP (settled by reference b65 3: Est 10:2 (AL-S"33PER03 in Spiro and Jacobson; allocate.ts dpMain):** when the
+upbeats reach the 33's syllable (u = k), the main note is sung there too. As first seen: in Es18A the golden also sings the main note
 on the stressed syllable of QID.:$F33NW.03 (`'AH<245,247>`, g10 compressed, k 2) and $EHEX:EYF33NW.03 (`'AH<489,185>`,
 d4, k 3), after that syllable's last upbeat. ):ELOH"33YNW.03, with the same accents, does not have it. What decides it is
 unknown: in the two that have it the upbeats fill every syllable up to the 03's (u = k); in ):ELOH"YNW. they don't (u < k,
@@ -280,6 +281,7 @@ captured.
 
 **Still open around these rows** (from the ratchets, not this audit's flips): W./BA/YHWFH (Ps 26:1, R-DIVINE-PREFIX-BET):
 the golden reads the conjunction and the bet as one mark `U B A1`; N1's A1 on the prefix holds, the split does not.
+(Closed 2026-12-09: R-NAME-SHUREQ-PREFIX, docs/OBSERVED.md "Divine name double prefixes".)
 Ps 40:13 YFKO74L:T.IY (R-SHEWA-PSALM-74-HOLAM) is W6c's counter-case, not W7's.
 
 ## 2026-12-05 R-MELODY-KIND in readings, reference batches 26 and 29
@@ -516,7 +518,7 @@ Details and evidence in docs/M5-GATES.md "b40". Status:
   too, B2, which is consistent).
 - **R-A6-YORED / R-A6-PART**: two marks groups in one capture (4c). Open: whether A6 across tutor phrases needs the
   yored at all (the other phrase starts in 4c cannot tell k from k + 1).
-- **R-ROS-MARK-OFFSET** and **R-NAME-MAQAF-H**: open, pinned (docs/M5-GATES.md).
+- **R-ROS-MARK-OFFSET**: settled (b50). **R-NAME-MAQAF-H**: settled by reference b65 5 (docs/M5-GATES.md).
 
 ## 2026-12-06: R-FILL-UPBEAT, a fill is timed as an upbeat (bead tt-d7y, reference b40 3a staff)
 

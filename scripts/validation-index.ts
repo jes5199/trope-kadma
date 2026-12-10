@@ -443,7 +443,18 @@ export async function buildValidationIndex(log: (s: string) => void = () => {}):
   // one line per reading: diffs of the committed file stay readable. The first line carries the inputs' hash and the
   // rest's own hash (the cheap stale check: checkIndex).
   // the info page's count (mobile.html {{N}} of {{M}}: tools/mobile-route-plugin.ts fillInfoStats)
-  const stats = { verified: readingsCount.verifiedInSomeMelody, total: readingsCount.total, byCapture: readingsCount.byCaptureInSomeMelody };
+  // and its verse count ({{V}} of {{VT}}): `verses`, the distinct verses (book, chapter, verse) that the `verses` map
+  // records matched mark for mark in some style at some position; `verseTotal`, the readings data's Bible verses: its
+  // real verse rows (ReadingsDb.verses, not the empty and ~y repeat placeholders) of the books the catalogue reads
+  // (BOOK_CODES). That leaves out book 'cls': not Bible text but the lessons' trope-name drills (rows of trope names
+  // only, e.g. "tipcha mercha sof-pasuq"; chapters 1-7, 132 rows), which no reading opens.
+  const bibleBooks = new Set(Object.values(BOOK_CODES));
+  const matchedVerses = new Set<string>();
+  for (const chs of Object.values(index.verses ?? {}))
+    for (const [bc, list] of Object.entries(chs)) list.split(',').forEach((k, i) => { if (k) matchedVerses.add(`${bc}:${i + 1}`); });
+  const verseTotal = db.verses.filter((r) => bibleBooks.has(r.book)).length;
+  const stats = { verified: readingsCount.verifiedInSomeMelody, total: readingsCount.total, byCapture: readingsCount.byCaptureInSomeMelody,
+    verses: matchedVerses.size, verseTotal };
   const body = `"stats":${JSON.stringify(stats)},\n"checked":${JSON.stringify(index.checked)},\n"text":${JSON.stringify(index.text)},\n"readings":{\n${
     Object.entries(index.readings).map(([k, e]) => `${JSON.stringify(k)}:${JSON.stringify(e)}`).join(',\n')}\n},\n"verses":{\n${
     Object.entries(index.verses ?? {}).map(([k, chs]) => `${JSON.stringify(k)}:${JSON.stringify(chs)}`).join(',\n')}\n},\n"ranges":${JSON.stringify(index.ranges ?? {})}}\n`;

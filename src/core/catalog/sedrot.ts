@@ -110,16 +110,27 @@ export const isMaftirOption = (o: SedrotOption): boolean => o.type === 'Maftir';
  * Observed: Simchat Torah "Ashkenazim and some Sephardim" (TYPE="Torah") ends with Maftir Num. 29:35-30:1
  * (shots/m16/m16-c-simchat-torah-open.png; the capture m16-c chants it after Chatan Bereishit Bara), and Shabbat Rosh
  * Hashanah Day 1-Holiday Melody (TYPE="HiHoliday") ends with Maftir Num. 29:1-29:6 (shots/m5/m5-5-rh-open.png), so
- * HiHoliday options take it too. The other CYCLE 5 options (Sh'mini Atzeret, Shavuot Day 2, Rosh Hashanah Standard
- * Melody …) follow the same rule: UNVERIFIED, not seen.
+ * HiHoliday options take it too. Which CYCLE 0 Maftir, and when none: R-MAFTIR-CYCLE4 below.
  */
 export const HOLIDAY_CYCLE = '5';
 const MAFTIR_TAKERS: ReadonlySet<string> = new Set(['Torah', 'HiHoliday']);
+/*
+ * R-MAFTIR-CYCLE4 (references b60, b65 6; tt-hq3y): a CYCLE 5 option takes the last CYCLE 0 Maftir BEFORE it; with none
+ * before, the first after it, unless the option right after it is CYCLE 4 (its own Shabbat-afternoon reading): then it
+ * has no Maftir. Shots: Sh'mini Atzeret "Shabbat - Diaspora" (b65-6b) and "Israel (Simchat Torah)" (b60, b65-6a: no
+ * Maftir tab, no Details line), each followed by a CYCLE 4 option, the Maftir at the end; "Weekday - Diaspora (RA opt 1)"
+ * and "… (RA opt 2)" (b65-6c, followed by CYCLE 5) show NUM29:35-30:1; Shavuot "Day 2 (Shabbat)" (b65-6d), followed by
+ * CYCLE 4 but after the "Both Days" Maftir, shows NUM28:26-28:31; Rosh Hashanah Day 2 Holiday/Standard/Sephardim (b65-6e)
+ * and Day 1 (b60), Simchat Torah (m16) show theirs. "Before or first after" changes no other option of the data; the
+ * CYCLE 4 clause also takes Rosh Hashanah's "Standard Melody (Reform Svc 2-B'reisheet)" Maftir (UNVERIFIED, not shot).
+ */
 export function attachMaftirs(reading: SedrotReading): void {
-  reading.options.forEach((o) => {
+  reading.options.forEach((o, i) => {
     if (!MAFTIR_TAKERS.has(o.type) || o.cycle === null || o.parts.some((p) => p.key === 'MAFTIR')) return;
     const want = o.cycle === HOLIDAY_CYCLE ? '0' : o.cycle;
-    const from = reading.options.findIndex((m) => isMaftirOption(m) && m.cycle === want);
+    const isM = (m: SedrotOption) => isMaftirOption(m) && m.cycle === want;
+    const before = o.cycle === HOLIDAY_CYCLE ? reading.options.slice(0, i).map((m, j) => (isM(m) ? j : -1)).filter((j) => j >= 0).pop() : undefined;
+    const from = before ?? (o.cycle === HOLIDAY_CYCLE && reading.options[i + 1]?.cycle === '4' ? -1 : reading.options.findIndex(isM));
     const part = from >= 0 ? reading.options[from].parts.find((p) => p.key === 'MAFTIR') : undefined;
     if (part) o.maftir = { part, from };
   });

@@ -188,11 +188,12 @@ describe('GATE 8: Megillat Esther, Voice Bass + Pitch -12 and Voice Child + Pitc
       expect(m.size).toBe(11);
       expect(mapBody(defGolden, m) === splitMarks(golden).marks.join('')).toBe(true);
     });
-    it('ours = our default call under the same map (so the only differences are the 2 ratcheted verses)', () => {
+    it('ours = our default call under the same map, and byte for byte (the default call is, since R-PASEQ-TK, door b65 2)', () => {
       const m = pitchMap(defGolden, golden);
       expect(mapBody(defOurs, m) === splitMarks(ours).marks.join('')).toBe(true);
       expect(pitchMap(defOurs, ours)).toEqual(new Map([...m].filter(([k]) => hzTokens(defOurs).includes(k))));
       expect(firstDiff(ours, golden)?.mark).toBe(firstDiff(defOurs, defGolden)?.mark);
+      expect(firstDiff(ours, golden)?.report ?? null).toBeNull();
     });
   }));
 });

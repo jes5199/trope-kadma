@@ -140,7 +140,9 @@ export class ChantPlayer {
     expectedSec: null, startMs: null, held: 0, instrFamily: null, head: '', text: '', calls: [], log: [], ctxState: 'none', ticks: 0, liveSources: 0, maxLiveSources: 0, blocked: false,
     sf: { state: 'idle', playing: false, buildMs: null, events: [] } };
 
-  constructor(private cb: Callbacks) {
+  /** `ctx`: an AudioContext the caller already made and resumed inside a gesture (the info page's verse: its first tap
+   *  comes before this module is loaded, so it cannot prime() in the gesture); the player builds its buses on it. */
+  constructor(private cb: Callbacks, private readonly given: { ctx?: AudioContext } = {}) {
     window.__chant = this.stats;
     window.__chantProbe = () => {
       const t = this.ctx?.currentTime ?? null, sc = this.sched, el = t === null ? null : sc.elapsedSamples(t);
@@ -165,7 +167,7 @@ export class ChantPlayer {
 
   private ensureCtx(): AudioContext {
     if (this.ctx) return this.ctx;
-    const ac = new AudioContext();
+    const ac = this.given.ctx ?? new AudioContext();
     this.voiceBus = ac.createGain();
     this.instrBus = ac.createGain();
     this.voiceBus.connect(ac.destination);
@@ -222,6 +224,9 @@ export class ChantPlayer {
     const ac = this.ensureCtx();
     if (ac.state !== 'running') this.tryResume('prime');
   }
+
+  /** Start the DECtalk worker (it loads the engine at once) ahead of the first play(). */
+  warm() { this.ensureWorker(); }
 
   /** "Tap to continue": resume the context inside the user's gesture after the browser stopped it. */
   resumeFromGesture() {

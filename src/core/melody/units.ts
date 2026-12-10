@@ -13,7 +13,8 @@ export type WordIn = { raw: string; tokens: Token[]; syllables: Syllable[];
   /** K2: syllables at the word's start lent by a ketiv's read prefix (joinKetivPrefixes) */ lent?: number;
   /** a prayer text's word (SylCtx.prayer, M9): the speak generator must analyse it the same way */ prayer?: true;
   /** a word of Psalms (SylCtx.psalm): likewise */ psalm?: true;
-  /** a word of Eichah (SylCtx.eichah): likewise */ eichah?: true };
+  /** a word of Eichah (SylCtx.eichah): likewise */ eichah?: true;
+  /** R-PSALM-EMPTY-SYL: the word's first syllable is the bare `=` before it (joinEmptyStich), lent as K2's are */ leadEmpty?: true };
 export type VerseIn = { ref: VerseRef; words: WordIn[] };
 
 /**
@@ -33,8 +34,9 @@ export function codaVerse(v: VerseIn): VerseIn {
 
 /** Reading rows → syllabified words (word index = index in text.split(' ').filter(Boolean)); with `coda`, the last
  *  verse's closing word follows as a verse of its own (P8). */
-export function prepareVerses(rows: ReadingRow[], o: { coda?: boolean; phraseEnds?: PhraseEnds; prayer?: boolean } = {}): VerseIn[] {
-  const vs = prepareRows(rows, o.phraseEnds, !!o.prayer);
+export function prepareVerses(rows: ReadingRow[], o: { coda?: boolean; phraseEnds?: PhraseEnds; prayer?: boolean;
+  /** the rows open a speak() call (R-PSALM-EMPTY-SYL: its first verse) */ callStart?: boolean } = {}): VerseIn[] {
+  const vs = prepareRows(rows, o.phraseEnds, !!o.prayer, !!o.callStart);
   return o.coda && vs.length ? [...vs, codaVerse(vs[vs.length - 1])] : vs;
 }
 
@@ -50,11 +52,13 @@ export const phraseEndAt = (pe: PhraseEnds | undefined, ref: VerseRef): boolean 
 export const endsVerse = (toks: Token[][], phraseEnds = false): boolean =>
   phraseEnds || toks.some((w) => w.some((t) => t.t === 'letter' && t.marks.some((m) => m.kind === 'accent' && m.code === '00')));
 
-function prepareRows(rows: ReadingRow[], pe: PhraseEnds | undefined, prayer = false): VerseIn[] {
-  return rows.map((row) => {
+function prepareRows(rows: ReadingRow[], pe: PhraseEnds | undefined, prayer = false, callStart = false): VerseIn[] {
+  return rows.map((row, ri) => {
     const phraseEnds = phraseEndAt(pe, { book: row.book, chapter: row.chapter, verse: row.verse });
     const own = tokenizeVerse(row.text);
-    const { words: toks, joined } = joinMaqafWords(joinKetivPrefixes(own));
+    const { words: tk0, joined } = joinMaqafWords(joinKetivPrefixes(own));
+    const toks = callStart && ri === 0 && row.book === 'psa' ? joinEmptyStich(tk0) : tk0;
+    const leadEmpty = toks !== tk0 ? 2 : -1;
     const raw = row.text.split(' ').filter(Boolean);
     const lastWord = endsVerse(toks, phraseEnds) ? toks.map((w) => w.some((t) => t.t === 'letter')).lastIndexOf(true) : -1;
     return {
@@ -66,6 +70,11 @@ function prepareRows(rows: ReadingRow[], pe: PhraseEnds | undefined, prayer = fa
         if (joined.has(i)) {
           const last = syllables.map((x) => x.subword === 0).lastIndexOf(true);
           syllables = syllables.map((x, k) => (k === last ? { ...x, stressed: true } : x));
+        }
+        // R-PSALM-EMPTY-SYL: the bare `=`'s empty syllable is a word of its own, so stressed (the `'` of the golden note)
+        if (i === leadEmpty) {
+          syllables = syllables.map((x, k) => (k === 0 ? { ...x, stressed: true } : x));
+          return { raw: raw[i] ?? '', tokens, syllables, leadEmpty: true as const, ...pr };
         }
         if (tokens.length === own[i].length) return { raw: raw[i] ?? '', tokens, syllables, ...pr };
         const lent = syllables.length - syllabifyWord(own[i], { lastWordOfVerse: i === lastWord, ...pr }).length;
@@ -93,6 +102,29 @@ export function joinKetivPrefixes(words: Token[][]): Token[][] {
     out[i + 1] = [...w.slice(0, k), ...next];
     out[i] = w.slice(k);
   }
+  return out;
+}
+
+/**
+ * R-PSALM-EMPTY-SYL (references b53 5c, b65 7): in the first verse of a speak() call, a first stich of ONE word (the verse's
+ * second word a bare `=`) is followed by a note with no phonemes, stressed: `[<0,hz>'<ms,hz><0,hz> ]` right after the
+ * stich's rest. The `=` is sung as the next word's first syllable (R-GAP-SYLLABLE's glued `=`, an upbeat of its first
+ * unit: k + 1), and lent to it as K1's read prefix is (K2): a Play from the next word starts after it, still counting
+ * it (golden b53-5c 146:1 from w2: `L AX<82>`), a Play from the `=` starts with it. Golden b65-7 Syrian, Play to end of
+ * Verse from v1 w1: 98:1 MIZ:MO83WR? = (mark 4 `'<326,147>`), 103:1 and 144:1 L:/DFWI63D05? = (5, `'<326>`, `'<489>`), 28:1
+ * L:/DFWI83D = (5, `'<489>`), 34:1 L:/DFWI81D = (8, `'<245>`), with no `?`; b53-5c 146:1 and 72:1 (marks 6, 5), the
+ * chapter Plays m461-psalm146 and m506-ps72. Not mid-call: the whole-book calls sing no such note at 146:1 (ps-book5),
+ * 72:1 (ps-book2), 98:1 and 103:1 (m506-book4). Not after a longer first stich: 1:1, 65:1, 106:1, 148:1, 150:1 (a bare
+ * `=` as word 3) open their calls with no such note (ps-book1, b53-4, m506-ps106, m506-ps148, m5-3). 34 verses of Psalms
+ * have the one-word stich. Word indices are unchanged (the `=` word keeps no tokens), as in K1.
+ */
+export function joinEmptyStich(words: Token[][]): Token[][] {
+  const bare = (w: Token[] | undefined) => !!w && w.length === 1 && w[0].t === 'gap'; // a bare `=` word (tokenize: gap)
+  const letters = (w: Token[] | undefined) => !!w && w.some((t) => t.t === 'letter');
+  if (!letters(words[0]) || !bare(words[1]) || !letters(words[2]) || words[2][0]?.t === 'delim') return words;
+  const out = words.map((w) => [...w]);
+  out[2] = [{ t: 'delim', lead: true } as Token, ...out[2]];
+  out[1] = [];
   return out;
 }
 
@@ -136,6 +168,8 @@ export type TropeUnit = {
   /** other units on the same word */ onOneWord: boolean;
   /** a rest after this conjunctive unit (R-TARCHA: the MUNACH between a Tehillim tarcha and the SILLUQ); '' = none */ rest?: string;
   /** R-PESIK-WORD: a paseq that is no unit's follows this conjunctive: the units on either side see PESIK, not each other */ pesik?: true;
+  /** R-BB-ZARKA-TWICE: a zarqa written twice on its word (82 … 02): one unit, but two positions for BEFORE_BEFORE and
+   *  AFTER_AFTER (context.ts unitView) */ twice?: true;
   /** R-PESIK-AFTER (Tehillim): this unit is a legarmeh; the next unit sees PESIK, not its name nor a disjunctive */ pesikAfter?: true;
   flags: UnitFlags;
 };
@@ -192,7 +226,7 @@ export type UnitOpts = {
   /** MELODY ATTRIB overrides, already resolved to (verse index, 0-based word) → attrib names */ attribs?: (v: number, word: number) => string[];
 };
 
-type Raw = { word: number; tok: number; code: string; syl: number };
+type Raw = { word: number; tok: number; code: string; syl: number; /** R-BB-ZARKA-TWICE: its 82 companion was dropped */ twice?: true };
 
 const letterAccents = (tokens: Token[]): Array<{ tok: number; code: string }> => {
   const out: Array<{ tok: number; code: string }> = [];
@@ -232,7 +266,7 @@ export function wordUnits(w: WordIn, word: number, isLastWord: boolean): { units
   // S3 (stress.ts silluqIndex): with no 75 in the verse-final word, its last 95/35 is the silluq. Golden m506 Ps 95:9
   // PF(:FL/I95Y00 and Ps 148:12 (IM-N:(FRI95YM00: the word is sung (as SILLUQ, closing rest) rather than dropped.
   // A blessing line's word (melody codes, tt-6jb) has no silluq: its 35/95 is the stress companion (stress.ts).
-  const silluqAt = !isLastWord || codes.some(isMelodyCode) ? -1 : codes.includes('75') ? Math.max(codes.lastIndexOf('75'), codes.lastIndexOf('95')) // S3b: a 95 after the 75
+  const silluqAt = !isLastWord || codes.some(isMelodyCode) ? -1 : codes.includes('75') ? Math.max(codes.lastIndexOf('75'), codes.lastIndexOf('95'), codes.lastIndexOf('35')) // S3b: a 95 (R-SILLUQ-METEG-AFTER: or 35) after the 75
     : !silluqByMeteg(codes) ? -1 : Math.max(codes.lastIndexOf('95'), codes.lastIndexOf('35')); // R-SILLUQ-35-ALONE
   const units: Raw[] = [];
   const used = new Set<number>();
@@ -265,7 +299,7 @@ export function wordUnits(w: WordIn, word: number, isLastWord: boolean): { units
       if (s >= 0) syl = s;
     }
     used.add(syl);
-    units.push({ word, tok: a.tok, code: a.code, syl });
+    units.push({ word, tok: a.tok, code: a.code, syl, ...(a.code === '02' && codes.includes('82') ? { twice: true as const } : {}) });
   });
   // Two units on one syllable: a prepositive accent (written on the first letter) is sung after the other one.
   // Golden 5:29 14ZE62H (telisha gedola + gershayim on a monosyllable): GERSHAYIM's notes, then TELISHA_GEDOLA's.
@@ -436,6 +470,7 @@ export function tropeUnits(verses: VerseIn[], opts: UnitOpts): TropeUnit[] {
         beforePesik: p.beforePesik, groupHead: heads[i], group: groups[i],
         outerHead: outer[headAt[i]] ?? '',
         onOneWord: p.nOnWord > 1,
+        ...(p.twice ? { twice: true as const } : {}),
         // R-PESIK-AFTER (reference b48): in Tehillim the unit after a legarmeh sees PESIK (unitView), neither the legarmeh's
         // name nor AFTER=DISJUNCTIVE: the SILLUQ after a MUNACH … 05 sings DEFAULT `^e8 ^f8 d4`, not AFTER=DISJUNCTIVE
         // `^d8 e4` (golden ps-book2 58:7 N:TO74C05 Y:HWF75H00 `AL A1<326,165> | D O<326,174> | N 'AH<652,147>Y`, 61:9

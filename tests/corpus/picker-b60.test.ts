@@ -5,8 +5,8 @@
  *
  * Rules the shots brought (src/core/calendar/picker.ts, month.ts): R-RC-FIRST-DAY-OPTION, R-DAY-N-SPAN,
  * R-RKS-NOT-LISTED, R-HOLIDAYS-ONLY-FIRST-DAY, R-YEAR-NO-MATCH-TISHREI, R-CAL-ONE-DAY-NUMBER, R-CAL-ISRU-CHAG-ISRAEL,
- * R-CAL-CHAZON-NACHAMU and the black Pesach Sheni / Lag B"Omer / Tu B'Av. Known difference: tt-hq3y (Sh'mini Atzeret's
- * Details carry no Maftir in the original). Reference asks: tt-9ar1 (Holidays only past the range end), tt-j1d0 (the row on
+ * R-CAL-CHAZON-NACHAMU and the black Pesach Sheni / Lag B"Omer / Tu B'Av; tt-hq3y (Sh'mini Atzeret's Details carry no
+ * Maftir in the original) settled by R-MAFTIR-CYCLE4 (reference b65 6). Reference asks: tt-9ar1 (Holidays only past the range end), tt-j1d0 (the row on
  * 8-Dec-2026, israel-opened.png).
  */
 import { parseSedrot, type SedrotReading } from '../../src/core/catalog/sedrot';
@@ -88,9 +88,9 @@ describe('b60 item 4: option lists and Details in Israel', () => {
       'Kohen: DEU33:1-33:7', 'Levi: DEU33:8-33:12', 'Shlishi: DEU33:13-33:17', 'Revii: DEU33:18-33:21', 'Chamishi: DEU33:22-33:26',
       'Chatan HaTorah: DEU33:27-34:12', 'Chatan Bereisheet Bara: GEN1:1-2:3']);
   });
-  // KNOWN DIFF tt-hq3y: the original's Details end at Chatan Bereisheet Bara (4-shmini-mid1.png; Diaspora "Shabbat -
-  // Diaspora" ends at Shvii, m7 pg06-r09); ours add the reading's Standard Maftir NUM29:35-30:1 (sedrot.ts tt-kmn).
-  it.fails("Sh'mini Atzeret Details: no Maftir line (tt-hq3y, 4-shmini-mid1.png)", () => {
+  // tt-hq3y: the original's Details end at Chatan Bereisheet Bara (4-shmini-mid1.png; Diaspora "Shabbat - Diaspora" ends
+  // at Shvii, m7 pg06-r09). R-MAFTIR-CYCLE4 (sedrot.ts attachMaftirs; reference b65 6, picker-b65.test.ts).
+  it("Sh'mini Atzeret Details: no Maftir line (R-MAFTIR-CYCLE4, tt-hq3y, 4-shmini-mid1.png)", () => {
     expect(details(rowAt("Sh'mini Atzeret", '2026-10-03'), 'Israel (Simchat Torah)').at(-1)).toBe('Chatan Bereisheet Bara: GEN1:1-2:3');
   });
   it('Rosh Chodesh Tevet 10/11-Dec-2026: "Chanukah Day 6" alone, both locales (R-RC-FIRST-DAY-OPTION; israel-opened.png, 9-2026-12-10-a-opened.png, 9-2026-12-10-b-israel.png, 8-holidays-dialog.png)', () => {

@@ -52,7 +52,14 @@ export function attrHolds(key: string, value: string, u: UnitView): boolean | nu
     // (golden b11-psa22-26 M"71/)IT./:KF81]3 marks 671–679, b11-psa31-19 T."71)FLA81M:NFH]3 595–602; ps-book1 the same)
     case 'AFTER': return u.prev === value || (value === 'DISJUNCTIVE' && !!u.prevDisjunctive)
       || (value === 'MUGRASH' && u.prev === 'MERCHA' && !!u.prevOnWord && u.next !== 'OLEH');
-    case 'BEFORE_BEFORE': return u.next2 === value; // UNVERIFIED: two units away (not two words)
+    // Two positions away. R-BB-ZARKA-TWICE (reference b71): a zarqa written twice on its word (82 … 02) is one unit but two
+    // positions (unitView next2/prev2). Golden b71-3 (Moroccan (Idelsohn), Nitzavim+Vayeilech whole) Deu 31:14
+    // QF35R:B74W. before YFME82Y/KF02 LF/MW.T01 sings MUNACH DEFAULT `^f8 f8` (`K AH<326,174> | R AX<82,174> |
+    // V 'U<326,174>`, marks 3341-3343), not MUNACH BEFORE_BEFORE="SEGOL" `^C4 C4` (ours was `<489,261>`): the munach's
+    // second position on is the zarqa's own. Where the zarqa is written once (02 only) the context holds: Gen 1:7, 1:28,
+    // Exo 34:18, Lev 16:21 w6 (b45, b70 goldens, mark for mark), the same MUNACH ZARKA SEGOL run. UNVERIFIED: whether the
+    // other companions (31 of segolta, 44/24 of the telishas) count likewise (no BEFORE_BEFORE capture crosses one).
+    case 'BEFORE_BEFORE': return u.next2 === value;
     case 'AFTER_AFTER': return u.prev2 === value;
     // R-TROPEGROUP-NONE (reference b58): the spelling TROPEGROUP (no underscore; 16 contexts in the data) is no condition: a
     // context with it matches as if it were absent. Golden b58-est4-chabad (Chabad, Esther Ch. 4, Play to end of Aliyah)
@@ -234,7 +241,7 @@ export function unitView(units: TropeUnit[], i: number, sylCount: (u: TropeUnit)
   return {
     // R-PESIK-WORD (units.ts): a paseq that is no unit's stands between a unit with `pesik` and the next one; R-PESIK-AFTER:
     // so does a legarmeh's paseq (`pesikAfter`) for the unit after it
-    name: u.name, prev: units[i - 1]?.pesik || (units[i - 1]?.pesikAfter && units[i - 1].v === u.v) ? 'PESIK' : at(i - 1), next: u.pesik ? 'PESIK' : at(i + 1), prev2: at(i - 2), next2: at(i + 2), groupHead: u.groupHead, outerHead: u.outerHead,
+    name: u.name, prev: units[i - 1]?.pesik || (units[i - 1]?.pesikAfter && units[i - 1].v === u.v) ? 'PESIK' : at(i - 1), next: u.pesik ? 'PESIK' : at(i + 1), prev2: units[i - 1]?.twice ? at(i - 1) : at(i - 2), next2: units[i + 1]?.twice ? at(i + 1) : at(i + 2), groupHead: u.groupHead, outerHead: u.outerHead,
     onOneWord: u.onOneWord, syllableCount: n, stressSyl: u.stressSyl, mileil: u.stressSyl < n - 1,
     endOfAliyah: u.flags.endOfAliyah, endOfBook: u.flags.endOfBook, endOfChapter: u.flags.endOfChapter, eocCarry: u.flags.eocCarry,
     startOfVerse: i === 0 || units[i - 1].v !== u.v, attribs: u.flags.attribs,

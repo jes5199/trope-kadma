@@ -315,9 +315,11 @@ cannot fire outside Psalms (the other byte gates are unchanged).
 - **R-REST-PAZER-PSALM (`rests.ts`, `events.ts`)**: a PAZER that is its verse's first unit rests e. (489): 146:1
   HA75L:LW.-YF83H., 98:1 MIZ:MO83WR, 99:5 and 99:9 RO75WM:M83W. (golden mark 5 of 146:1; m506-book4). A PAZER later in
   the verse keeps s (163): 90:4 $FNI83YM, 104:35 MIN-HF/)F83REC, 148:14 L:/(AM./O83W (each went red with e.).
-- **Open, R-PSALM-EMPTY-SYL**: the note with no phonemes after the first word of 146:1 (golden mark 6) and of 72:1
-  (m506-ps72 mark 5); none in 150:1, 98:1, 103:1. Our guess (a call's first verse with a ONE-word first stich) is not
-  decidable from these captures: requested in tt-handoff/requests/js-verification-batch-2.md (tt-exc).
+- **R-PSALM-EMPTY-SYL** (settled by reference b65 7, docs/OBSERVED.md "reference batch 65"): the note with no phonemes after the
+  first word of 146:1 (golden mark 6) and of 72:1 (m506-ps72 mark 5), and of 98:1, 103:1, 144:1, 28:1, 34:1 when each is
+  its call's first verse (b65 7); none in 150:1 (a two-word first stich) nor mid-call (98:1 / 103:1 in m506-book4, 146:1
+  in ps-book5). Ours: units.ts joinEmptyStich, in the call's first verse a bare `=` after a one-word first stich joins the
+  next word as its stressed empty first syllable. Open: its length before a TZINNORIT (144:1, 28:1, tt-wseg).
 
 Ratchet (`m5-gates-known-diffs.json`, Psalm entry):
 
@@ -588,6 +590,7 @@ captures failed: 3:66 at 1444, Ch. 2 at 847, Ch. 4 at 106 one mark short).
 - **S3k (R-KETIV-STRESS, `stress.ts`, `vowelSound.ts` HebChar.lent)**: a 75 on a read prefix lent to the qere (K1) is a stress:
   Lam 2:13 MF75H-*):A(IWD/"K: **):A(IYD/"62K: `M 'AH` (mark 847). Third case: ps-book4 92:16 W:75/LO)- `V 'AX` left the
   ratchet; ps-book3 77:1 (A75L- is now stressed but still 245 ms (golden 326): kept, re-reasoned R-KETIV-STRESS-LENGTH.
+  (2026-12-10, tt-wm2x: the 245 was A6, not the stress: R-KETIV-GAP-A6 below; R-KETIV-STRESS-LENGTH is refuted by 92:16.)
 - **R-THEME-EOC settled (`context.ts selectIn`)**: 3:66 sings the same with Ch. 4 ticked (not the call's end), so the chapter end
   decides. Rule: a unit in a MELODY ATTRIB passage that is in its chapter's closing phrase (END_OF_CHAPTER) matches only a
   context naming its ATTRIB and nothing else, else DEFAULT: TIPCHA and MERCHA DEFAULT (their theme contexts carry
@@ -819,13 +822,13 @@ failed `FIXED or CHANGED`; with the rule taken out again (after the update) it f
 | 106:39 (×2) | SILLUQ upbeats 245 for 326 | timing: A6 inside a word after a MERCHA (R-A6-WORD) | B.:/MA71(AL:L"Y/HE75M00 is the only 71 + silluq word in Psalms; 4 MERCHA + REVIA words want A6. A runtime probe of the k count, or a non-Psalm style with ASSIMILATE_RHYTHM on such a word |
 | 91:12 | N: after the 92-stressed shureq vocal | syllabification (R-SHEWA-SUFFIX) | Ps 63:4 Y:$AB.:X75W.N/:KF00 (Book 2) is Psalms' only other stressed shureq + shewa: capture Chapter 63 |
 | 16:5 | M:NFT- qamats gadol | syllabification (R-QAMATS-MAQAF) | RFB- (33:16, qatan in the golden) rules out grammar; `FT-` occurs in 4 words (1Sa 11:1, Isa 44:14, 57:8). A haftarah capture with one of them |
-| 21:2 | lent MAH- upbeat 326 for 489 | timing: K2 k = 0 (R-KETIV-UPBEAT) | against 1Sa 20:38 (Common Melody MUNACH, k = 0). no other qere in Psalms has a one-syllable lent prefix and no pre-tonic of its own (66:7, 126:4 have one): a probe, or a Torah/haftarah capture of that shape in the Syrian-like styles |
+| 21:2 (RETIRED, reference b65b: R-LENT-UNIT, K2 only on a unit that is not its word's last) | lent MAH- upbeat 326 for 489 | timing: K2 k = 0 (R-KETIV-UPBEAT) | against 1Sa 20:38 (Common Melody MUNACH, k = 0). no other qere in Psalms has a one-syllable lent prefix and no pre-tonic of its own (66:7, 126:4 have one): a probe, or a Torah/haftarah capture of that shape in the Syrian-like styles |
 | 26:1 | `U B A1` sung as one mark | syllabification of a double prefix on the divine name | W./BA/YHWF and Ps 68:21 W:/L"/YHWI (Book 2) are the corpus's only two: capture Chapter 68 |
 | 31:22 | MERCHA TROPE_GROUP=REVIA → DEFAULT | melody context: a tzinnorit between (R-GROUP-PSALM) | Ps 49:15 (Book 2) is the only other conjunctive + lone 82 before a REVIA |
 | 34:10 | Y:R74)W.: `R` in the next onset | data (no hiriq; R vowelless) | 1Sa 12:24 (same spelling), Gen 45:14, Jud 5:30 are the corpus's other vowelless letters after a vocal shewa |
 | 35:14 | the REVIA sung `^d e4`, no rest | melody (R-MUGRASH-MAQAF) | the 144 other captured 11 + 81 maqaf-word cases are exact; only the reference can say how K.A/):ABEL-11)"81M is read (status-bar trope) |
 | 39:5 | D: silent before (]+F | syllabification (R-SHEWA-HINT) | the corpus's only `X:Y]+F`; 119:125 W:/)"D:(F81H (no hint) is vocal. A probe only |
-| 77:1 | REVIA upbeats 245 for 326 | timing: A6 with a lent prefix (R-KETIV-STRESS-LENGTH) | the only captured lent qere after a conjunctive; 92:16, 105:28, 148:2 follow a disjunctive |
+| 77:1 (FIXED 2026-12-10, R-KETIV-GAP-A6, tt-wm2x) | REVIA upbeats 245 for 326 | timing: A6 with a lent prefix | the only captured lent qere after a conjunctive; 92:16, 105:28, 148:2 follow a disjunctive |
 | 119:61 | MERCHA `T O<652,165>`, REVIA plain | melody (R-MERCHA-MUGRASH-11) | 40:9, 119:77, 119:153 (same shape) are exact; a probe |
 | 119:125 | `AL` across a maqaf | glottal (R-G2-MAQAF) | the corpus's 3 others are Isa 41:10, 43:2, 43:5 (`/:KF-)F`): the Lech L'cha haftarah (Isa 40:27–41:16) |
 
@@ -961,7 +964,7 @@ style; the README's melody list and tab count.
 | 3a Song 1:1, 3b Qoh 1:1 Rosowsky/JTS | none | | byte for byte |
 | extra Qoh 3:1 Rosowsky/JTS | mark numbers only (−9) | mark offset | RATCHET R-ROS-MARK-OFFSET |
 | 4a Haftarah, 4b Esther tutorials | none | | byte for byte |
-| 4c Tehillim tutorial | 7, 12, 45, 50–52, 80 | phoneme (H); upbeat durations | 12, 50–52 fixed (R-A6-YORED, R-A6-PART); 7/45/80 RATCHET R-NAME-MAQAF-H |
+| 4c Tehillim tutorial | 7, 12, 45, 50–52, 80 | phoneme (H); upbeat durations | 12, 50–52 fixed (R-A6-YORED, R-A6-PART); 7/45/80 R-NAME-MAQAF-H (b65) |
 
 Rules (each checked over every speak-/melody-/syllable corpus file, one at a time: all green):
 - **S4n** (`stress.ts`): a mehuppakh (70) before its word's pashta (03) is secondary (no `'`). The data's 70-before-a-
@@ -989,9 +992,11 @@ Pinned:
   marks there. Not located (no capture of chs. 1–2 beyond 1:1). Tried: Rosowsky/JTS's TIPCHA END_OF_CHAPTER with
   TROPE_GROUP="END_OF_CHAPTER" taken to hold in a chapter's closing SOF_PASUK clause gives +10 (1:18 D.A73(AT and 2:26
   HE73BEL, +5 each), not +9: reverted.
-- **R-NAME-MAQAF-H**: the Tehillim names line's OLEH, `(OWLEH-W:YO60WR"71D`, sounds the H before the maqaf
-  (`L EH<…>H <0,165>`, marks 7, 45, 80); ours keeps it silent, as every reading word with H before a maqaf (Song 1:11
-  NA(:A&EH-L./F80K: `S EH`, Gen 1:12 (O75&EH-P.:RI91Y `S EH`). The name is the data's only H-maqaf-W: sequence.
+- **R-NAME-MAQAF-H** (settled by reference b65 5, generate.ts): the Tehillim names line's OLEH, `(OWLEH-W:YO60WR"71D`, sounds
+  the H before the maqaf (`L EH<…>H <0,165>`, marks 7, 45, 80), as every reading word with H before a maqaf does not (Song
+  1:11 NA(:A&EH-L./F80K: `S EH`, Gen 1:12 (O75&EH-P.:RI91Y `S EH`). The reference's two tropenames3 probes took away each half
+  (W: → Y:, EH → AH) and the H went both times: a he after a segol, closing a sub-word whose maqaf joins a W:, is spoken.
+  The name is the data's only H-maqaf-W: sequence.
 
 Seen red: the b40 reader gates were red at the marks in the table before the rules; in-file reds: each Spiro capture in
 Rosowsky/JTS and the other way round; Qoh ch. 3 with Spiro's TIPCHA END_OF_CHAPTER context renamed (red at 2480); 4a in
@@ -1260,3 +1265,18 @@ Reds: counted from 1, another style's pair.
 **R-INSTR-END-REST** (midi.ts; without it all nine tutor COMPLETE gates and the LEAD model check fail, and the new
 midi.test.ts case). In-test reds: a semitone up, the Tefillah order, another Play's notes never match a log; the old
 closing (off the note before) matches no tutor log. Pinned: the offs before a tutor Play's first note-on (tt-muha).
+
+## 2026-12-10: R-KETIV-GAP-A6 (tt-wm2x, Ps 77:1; no reference batch)
+
+**R-KETIV-GAP-A6 (`events.ts`, Tehillim)**: the unread ketiv that R-KETIV-GAP puts between a unit and the one before it
+(only when the qere took the ketiv's read prefix, K1) also hides that unit from A6: the qere is not assimilated, and its
+upbeats are compressed for its own pre-tonic syllables, the lent prefix's included (k), not k + 1. Ps 77:1
+LA/M:]-NAC."71XA (A75L-*Y:DIYTW.N **Y:DW.T81W.N, REVIA GADOL `^f8 …` over (AL, Y:, DU: golden b69-6 and ps-book3 marks
+4-6 `'AH<326>`, `Y AX<82>`, `D U<326>`. The arithmetic pins k = 3 exactly: f8 sings e (326) only at k <= 3 (k 3: 11.2 -> 11),
+the shewa t (82) only at k >= 3 (k 2: 29, t. 122); with A6 (k 4) both full syllables were 13, s. 245. Ps 77:1 is the data's
+only Psalm qere with a lent prefix after a conjunctive (21:2, 66:7, 92:16, 105:28, 126:4, 148:2 follow a disjunctive, so A6
+is off for them either way), so no other capture moves. Rejected: R-KETIV-STRESS-LENGTH (a stressed lent prefix is not
+counted in k): it also fits 77:1 (k 2 + A6 = 3) but turns 92:16 red (W:75 `V 'AX<82>` -> 122: the stressed lent shewa IS
+counted). Scope: Tehillim, as R-KETIV-GAP's; no capture has a K1 qere after a conjunctive in another A6 style.
+Ratchet: ps-book3 emptied (byte for byte), b69-6 a byte gate. Red: the rule off -> the b69-6 byte gate, the rule test and
+the m5 book3 ratchet; the same words with no ketiv between (one maqaf word) sing 245 (in-test red).

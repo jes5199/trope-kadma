@@ -3,12 +3,14 @@
 // verse ranges); a search over names, books and dates; each line with its validation badge in the melody it would play
 // in. The lists are readingsList.ts's; App decides where a pick goes (keeping the profile).
 import { Fragment } from 'preact';
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { absFromIso, isoDate } from '../core/calendar/hebrew';
+import { isDateParam } from './base';
 import type { SedrotOption, SedrotReading } from '../core/catalog/sedrot';
 import type { ReadingsDb } from '../core/readings';
 import type { PickerFilter } from '../core/calendar/picker';
 import type { Locale } from '../core/calendar/parsha';
-import { bookSections, calendarSections, searchBoth, type PickEntry } from './readingsList';
+import { anchorLabel, bookSections, calendarSections, searchBoth, weekStep, type PickEntry } from './readingsList';
 import { BADGE_LABEL, readingBadge, type ValidationIndex } from './validation';
 import type { PickerView } from './profile';
 import { goToFor, VERSIFICATION_CREDIT, type GoToEntry } from './goTo';
@@ -28,12 +30,15 @@ type Props = {
   /** a Go to line picked (a catalogue reading or a custom range, refparse.ts) */ onGo(e: GoToEntry): void;
   /** the search it opens with, and each change of it (the /readings page keeps it in its address) */
   initialQuery?: string; onQuery?(q: string): void;
+  /** By calendar's anchor date it opens at (YYYY-MM-DD; absent or invalid: today), and each change of it (null: back
+   *  to today); the /readings page keeps it in its address as `date=` */
+  initialDate?: string; onDate?(iso: string | null): void;
 };
 
 /** How long the search text must rest before the Go to section reads it. */
 export const GO_TO_DEBOUNCE_MS = 150;
 
-export function ReadingsPicker({ catalog, db, today, locale, view, onView, styleSlugFor, current, onPick, onGo, onClose, initialQuery = '', onQuery }: Props) {
+export function ReadingsPicker({ catalog, db, today, locale, view, onView, styleSlugFor, current, onPick, onGo, onClose, initialQuery = '', onQuery, initialDate, onDate }: Props) {
   const [q, setQState] = useState(initialQuery);
   const setQ = (v: string) => { setQState(v); onQuery?.(v); };
   const [goQ, setGoQ] = useState(initialQuery);
@@ -44,7 +49,16 @@ export function ReadingsPicker({ catalog, db, today, locale, view, onView, style
   }, [q, goQ]);
   const goTo = useMemo(() => goToFor(goQ, catalog, db), [goQ, catalog, db]);
   const [filter, setFilter] = useState<PickerFilter>('all');
-  const cal = useMemo(() => calendarSections(catalog, today, locale, filter), [catalog, today, locale, filter]);
+  // By calendar's anchor (the date bar): the list starts at it; ‹ › step a Shabbat week, the date field picks any day
+  const [anchor, setAnchorState] = useState(() => (initialDate && isDateParam(initialDate) ? absFromIso(initialDate) : today));
+  const listRef = useRef<HTMLDivElement>(null);
+  const dateRef = useRef<HTMLInputElement>(null);
+  const setAnchor = (abs: number) => {
+    setAnchorState(abs);
+    onDate?.(abs === today ? null : isoDate(abs));
+    if (listRef.current) listRef.current.scrollTop = 0;
+  };
+  const cal = useMemo(() => calendarSections(catalog, today, locale, filter, anchor), [catalog, today, locale, filter, anchor]);
   const books = useMemo(() => bookSections(catalog), [catalog]);
   const shown = useMemo(() => searchBoth(view === 'book' ? books : cal, books, q, view === 'book'), [view, cal, books, q]);
   // Escape is App's (one handler for every overlay, owner request): it closes the picker, after a search field's own clear
@@ -57,9 +71,9 @@ export function ReadingsPicker({ catalog, db, today, locale, view, onView, style
   };
   const item = (e: PickEntry, alt = false) => (
     <li key={e.id + e.title + e.sub}>
-      <button class={`m-rp-item${alt ? ' alt' : ''}${e.id === current ? ' on' : ''}`} data-id={e.id} aria-current={e.id === current ? 'true' : undefined}
+      <button class={`m-rp-item${alt ? ' alt' : ''}${e.id === current ? ' on' : ''}${e.today ? ' today' : ''}`} data-id={e.id} aria-current={e.id === current ? 'true' : undefined}
         onClick={() => onPick(e)}>
-        <span class="m-rp-title">{e.title}</span>
+        <span class="m-rp-title">{e.title}{e.today && <em class="m-rp-today">Today</em>}</span>
         {e.sub && <small class="m-rp-sub">{e.sub}</small>}
         {badge(e)}
       </button>
@@ -89,8 +103,22 @@ export function ReadingsPicker({ catalog, db, today, locale, view, onView, style
             ))}
           </div>
         )}
+        {view === 'calendar' && (
+          <div class="m-rp-date" role="group" aria-label="Date">
+            <button class="m-rp-step" data-step="prev" aria-label="Previous week" onClick={() => setAnchor(weekStep(anchor, -1))}>‹</button>
+            <label class="m-rp-when">
+              <span class="m-rp-anchor">{anchorLabel(anchor)}</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M9 3v4M15 3v4" /></svg>
+              <input ref={dateRef} class="m-rp-datein" type="date" value={isoDate(anchor)} min="1800-01-01" max="2299-12-31" aria-label="Go to date"
+                onClick={() => { try { dateRef.current?.showPicker?.(); } catch { /* not allowed here: the field's own picker */ } }}
+                onChange={(e) => { const v = (e.target as HTMLInputElement).value; if (isDateParam(v)) setAnchor(absFromIso(v)); }} />
+            </label>
+            <button class="m-rp-step" data-step="next" aria-label="Next week" onClick={() => setAnchor(weekStep(anchor, 1))}>›</button>
+            <button class="m-chip m-rp-todaybtn" disabled={anchor === today} onClick={() => setAnchor(today)}>Today</button>
+          </div>
+        )}
       </div>
-      <div class="m-rp-list">
+      <div class="m-rp-list" ref={listRef}>
         {goTo && (
           <section class="m-rp-goto" aria-label="Go to">
             <h4>Go to</h4>
@@ -122,10 +150,8 @@ export function ReadingsPicker({ catalog, db, today, locale, view, onView, style
                     {item(e)}
                     {e.alts && e.alts.length > 0 && (
                       <li key={`${e.id}+`} class="m-rp-more">
-                        <details open={!!q.trim()}>
-                          <summary>{e.alts.length} more for {e.title}</summary>
-                          <ul>{e.alts.map((a) => item(a, true))}</ul>
-                        </details>
+                        {/* every option inline, never folded (jes): the row's other lines under it */}
+                        <ul aria-label={`More for ${e.title}`}>{e.alts.map((a) => item(a, true))}</ul>
                       </li>
                     )}
                   </Fragment>

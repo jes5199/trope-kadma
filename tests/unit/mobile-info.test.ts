@@ -4,12 +4,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { LEGACY_HOME, READINGS_PATH, READ_HOME } from '../../src/mobile/base';
-import { fillInfoStats, formatCount, readInfoStats } from '../../tools/mobile-route-plugin';
+import { fillInfoStats, formatCount, readInfoStats, readLastFix } from '../../tools/mobile-route-plugin';
 
 // mobile.html as the build serves it: {{N}} of {{M}} filled from the generated validation index (never literals here)
 const SOURCE = fs.readFileSync(path.resolve(__dirname, '../../mobile.html'), 'utf8');
 const STATS = readInfoStats()!;
-const HTML = fillInfoStats(SOURCE, STATS);
+const FIX = readLastFix()!; // the most recent fix: src/mobile/generated/last-fix.json
+const HTML = fillInfoStats(SOURCE, STATS, FIX);
 const doc = new DOMParser().parseFromString(HTML, 'text/html');
 const info = doc.getElementById('info')!;
 const norm = (s: string | null) => (s ?? '').replace(/\s+/g, ' ').trim();
@@ -21,13 +22,17 @@ const TEXT = [
   'Browse all readings',
   "Trope Kadma brings Thomas Buchler's Trope Trainer to the web. It chants with the program's original voices, and it reads the original readings, melodies and lessons.",
   "Read about Thomas Buchler and Trope Trainer in Input: \"His software sang the words of God. Then it went silent.\"",
-  `Early test version. ${formatCount(STATS.byCapture)} readings have been recorded from TropeTrainer 6.0 and matched exactly; ${formatCount(STATS.verified)} of ${formatCount(STATS.total)} readings match it verse by verse, in at least one melody. A badge on each reading shows whether it has been checked yet.`, // owner request (option C)
-  'Not affiliated. Trope Kadma is not affiliated with Kinnor Software or with Hazzan Solutions. This is a non-commercial software preservation and research project. Hazzan Solutions makes its own TropeTrainer, at tropetrainer.com.',
+  `Early test version. Trope Kadma can chant every verse of every reading. We are still checking it, line by line, against recordings of the original program, and fixing every difference we find. The most recent: ${FIX.phrase}, fixed on 9 December 2026. So far we have confirmed that ${formatCount(STATS.verses!)} of ${formatCount(STATS.verseTotal!)} verses, and ${formatCount(STATS.verified)} of ${formatCount(STATS.total)} whole readings, match the original exactly; the rest have not been confirmed yet. A badge on each reading shows how far it has been checked.`,
+  'Not affiliated. This is a non-commercial software preservation and research project. Trope Kadma is not affiliated with Kinnor Software or with Hazzan Solutions. Kinnor Software ceased operations in 2019. Hazzan Solutions makes its own TropeTrainer, at tropetrainer.com.',
   "The original program. Copies of Trope Trainer's installers and manuals are preserved at the Internet Archive. We use data from these disc images to power this web app.",
+  // the DECtalk card (its closing sentence rests on tests/dectalk/audio-m499-prefix.test.ts)
+  "The original voice. Trope Trainer sings with DECtalk, a speech synthesizer from the 1990s. We didn't imitate it: Trope Kadma runs the original DECtalk program file that came with Trope Trainer 6, unchanged, on a small emulator of a Windows PC's processor, written in TypeScript, that runs inside your browser. In our tests, this technique produces byte-for-byte identical sound.",
   // the Open Source card (owner request; shipped with the public repo, owner request)
-  "Open Source Trope Kadma's source code is on GitHub.",
+  "Open Source. Trope Kadma's source code is on GitHub.",
   'See also PocketTorah, a free Torah and Haftarah trainer by Russel Neiss and Charlie Schwartz, with its source code on GitHub.',
   'Commercial software companies come and go, but open source code could survive for millennia.',
+  // the last card: the name (its example word is Gen 1:5 w1, KADMA 63 in the data)
+  "Why \"Kadma\"? Kadma is one of the trope marks that tell a reader how to chant the Hebrew Bible. Its name means \"ahead\". You can see it on the first word of Genesis 1:5, וַיִּקְרָ֨א \"and He called\": the small forward-leaning stroke over the ר. Its root, QDM (ק־ד־ם), also gives kidma (קִדְמָה), \"progress\"; kadima (קָדִימָה), \"forward\"; and kadmon (קַדְמוֹן), \"ancient, original\". Kadma looks back to the original and forward at once.",
   'Prefer the original desktop layout? Open the classic view.',
 ];
 
@@ -50,12 +55,18 @@ describe('the info page (mobile.html #info)', () => {
   it('says exactly the approved words, block by block', () => {
     const blocks = [...info.querySelectorAll('h1, p, a.m-info-open, a.m-info-browse')].filter((e) => !e.closest('[aria-hidden="true"]')).map((e) => norm(e.textContent));
     expect(blocks).toEqual(TEXT);
-    // the whole page's text, less the decorative motif (the Hebrew word kadma and Genesis 1:1: aria-hidden, not words of the page)
+    // the whole page's text, less the motif: the Hebrew word kadma (decorative: aria-hidden) and Genesis 1:1 (the button
+    // that chants it, src/mobile/infoPlay.ts: named by its aria-label, its Hebrew not words of the page)
     const text = info.cloneNode(true) as HTMLElement;
     const motif = text.querySelectorAll('[aria-hidden="true"]');
     expect(motif.length).toBe(1);
     expect(motif[0].getAttribute('lang')).toBe('he');
     motif.forEach((e) => e.remove());
+    const verse = text.querySelectorAll('.m-info-motif button.m-info-verse');
+    expect(verse.length).toBe(1);
+    expect([verse[0].getAttribute('type'), verse[0].getAttribute('aria-label'), norm(verse[0].textContent)])
+      .toEqual(['button', 'Play Genesis 1:1', 'בְּרֵאשִׁ֖ית בָּרָ֣א אֱלֹהִ֑ים אֵ֥ת הַשָּׁמַ֖יִם וְאֵ֥ת הָאָֽרֶץ׃']);
+    verse.forEach((e) => e.remove());
     expect(norm(text.textContent)).toBe(TEXT.join(' '));
     expect(info.querySelector('h1')?.textContent).toBe('Trope Kadma');
   });
@@ -71,8 +82,10 @@ describe('the info page (mobile.html #info)', () => {
     }
   });
   it('the count comes from the generated index, thousands separated; a missing count fails the build', () => {
-    expect(SOURCE).toContain('{{R}} readings have been recorded');
-    expect(SOURCE).toContain('{{N}} of {{M}} readings');
+    expect(SOURCE).toContain('The most recent: {{FIX_PHRASE}}, {{FIX_WHEN}}. So far we have confirmed that {{V}} of {{VT}} verses, and {{N}} of {{M}} whole readings');
+    expect(info.querySelector('.n-test .m-info-fix')?.getAttribute('data-at')).toBe(FIX.at);
+    expect(STATS.verses).toBeGreaterThan(0);
+    expect(STATS.verseTotal).toBeGreaterThan(STATS.verses!);
     expect(STATS.verified).toBeGreaterThanOrEqual(STATS.byCapture);
     expect(STATS.byCapture).toBeGreaterThan(0);
     expect(STATS.total).toBeGreaterThan(STATS.verified);

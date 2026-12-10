@@ -89,3 +89,12 @@
 /* dark as mobile.css's theme (slice 3: the system's unless the profile names one) */
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(.m-section-label, .m-abox) { --maroon: #f08aa2; } }
 :root[data-theme="dark"] :is(.m-section-label, .m-abox) { --maroon: #f08aa2; }
+
+/* each system with its English below (StaffView.tsx, profile `enStaff`): each phrase's translation under its own notes,
+   below the lyrics and transliteration; a phrase wraps within its notes' width (to the next phrase's first note) */
+.m-sys { flex: none; display: flex; flex-direction: column; }
+.m-staff-en {
+  display: flex; align-items: flex-start; margin-top: 2px; padding-bottom: 2px;
+  font: 12px/1.35 system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--muted); text-align: left;
+}
+.m-staff-en-ph { flex: none; box-sizing: border-box; padding: 1px 6px 1px 2px; border-left: 1px solid var(--line); border-radius: 2px; }

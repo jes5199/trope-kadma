@@ -260,9 +260,11 @@ export function makeCodec(table: NiceTable) {
     if (p.pausal !== D.pausal) q.push(`pausal=${onOff(p.pausal)}`);
     if (p.theme !== D.theme) q.push(`theme=${p.theme}`);
     if (p.layout !== D.layout) q.push(`layout=${p.layout}`);
+    if (p.enStaff !== D.enStaff) q.push(`english-staff=${onOff(p.enStaff)}`);
+    if (p.enText !== D.enText) q.push(`english-text=${onOff(p.enText)}`);
     return q.join('&');
   }
-  const NICE_KEYS = ['melody', 'speed', 'play', 'colors', 'size', 'voice', 'accent', 'pitch', 'sing', 'shorten', 'vol', 'instr', 'instrument', 'ivol', 'palette', 'pausal', 'theme', 'layout'];
+  const NICE_KEYS = ['melody', 'speed', 'play', 'colors', 'size', 'voice', 'accent', 'pitch', 'sing', 'shorten', 'vol', 'instr', 'instrument', 'ivol', 'palette', 'pausal', 'theme', 'layout', 'english-staff', 'english-text'];
   /** The profile of a nice query on a reading; null when it carries no setting (the reader's own settings apply). */
   function parseNiceQuery(q: URLSearchParams, ref: ReadingRef | null): LinkProfile | null {
     if (!NICE_KEYS.some((k) => q.has(k))) return null;
@@ -293,6 +295,8 @@ export function makeCodec(table: NiceTable) {
     p.pausal = bool(q.get('pausal')) ?? p.pausal;
     const th = q.get('theme'); if ((THEMES as readonly string[]).includes(th ?? '')) p.theme = th as LinkProfile['theme'];
     const lay = q.get('layout'); if ((LAYOUTS as readonly string[]).includes(lay ?? '')) p.layout = lay as LinkProfile['layout'];
+    p.enStaff = bool(q.get('english-staff')) ?? p.enStaff;
+    p.enText = bool(q.get('english-text')) ?? p.enText;
     return p;
   }
 

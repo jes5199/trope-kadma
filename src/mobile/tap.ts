@@ -7,10 +7,17 @@
 //   tests/corpus/speak-range-play.test.ts and, through this path, tests/corpus/mobile-tap-word.test.ts).
 import { clickSel, playSpan, type PlaySpan } from '../ui/readerPlay';
 
+/** Two taps on the same word this close together are a double tap: that word alone, whatever is playing (jes: a double tap
+ *  on the cursor's word sang the word on the first tap, and the second tap, landing while it played, went on from it). */
+export const DOUBLE_TAP_MS = 450;
+
 export type TapAction = { kind: 'from'; key: string } | { kind: 'word'; key: string } | { kind: 'select'; key: string };
 
-/** What a tap on `key` does, given the cursor (`selected`) and whether a chant is playing or loading. */
-export function tapAction(key: string, selected: string | null, playing: boolean): TapAction {
+/** What a tap on `key` does, given the cursor (`selected`), whether a chant is playing or loading, and the previous tap
+ *  (`last`, at `now`: milliseconds on one clock). A second tap on the same word within DOUBLE_TAP_MS is always the word alone. */
+export function tapAction(key: string, selected: string | null, playing: boolean,
+  last?: { key: string; at: number } | null, now?: number): TapAction {
+  if (last && now !== undefined && last.key === key && now - last.at >= 0 && now - last.at < DOUBLE_TAP_MS) return { kind: 'word', key };
   if (playing) return { kind: 'from', key };
   return selected === key ? { kind: 'word', key } : { kind: 'select', key };
 }

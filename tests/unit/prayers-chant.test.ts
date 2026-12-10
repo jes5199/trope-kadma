@@ -102,7 +102,11 @@ describe('prayer-mode syllables (SylCtx.prayer; inferred from Lyr_Idx counts, UN
   it('an unaccented word: unhinted qamats gadol, the shewa after it vocal, the last full vowel stressed', () => {
     // Barchu's music gives B.FR:KW. three syllables (verse 1: 11 notes on 11 syllables)
     expect(syl('B.FR:KW.', true)).toBe("AH AX U'");
-    expect(syl('B.FR:KW.', false)).toBe('O U'); // the readings' rule (no meteg → qatan, shewa silent)
+    // the readings' rule since reference b66 (R-QAMATS-SHEWA, 1Sa 15:14 b'oznai): an unstressed unhinted qamats with no meteg
+    // before a bare shewa and a plain letter is qatan, and the shewa is vocal; since reference qa1 (R-QAMATS-SHEWA-U, Isa 29:18)
+    // gadol when the word ends in the shureq after the shewa'd letter, as B.FR:KW. does
+    expect(syl('B.FR:KW.', false)).toBe('AH AX U');
+    expect(syl('B.:/)FZ:NF92Y', false)).toBe("AX O AX AH'"); // no -u ending: qatan (golden b66-6 811 `JH O`)
   });
   it('35 marks the stress of an unaccented word', () => {
     expect(syl('D.A35(AT', true)).toBe("AH' AH");

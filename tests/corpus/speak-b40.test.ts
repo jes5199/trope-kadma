@@ -12,7 +12,7 @@
 // by reference b50: R-MAHPAKH-SHEWA-STRESS, events.ts, explains Qoh 1:7 in both styles) and R-A6-YORED (events.ts), R-A6-PART (generate.ts), R-DOUBLE-PASHTA-THIRD (units.ts), R-EOC-CARRY (units.ts).
 // Extra 3:1 Rosowsky/JTS is byte for byte (R-ROS-MARK-OFFSET: was 9 early; b44's R-GROUP-PASSAGE added 10 at the chapter
 // ends of chs. 1–2; reference b45 located the one extra mark at Qoh 1:7 $E70/HA/N.:XFLIYM03; reference b50's probe settled it,
-// R-MAHPAKH-SHEWA-STRESS, speak-b50). Pinned (RATCHET): 4c is ours but the H of (OWLEH- before the maqaf (R-NAME-MAQAF-H, 3 marks).
+// R-MAHPAKH-SHEWA-STRESS, speak-b50). 4c's H of (OWLEH- before the maqaf: R-NAME-MAQAF-H (reference b65 5), a byte gate.
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
@@ -151,7 +151,7 @@ const tc = (k: number) => {
   const c = TUTOR[k], l = lessonOf(c.set, c.lesson);
   return { c, l, st: chosenStyle(styles, styleType(l.type), undefined)! };
 };
-/** R-NAME-MAQAF-H: the golden's marks where the OLEH name's (OWLEH- sounds its H before the maqaf (ours: silent) */
+/** R-NAME-MAQAF-H: the golden's marks where the OLEH name's (OWLEH- sounds its H before the maqaf */
 const OLEH_H = [7, 45, 80];
 
 describe('b40 4: the Haftarah, Esther and Tehillim tutorials', () => {
@@ -176,18 +176,12 @@ describe('b40 4: the Haftarah, Esther and Tehillim tutorials', () => {
       expect(t === tutorGolden(TUTOR[k].f)).toBe(true);
     });
   }
-  it('RATCHET (R-NAME-MAQAF-H): Tehillim "Melody of Oleh v\'Yored" byte for byte but the H of (OWLEH- at golden marks 7, 45, 80', () => {
+  it('BYTE GATE (R-NAME-MAQAF-H, door b65 5): Tehillim "Melody of Oleh v\'Yored", the H of (OWLEH- at marks 7, 45, 80 spoken', () => {
     const { l, st } = tc(2);
-    const ours = splitMarks(tutorChant(l, st)), g = splitMarks(tutorGolden(TUTOR[2].f));
-    expect(ours.head).toBe(g.head);
-    expect(ours.marks.length).toBe(g.marks.length);
-    const differ = g.marks.flatMap((m, i) => (m === ours.marks[i] ? [] : [i]));
-    expect(differ).toEqual(OLEH_H);
-    for (const i of OLEH_H) expect(ours.marks[i].replace(/ \]$/, 'H <0,165> ]')).toBe(g.marks[i]);
-  });
-  it.fails('BYTE FOR BYTE (fails: R-NAME-MAQAF-H): Tehillim "Melody of Oleh v\'Yored"', () => {
-    const { l, st } = tc(2);
-    expect(tutorChant(l, st)).toBe(tutorGolden(TUTOR[2].f));
+    const t = tutorChant(l, st);
+    expect(report(t, tutorGolden(TUTOR[2].f))).toBe('byte-identical');
+    expect(t === tutorGolden(TUTOR[2].f)).toBe(true);
+    expect(OLEH_H.map((i) => splitMarks(t).marks[i].endsWith('H <0,165> ]'))).toEqual([true, true, true]);
   });
   // reds
   it('red: 4a in the Esther style and 4b in the Haftarah style are not the goldens', () => {
@@ -204,7 +198,7 @@ describe('b40 4: the Haftarah, Esther and Tehillim tutorials', () => {
       .map((m) => m.replace(/^\[:index mark \d+\]/, ''));
     // (each call also ends its last rest as a call does, so the phrase-end rests differ as well; the notes are the point)
     const differ = g.flatMap((m, i) => (m === each[i] || /\[JH<\d+,>-\]/.test(m) ? [] : [i]));
-    expect(differ).toEqual([7, 12, 45, 50, 51, 52, 80]);
+    expect(differ).toEqual([12, 50, 51, 52]);
     expect([g[12], each[12]]).toEqual(['[Y <0,147>AX<82,147> ]', '[Y <0,147>AX<122,147> ]']);
   });
 });

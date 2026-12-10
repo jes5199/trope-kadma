@@ -27,6 +27,10 @@ export type HebChar = {
   /** resolved VowelSound ('' = no nucleus) */ sound: string;
   carrySound: string;
   kind: CharKind;
+  /** R-NAME-SHUREQ-PREFIX (syllabify.ts nameOfHashem): this letter's vowel opens no syllable; it is sung in the coda of
+   *  the syllable before, in the same mark (golden Ps 26:1 W./BA/YHWF71H `U B A1<0>`) */ fold?: true;
+  /** R-NAME-PREPOS-FIRST (syllabify.ts nameOfHashem): a letter of the divine name after its yod that is not sung (no
+   *  sound, no phoneme): the name is sung on its first syllable alone (golden b65-8 Eze 36:4 14Y:HWIH `E1`) */ mute?: true;
 };
 
 /**

@@ -13,7 +13,9 @@ export type ValidationIndex = {
   v: 1;
   /** the generator's input and output hashes (scripts/validation-index.ts checkIndex) */ inputs?: string; output?: string;
   /** catalogue readings (not date variants): `verified` of `total` are Verified in at least one melody (the info page) */
-  stats?: { verified: number; total: number; /** of `verified`, Verified in some melody by a capture of that very reading */ byCapture?: number };
+  stats?: { verified: number; total: number; /** of `verified`, Verified in some melody by a capture of that very reading */ byCapture?: number;
+    /** distinct verses (book, chapter, verse) matched mark for mark in some style at some position (the `verses` map) */ verses?: number;
+    /** the readings data's Bible verses (real verse rows of the catalogue's books: not the 'cls' trope drills) */ verseTotal?: number };
   /** matrix row → the style slugs whose speech the matrix has a capture of the original for (EX, PA or KD) */
   checked: Record<string, string[]>;
   /** matrix row → the text table's "Trope and mark colours" status */

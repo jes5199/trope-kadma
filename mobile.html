@@ -8,6 +8,9 @@
     <meta name="theme-color" content="#12161d" media="(prefers-color-scheme: dark)" />
     <meta name="description" content="A reconstruction of Thomas Buchler's Trope Trainer, using the original voices and data." />
     <title>Trope Kadma</title>
+    <!-- the app's scroll icon as the favicon (jes) -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/img/icon-96.png" />
     <!-- installable (owner request): the web app manifest (public/), and iOS's "Add to Home Screen" opens it full screen.
          Its icons (and iOS's apple-touch-icon) are the Readings button's open scroll, made by scripts/render-icons.ts. -->
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -21,13 +24,15 @@
   <body>
     <!-- The info page (src/mobile/base.ts INFO_PATHS), static so a plain fetch of / shows its text; main.tsx shows it on
          its addresses and removes it on the reader's. Its words are jes's (owner request), pinned by tests/unit/mobile-info.test.ts;
-         {{N}} of {{M}} are filled at build from the validation index (tools/mobile-route-plugin.ts fillInfoStats);
-         its design owner request (the Hebrew motif is decorative: aria-hidden, not part of the text). -->
+         its double-brace placeholders are filled at build from the validation index and last-fix.json (tools/mobile-route-plugin.ts fillInfoStats;
+         main.tsx then says the fix's time of day while it is under a day old: src/mobile/fixWhen.ts);
+         its design owner request (the word kadma is decorative: aria-hidden, not part of the text; Genesis 1:1 under it is a
+         button that chants the verse, src/mobile/infoPlay.ts, named by its aria-label). -->
     <main id="info" class="m-info" hidden>
       <header class="m-info-hero">
-        <div class="m-info-motif" aria-hidden="true" lang="he">
-          <div class="m-info-kadma"><span>קַדְמָ֨א</span></div>
-          <div class="m-info-verse"><span class="etn">בְּרֵאשִׁ֖ית בָּרָ֣א אֱלֹהִ֑ים</span> <span class="sof">אֵ֥ת הַשָּׁמַ֖יִם וְאֵ֥ת הָאָֽרֶץ׃</span></div>
+        <div class="m-info-motif" lang="he">
+          <div class="m-info-kadma" aria-hidden="true" lang="he"><span>קַדְמָ֨א</span></div>
+          <button type="button" class="m-info-verse" lang="en" aria-label="Play Genesis 1:1"><span class="etn" lang="he">בְּרֵאשִׁ֖ית בָּרָ֣א אֱלֹהִ֑ים</span> <span class="sof" lang="he">אֵ֥ת הַשָּׁמַ֖יִם וְאֵ֥ת הָאָֽרֶץ׃</span></button>
         </div>
         <div class="m-info-hero-text">
           <h1>Trope Kadma</h1>
@@ -42,21 +47,27 @@
       </section>
       <div class="m-info-notes">
         <section class="m-info-note n-test">
-          <p><b>Early test version.</b> {{R}} readings have been recorded from TropeTrainer 6.0 and matched exactly; {{N}} of {{M}} readings match it verse by verse, in at least one melody. A badge on each reading shows whether it has been checked yet.</p>
+          <p><b>Early test version.</b> Trope Kadma can chant every verse of every reading. We are still checking it, line by line, against recordings of the original program, and fixing every difference we find. The most recent: {{FIX_PHRASE}}, {{FIX_WHEN}}. So far we have confirmed that {{V}} of {{VT}} verses, and {{N}} of {{M}} whole readings, match the original exactly; the rest have not been confirmed yet. A badge on each reading shows how far it has been checked.</p>
         </section>
         <section class="m-info-note n-aff">
-          <p><b>Not affiliated.</b> Trope Kadma is not affiliated with Kinnor Software or with Hazzan Solutions. This is a non-commercial software preservation and research project. Hazzan Solutions makes its own TropeTrainer, at <a href="https://www.tropetrainer.com" rel="noopener">tropetrainer.com</a>.</p>
+          <p><b>Not affiliated.</b> This is a non-commercial software preservation and research project.<br> Trope Kadma is not affiliated with Kinnor Software or with Hazzan Solutions. Kinnor Software ceased operations in 2019. Hazzan Solutions makes its own TropeTrainer, at <a href="https://www.tropetrainer.com" rel="noopener">tropetrainer.com</a>.</p>
         </section>
         <section class="m-info-note n-orig">
           <p><b>The original program.</b> Copies of Trope Trainer's installers and manuals are preserved at the <a href="https://archive.org/search?query=%22trope+trainer%22" rel="noopener">Internet Archive</a>. We use data from these disc images to power this web app.</p>
         </section>
+        <section class="m-info-note n-voice">
+          <p><b>The original voice.</b> Trope Trainer sings with DECtalk, a speech synthesizer from the 1990s. We didn't imitate it: Trope Kadma runs the original DECtalk program file that came with Trope Trainer 6, unchanged, on a small emulator of a Windows PC's processor, written in TypeScript, that runs inside your browser. In our tests, this technique produces byte-for-byte identical sound.</p>
+        </section>
         <section class="m-info-note n-oss">
-          <p><b>Open Source</b> <a href="https://github.com/jes5199/trope-kadma" rel="noopener">Trope Kadma's source code</a> is on GitHub.</p>
+          <p><b>Open Source.</b> <a href="https://github.com/jes5199/trope-kadma" rel="noopener">Trope Kadma's source code</a> is on GitHub.</p>
           <p>See also <a href="https://pockettorah.com" rel="noopener">PocketTorah</a>, a free Torah and Haftarah trainer by Russel Neiss and Charlie Schwartz, with its <a href="https://github.com/rneiss/PocketTorah" rel="noopener">source code on GitHub</a>.</p>
           <p>Commercial software companies come and go, but open source code could survive for millennia.</p>
         </section>
+        <section class="m-info-note n-name">
+          <p><b>Why "Kadma"?</b> Kadma is one of the trope marks that tell a reader how to chant the Hebrew Bible. Its name means "ahead". You can see it on the first word of Genesis 1:5, <span lang="he" dir="rtl">וַיִּקְרָ֨א</span> "and He called": the small forward-leaning stroke over the <span lang="he" dir="rtl">ר</span>. Its root, QDM (<span lang="he" dir="rtl">ק־ד־ם</span>), also gives kidma (<span lang="he" dir="rtl">קִדְמָה</span>), "progress"; kadima (<span lang="he" dir="rtl">קָדִימָה</span>), "forward"; and kadmon (<span lang="he" dir="rtl">קַדְמוֹן</span>), "ancient, original". Kadma looks back to the original and forward at once.</p>
+        </section>
       </div>
-      <p class="m-info-classic">Prefer the original desktop layout? <a href="/legacy/">Open the classic view</a>.</p>
+      <p class="m-info-classic">Prefer the original desktop layout?<br> <a href="/legacy/">Open the classic view</a>.</p>
     </main>
     <div id="app"></div>
     <script type="module" src="/src/mobile/main.tsx"></script>

@@ -14,7 +14,7 @@ import type { ReadingRow } from '../readings';
 import type { Style } from '../melody/tropedef';
 import { melodyForVerses, prepareVerses, type MelodyEvent, type MelodyOpts, type MelodyTrace, type NoteEvent } from '../melody/events';
 import { endsVerse, phraseEndAt, type VerseIn, type VerseRef, type WordIn } from '../melody/units';
-import { analyzeWord } from '../syllables/syllabify';
+import { analyzeWord, nameReadingAt } from '../syllables/syllabify';
 import { nextIn, type HebChar } from '../syllables/vowelSound';
 import { accentVowel, type AccentDef } from './accents';
 
@@ -89,7 +89,7 @@ export function speakReading(parts: SpeakPart[], style: Style, opts: SpeakOpts):
   let prevAssimilates = false;
   parts.forEach((p, k) => {
     partStarts.push(events.length);
-    const vs = prepareVerses(p.rows, { coda: p.coda, phraseEnds: opts.phraseEnds });
+    const vs = prepareVerses(p.rows, { coda: p.coda, phraseEnds: opts.phraseEnds, callStart: k === 0 });
     verses.push(...vs);
     const t: MelodyTrace = { units: [], selections: [], diag: [] };
     events.push(...melodyForVerses(vs, style, { ...opts, endOfAliyah: p.endOfAliyah, endOfChapter: p.endOfChapter,
@@ -235,7 +235,12 @@ export function syllablePhonemes(chars: HebChar[], [a, b]: [number, number], glo
     if (name.has(i)) return name.get(i)!;
     return letter(chars, i, nuc, role, glottal, table, acc);
   };
-  return { onset: onsetIdx.map((i) => ph(i, 'onset')).filter(Boolean), coda: codaIdx.map((i) => ph(i, 'coda')).filter(Boolean), nuc };
+  // R-NAME-SHUREQ-PREFIX (syllabify.ts nameOfHashem): a folded letter sings its consonant and then its vowel in the coda,
+  // one `<0,hz>` after both (golden Ps 26:1 `[U <326,147>B A1<0,147> ]`); the vowel takes the accent's rules (UNVERIFIED
+  // outside the default accent: the one case is captured in Syrian only)
+  const folded = (i: number): string[] => [ph(i, 'coda'), acc ? accentVowel(acc, chars, i, chars[i].sound, false, false).vowel : chars[i].sound];
+  return { onset: onsetIdx.map((i) => ph(i, 'onset')).filter(Boolean),
+    coda: codaIdx.flatMap((i) => (chars[i].fold ? folded(i) : [ph(i, 'coda')])).filter(Boolean), nuc };
 }
 
 function letter(chars: HebChar[], i: number, nuc: number, role: 'onset' | 'coda', glottal: GlottalMode,
@@ -250,7 +255,15 @@ function letter(chars: HebChar[], i: number, nuc: number, role: 'onset' | 'coda'
     const mappiq = acc?.mappiq ?? 'HHHHAL';
     // mappiq he / silent final he. A quiescent H inside a word is spoken (golden b31-3a Num 10:23 B.EN-P.:DFHC75W.R,
     // mark 3796 `D AH H`: the fused name פְּדָהצוּר, the only such word in the readings)
-    if (c.ch === 'H' && !c.vowel && (c.dagesh || c.subEnd)) return c.dagesh ? mappiq : '';
+    // R-NAME-MAQAF-H (reference b65 5): …but a he after a segol, closing a sub-word whose maqaf joins a W: (vav + shewa), is
+    // spoken: the Tehillim tutor's OLEH name (OWLEH-W:YO60WR"71D `L EH<…>H` (golden b40-4c marks 7, 45, 80). The reference's
+    // data probes take either half away and the H goes: W: → Y: (b65-5-oleh-probeA) and EH → AH (probeB) both sing
+    // `[L <0,165>EH|AH<…> ]`. The readings' other maqaf he's are silent: Gen 1:12 (O75&EH-P.:RIY (segol, then P.), Est 4:5
+    // MAH- (patach); no reading word has H-W: at all, so the rule reaches the names line alone.
+    if (c.ch === 'H' && !c.vowel && !c.dagesh && c.subEnd && i === nuc + 1 && chars[nuc].sound === 'EH'
+      && chars[i + 1]?.ch === 'W' && chars[i + 1].vowel === ':' && chars[i + 1].subword === c.subword + 1) {
+      // spoken as an H coda (falls through to the consonant table)
+    } else if (c.ch === 'H' && !c.vowel && (c.dagesh || c.subEnd)) return c.dagesh ? mappiq : '';
     // …also under a furtive patach (golden m5-2 Esther 5:14 G.FBO74H.A, mark 6580: `AH HHHHAL`)
     if (c.ch === 'H' && c.dagesh && c.kind === 'furtive') return mappiq;
     const after = i === nuc + 1 ? chars[nuc].sound : '';
@@ -316,13 +329,20 @@ function divineName(chars: HebChar[], table: Readonly<Record<string, readonly [s
   Map<number, string> {
   const name = new Map<number, string>();
   for (let j = 0; j + 3 < chars.length; j++) {
-    const [y, h, w, h2] = chars.slice(j, j + 4);
-    if (y.ch !== 'Y' || h.ch !== 'H' || w.ch !== 'W' || h2.ch !== 'H' || h.sound !== 'O') continue;
-    if (w.sound !== 'AH' && w.sound !== 'IY') continue;
-    const elohim = w.sound === 'IY';
-    const t = (ch: string) => (table[ch] ?? CONSONANT[ch])[0];
+    const reading = nameReadingAt(chars, j);
+    if (!reading) continue;
+    const y = chars[j], h = chars[j + 1];
+    const elohim = reading === 'Elohim';
+    // N5 (R-NAME-PREPOS-FIRST, syllabify.ts): muted, the name's later letters sing nothing (golden b65-8 Eze 36:4 `E1`)
+    const t = (ch: string) => (h.mute ? '' : (table[ch] ?? CONSONANT[ch])[0]);
     // N2: read as Elohim the yod is silent and has no glottal onset (golden m408 Hab 3:19 Y:EHWIH, mark 774 `E1<326>`)
-    name.set(j, y.sound && !elohim ? al : '');
+    // N4 (R-NAME-AL-CLOSED, reference b69 2): no AL onset either when the letter before the yod, in the same sub-word, is a
+    // silent consonant closing the syllable before: golden b69-2 Deu 32:6 H]5A=L:]-Y:HWFH `H AH L | A1 | D O | N 'AH`
+    // (mark 160; ours was `AL A1`, the corpus's one such spelling). After a vowel the AL stays: golden b11 Lam 3:18
+    // M"/Y:HWF75H `M EY | AL A1`.
+    const py = chars[j - 1];
+    const closed = !!py && py.subword === y.subword && !py.sound && !py.kind;
+    name.set(j, y.sound && !elohim && !closed ? al : '');
     name.set(j + 1, t(elohim ? 'L' : 'D'));
     name.set(j + 2, t(elohim ? 'H' : 'N'));
     name.set(j + 3, t(elohim ? 'M' : 'Y'));

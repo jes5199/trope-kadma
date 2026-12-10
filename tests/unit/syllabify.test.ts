@@ -128,6 +128,21 @@ describe('vowel rules beyond 1:1–1:5 (golden Gen 1:6–6:8)', () => {
   it('N1 divine name after a vowelled prefix: LA75/YHWF75H00 (4:3)', () => expect(sig(syl('LA75/YHWF75H00', last))).toBe("A1 O AH'"));
   it('N1 Y:HOWF63H with holam (3:14)', () => expect(sig(syl('Y:HOWF63H'))).toBe("A1 O AH'"));
   it('(R-SYL N1, verified tt-z46: tests/corpus/rsyl-verified.test.ts) Y:HWIH reads Elohim', () => expect(sig(syl('Y:HWI71H'))).toBe("E1 O IY'"));
+  // R-NAME-ELOHIM-PREFIX (golden b36-3 Ps 68:21 `V AX | L EY | E1 | L O | H 'IY M`): before an Elohim-read name the prefix
+  // keeps its own vowel and the silent yod carries E1; before Adonai the prefix vowel is still the name's A1 (LA/ above)
+  it('R-NAME-ELOHIM-PREFIX: W:/L"/YHWI71H keeps the tsere, the yod sings E1 (Ps 68:21)', () => expect(sig(syl('W:/L"/YHWI71H'))).toBe("AX EY E1 O IY'"));
+  // R-NAME-SHUREQ-PREFIX (golden b65b-2 / ps-book1 Ps 26:1 `U B A1<0>` in one mark): a shureq conjunction right before the
+  // prefix that carries the name's A1 holds that prefix in its own syllable; the counter-case is a shureq ending the word
+  // before (m506-book4 Ps 98:4 HFRI79Y(W. LA/YHWFH `U | L A1`), which is another word
+  it('R-NAME-SHUREQ-PREFIX: W./BA/YHWF71H is three syllables, the U holding the prefix bet (Ps 26:1)', () => {
+    const s = syl('W./BA/YHWF71H');
+    expect(sig(s)).toBe("U O AH'");
+    expect(s.map((x) => x.letters)).toEqual([[0, 4], [5, 5], [6, 7]]); // W. / B A / Y, then H, then W F H
+  });
+  it('R-NAME-SHUREQ-PREFIX red: a vav with a patach (WA/YHWFH) or with a shewa keeps the prefix syllable', () => {
+    expect(sig(syl('WA/YHWF71H'))).toBe("A1 O AH'");
+    expect(sig(syl('W:/BA/YHWF71H'))).toBe("AX A1 O AH'");
+  });
   it('N1 the spelling table holds every corpus form', () => expect(Object.keys(NAME_SPELLINGS)).toContain('LA/YHWFH'));
 });
 

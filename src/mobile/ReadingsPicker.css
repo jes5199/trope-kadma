@@ -17,6 +17,23 @@
 .m-rp-filters { display: flex; gap: 6px; margin-top: 10px; overflow-x: auto; scrollbar-width: none; }
 .m-rp-filters .m-chip { min-height: 36px; flex: none; }
 .m-rp-filters .m-chip.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+/* By calendar's date bar: ‹ the anchor date (tap: the date field) › and Today; in the fixed top, so it stays put */
+.m-rp-date { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
+.m-rp-step {
+  flex: none; width: 40px; height: 40px; border-radius: 20px; border: 1px solid var(--line); background: transparent; color: var(--ink);
+  font: inherit; font-size: 22px; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0 0 3px;
+}
+.m-rp-when {
+  position: relative; flex: 1; min-width: 0; min-height: 40px; display: flex; align-items: center; justify-content: center; gap: 8px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--bg); padding: 0 10px; cursor: pointer;
+}
+.m-rp-anchor { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m-rp-when svg { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; }
+/* the native date field over the whole label, invisible: a tap anywhere opens the platform's date picker */
+.m-rp-datein { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; margin: 0; padding: 0; cursor: pointer; font-size: 16px; }
+.m-rp-datein::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: auto; height: auto; cursor: pointer; }
+.m-rp-todaybtn { flex: none; min-height: 40px; }
+.m-rp-todaybtn:disabled { opacity: .45; cursor: default; }
 .m-rp-list {
   flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
   padding: 4px 12px calc(env(safe-area-inset-bottom) + 24px);
@@ -32,6 +49,12 @@
 }
 .m-rp-item.alt { min-height: 48px; background: transparent; border: 1px solid var(--line); }
 .m-rp-item.on { box-shadow: inset 0 0 0 2px var(--accent); }
+/* R-INDEX-UNFOLD: today's line in the row of several days that today falls in */
+.m-rp-item.today { border-color: var(--accent); background: var(--accent-soft); }
+.m-rp-today {
+  font-style: normal; font-size: 12px; font-weight: 700; margin-inline-start: 8px; padding: 1px 7px; border-radius: 999px;
+  background: var(--accent); color: var(--on-accent); vertical-align: 1px;
+}
 .m-rp-title { grid-area: t; font-weight: 600; overflow-wrap: anywhere; }
 .m-rp-sub { grid-area: s; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 .m-rp-badge { grid-area: b; display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; white-space: nowrap; color: var(--muted); }
@@ -40,8 +63,7 @@
 .m-rp-badge.partial { color: var(--part); }
 .m-rp-badge.partial .m-dot { background: var(--part); }
 .m-rp-badge.none .m-dot { background: transparent; box-shadow: inset 0 0 0 1.5px var(--muted); }
-.m-rp-more details { margin: 0 0 6px 14px; }
-.m-rp-more summary { min-height: 40px; display: flex; align-items: center; color: var(--accent); font-size: 14px; cursor: pointer; padding: 0 4px; }
+.m-rp-more > ul { margin: 0 0 6px 14px; }
 .m-rp-none { padding: 16px 4px; }
 .m-readings { font-weight: 600; }
 /* Go to (refparse, tt-ri6s.14): what the search text names as a reference, above the lists */

@@ -35,6 +35,13 @@ export type AllocUnit = {
    * 1251), where k = 1 gives e 326. Only a ONE-syllable lent prefix: golden m671-1 Ex 21:8 )A$ER-*LO) **L/OW (two lent
    * syllables) sings the normal count, 326 (marks 351-352, reference msg 50672). With pre-tonic syllables of its own the count
    * is all of them (K1, golden m461 Deut 33:9, k = 3).
+   * R-LENT-UNIT (reference b65b 2): only when the unit is NOT its word's last (another accent follows on the word), and the
+   * Psalm opening's empty `=` syllable (R-PSALM-EMPTY-SYL, events.ts) is such a lent syllable too. k = 0: 1Sa 20:38
+   * (MUNACH before the word's 80), golden b65-7 Ps 144:1 B.F82R70W.K: and 28:1 )"82LE70Y/KF (TZINNORIT before the word's
+   * mehuppakh: the empty note `'<489,147>`, mark 5; tt-wseg). The word's last unit counts the lent syllable (k = 1):
+   * golden b65-7 98:1 $I70YRW. `'<326,147>` (its one unit), and ps-book1 21:2 MAH- **Y.F71GEL `M AH<326,147>` (was the
+   * pinned R-KETIV-UPBEAT, K2's one counter-case). b65b 2: Ps 26:1 and 35:1 (units with syllables of their own, k = 2)
+   * hold 326, Ps 14:1 (a two-word first stich) has no empty note.
    */ lent?: number;
   /**
    * B-S3: a blessing melody code sung after the word's stress (B-S1: on its own letter's syllable): the stressed
@@ -53,6 +60,31 @@ export type AllocUnit = {
    * clause: ps-book1 40:13 W:/LO)-YFKO74L:T.IY (L: before T.) compresses as k (LO `e`); counting it gave `s.`.
    */
   postShewa?: number;
+  /**
+   * R-PASEQ-TK (reference b65 2, 4): a TELISHA_KETANA before its word's paseq (`04=05`; the data's three: 1Sa 12:3
+   * )ET-$OWR04=05, Eze 39:11 L:/GOWG04=05, Est 9:27 HA/Y.:HW.DIYM04=05). Two things, each seen in every capture of it:
+   * (1) its upbeats are compressed one syllable less (k − 1; A6 still adds 1): golden b65-2b 1Sa 12:3 `JH<10,>EH<489,220>T`
+   * (mark 299: D8 at k 0, e.; ours e 326 at k 1, after a REVIA, no A6), b65-2c Chabad Est 9:27 HA, HU `<326,247>` (11246,
+   * 11248: k 3 + A6 − 1, e; ours s. 245 at 4), b65-4 Binder JTS (no A6) the shewa Y: `AX<122>` (11584: k 2, t.; ours t 82
+   * at 3), m5-2 Binder: No detours the same; b65-2a Eze 39:11's shewa L: `AX<122>` is t. at k 1 + A6 and at k 1 + A6 − 1
+   * alike; (2) a FALLING last note is not sung (as R-PASHTA-PAST-STRESS's: no post-tonic syllable to move to), the note
+   * before it closing the word: every Esther style's TK falls (Chabad e-6 after f8, b65-2c 11252 `'IY<326,247>M`; Binder:
+   * No detours b-4 after C8, m5-2 Est 9:27; Binder JTS 2-6 after e-12, b65-4 11592), the Haftarah Common Melody's rises
+   * (C4 after b8) and is sung (b65-2a 604 `'O <652,196>G`, b65-2b 304 `'O <652,196>R`). Captures cannot tell "falling"
+   * from "in Esther": the data's three words are two Haftarah (rising) and one Esther (falling in every style).
+   */
+  paseqTk?: boolean;
+  /**
+   * R-MELODY-KIND-DP (references b19 1b, b65 3): a passage word with two accents, a 33 (on the true stress) and its 03 (the
+   * passage's singer, R-MELODY-KIND-UNITS): the 33's syllable. When the context's upbeats fill the syllables before the
+   * 03's stress one each (u = k), that syllable sings the first main note too, after its upbeat, timed as an upbeat with
+   * the B-S3 count (the syllables before the true stress): golden b19-1b Es18A QID.:$F33NW.03 (ctx 8 `^d10 ^d10 ^g8 g10`,
+   * $F `'AH<245,247>` g10 at k 2, s., mark 31) and $EHEX:EYF33NW.03 (ctx 32 `^d10 ^d10 ^d10 ^g6 d4`, YF `'AH<489,185>` d4 at
+   * k 3, e., mark 144); b65-3 Spiro and b65-3x Jacobson Est 10:2 (AL-S"33PER03 (ctx 12 `^f10 ^C8 C4`, S" `'EY<652>` C4 at
+   * k 1, q, marks 12337 / 11803). Not when the first upbeat is repeated (u < k): Es18A ):ELOH"33YNW.03 (ctx 4, 16, 29
+   * `^g10 ^C8|6 C8` on three syllables) sings no such note (marks of all three words as ours).
+   */
+  dpMain?: number;
   /** A8: the style has TRUNCATE_EXTRA_UPBEATS="TRUE" (upbeats beyond the pre-tonic syllables are dropped) */
   truncate?: boolean;
   /** A9: the style has ADJUST_HIGH_MILEIL_LAST_NOTE="FALSE" (a rising last note moves to the post-tonic syllable) */
@@ -143,7 +175,8 @@ export function allocate(notes: Note[], u: AllocUnit): SylNote[][] {
   // A1 upbeats → pre-tonic syllables; none when there is no pre-tonic syllable.
   const k = pre.length;
   const kt = u.tonic !== undefined && u.tonic < s ? Math.max(0, u.tonic - a) : k; // B-S3
-  const kc = (u.lent === 1 && k <= u.lent ? 0 : kt) + (u.assimilate ? 1 : 0) + (u.last ? u.postShewa ?? 0 : 0); // A6, A11b: the compression count (K2)
+  const kc = Math.max(0, (u.lent === 1 && k <= u.lent && !u.last ? 0 : kt) + (u.assimilate ? 1 : 0) + (u.last ? u.postShewa ?? 0 : 0)
+    - (u.paseqTk ? 1 : 0)); // A6, A11b: the compression count (K2); R-PASEQ-TK: one less
   if (k && up.length) {
     // u ≤ k: the upbeats aligned right, the first repeated on the extra syllables (UNVERIFIED R-UPB for u > 1).
     // A7 u > k: the LAST pre-tonic syllable sings the last u − k + 1 upbeats as a melisma, the ones before it one
@@ -157,6 +190,10 @@ export function allocate(notes: Note[], u: AllocUnit): SylNote[][] {
       const ns = extra ? (u.truncate ? [up[j + extra]] : j === k - 1 ? up.slice(j) : [up[j]]) : [up[Math.max(0, j - (k - up.length))]];
       for (const n of ns) out[si].push(mk(n, upbeatDur(c(n), kc, u.syllables[si].kind === 'shewa'), 'upbeat', u.assimilate ? 'A6' : 'A1'));
     });
+    // R-MELODY-KIND-DP (dpMain above): u = k, the 33's syllable sings the first main note after its upbeat
+    const m0 = rest.find((n) => !isExtra(n));
+    if (u.dpMain !== undefined && up.length === k && pre.includes(u.dpMain) && m0)
+      out[u.dpMain].push(mk(m0, upbeatDur(c(m0), kc, u.syllables[u.dpMain].kind === 'shewa'), 'upbeat', 'DP'));
   } else if (k && main.length) {
     // R-ALLOC FILL (R-FILL-UPBEAT, references b40 and b44): a context with no upbeat leaves its pre-tonic syllables to FILL:
     // each sings the stressed syllable's first note (the next pitch) timed as an upbeat (A4/A5: × 3 on a vocal shewa,
@@ -181,7 +218,7 @@ export function allocate(notes: Note[], u: AllocUnit): SylNote[][] {
   // W:/KFL-Y"33CER03 sings `T S EH<326,311> | EH<326,277> | EH<326,233>R` and the rest (marks 7440–7443), 6:7
   // B.FRF33)TIY03 `T IY<326,311> | IY<326,277> | IY<326,233>` (marks 7520–7523): D C a, no g e. (489). Every earlier
   // 33 … 03 capture has a one-note PASHTA there (b24-4 Gen 24:67, b40-2 Qoh 1:8), which A2 never moves.
-  const dropped = !post.length && u.last && u.pastStress === true && lastNoteMoves(main);
+  const dropped = !post.length && u.last && (u.pastStress === true || u.paseqTk === true) && lastNoteMoves(main); // R-PASEQ-TK (2)
   const onStress = moves || dropped ? main.slice(0, -1) : main;
   // A4s: a stressed vocal shewa (only stress.ts S2c puts one there: G.:75BW.L-13&AM:T.F) takes the shewa factor × 3 too
   // (golden m506-book4 104:9 DECHI's f5 → `GG 'AX<245>` s., where a vowel sings q).

@@ -21,18 +21,35 @@ export const READINGS_PATH = '/readings';
 /** True for the Readings page's address (with or without a trailing slash). */
 export const isReadingsPath = (pathname: string): boolean => pathname === READINGS_PATH || pathname === `${READINGS_PATH}/`;
 
-/** The Readings page's state in its address: the view (only By book is written) and the search. */
-export function readingsUrl(s: { view?: 'calendar' | 'book'; q?: string }): string {
+/** The Readings page's state in its address: the view (only By book is written), the search, and By calendar's anchor
+ *  date (`date=YYYY-MM-DD`; absent: today). `today` is the test clock (`?today=`, week.ts todayAbs), carried along so a
+ *  step on a test page keeps its clock. */
+export function readingsUrl(page: { view?: 'calendar' | 'book'; q?: string; date?: string; today?: string }): string {
+  // (named `page`, not `s`: scripts/data-coverage.ts reads `s.date` as a services.json Service field)
   const p = new URLSearchParams();
-  if (s.view === 'book') p.set('view', 'book');
-  if (s.q?.trim()) p.set('q', s.q);
+  if (page.view === 'book') p.set('view', 'book');
+  if (page.q?.trim()) p.set('q', page.q);
+  if (page.date && isDateParam(page.date)) p.set('date', page.date);
+  if (page.today) p.set('today', page.today);
   const qs = p.toString();
   return qs ? `${READINGS_PATH}?${qs}` : READINGS_PATH;
 }
-export function readingsParams(search: string): { view?: 'calendar' | 'book'; q: string } {
+/** The Readings page's address read back. An invalid `date` (not a real YYYY-MM-DD in 1800-2299) is left out: today. */
+export function readingsParams(search: string): { view?: 'calendar' | 'book'; q: string; date?: string } {
   const p = new URLSearchParams(search);
   const v = p.get('view');
-  return { ...(v === 'book' || v === 'calendar' ? { view: v } : {}), q: (p.get('q') ?? '').slice(0, 100) };
+  const date = p.get('date');
+  return { ...(v === 'book' || v === 'calendar' ? { view: v } : {}), q: (p.get('q') ?? '').slice(0, 100),
+    ...(date && isDateParam(date) ? { date } : {}) };
+}
+/** A real calendar date written YYYY-MM-DD, years 1800-2299 (the calendar's working span; 2026-02-30 is not one). */
+export function isDateParam(s: string): boolean {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  if (!m) return false;
+  const [y, mo, d] = [+m[1], +m[2], +m[3]];
+  if (y < 1800 || y > 2299) return false;
+  const t = new Date(Date.UTC(y, mo - 1, d));
+  return t.getUTCFullYear() === y && t.getUTCMonth() === mo - 1 && t.getUTCDate() === d;
 }
 
 /** True for the info page's address. */

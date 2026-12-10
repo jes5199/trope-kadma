@@ -9,7 +9,8 @@
 //   reads as before, but in the original's launch colours) what you hear: `voice=<child|soprano|alto|tenor|baritone|bass>`, `accent=<slug>`, `pitch=<-12..12>`,
 //   `sing=0`, `shorten=1`, `vol=<0..6>`, `instr=1`, `midi=<0..127>`, `ivol=<0..6>`; and what you see: `palette=<five|ten>`
 //   (default v5: the original's launch colours, mostly white; owner request), `pausal=1`, `theme=<light|dark>` (default the system's);
-//   and (slice 4, tt-ri6s.12) `layout=<text|staff>`: the text alone / the staff alone (default both: the text, the staff below it; owner request).
+//   and (slice 4, tt-ri6s.12) `layout=<text|staff>`: the text alone / the staff alone (default both: the text, the staff below it; owner request);
+//   and the English translation (english.ts): `ens=0` none under the staff (default on), `ent=1` under each verse of the text (default off).
 //   A missing or unreadable param takes its default; unknown params are ignored. With no `v`, the reader's own saved
 //   defaults apply ("mine"); with one, the link's profile applies exactly ("shared"). Optional `view=book`: the Readings
 //   picker opens By book (mobile-5; absent: By calendar). Written only when set, so older links stay as they were.
@@ -40,12 +41,12 @@ export type ThemeId = (typeof THEMES)[number];
  *  words", `shorten` "Shorten trope pauses between words", `vol` the Voice row (0..6), `instr` "Play instrument
  *  accompaniment", `midi` the GM program (0-based, "MIDI Instrument"), `ivol` the Instr. row.
  *  What you see: `colors` the trope-group colours, in `palette`; `pausal` "Color tropes to show pausal power"; `theme`;
- *  `layout` the text, the staff, or both. */
+ *  `layout` the text, the staff, or both; `enStaff` / `enText` the English translation under the staff / under each verse of the text. */
 export type LinkProfile = {
   style: string | null; speed: number; tabs: string[] | null; colors: boolean; size: SizeId;
   voice: string; accent: string; pitch: number; sing: boolean; shorten: boolean; vol: number;
   instr: boolean; midi: number; ivol: number;
-  palette: PaletteId; pausal: boolean; theme: ThemeId; layout: LayoutId;
+  palette: PaletteId; pausal: boolean; theme: ThemeId; layout: LayoutId; enStaff: boolean; enText: boolean;
   /** the Readings picker's view (mobile-5; absent: By calendar) */ view?: PickerView;
 };
 /** The Readings picker's view (ReadingsPicker.tsx): By calendar (the default) or By book. */
@@ -54,7 +55,7 @@ export const DEFAULT_PROFILE: LinkProfile = {
   style: null, speed: DEFAULT_SPEED, tabs: null, colors: true, size: 'm',
   voice: '', accent: '', pitch: 0, sing: true, shorten: false, vol: DEFAULT_VOICE_LEVEL,
   instr: false, midi: 0, ivol: DEFAULT_INSTR_LEVEL,
-  palette: 'v5', pausal: false, theme: 'system', layout: 'both',
+  palette: 'v5', pausal: false, theme: 'system', layout: 'both', enStaff: true, enText: false,
 };
 /** The settings a reader keeps as their own (storage.ts): all but the reading's own (its melody slug, its tabs). */
 export type Settings = Omit<LinkProfile, 'style' | 'tabs'>;
@@ -154,6 +155,8 @@ export function decodeProfile(q: URLSearchParams): LinkProfile {
   if (q.get('view') === 'book') p.view = 'book';
   const layout = q.get('layout');
   if ((LAYOUTS as readonly string[]).includes(layout ?? '')) p.layout = layout as LayoutId;
+  p.enStaff = flag(q.get('ens')) ?? p.enStaff;
+  p.enText = flag(q.get('ent')) ?? p.enText;
   return p;
 }
 
@@ -180,6 +183,8 @@ function params(p: LinkProfile, all: boolean): [string, string][] {
   opt('theme', p.theme, d.theme);
   if (p.view === 'book') out.push(['view', 'book']);
   opt('layout', p.layout, d.layout);
+  opt('ens', p.enStaff ? '1' : '0', '1');
+  opt('ent', p.enText ? '1' : '0', '0');
   return out;
 }
 

@@ -35,6 +35,9 @@ export type NoteEvent = {
   /** K2: a syllable the read prefix lent the qere (units.ts joinKetivPrefixes). A Play from the qere starts after it,
    *  and the staff's box on the selected qere leaves it out (golden b2-2-qere-to-end-of-verse, Gen 33:4; tt-1vl). */
   lent?: true;
+  /** R-PSALM-EMPTY-SYL (units.ts joinEmptyStich): the empty note of the bare `=` before the word, lent to it (`lent` set
+   *  too). A Play from the `=` word itself starts with it (golden b53-5c 146:1 / 72:1 from the empty unit). */
+  leadEmpty?: true;
   /** STAFF-AUX-BEND (reference b32 4): the PITCHBEND the note was melodised with, when it differs from the reading style's
    *  (auxRuns: 0 from the first aux verse on). The staff draws the note at this bend (core/staff/model.ts staffItems). */
   bend?: number;
@@ -238,6 +241,13 @@ export function melodyForVerses(verses: VerseIn[], style: Style, opts: MelodyOpt
       // ketiv with no read prefix hides nothing: golden ps-book1 30:4 XIY.IYT/A81NIY *MI/Y.OWR:D/IY-BOWR
       // **MI/Y.F75R:D/IY-BO75WR00 sings SILLUQ AFTER=DISJUNCTIVE (`M IY<245,147>`), where 148:2 and 105:28 (K.FL-, )ET-) sing DEFAULT.
       && !!verses[u.v].words[u.word].lent;
+    // R-KETIV-GAP-A6: the same gap hides the previous unit from A6 (ASSIMILATE_RHYTHM): a conjunctive before the ketiv
+    // does not run on into the qere, whose upbeats are compressed for its own pre-tonic syllables, the lent prefix's
+    // included, and no more. Golden b69-6 and ps-book3 Ps 77:1 LA/M:]-NAC."71XA (A75L-*Y:DIYTW.N **Y:DW.T81W.N (REVIA
+    // f8 upbeat over k = 3: (AL, Y:, DU after the MERCHA): `'AH<326>`, `Y AX<82>`, `D U<326>` (marks 4-6), k = 3 (f8 at
+    // k 3 is 11, e; the shewa 34, t); with A6 (k + 1 = 4) all three were 13 s. 245 and the shewa 38 (t). The data's only
+    // Psalm qere with a lent prefix after a conjunctive: 21:2, 66:7, 92:16, 105:28, 126:4, 148:2 follow a disjunctive (no A6
+    // either way). Not "a stressed lent prefix is no upbeat" (92:16's stressed W:75 sings its shewa at k 3, `V 'AX<82>`).
     // R-K1-NEXT: when the next unit is on a qere word that took its ketiv's read prefix (K1, units.ts joinKetivPrefixes),
     // the unit has no next: BEFORE=X matches nothing. Golden m5-6-eichah-ch1 Lam 1:18 $IM:(W.-NF74) KFL-*(AM.IYM
     // **HF75/(AM.I81YM: the MUNACH sings DEFAULT `^f8 a-8 g8` (`SH IY<220> | U<220> | N 'AH<261>-'AH<247>`), not
@@ -285,14 +295,18 @@ export function melodyForVerses(verses: VerseIn[], style: Style, opts: MelodyOpt
     // ADJUST_HIGH_MILEIL_LAST_NOTE="FALSE"): golden b29-2, Jacobson Est 2:4 w7 T.A74XAT, EST2:4 ATTRIB="7" `g6 a6`:
     // `T'AH<489,233>` then `CH AH T<326,261>` (mark 1705–1706); the copy (A3) would sing a6 on TA as well.
     const alloc = allocate(sel.context.notes, { syllables: syls, owned, stressSyl: u.stressSyl,
-      last: !next || next.v !== u.v || next.word !== u.word, assimilate: !passage && assimilateRhythm && (pj < 0 ? i === 0 && !!opts.prevAssimilates : assimilates(prev)), truncate,
+      last: !next || next.v !== u.v || next.word !== u.word, paseqTk: u.code === '04' && u.beforePesik, assimilate: !passage && assimilateRhythm && !ketivGap && (pj < 0 ? i === 0 && !!opts.prevAssimilates : assimilates(prev)), truncate,
       noRisingCopy: noRisingCopy || !!passage, postShewa: postShewa(verses[u.v].words[u.word], u.stressSyl),
-      lent: u.syllables[0] === 0 ? verses[u.v].words[u.word].lent : undefined,
+      // K2 / R-LENT-UNIT: the Psalm opening's empty `=` syllable counts as a one-syllable lent prefix (allocate.ts)
+      lent: u.syllables[0] === 0 ? verses[u.v].words[u.word].lent ?? (verses[u.v].words[u.word].leadEmpty ? 1 : undefined) : undefined,
       // R-PASHTA-PAST-STRESS / R-FILL-PAST-STRESS: the 03 after its word's 33 (the 33 marks the stress). Not "after the
       // syllabifier's stressed syllable": a meteg-stressed word (Lev 21:3 HF35Y:TF73H) then lost its TIPCHA's g (b18-5 red)
       // R-MAHPAKH-SHEWA-STRESS (below) sets both for a PASHTA after its word's own mahpakh (b53: not a KADMA)
       pastStress: !!units[i - 1] && units[i - 1].code === '33' && units[i - 1].v === u.v && units[i - 1].word === u.word,
       ...((isMelodyCode(u.code) || !!passage) && syls.some((x) => x.stressed) ? { tonic: syls.findIndex((x) => x.stressed) } : {}),
+      // R-MELODY-KIND-DP: a passage word's 33 (allocate.ts dpMain)
+      ...(passage && u.code === '03' && units[i - 1]?.code === '33' && units[i - 1].v === u.v && units[i - 1].word === u.word
+        ? { dpMain: units[i - 1].stressSyl } : {}),
       ...(msStress !== null ? { tonic: msStress, pastStress: true } : {}) });
     const slot = perWord.get(key)!;
     alloc.forEach((ns, si) => slot[si].push(...ns.map((n) => ({ ...n, unit: i, trope: sel.trope, context: sel.contextIndex }))));
@@ -346,6 +360,7 @@ export function melodyForVerses(verses: VerseIn[], style: Style, opts: MelodyOpt
             letter: n.letter, ms: n.letter ? dur2ms(n.letter, bpm) : 0,
             stressed: s.stressed, continues: j < ns.length - 1,
             unit: n.unit, trope: n.trope, context: n.context, rule: n.rule, ...(si < (w.lent ?? 0) ? { lent: true as const } : {}),
+            ...(w.leadEmpty && si === 0 ? { lent: true as const, leadEmpty: true as const } : {}),
           });
         });
       });

@@ -250,24 +250,18 @@ describe('Es18A, the blessing before the Megillah (b19-1b)', () => {
     expect(markCount(golden(ES18A))).toBe(171);
   });
   const bodies = (x: string) => splitMarks(x).marks.map((m) => m.replace(/^\[:index mark \d+\]/, ''));
-  // RATCHET (R-MELODY-KIND-DP, open). Three of the 36 words carry two accents, `33` on the stressed syllable and `03`
-  // (postpositive) on the last: QID.:$F33NW.03 (context 8 `^d10 ^d10 ^g8 g10`), ):ELOH"33YNW.03 (4, 16, 29) and
-  // $EHEX:EYF33NW.03 (32 `^d10 ^d10 ^d10 ^g6 d4`). The passage is sung by the word's last unit (the 03, its stress on
-  // NW.): the upbeats go one per syllable up to it, compressed as k = the syllables before the true stress (B-S3), the
-  // main note on NW. That is the golden for ):ELOH"YNW. (all three) and for every other note of the other two, but the
-  // golden also sings the main note, compressed, on the stressed syllable after its upbeat: $F `'AH<245,247>` (g10, k 2:
-  // s.) after g8, and YF `'AH<489,185>` (d4, k 3: e.) after g6. Ours has neither, so it is one mark short at each.
-  // Every other mark (169 of 171) is the golden's. Pinned exactly: a fix or any other change fails here.
-  it('byte for byte but two double-accent words (RATCHET: golden marks 31 and 144, the main note on the stressed syllable)', () => {
+  // R-MELODY-KIND-DP (allocate.ts dpMain; reference b65 3 confirmed it on Est 10:2 in Spiro and Jacobson). Three of the 36
+  // words carry two accents, `33` on the stressed syllable and `03` (postpositive) on the last: QID.:$F33NW.03 (context 8
+  // `^d10 ^d10 ^g8 g10`), ):ELOH"33YNW.03 (4, 16, 29) and $EHEX:EYF33NW.03 (32 `^d10 ^d10 ^d10 ^g6 d4`). The passage is
+  // sung by the word's last unit (the 03): the upbeats one per syllable up to it, the main note on NW.; when the upbeats
+  // reach the 33's syllable (u = k), the main note is sung there too, compressed, after its upbeat: $F `'AH<245,247>`
+  // (g10, k 2: s.) after g8, and YF `'AH<489,185>` (d4, k 3: e.) after g6 (golden marks 31 and 144). ):ELOH"YNW.'s
+  // contexts have fewer upbeats than syllables (u < k): no such note.
+  it('BYTE GATE (R-MELODY-KIND-DP): the main note on the 33\'s syllable at golden marks 31 and 144', () => {
     const ours = chant(prepared(l, 0, st), st, l.type);
     const g = bodies(golden(ES18A));
     expect([g[30], g[31], g[143], g[144]]).toEqual(["[SH<0,247>'AH<326,247>-] ", "['AH<245,247> ]", "[Y <0,247>'AH<326,247>-] ", "['AH<489,185> ]"]);
-    const expected = [...g.slice(0, 30), "[SH<0,247>'AH<326,247> ]", ...g.slice(32, 143), "[Y <0,247>'AH<326,247> ]", ...g.slice(145)];
-    expect(bodies(ours)).toEqual(expected);
-    expect(ours.slice(0, ours.indexOf('[:index mark 0]'))).toBe(golden(ES18A).slice(0, golden(ES18A).indexOf('[:index mark 0]')));
-  });
-  it.fails('BYTE FOR BYTE (fails: R-MELODY-KIND-DP, the ratchet above)', () => {
-    expectSame(chant(prepared(l, 0, st), st, l.type), golden(ES18A));
+    expectSame(ours, golden(ES18A));
   });
   it('red: without the lesson\'s verse, or with the words numbered afresh in each phrase', () => {
     expectRed(chant(prepared(l, 0, st, { noVerse: true }), st, l.type), golden(ES18A));

@@ -6,7 +6,7 @@
 // Screenshot reference (Gen 1:1, caps = bold): B' rei SHIT | ba RA | e lo HIM | EIT | ha sha MA yim | v' EIT | ha a(retz)
 import type { ReadingRow } from '../readings';
 import { tokenizeVerse, type Token } from '../notation/tokenize';
-import { analyzeWord, bookSylCtx, syllablesOf, type BookSylCtx, type Syllable } from '../syllables/syllabify';
+import { analyzeWord, bookSylCtx, nameReadingAt, syllablesOf, type BookSylCtx, type Syllable } from '../syllables/syllabify';
 import { joinKetivPrefixes } from '../melody/units';
 import type { HebChar } from '../syllables/vowelSound';
 import type { LyricFn } from './model';
@@ -60,11 +60,13 @@ function proclitic(chars: HebChar[], sub: number): boolean {
 function divineName(chars: HebChar[]): Map<number, string> {
   const out = new Map<number, string>();
   for (let j = 0; j + 3 < chars.length; j++) {
-    const [y, h, w, h2] = chars.slice(j, j + 4);
-    if (y.ch !== 'Y' || h.ch !== 'H' || w.ch !== 'W' || h2.ch !== 'H' || h.sound !== 'O') continue;
-    if (y.subword !== h2.subword || !h2.subEnd) continue;
-    const elohim = w.sound === 'IY'; // a-do-nay (R-LYR-AY, reference b54/b55) or e-lo-him
-    out.set(j, '').set(j + 1, elohim ? 'l' : 'd').set(j + 2, elohim ? 'h' : 'n').set(j + 3, elohim ? 'm' : 'y');
+    const reading = nameReadingAt(chars, j);
+    if (!reading) continue;
+    if (chars[j].subword !== chars[j + 3].subword || !chars[j + 3].subEnd) continue;
+    const elohim = reading === 'Elohim'; // a-do-nay (R-LYR-AY, reference b54/b55) or e-lo-him
+    // R-NAME-PREPOS-FIRST (syllabify.ts N5): a name sung on its first syllable alone spells only that syllable
+    const m = chars[j + 1].mute ? (_: string) => '' : (s: string) => s;
+    out.set(j, '').set(j + 1, m(elohim ? 'l' : 'd')).set(j + 2, m(elohim ? 'h' : 'n')).set(j + 3, m(elohim ? 'm' : 'y'));
   }
   return out;
 }

@@ -3,6 +3,12 @@
 // "{N} of {M} readings match it verse by verse" the most, per minute of reference time? A greedy plan, grouped in batches.
 //
 // Usage: nice -n 19 npx tsx scripts/verify-plan.ts [--all-styles] [--no-ranges] [--out docs/verify-plan.md]
+//          [--first-batch 71] [--request bNN | --request PATH] [--request-batch K] [--names-weight W | --no-names]
+//   --request bNN writes batch bNN (the labels start at --first-batch) as the reference request; --request PATH sets the
+//   request's file. The old --request-batch K (0-based) still works; with a label too, the two must agree (tt-iwxm).
+//   NAME CELLS (default on, weight 0.1; scripts/lib/verify-plan-names.ts): a second credit, each divine-name Layer 2
+//   cell ((reading type, trope on a divine name) x melody, scripts/lib/divine-names.ts) still NC that the capture would
+//   turn EX counts --names-weight readings. --no-names (= --names-weight 0) plans by readings alone.
 //   The per-(reading, style) verse contents are cached under local/verify-plan-cache.ndjson, keyed by the validation
 //   index's input hash and the style set (a stale cache is rebuilt). The validation index itself is rebuilt each run
 //   (scripts/validation-index.ts buildValidationIndex: ~3-4 min) for its rec, checked rows and captures.
@@ -23,11 +29,22 @@
 // Cost (reference minutes) = overhead + the call's own audio time (phoneme durations + an allowance per consonant) at default
 // speed, real time; calibrated against the requests docs' estimates (B'reisheet Rishon ~9 min, Isa 54:1-10 ~8 min).
 // Greedy: pick the candidate with the most N gain per minute (by-capture gain breaks ties), apply it, repeat.
+// ALREADY CAPTURED (tt-2lup; scripts/lib/verify-plan-captured.ts): a capture the reference has already made is never proposed
+// again, whatever its gate's verdict. Every golden the validation index laid over a catalogue reading (its `credited`
+// overlays: declared style and rows, same header, MIN_RUN marks) is laid over our call again by mark number; a verse
+// occurrence whose every mark the golden holds is COVERED in that style, for exactly our content. A candidate (reading
+// or range, in a style) whose every verse is covered is dropped (control (c): the captured reading of control (b) must
+// be among them). A covered verse whose marks differ from ours, with the same text (consonants), is a KNOWN DIFF (m5-gates-known-diffs.json, an it.fails
+// byte gate, manifest status 'known-diff'): the original's output is on file, so no capture can verify a reading that
+// misses it; such a reading counts for no candidate. A verse whose text differs at its mark numbers (the golden is
+// another arrangement past some point) is not covered: it says nothing about that verse. The report lists them as "Blocked on our fix", ranked by the
+// (reading, style) pairs each known-diff verse's fix would unlock: our fix queue.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
-import { buildValidationIndex, inputHash, type Opt } from './validation-index';
+import { buildValidationIndex, inputHash, MIN_RUN, type Opt } from './validation-index';
+import { parseGoldenCalls, overlay, coverageOf, capturedWhole, blockedOn, fixQueue, type Blocked } from './lib/verify-plan-captured';
 import { stylesOfType, defaultStyle, styleType } from '../src/core/melody/styles';
 import type { Style } from '../src/core/melody/tropedef';
 import { parseGroup } from '../src/core/speak/parse';
@@ -36,6 +53,8 @@ import { openRef, rangeType } from '../src/mobile/reading';
 import { BOOK_CODES, type ChV } from '../src/core/catalog/range';
 import { MT_VERSES } from '../src/core/versification';
 import { optionRows } from '../src/mobile/validation';
+import { scanNames, tropeSets, l2Grid, type Validation } from './lib/divine-names';
+import { NAME_WEIGHT_DEFAULT, nameIndex, ncCells, cellsGained, planScore, resolveBatch } from './lib/verify-plan-names';
 import { tabParts } from '../src/core/catalog/sedrot';
 import { melodyRowTypes } from '../src/core/melody/auxMelody';
 import { chosenStyle } from '../src/core/melody/styles';
@@ -52,7 +71,11 @@ const ALL_STYLES = argv.includes('--all-styles');
 const RANGES = !argv.includes('--no-ranges');
 const OUT = argv.includes('--out') ? argv[argv.indexOf('--out') + 1] : path.join(ROOT, 'docs/verify-plan.md');
 /** the first batch, written as a reference request (the requests docs' format) */
-const REQUEST = argv.includes('--request') ? argv[argv.indexOf('--request') + 1] : path.join(ROOT, 'docs/b66-request.md');
+const reqArgs = argv.flatMap((a, i) => (a === '--request' ? [argv[i + 1]] : []));
+const REQUEST_LABEL = reqArgs.find((a) => /^b\d+$/.test(a));
+const REQUEST = reqArgs.find((a) => !/^b\d+$/.test(a)) ?? path.join(ROOT, 'docs/b66-request.md');
+const NAME_WEIGHT = argv.includes('--no-names') ? 0 : argv.includes('--names-weight') ? Number(argv[argv.indexOf('--names-weight') + 1]) : NAME_WEIGHT_DEFAULT;
+if (!(NAME_WEIGHT >= 0)) throw new Error('--names-weight: a number >= 0');
 const TODAY = absFromIso('2026-12-09');
 
 /** reference minutes per capture besides playback: fresh launch, select reading + style, style shot, capture files */
@@ -70,7 +93,8 @@ const RANGE_OVERHEAD_MIN = 5;
 /** DECtalk time per unpitched consonant (0 ms in the string: the synthesiser's own length), seconds */
 const CONSONANT_S = 0.06;
 /** the first batch's number, and a batch's reference-time target */
-const FIRST_BATCH = 66, BATCH_MIN = 60, BATCH_MAX = 90;
+// --first-batch N: the reference batch number of the plan's first batch (b66 when the plan was made)
+const FIRST_BATCH = argv.includes('--first-batch') ? Number(argv[argv.indexOf('--first-batch') + 1]) : 66, BATCH_MIN = 60, BATCH_MAX = 90;
 
 const t0 = Date.now();
 const log = (s: string) => console.log(`[${((Date.now() - t0) / 1000).toFixed(0)}s] ${s}`);
@@ -78,7 +102,7 @@ const h12 = (s: string) => createHash('sha1').update(s).digest('base64').slice(0
 
 // ── the validation index's machinery
 const r = await buildValidationIndex();
-const { styles, opts, build, rec, captured, sedrot, db } = r.ctx;
+const { styles, opts, build, rec, captured, sedrot, db, styleOf } = r.ctx;
 log(`validation index built: ${r.readings.verifiedInSomeMelody} of ${r.readings.total} (${r.readings.byCaptureInSomeMelody} by capture)`);
 
 /** seconds of audio of a speak() string's marks (the call's playback at its own speed) */
@@ -194,6 +218,40 @@ const refreshReading = (o: Opt) => {
 };
 for (const o of catalogue) refreshReading(o);
 
+// ── already captured (tt-2lup; scripts/lib/verify-plan-captured.ts): every golden the validation index laid over a
+// catalogue reading (its `credited` overlays) is laid over our call again, and each verse occurrence whose every mark
+// number the golden holds is COVERED: the original's marks for exactly that content are on file. Covered and never
+// identical: a KNOWN-DIFF pair (our side: a fix, not a capture, verifies it). A candidate whose every pair is covered
+// is not proposed; a reading missing a known-diff pair counts for no candidate and goes to the fix queue.
+const coverage = (() => {
+  const GOLDEN_DIR = path.join(ROOT, 'tests/fixtures/golden');
+  const gCalls = new Map<string, ReturnType<typeof parseGoldenCalls>>();
+  const byPair = new Map<string, Set<string>>(); // `${reading}\u0001${type}\u0001${style}` → goldens
+  for (const c of r.credited) {
+    const o = optById.get(c.reading);
+    if (!o) continue; // a captured custom range (3b): no catalogue candidate to exclude
+    const k = `${o.id}\u0001${o.type}\u0001${c.style}`;
+    const s = byPair.get(k) ?? new Set<string>(); s.add(c.golden); byPair.set(k, s);
+  }
+  const ovs: { sk: string; same: string[]; differs: string[] }[] = [];
+  for (const [k, gs] of byPair) {
+    const [id, type, sname] = k.split('\u0001');
+    const st = styleOf(type, sname);
+    if (!st) continue;
+    let ours: ReturnType<typeof build> = null;
+    try { ours = build(optById.get(id)!, st); } catch { ours = null; }
+    if (!ours) continue;
+    for (const g of gs) {
+      if (!gCalls.has(g)) gCalls.set(g, parseGoldenCalls(fs.readFileSync(path.join(GOLDEN_DIR, g), 'latin1')));
+      for (const gc of gCalls.get(g)!) ovs.push({ sk: `${type}|${sname}`, ...overlay(gc, ours.call, ours.occ, MIN_RUN, (x) => h12(x)) });
+    }
+  }
+  return coverageOf(ovs);
+})();
+log(`already captured: ${[...coverage.covered.values()].reduce((a, s) => a + s.size, 0)} covered (style, verse, content) pairs, ${[...coverage.knownDiff.values()].reduce((a, s) => a + s.size, 0)} of them known diffs (ours to fix)`);
+/** known-diff pairs a (reading, style) misses: it waits on our fix */
+const kdOf = (o: Opt, sk: string) => { const e = table.get(sk)?.get(o.id); return e ? blockedOn(coverage, sk, missPairsOf(e, sk)) : []; };
+
 // ── (a) positive control: the committed index's stats and every (reading, style) badge level, from our model
 const control = { N: vAny.size, byCapture: cAny.size, total: catalogue.length, expected: r.readings, levelMismatch: 0, pairs: 0 };
 {
@@ -207,6 +265,18 @@ const control = { N: vAny.size, byCapture: cAny.size, total: catalogue.length, e
 log(`CONTROL (a): model N ${control.N}/${control.total}, by capture ${control.byCapture}; index ${r.readings.verifiedInSomeMelody}/${r.readings.total}, ${r.readings.byCaptureInSomeMelody}; badge mismatches ${control.levelMismatch} of ${control.pairs}`);
 if (control.N !== r.readings.verifiedInSomeMelody || control.byCapture !== r.readings.byCaptureInSomeMelody || control.total !== r.readings.total || control.levelMismatch)
   throw new Error('positive control failed: the model does not reproduce the validation index');
+
+// ── blocked on our fix (tt-2lup), today's state: (reading, style) pairs a known-diff pair keeps unverified
+const blocked: Blocked[] = [];
+for (const o of catalogue) for (const sk of sksOf(o)) {
+  if (verifiedIn(o, sk)) continue;
+  const kd = kdOf(o, sk);
+  if (!kd.length) continue;
+  const e = table.get(sk)!.get(o.id)!;
+  blocked.push({ reading: o.id, sk, kdVerses: [...new Set(kd.map((p) => p.slice(0, p.indexOf('\t'))))], otherMissing: missPairsOf(e, sk).length - kd.length, rowsMissing: missRowsOf(o, sk).length });
+}
+const fixRows = fixQueue(blocked);
+log(`blocked on our fix: ${blocked.length} (reading, style) pairs, ${fixRows.length} known-diff (style, verse)s; fixing all would unlock ${blocked.filter((b) => !b.otherMissing && !b.rowsMissing).length}`);
 
 // ── categories (the report's split)
 const readingOf = new Map<object, string>();
@@ -233,6 +303,15 @@ function category(o: Opt): string {
 const CATS = ['Shabbat', 'Weekday/Minchah', 'Holidays', 'Haftarot', 'Megillot', 'Tehillim', 'Demo'];
 const catCount = () => Object.fromEntries(CATS.map((c) => [c, catalogue.filter((o) => category(o) === c && vAny.has(o.id)).length]));
 const catTotal = Object.fromEntries(CATS.map((c) => [c, catalogue.filter((o) => category(o) === c).length]));
+
+// ── the second credit: divine-name Layer 2 cells (scripts/lib/verify-plan-names.ts). NC per the index just built.
+const nameScan = scanNames(db.verses, tropeSets(styles));
+const nameIdx = nameIndex(nameScan.occurrences);
+const nameNc = ncCells(l2Grid(nameScan.occurrences, styles, r.index as unknown as Validation, slugify));
+const nameNc0 = nameNc.size;
+// an already captured reading must gain no name cell either: checked by CONTROL (b) whatever the weight
+log(`name cells: ${nameScan.occurrences.length} divine-name occurrences, ${nameNc0} Layer 2 cells NC; weight ${NAME_WEIGHT}${NAME_WEIGHT ? '' : ' (--no-names: off)'}`);
+const versesOfCand = new Map<string, Set<string>>();
 
 // ── cost: reference minutes from the call's audio; calibration against the requests docs
 const minutesOf = (sec: number, range = false) => (range ? RANGE_OVERHEAD_MIN : OVERHEAD_MIN) + PLAYBACK * sec / 60;
@@ -267,6 +346,7 @@ function reindex(sk: string) {
     const o = optById.get(id)!;
     const pairs = missPairsOf(e, sk), rows = missRowsOf(o, sk);
     if (!o.rows.length || !e.pairs.length) continue;
+    if (blockedOn(coverage, sk, pairs).length) continue; // waits on our fix (tt-2lup): no capture verifies it
     miss.set(id, { pairs, rows });
     for (const p of pairs) { const s = byPair.get(p) ?? new Set<string>(); s.add(id); byPair.set(p, s); }
     for (const row of rows) { const s = byRow.get(row) ?? new Set<string>(); s.add(id); byRow.set(row, s); }
@@ -276,9 +356,9 @@ function reindex(sk: string) {
 for (const sk of table.keys()) reindex(sk);
 
 /** the readings a candidate would newly verify (in no melody before), and its by-capture gain */
-function gainOf(c: Cand): { n: string[]; cap: number } {
+function gainOf(c: Cand): { n: string[]; cap: number; names: string[] } {
   const ix = missIdx.get(c.sk);
-  if (!ix) return { n: [], cap: 0 };
+  if (!ix) return { n: [], cap: 0, names: namesOf(c) };
   const slug = slugOf(c.sk);
   const newRows = c.rows.filter((row) => !checked.get(row)?.has(slug));
   const touched = new Set<string>();
@@ -291,10 +371,18 @@ function gainOf(c: Cand): { n: string[]; cap: number } {
     if (ms.pairs.every((p) => c.pairs.has(p)) && ms.rows.every((row) => newRows.includes(row))) n.push(id);
   }
   const cap = c.kind === 'reading' && !cAny.has(c.reading!.id) ? 1 : 0;
-  return { n, cap };
+  return { n, cap, names: namesOf(c) };
+}
+/** the NC name cells the candidate would turn EX */
+// (counted with --no-names too, unweighted, so the report shows what a readings-only plan gains incidentally)
+function namesOf(c: Cand): string[] {
+  let vs = versesOfCand.get(c.key);
+  if (!vs) { vs = new Set([...c.pairs].map((p) => p.slice(0, p.indexOf('\t')))); versesOfCand.set(c.key, vs); }
+  return cellsGained(vs, c.sk.slice(0, c.sk.indexOf('|')), slugOf(c.sk), nameIdx, nameNc);
 }
 const defaultSks = new Set(types.map((T) => `${T}|${defaultStyle(styles, T)?.style.name}`));
-const score = (g: { n: string[]; cap: number }, c: Cand) => ((g.n.length + 1e-3 * g.cap) / c.min) * (defaultSks.has(c.sk) ? PREFER_DEFAULT : 1);
+const score = (g: { n: string[]; cap: number; names: string[] }, c: Cand) =>
+  planScore({ n: g.n.length, cap: g.cap, names: g.names.length }, c.min, defaultSks.has(c.sk) ? PREFER_DEFAULT : 1, NAME_WEIGHT);
 
 // ── range candidates (b64 Custom readings): for a missing (style, verse, content) of an unverified reading with few
 // missing verses, the 1-3 verse ranges around the verse (alone, first, last, inside: step 5's four places) whose call
@@ -358,7 +446,8 @@ function addRangeCands(sks: Iterable<string>) {
       if (ms.pairs.length === 0 || ms.pairs.length > RANGE_MAX_MISSING) continue;
       for (const p of ms.pairs) for (const c of rangeCandsFor(sk, p)) {
         if (candKeys.has(c.key)) continue;
-        candKeys.add(c.key); cands.push(c); scores.set(c.key, score(gainOf(c), c));
+        candKeys.add(c.key);
+        if (capturedWhole(coverage, c.sk, c.pairs)) continue; // a range already captured (tt-2lup) cands.push(c); scores.set(c.key, score(gainOf(c), c));
       }
     }
   }
@@ -367,8 +456,16 @@ function addRangeCands(sks: Iterable<string>) {
 // ── (b) negative control: an already captured reading, simulated as a new capture, gains nothing for N (or by capture)
 const already = cands.find((c) => c.kind === 'reading' && byCaptureIn(c.reading!, c.sk));
 const negControl = already ? { label: `${already.label} in ${already.sk}`, ...gainOf(already) } : null;
-log(`CONTROL (b): ${negControl ? `${negControl.label}: N gain ${negControl.n.length}, by-capture gain ${negControl.cap}` : 'no captured reading found'}`);
-if (negControl && (negControl.n.length || negControl.cap)) throw new Error('negative control failed: an already captured reading gains');
+log(`CONTROL (b): ${negControl ? `${negControl.label}: N gain ${negControl.n.length}, by-capture gain ${negControl.cap}, name cells ${negControl.names.length}` : 'no captured reading found'}`);
+if (negControl && (negControl.n.length || negControl.cap || negControl.names.length)) throw new Error(`negative control failed: an already captured reading gains${negControl.names.length ? ` (name cells ${negControl.names.slice(0, 3).join(', ')})` : ''}`);
+
+// ── (c) already captured (tt-2lup): drop every candidate whose pairs a golden already covers. Its control: the
+// captured reading of (b) must be among them (else the coverage instrument is blind); and not every candidate may be.
+const capturedCands = cands.filter((c) => capturedWhole(coverage, c.sk, c.pairs));
+if (already && !capturedCands.includes(already)) throw new Error(`control (c) failed: ${already.label} in ${already.sk} is captured, yet not covered by any golden overlay`);
+if (capturedCands.length === cands.length) throw new Error('control (c) failed: every candidate counts as captured');
+for (const c of capturedCands) cands.splice(cands.indexOf(c), 1);
+log(`CONTROL (c): ${capturedCands.length} (reading, style) candidates already captured whole, not proposed${already ? ` (incl. ${already.label} in ${already.sk})` : ''}; ${cands.length} left`);
 
 // ── the greedy plan (lazy: after a pick, the picked style's family is re-scored; other scores only fall)
 const scores = new Map<string, number>(cands.map((c) => [c.key, score(gainOf(c), c)]));
@@ -381,11 +478,12 @@ function applyCand(c: Cand, newly: string[]) {
   recH.set(c.sk, rm);
   for (const row of c.rows) { const s = checked.get(row) ?? new Set<string>(); s.add(slugOf(c.sk)); checked.set(row, s); }
   if (c.reading) for (const p of c.pairs) direct.add(`${c.reading.id}|${c.sk}|${p.slice(0, p.indexOf('\t'))}`);
+  for (const k of namesOf(c)) nameNc.delete(k);
   const touched = new Set<Opt>(newly.map((id) => optById.get(id)!));
   if (c.reading) touched.add(c.reading);
   for (const o of touched) refreshReading(o);
 }
-type Pick = { c: Cand; n: string[]; cap: number; N: number; byCap: number; cum: number };
+type Pick = { c: Cand; n: string[]; cap: number; names: number; N: number; byCap: number; cum: number };
 const plan: Pick[] = [];
 const picked = new Set<string>();
 let cum = 0;
@@ -400,12 +498,12 @@ while (vAny.size < STOP_N) {
     scores.set(c.key, score(g, c));
     if (!best || score(g, c) > score(bestG!, best)) { best = c; bestG = g; }
   }
-  if (!best || !bestG || bestG.n.length === 0) break;
+  if (!best || !bestG || (bestG.n.length === 0 && (NAME_WEIGHT === 0 || bestG.names.length === 0))) break;
   // apply
   picked.add(best.key);
   applyCand(best, bestG.n);
   cum += best.min;
-  plan.push({ c: best, n: bestG.n, cap: bestG.cap, N: vAny.size, byCap: cAny.size, cum });
+  plan.push({ c: best, n: bestG.n, cap: bestG.cap, names: bestG.names.length, N: vAny.size, byCap: cAny.size, cum });
   const fam = familyOf(best.sk);
   for (const sk of fam) reindex(sk); // other styles: only vAny changed, which gainOf reads directly
   for (const c of cands) if (fam.includes(c.sk)) scores.set(c.key, score(gainOf(c), c));
@@ -453,8 +551,10 @@ for (const p of plan) {
   else batches.push({ name: `b${FIRST_BATCH + batches.length}`, picks: [p], min: p.c.min });
 }
 const nGain = (b: Batch) => b.picks.reduce((a, p) => a + p.n.length, 0);
+const namesGain = (b: Batch) => b.picks.reduce((a, p) => a + p.names, 0);
 
-const flatAt = batches.findIndex((b) => nGain(b) / (b.min / 60) < FLAT_PER_HOUR);
+// flat: under FLAT_PER_HOUR reading-equivalents an hour (name cells at their weight)
+const flatAt = batches.findIndex((b) => (nGain(b) + NAME_WEIGHT * namesGain(b)) / (b.min / 60) < FLAT_PER_HOUR);
 const steep = flatAt < 0 ? batches : batches.slice(0, flatAt);
 const tail = flatAt < 0 ? [] : batches.slice(flatAt);
 
@@ -532,9 +632,11 @@ L.push('## Batches');
 L.push('');
 L.push(`Today: N = ${fmtN(N0)}, by capture ${C0}. The greedy's steep part: ${steep.length} batches, ${steep.reduce((a, b) => a + b.min, 0).toFixed(0)} door minutes, N ${N0} -> ${steep.length ? steep[steep.length - 1].picks.at(-1)!.N : N0}.`);
 L.push('');
-L.push('| batch | captures | door min | N gain | N after | by capture after |');
-L.push('|---|---:|---:|---:|---:|---:|');
-for (const b of batches) { const last = b.picks.at(-1)!; L.push(`| ${b.name}${tail[0] === b ? ' (flat from here)' : ''} | ${b.picks.length} | ${b.min.toFixed(0)} | ${nGain(b)} | ${fmtN(last.N)} | ${last.byCap} |`); }
+L.push(`Name cells (divine-name Layer 2 cells turned EX, weight ${NAME_WEIGHT} reading each${NAME_WEIGHT ? '' : ': off'}): ${nameNc0} NC today, ${nameNc.size} after the whole plan.`);
+L.push('');
+L.push('| batch | captures | door min | N gain | name cells | N after | by capture after |');
+L.push('|---|---:|---:|---:|---:|---:|---:|');
+for (const b of batches) { const last = b.picks.at(-1)!; L.push(`| ${b.name}${tail[0] === b ? ' (flat from here)' : ''} | ${b.picks.length} | ${b.min.toFixed(0)} | ${nGain(b)} | ${namesGain(b)} | ${fmtN(last.N)} | ${last.byCap} |`); }
 L.push('');
 L.push('## Ranked captures');
 L.push('');
@@ -543,12 +645,12 @@ for (const b of batches) {
   L.push('');
   L.push(`### ${b.name}${tail[0] === b ? ' (the curve has flattened)' : ''} (~${b.min.toFixed(0)} door min, N gain ${nGain(b)} -> ${fmtN(b.picks.at(-1)!.N)}, by capture ${b.picks.at(-1)!.byCap})`);
   L.push('');
-  L.push('| # | capture | category | style | min | N gain | by-capture gain | N | newly verified (first few) |');
-  L.push('|---:|---|---|---|---:|---:|---:|---:|---|');
+  L.push('| # | capture | category | style | min | N gain | by-capture gain | name cells | N | newly verified (first few) |');
+  L.push('|---:|---|---|---|---:|---:|---:|---:|---:|---|');
   for (const p of b.picks) {
     const i = plan.indexOf(p) + 1;
     const ex = p.n.filter((id) => id !== p.c.reading?.id).slice(0, 4).map((id) => nameOf(optById.get(id)!)).join('; ');
-    L.push(`| ${i} | ${p.c.label} | ${p.c.cat} | ${p.c.sk.slice(p.c.sk.indexOf('|') + 1)} | ${p.c.min.toFixed(1)} | ${p.n.length} | ${p.cap} | ${p.N} | ${ex}${p.n.length - (p.c.reading && p.n.includes(p.c.reading.id) ? 1 : 0) > 4 ? ' …' : ''} |`);
+    L.push(`| ${i} | ${p.c.label} | ${p.c.cat} | ${p.c.sk.slice(p.c.sk.indexOf('|') + 1)} | ${p.c.min.toFixed(1)} | ${p.n.length} | ${p.cap} | ${p.names} | ${p.N} | ${ex}${p.n.length - (p.c.reading && p.n.includes(p.c.reading.id) ? 1 : 0) > 4 ? ' …' : ''} |`);
   }
 }
 L.push('');
@@ -565,6 +667,22 @@ L.push('');
   L.push('');
   L.push('First phase-2 captures: ' + plan2.slice(0, 10).map((p) => `${p.c.label} (+${p.n}, ${p.c.min.toFixed(0)} min)`).join('; ') + '.');
 }
+L.push('');
+L.push('## Blocked on our fix (not proposed)');
+L.push('');
+L.push(`Readings the door has already captured in a style (a golden covers every verse: scripts/lib/verify-plan-captured.ts) are not proposed again: ${capturedCands.length} (reading, style) candidates dropped. Where a covered verse differs from our call (a known diff, ours to fix), the reading counts for no capture. ${blocked.length} (reading, style) pairs wait on such a fix; ${blocked.filter((b) => !b.otherMissing && !b.rowsMissing).length} of them need nothing else.`);
+L.push('');
+L.push('The fix queue, by (reading, style) pairs unlocked: "unlocks" = pairs that the fix of every known-diff verse they list makes Verified (nothing else missing), "alone" = of those, the ones this verse alone blocks; "needs" = every blocked pair that lists it.');
+L.push('');
+L.push('| # | style | known-diff verse | unlocks | alone | needs | readings (first few) |');
+L.push('|---:|---|---|---:|---:|---:|---|');
+fixRows.slice(0, 60).forEach((f, i) => L.push(`| ${i + 1} | ${f.sk.slice(f.sk.indexOf('|') + 1)} | ${f.verse} | ${f.unlocks.length} | ${f.sole.length} | ${f.needs.length} | ${(f.unlocks.length ? f.unlocks : f.needs).slice(0, 4).map((id) => nameOf(optById.get(id)!)).join('; ')}${(f.unlocks.length || f.needs.length) > 4 ? ' …' : ''} |`));
+if (fixRows.length > 60) L.push(`| | | … ${fixRows.length - 60} more | | | | |`);
+L.push('');
+L.push('Per blocked reading (nothing else missing), its known-diff verses:');
+L.push('');
+for (const b of blocked.filter((x) => !x.otherMissing && !x.rowsMissing).sort((a, b) => a.kdVerses.length - b.kdVerses.length || (a.reading < b.reading ? -1 : 1)).slice(0, 80))
+  L.push(`- ${nameOf(optById.get(b.reading)!)} [${b.sk.slice(b.sk.indexOf('|') + 1)}]: ${b.kdVerses.join(', ')}`);
 L.push('');
 L.push('## By category');
 L.push('');
@@ -601,7 +719,9 @@ const report = L.join('\n') + '\n';
 fs.writeFileSync(path.join(ROOT, 'local/verify-plan-plan.tsv'), plan.map((p, i) => [i + 1, p.c.kind, p.c.label, p.c.cat, p.c.sk, p.c.min.toFixed(1), p.n.length, p.cap, p.N, p.byCap, p.cum.toFixed(0)].join('\t')).join('\n') + '\n');
 fs.writeFileSync(OUT, report);
 log(`wrote ${path.relative(ROOT, OUT)} and local/verify-plan-plan.tsv`);
-for (const b of batches) { const last = b.picks.at(-1)!; console.log(`${b.name}\t${b.picks.length} captures\t${b.min.toFixed(0)} min\tN +${nGain(b)} -> ${last.N}\tby capture ${last.byCap}\t${b.picks.map((p) => `${p.c.label} [${p.c.sk.slice(p.c.sk.indexOf('|') + 1)}] +${p.n.length}`).join(' | ')}`); }
+for (const b of batches) { const last = b.picks.at(-1)!; console.log(`${b.name}\t${b.picks.length} captures\t${b.min.toFixed(0)} min\tN +${nGain(b)} -> ${last.N}\tname cells +${namesGain(b)}\tby capture ${last.byCap}\t${b.picks.map((p) => `${p.c.label} [${p.c.sk.slice(p.c.sk.indexOf('|') + 1)}] +${p.n.length}${p.names ? `/${p.names}nc` : ''}`).join(' | ')}`); }
+
+console.log(`blocked on our fix (top): ${fixRows.slice(0, 10).map((f) => `${f.verse} [${f.sk.slice(f.sk.indexOf('|') + 1)}] unlocks ${f.unlocks.length} (alone ${f.sole.length}, needs ${f.needs.length})`).join(' | ')}`);
 
 // ── the first batch as a reference request
 /** our speak() string for an option played from its first tab, every tab ticked (validation-index build's path) */
@@ -640,11 +760,17 @@ function pickerPath(o: Opt): string | null {
   return null;
 }
 {
-  const b = batches[0];
+  // --request-batch K: write the plan's K-th batch (0 = the first) as the request, e.g. the next batch while the reference
+  // still has the first (the greedy assumes each earlier batch matches; its counts start from the earlier batches' N)
+  // --request bNN names the batch by its label (tt-iwxm); --request-batch K, 0-based, still works and must agree with it
+  const K = resolveBatch({ label: REQUEST_LABEL, index: argv.includes('--request-batch') ? argv[argv.indexOf('--request-batch') + 1] : undefined },
+    FIRST_BATCH, batches.length);
+  const b = batches[K];
+  const nBefore = K ? batches[K - 1].picks.at(-1)!.N : N0, cBefore = K ? batches[K - 1].picks.at(-1)!.byCap : C0;
   const R: string[] = [];
-  R.push(`# Batch ${FIRST_BATCH} (2026-12-09), verification captures: readings unlocked per door-hour`);
+  R.push(`# Batch ${FIRST_BATCH + K} (${new Date().toISOString().slice(0, 10)}), verification captures: readings unlocked per door-hour`);
   R.push('');
-  R.push(`HIGH priority. The first batch of the greedy plan in docs/verify-plan.md (scripts/verify-plan.ts): each capture is a reading played WHOLE in one melody, so that its every verse is recorded and every other catalogue reading that sings those verses the same way is Verified too. Together these ${b.picks.length} captures should take the info page's count from ${N0} to ${b.picks.at(-1)!.N} of ${catalogue.length} readings (by capture ${C0} -> ${b.picks.at(-1)!.byCap}), if the original matches our call; a difference is a finding (tell us where: the first differing mark). Door time ~${b.min.toFixed(0)} min (our estimate: 4 min a capture + real-time playback; custom ranges 5 min).`);
+  R.push(`HIGH priority. ${K ? `Batch ${K + 1}` : 'The first batch'} of the greedy plan in docs/verify-plan.md (scripts/verify-plan.ts): each capture is a reading played WHOLE in one melody, so that its every verse is recorded and every other catalogue reading that sings those verses the same way is Verified too. Together these ${b.picks.length} captures should take the info page's count from ${nBefore}${K ? ` (after the batch${K > 1 ? 'es' : ''} before it)` : ''} to ${b.picks.at(-1)!.N} of ${catalogue.length} readings (by capture ${cBefore} -> ${b.picks.at(-1)!.byCap}), if the original matches our call; a difference is a finding (tell us where: the first differing mark). Door time ~${b.min.toFixed(0)} min (our estimate: 4 min a capture + real-time playback; custom ranges 5 min).`);
   R.push('');
   R.push('Fresh launch per speech capture; full speak strings + .times + SHA256SUMS; a style shot per capture (the What you hear melody, as set); Diaspora; defaults otherwise (speed, voice, accent, nothing unticked). For a catalogue reading: open it from the picker row given, start from the FIRST tab\'s first word with every tab ticked, one Play to the end of the reading. For a custom range: as b64 (Custom reading dialog, the range as Reading 1 and nothing else; say which fields you set), open it, toolbar Play from w1 to the end. Set the melody named in the item (for its reading type) before the Play. The expected size is our call\'s: the string\'s index marks run 0..N-1, and its length in characters (one byte each, Latin-1); a different count is worth a note, not a stop.');
   R.push('');
@@ -675,10 +801,10 @@ function pickerPath(o: Opt): string | null {
     }
     const marks = text ? [...text.matchAll(/\[:index mark (\d+)\]/g)].length : 0;
     const others = p.n.filter((id) => id !== c.reading?.id).map((id) => nameOf(optById.get(id)!));
-    R.push(`${i + 1}. ${what}, melody "${sname}" (~${c.min.toFixed(0)} min). ${where}; speak capture. Style shot. Expected: ${marks} marks (0..${marks - 1}), ${text?.length ?? '?'} characters.${others.length ? ` Unlocks ${p.n.length} readings, e.g. ${others.slice(0, 3).join('; ')}${others.length > 3 ? ' …' : ''}.` : ''}`);
+    R.push(`${i + 1}. ${what}, melody "${sname}" (~${c.min.toFixed(0)} min). ${where}; speak capture. Style shot. Expected: ${marks} marks (0..${marks - 1}), ${text?.length ?? '?'} characters.${others.length ? ` Unlocks ${p.n.length} readings, e.g. ${others.slice(0, 3).join('; ')}${others.length > 3 ? ' …' : ''}.` : ''}${p.names ? ` Divine-name melody cells newly checked: ${p.names}.` : ''}`);
   });
   R.push('');
-  R.push(`Matrix: speech cells gained where a melody was not yet checked for the reading's book: ${[...new Set(b.picks.flatMap((p) => p.c.rows.filter((row) => !r.index.checked[row]?.includes(slugOf(p.c.sk))).map((row) => `${row} x ${p.c.sk.slice(p.c.sk.indexOf('|') + 1)}`)))].join(', ') || 'none'}. Validation: N ${N0} -> ${b.picks.at(-1)!.N} of ${catalogue.length} if every capture is byte-exact.`);
+  R.push(`Matrix: speech cells gained where a melody was not yet checked for the reading's book: ${[...new Set(b.picks.flatMap((p) => p.c.rows.filter((row) => !r.index.checked[row]?.includes(slugOf(p.c.sk))).map((row) => `${row} x ${p.c.sk.slice(p.c.sk.indexOf('|') + 1)}`)))].join(', ') || 'none'}. Validation: N ${nBefore} -> ${b.picks.at(-1)!.N} of ${catalogue.length} if every capture is byte-exact.`);
   fs.writeFileSync(REQUEST, R.join('\n') + '\n');
   log(`wrote ${path.relative(ROOT, REQUEST)}`);
 }

@@ -90,7 +90,10 @@ export function playCall(parts: ReadingRow[][], start: PlayStart | null, style: 
     // the same verse: a prefix that is its verse's first word starts at its own lent syllables (golden b18-5, Lev 21:5
     // LO75)-*YIQ:R:XFH **YIQ:R:X70W., Play to end of Verse from w1: mark 159 `L 'O`, not 21:4's last word at 152).
     const e0 = sp.events[first];
-    if (e0.kind === 'note' && e0.lent) {
+    // R-PSALM-EMPTY-SYL: from the bare `=` word (no notes of its own) the play starts with its empty note, lent to the
+    // word after it (golden b53-5c 146:1 / 72:1 from the empty unit, marks 6 / 5); from that word, after it (K2's rule)
+    const fromGap = e0.kind === 'note' && !!e0.leadEmpty && !(at[first].verse === start.verse && at[first].word === start.word);
+    if (e0.kind === 'note' && e0.lent && !fromGap) {
       if (at[first].verse === start.verse && at[first].word === start.word) {
         while (first < at.length && (sp.events[first] as NoteEvent).lent && at[first].word === start.word) first++;
       } else {

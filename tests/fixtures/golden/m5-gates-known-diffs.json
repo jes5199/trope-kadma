@@ -21,18 +21,7 @@
   },
   "m461-psalm146-default.txt": {
     "offset": null,
-    "verses": [
-      {
-        "ref": "psa 146:1",
-        "marks": "golden 0–18 (19), ours 18",
-        "at": 6,
-        "ours": "[H <0,147>AH<326,147> ]",
-        "golden": "[<0,147>'<326,147><0,147> ]",
-        "differing": 13,
-        "reason": "Golden mark 6 is a NOTE WITH NO PHONEMES, [<0,147>'<326,147><0,147> ] (d e, stressed), after the PAZER's e. rest (now equal: R-REST-PAZER-PSALM) and before HAL:LI71Y; we have nothing there, so the verse is one mark short from mark 6. Then HAL:LI71Y MERCHA (TROPE_GROUP=REVIA, d8 d8): golden L: 82 (t), ours 122 (t.): the upbeat compression is k = 3, so the empty syllable counts as a pre-tonic syllable of HAL:LIY. The same empty note: m506-ps72 72:1 mark 5 (after LI/$:LOMO63H05? =, KADMA + paseq, on the next word's first upbeat f). None in 150:1 (a two-word first stich) nor in 98:1 / 103:1 (mid-call in m506-book4).",
-        "hypothesis": "R-PSALM-EMPTY-SYL: in the call's first verse, a first stich of ONE word (the words before the first '? =') is followed by an empty syllable that joins the next word's pre-tonic syllables (k + 1). Two cases, three negatives: not decidable from these captures. Requested: tt-handoff/requests/js-verification-batch-2.md tt-exc (Chapter 98, Chapter 103, Day 30). Door b53 5c: in Tehillim by Chapter the bare `=` after w1 is a selectable unit of its own, status '(PSA 146:1) Trope:' (no trope); Play to end of Verse from it starts with the note (mark 6, stressed), from w2 HAL:LI71Y it starts at mark 7 without it, yet w2's L still sings 82 (the k+1 compression stays). In the whole-book call (ps-book5) the same verse has no note, nor 98:1 / 103:1 (the same `W? =` shape, mid-call, m506-book4). So: a word made of the bare `=` (one empty, stressed syllable, an upbeat word of the next unit) only in the call's first verse after a one-word first stich; no general rule found for why there and not mid-call (the glued `=` is R-GAP-SYLLABLE, now ours)."
-      }
-    ]
+    "verses": []
   },
   "m506-ps41.txt": {
     "offset": null,
@@ -40,18 +29,7 @@
   },
   "m506-ps72.txt": {
     "offset": null,
-    "verses": [
-      {
-        "ref": "psa 72:1",
-        "marks": "golden 0–35 (36), ours 35",
-        "at": 5,
-        "ours": "[JH<10,>E1<326,174> ]",
-        "golden": "[<0,174>'<326,174><0,174> ]",
-        "differing": 31,
-        "reason": "R-PSALM-EMPTY-SYL: golden mark 5 is a note with no phonemes after the first word (LI/$:LOMO63H05), as in 146:1 (bead tt-exc).",
-        "hypothesis": "R-PSALM-EMPTY-SYL: Requested from the door: tt-handoff/requests/js-verification-batch-2.md (tt-exc). Door b53 5c: as 146:1 (b53-5c-ps72_1w2: the empty unit, mark 5; from w2 ):E35LOHI81YM it is mark 6 on, ours renumbered, byte for byte)."
-      }
-    ]
+    "verses": []
   },
   "m506-ps106.txt": {
     "offset": null,
@@ -98,64 +76,13 @@
         "golden": "[N <0,147>AH<326,147>T <0,147> ]",
         "differing": 1,
         "reason": "M:NFT-XEL:Q/I71Y: the qamats of M:NFT- (unstressed, closed, before a maqaf) golden `N AH` (gadol), ours `N O` (qatan by Q-rules).",
-        "hypothesis": "R-QAMATS-MAQAF: m'nat is a qamats gadol by grammar (a construct form), which our closed-syllable rule cannot see. Batch 48: 55:19 and 55:22 Q:ARFB- are gadol too, 51:12 RF)- qatan, 33:16 B.:/RFB- qatan: no rule in the text tells them apart. Door b53 5b: outside Psalms both candidates fail. Exo 34:27 K.:TFB- (closing begadkefat, after a vocal shewa) is qatan `T O V` (golden b53-5b 7572), so 'gadol when the closing letter is begadkefat' does not hold there; 2Ki 4:15 Q:RF)- is gadol `R AH` (856, Q2, as ours), so 51:12's qatan before the alef does not either. Ours already on both; a Psalms-only rule stays untestable."
-      },
-      {
-        "ref": "psa 21:2",
-        "marks": "golden 8041–8072 (32), ours 32",
-        "at": 26,
-        "ours": "[M <0,147>AH<489,147> ]",
-        "golden": "[M <0,147>AH<326,147> ]",
-        "differing": 1,
-        "reason": "The qere **Y.F71GEL (MERCHA before the SILLUQ M:)O75D) after the ketiv *Y.FGIYL: golden `M AH<326,147>`, ours 489 (an upbeat compression step).",
-        "hypothesis": "R-KETIV-UPBEAT: One case of a qere's upbeat after an unread ketiv; how the ketiv counts for the qere's allocation is not decidable from it."
-      },
-      {
-        "ref": "psa 26:1",
-        "marks": "golden 10351–10389 (39), ours 40",
-        "at": 28,
-        "ours": "[U <326,147> ]",
-        "golden": "[U <326,147>B A1<0,147> ]",
-        "differing": 12,
-        "reason": "W./BA/YHWF71H: golden `U B A1<0,147>` in one mark (the conjunction and the prefix bet before the divine name read as one syllable), then `D O`; ours `U` then `B A1` (the bet is plosive since N3, R-DIVINE-PREFIX-BET, which fixed 32:11).",
-        "hypothesis": "R-DIVINE-PREFIX-DOUBLE: a double prefix on the divine name; W./BA/YHWF and Ps 68:21 W:/L\"/YHWI (Book 2) are the corpus's only two. Settle: capture Tehillim Chapter 68."
-      },
-      {
-        "ref": "psa 34:10",
-        "marks": "golden 14300–14321 (22), ours 22",
-        "at": 0,
-        "ours": "[Y <0,174>AX<122,174>R <0,174> ]",
-        "golden": "[Y <0,147>AX<122,147> ]",
-        "differing": 2,
-        "reason": "Y:R74)W. (the yod has a shewa, the resh no vowel): golden `Y AX<122,147> | R JH 'U`, ours `Y AX R | JH 'U` and 174 Hz.",
-        "hypothesis": "R-DATA-YIRU: The text's vowel under the yod is a shewa where yir'u has a hiriq; one word."
-      },
-      {
-        "ref": "psa 39:5",
-        "marks": "golden 17636–17671 (36), ours 37",
-        "at": 26,
-        "ours": "[JH<10,>EY<326,174> ]",
-        "golden": "[JH<10,>EY<326,174>D <0,174> ]",
-        "differing": 11,
-        "reason": ")\"D:(]+F81H: golden `JH EY D` (the shewa under the dalet silent), ours `JH EY | D AX` (W7 after tsere, vocal).",
-        "hypothesis": "R-SHEWA-HINT: The ]+ hint after the ayin is read for the qamats (H2); the golden's silent shewa disagrees with W7 here. One word. Door b53 5e: Deu 32:46 w5 L:/K]+F63L- (the only other 'letter, `]+`, vowel' with a shewa before it) reads `L AX<122> | CZ O L` (golden b53-5e 1876-1877), as ours: the hint does not silence the shewa before it there. That shewa is word-initial (W1), so a medial-shewa version of the candidate is untested."
+        "hypothesis": "R-QAMATS-MAQAF: contradicted (tt-6xne). The same shape (word-initial vocal shewa, the qamats closed by a plain letter, a maqaf; the same Syrian Tehillim melody) reads qatan in 89:48 Z:KFR-):ANI71Y, 25:7 and 74:18 Z:KFR-, 37:37 $:MFR-, 37:3 $:KFN-)E1181REC and 145:8 W./G:DFL-XF75SED: only the letters differ (m'nat a construct noun, z'chor an imperative: a word list). 55:19 and 55:22 Q:ARFB- are R-QAMATS-CHATEF-MAQAF's (the chatef under Q), 51:12 R-QAMATS-ALEF-MAQAF's. Settled by door qa1 item 2: 1Sa 11:1 K.:RFT-LF71/NW. (the tav-closed twin, Common Melody) is sung `R O`, as ours, so the closing tav is not the feature: kept per-word (docs/EXCEPTIONS.md E1)."
       }
     ]
   },
   "ps-book3.txt": {
     "offset": null,
-    "verses": [
-      {
-        "ref": "psa 77:1",
-        "marks": "golden 1972–1990 (19), ours 19",
-        "at": 4,
-        "ours": "['AH<245,174>L <0,174> ]",
-        "golden": "['AH<326,174>L <0,174> ]",
-        "differing": 2,
-        "reason": "(A75L-*Y:DIYTW.N **Y:DW.T81W.N: the read prefix (A75L- lent to the qere (K1) is golden stressed `'AH<326>`. Since S3k (R-KETIV-STRESS, door b12 Lam 2:13) ours is stressed too, but compressed: `'AH<245>` (the qere's REVIA upbeats over three pre-tonic syllables; golden gives the stressed prefix a full 326 and the shewa 82).",
-        "hypothesis": "R-KETIV-STRESS-LENGTH: a lent prefix's stressed syllable is not an upbeat to compress (92:16's W:75 prefix is a shewa, 82 either way; Lam 2:13 MF75H- is sung equal). One case."
-      }
-    ]
+    "verses": []
   },
   "ps-psalm119.txt": {
     "offset": null,
@@ -189,56 +116,6 @@
         "hypothesis": "R-A6-YORED-WORD: one case; A6 after an OLEH on the same word as its yored is not decided by any other capture."
       },
       {
-        "ref": "psa 51:12",
-        "marks": "golden 4873–4898 (26), ours 26",
-        "at": 5,
-        "ours": "[R <0,174>AH<326,174>JH<10,> ]",
-        "golden": "[R <0,174>O <326,174>JH<10,> ]",
-        "differing": 1,
-        "reason": "B.:RF)-L/I74Y: golden `R O<326,174>` (qatan), ours `R AH` (Q2: before a quiescent alef).",
-        "hypothesis": "R-QAMATS-MAQAF: a qamats closing a sub-word before a maqaf is read gadol in 16:5 M:NFT-, 55:19 and 55:22 Q:ARFB-, qatan here (RF)-, which Q2 calls gadol) and in B.:/RFB- (33:16), YAX:AQFR- (44:22) and every KFL-. No rule in the text tells them apart (the grammar does); not reconstructable from the data. Door b53 5b: 2Ki 4:15 Q:RF)-L/F92H. (the only other R+alef of this shape) is gadol `R AH` (golden b53-5b mark 856) as Q2 says: the qatan here is Psalms' own or this word's."
-      },
-      {
-        "ref": "psa 55:19",
-        "marks": "golden 6458–6484 (27), ours 27",
-        "at": 10,
-        "ours": "[R <0,174>O <326,174>V <0,174> ]",
-        "golden": "[R <0,174>AH<326,174>V <0,174> ]",
-        "differing": 1,
-        "reason": "MI/Q.:ARFB-L/I92Y: golden `R AH<326,174> V` (gadol), ours `R O V` (Q1: unstressed closed syllable).",
-        "hypothesis": "R-QAMATS-MAQAF: see 51:12 (gadol here, as 16:5; qatan in the same shape at 33:16 B.:/RFB-). Door b53 5b: Exo 34:27 K.:TFB- (the same closed qamats + begadkefat before a maqaf) is qatan `T O V` outside Psalms."
-      },
-      {
-        "ref": "psa 55:22",
-        "marks": "golden 6555–6594 (40), ours 40",
-        "at": 16,
-        "ours": "[R <0,165>O <326,165>V <0,165> ]",
-        "golden": "[R <0,165>AH<326,165>V <0,165> ]",
-        "differing": 1,
-        "reason": "W.95/Q:ARFB-LI60B./O71W: golden `R AH<326,165> V` (gadol), ours `R O V` (Q1).",
-        "hypothesis": "R-QAMATS-MAQAF: see 51:12 (the word of 55:19). Door b53 5b: see 55:19."
-      },
-      {
-        "ref": "psa 59:1",
-        "marks": "golden 7839–7883 (45), ours 44",
-        "at": 0,
-        "ours": "[L <0,147>AH<326,147>M <0,147> ]",
-        "golden": "[L <0,147>AH<326,147> ]",
-        "differing": 45,
-        "reason": "LA/M:NAC.\"74XA (no `]-`): golden `L AH | M AX<82> | N AH`, ours `L AH M | N AH`: one mark short from golden 7840.",
-        "hypothesis": "R-SHEWA-HINT: every other LA/M:NAC.\"XA in Psalms (54 words) writes `M:]-` (silent); 59:1 alone has no hint and the app reads the shewa vocal. Its unhinted default here (after a prefix patach) is not decided by any other word."
-      },
-      {
-        "ref": "psa 68:21",
-        "marks": "golden 11944–11976 (33), ours 32",
-        "at": 15,
-        "ours": "[L <0,147>E1<245,147> ]",
-        "golden": "[L <0,147>EY<245,147> ]",
-        "differing": 18,
-        "reason": "W:/L\"/YHWI71H: golden `V AX | L EY<245> | E1<245> | L O | H 'IY M` (the prefix keeps its tsere, the name's E1 its own syllable), ours `L E1`: one mark short. 26:1 W./BA/YHWF71H goes the other way (pinned in ps-book1).",
-        "hypothesis": "R-DIVINE-PREFIX-DOUBLE: as b36-3 (golden b36-3 Ps 68 alone, the same marks): asked (requests batch 51 item 2)."
-      },
-      {
         "ref": "psa 69:15",
         "marks": "golden 12886–12918 (33), ours 33",
         "at": 24,
@@ -254,26 +131,6 @@
     "offset": null,
     "verses": [
       {
-        "ref": "psa 116:4",
-        "marks": "golden 3933–3955 (23), ours 23",
-        "at": 10,
-        "ours": "[JH<10,>O <326,147> ]",
-        "golden": "[JH<10,>AH<326,147> ]",
-        "differing": 1,
-        "reason": ")FN.F71H: golden `JH AH<326>`, ours `JH O` (Q3: before a doubled letter).",
-        "hypothesis": "R-QAMATS-ANA: )FN.F / )FN./F (ana, 116:4, 116:16, 118:25 twice) are the only Q3 words whose qamats the app reads gadol; the other 26 Q3 words in Psalms (XFN./\"NIY, K.FL.W., (FZ./IY …) are qatan. The alef and the qamats under the doubled letter both tell this one word apart: not decidable. Door b53 5f: Isa 12:2 w7 K.I75Y-(FZ./I70Y reads `O` (golden b53-5f mark 1000): Q3 holds outside Psalms (R-Q3-ALL-BOOKS, now ours), so ana is the exception. Q3 now also reads Jon 1:14 and 4:2 )FN.F70H qatan (uncaptured): whether ana is gadol there too is UNVERIFIED."
-      },
-      {
-        "ref": "psa 116:16",
-        "marks": "golden 4197–4239 (43), ours 43",
-        "at": 0,
-        "ours": "[JH<10,>O <326,147> ]",
-        "golden": "[JH<10,>AH<326,147> ]",
-        "differing": 1,
-        "reason": ")FN./F74H: golden `JH AH<326,147>`, ours `JH O` (Q3).",
-        "hypothesis": "R-QAMATS-ANA: see 116:4. Door b53 5f: see 116:4."
-      },
-      {
         "ref": "psa 118:16",
         "marks": "golden 4727–4750 (24), ours 24",
         "at": 3,
@@ -282,16 +139,6 @@
         "differing": 2,
         "reason": "13Y:HWFH: golden `D O<326> | N 'AH<652>Y` (stress on the name's last syllable), ours `D 'O<652> | N AH<489>` (S2: a prepositive with no companion stresses its own first letter).",
         "hypothesis": "R-DIVINE-DECHI: the data's only divine name with a dechi and no companion (every other 13Y:HWFH has its 25); one case."
-      },
-      {
-        "ref": "psa 118:25",
-        "marks": "golden 4921–4945 (25), ours 25",
-        "at": 0,
-        "ours": "[JH<10,>O <326,165> ]",
-        "golden": "[JH<10,>AH<326,165> ]",
-        "differing": 2,
-        "reason": ")FN./F74) and )FN./F71): golden `JH AH`, ours `JH O` (Q3).",
-        "hypothesis": "R-QAMATS-ANA: see 116:4 (both of the verse's )FN./F). Door b53 5f: see 116:4."
       },
       {
         "ref": "psa 125:3",
@@ -322,16 +169,6 @@
         "differing": 1,
         "reason": "W:/NIP.\"64C after $E/Y.O)X\"65Z: golden `V AX<122>` (k, no A6), ours `V AX<82>` (A6 after the shalshelet).",
         "hypothesis": "R-A6-SHALSHELET: one case of a word with upbeats after a shalshelet without paseq (a conjunctive in Tehillim, R-SHALSHELET-PSALM)."
-      },
-      {
-        "ref": "psa 141:6",
-        "marks": "golden 14968–14996 (29), ours 28",
-        "at": 15,
-        "ours": "[V <0,147>AX<122,147> ]",
-        "golden": "[V <0,147>AX<82,147> ]",
-        "differing": 14,
-        "reason": "W:/$FM:(71W.: golden `V AX<82> | SH AH | M AX<82> | 'U`, ours `V AX<122> | SH O M | 'U` (Q1, the shewa silent): one mark short.",
-        "hypothesis": "R-QAMATS-GUTTURAL: every other qamats + shewa + guttural word in Psalms writes `]-` on the shewa (qatan, silent: )FR:]-XO71WT, B.:/QFR:]-)/I83Y, 14 words); this one has no hint and the app reads gadol + vocal. One case. Door b53 5a: Deu 1:12 w4 +FR:X/:AKE71M (unhinted qamats + R + shewa + guttural, outside Psalms) reads qatan + silent `T O R | CH A1` (golden b53-5a marks 719-720), as ours: a rule for every book is ruled out; a Psalms-only one reaches only this word."
       }
     ]
   }

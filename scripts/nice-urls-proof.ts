@@ -219,7 +219,7 @@ const VALUES: { [K in keyof LinkProfile]-?: LinkProfile[K][] } = {
   tabs: [null, ['KOHEN'], ['SHISHI', 'MAFTIR']], colors: [true, false], size: ['s', 'm', 'l', 'xl'], voice: ['', ...VOICE_NAMES],
   accent: ['', ...ACCENTS], pitch: [...Array(25).keys()].map((i) => i - 12), sing: [true, false], shorten: [true, false],
   vol: [0, 1, 2, 3, 4, 5, 6], instr: [true, false], midi: [...GM_PROGRAMS.keys()], ivol: [0, 1, 2, 3, 4, 5, 6],
-  palette: ['v5', 'five', 'ten'], pausal: [true, false], theme: ['system', 'light', 'dark'], layout: ['text', 'staff', 'both'], view: [undefined],
+  palette: ['v5', 'five', 'ten'], pausal: [true, false], theme: ['system', 'light', 'dark'], layout: ['text', 'staff', 'both'], enStaff: [true, false], enText: [true, false], view: [undefined],
 };
 const torahDefault = C.table.melodies.Torah.d;
 /** the profile a link carries: the style at its TYPE's default is the same as none; the view is not in /read links */
