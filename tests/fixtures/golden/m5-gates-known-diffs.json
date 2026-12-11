@@ -33,18 +33,7 @@
   },
   "m506-ps106.txt": {
     "offset": null,
-    "verses": [
-      {
-        "ref": "psa 106:39",
-        "marks": "golden 988–1011 (24), ours 24",
-        "at": 19,
-        "ours": "[AL<0,165>AH<245,165> ]",
-        "golden": "[AL<0,165>AH<326,165> ]",
-        "differing": 2,
-        "reason": "B.:/MA71(AL:L\"Y/HE75M: the SILLUQ upbeats golden `AL AH<326>` `L EY<326>` (k = 3, no A6), ours s. (A6 after the MERCHA on the same word).",
-        "hypothesis": "R-A6-WORD: Dropping A6 within a word fixes this verse but breaks 92:3, 98:3, 104:3, 106:29 (a MERCHA before a REVIA/02/71 on one word): one case against four."
-      }
-    ]
+    "verses": []
   },
   "m506-ps148.txt": {
     "offset": null,
@@ -52,18 +41,7 @@
   },
   "m506-book4.txt": {
     "offset": null,
-    "verses": [
-      {
-        "ref": "psa 106:39",
-        "marks": "golden 8432–8455 (24), ours 24",
-        "at": 19,
-        "ours": "[AL<0,165>AH<245,165> ]",
-        "golden": "[AL<0,165>AH<326,165> ]",
-        "differing": 2,
-        "reason": "B.:/MA71(AL:L\"Y/HE75M: the SILLUQ upbeats golden `AL AH<326>` `L EY<326>` (k = 3, no A6), ours s. (A6 after the MERCHA on the same word).",
-        "hypothesis": "R-A6-WORD: Dropping A6 within a word fixes this verse but breaks 92:3, 98:3, 104:3, 106:29 (a MERCHA before a REVIA/02/71 on one word): one case against four."
-      }
-    ]
+    "verses": []
   },
   "ps-book1.txt": {
     "offset": null,
@@ -94,82 +72,10 @@
   },
   "ps-book2.txt": {
     "offset": null,
-    "verses": [
-      {
-        "ref": "psa 42:5",
-        "marks": "golden 558–623 (66), ours 66",
-        "at": 44,
-        "ours": "[B <0,165>'EY<326,165>T <0,165> ]",
-        "golden": "[B <0,147>'EY<326,147>T <0,147> ]",
-        "differing": 1,
-        "reason": "(AD-B.\"71YT before ):ELO60HI71YM (oleh ve-yored on one word, the yored heading the group by R-OLEH-YORED): golden MERCHA `B 'EY<326,147>` (d d, as TROPE_GROUP=REVIA, the REVIA W:/TOWDF81H two words on), ours DEFAULT `^d8 e8` (165).",
-        "hypothesis": "R-GROUP-YORED: one case (a MERCHA right before a one-word oleh ve-yored)."
-      },
-      {
-        "ref": "psa 50:23",
-        "marks": "golden 4555–4588 (34), ours 34",
-        "at": 12,
-        "ours": "[B <0,174>AX<82,174> ]",
-        "golden": "[B <0,174>AX<122,174> ]",
-        "differing": 1,
-        "reason": "Y:75KA60B.:DF71N/:NIY (OLEH then MERCHA = yored on one word): the yored's upbeat on B.: golden `B AX<122,174>` (k), ours `B AX<82>` (A6 after the oleh, k + 1).",
-        "hypothesis": "R-A6-YORED-WORD: one case; A6 after an OLEH on the same word as its yored is not decided by any other capture."
-      },
-      {
-        "ref": "psa 69:15",
-        "marks": "golden 12886–12918 (33), ours 33",
-        "at": 24,
-        "ours": "[U <652,147> ]",
-        "golden": "[U <489,147> ]",
-        "differing": 2,
-        "reason": "W./MI/M.A73(:AMAQ.\"Y after 11MI/&.O75N:)A81Y: golden upbeats `U<489> | M IY<489>`, ours 652 (k = 0).",
-        "hypothesis": "R-TARCHA-COMPRESS: one case of a tarcha (SOF_PASUK group, `^d4 d4`) whose upbeats are compressed one step after a REVIA."
-      }
-    ]
+    "verses": []
   },
   "ps-book5.txt": {
     "offset": null,
-    "verses": [
-      {
-        "ref": "psa 118:16",
-        "marks": "golden 4727–4750 (24), ours 24",
-        "at": 3,
-        "ours": "[D <0,174>'O <652,174> ]",
-        "golden": "[D <0,174>O <326,174> ]",
-        "differing": 2,
-        "reason": "13Y:HWFH: golden `D O<326> | N 'AH<652>Y` (stress on the name's last syllable), ours `D 'O<652> | N AH<489>` (S2: a prepositive with no companion stresses its own first letter).",
-        "hypothesis": "R-DIVINE-DECHI: the data's only divine name with a dechi and no companion (every other 13Y:HWFH has its 25); one case."
-      },
-      {
-        "ref": "psa 125:3",
-        "marks": "golden 10084–10138 (55), ours 55",
-        "at": 39,
-        "ours": "[L <0,147>O <489,147>JH<10,> ]",
-        "golden": "[L <0,147>O <326,147>JH<10,> ]",
-        "differing": 4,
-        "reason": "LO)-YI$:L:X73W. (then HA/C.AD.IYQI63YM, B.:/(AW:LF64TFH, the SILLUQ): golden DEFAULT `^d8 d8` (`L O<326> | Y IY<326> | L AX<82> | CH 'U<326>`), ours TROPE_GROUP=SOF_PASUK `^d4 d4`.",
-        "hypothesis": "R-TARCHA-GROUP: one case of a tarcha whose next heads are a KADMA and an ILLUY (both conjunctive in Tehillim) before the SILLUQ."
-      },
-      {
-        "ref": "psa 137:7",
-        "marks": "golden 13355–13403 (49), ours 49",
-        "at": 29,
-        "ours": "[H <0,147>AH<326,147> ]",
-        "golden": "[H <0,165>AH<326,165> ]",
-        "differing": 1,
-        "reason": "The unit after YO70WM (on the bare `=` word): golden `H AH<326,165>`, ours `H AH<326,147>`.",
-        "hypothesis": "R-DATA-EQUALS-WORD: the verse has a word that is only `=` (`):EDO81WM=  )\"T02`, two spaces): we sing it as a MUNACH and DECHI unit; one case in the data."
-      },
-      {
-        "ref": "psa 137:9",
-        "marks": "golden 13438–13462 (25), ours 25",
-        "at": 7,
-        "ours": "[V <0,147>AX<82,147> ]",
-        "golden": "[V <0,147>AX<122,147> ]",
-        "differing": 1,
-        "reason": "W:/NIP.\"64C after $E/Y.O)X\"65Z: golden `V AX<122>` (k, no A6), ours `V AX<82>` (A6 after the shalshelet).",
-        "hypothesis": "R-A6-SHALSHELET: one case of a word with upbeats after a shalshelet without paseq (a conjunctive in Tehillim, R-SHALSHELET-PSALM)."
-      }
-    ]
+    "verses": []
   }
 }

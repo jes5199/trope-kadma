@@ -194,6 +194,7 @@ header.m-head { position: sticky; top: 0; z-index: 6; background: var(--bg); }
   display: block; width: 100%; min-height: 44px; padding: 8px 12px; border: 0; border-radius: 8px; background: transparent;
   color: var(--ink); font: inherit; font-size: 15px; text-align: left; cursor: pointer;
 }
+.m-cal-alts button { text-wrap: pretty; }
 .m-cal-alts button:hover, .m-cal-alts button:focus-visible { background: var(--accent-soft); }
 
 /* aliyah tabs: one horizontal strip */
@@ -395,13 +396,23 @@ header.m-head { position: sticky; top: 0; z-index: 6; background: var(--bg); }
 .m-info a.m-info-open:focus-visible { outline-offset: 4px; border-radius: 14px; }
 /* in-app only (main.tsx weekLine): this week's reading under the button */
 .m-info-week { margin: .6rem 0 0; font-size: .95rem; color: var(--muted); text-align: center; }
+/* a kept phrase of a reading's label (phrases.ts R-LABEL-PHRASES: "(Rosh Chodesh)", "Chanukah Day 6"): it moves to the
+   next line whole; an inline-block, not white-space: nowrap, so on a screen narrower than the phrase it wraps inside
+   rather than overflow */
+.m-ph { display: inline-block; max-width: 100%; }
 /* in-app only (main.tsx weekLine): today's own reading on a holiday, Rosh Chodesh or a fast ("Today: Chanukah Day 5"), above the week's button */
+/* R-CHIP-COLUMNS (main.tsx): a row of the dot, "Today:" (a label: lighter, never wraps) and the name in its own column,
+   aligned to the name's first line (same font size and line height, so flex-start puts their first lines level; the dot
+   is centred in that first line); the name's lines stay start-aligned to each other. R-CHIP-LEFT: the row starts at the
+   chip's left padding (the dot's left edge on the content box's), short names too. */
 .m-info a.m-info-today {
-  display: flex; align-items: center; justify-content: center; gap: .5em; min-height: 48px; width: 100%; margin: 0 0 .7rem;
-  background: var(--accent-soft); color: var(--accent); text-decoration: none; font-weight: 700; font-size: 1.02rem;
-  padding: .6rem 1.2rem; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  display: flex; align-items: flex-start; justify-content: flex-start; gap: .4em; min-height: 48px; width: 100%; margin: 0 0 .7rem;
+  background: var(--accent-soft); color: var(--accent); text-decoration: none; font-weight: 700; font-size: 1.02rem; line-height: 1.35;
+  padding: .7rem 1.2rem; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
 }
-.m-info a.m-info-today::before { content: ''; width: .55em; height: .55em; border-radius: 50%; background: var(--accent); flex: none; }
+.m-info-today-dot { flex: none; width: .5em; height: .5em; border-radius: 50%; background: var(--accent); margin: calc((1.35em - .5em) / 2) .15em 0 0; }
+.m-info-today-tag { flex: none; white-space: nowrap; font-weight: 500; color: color-mix(in srgb, var(--accent) 78%, var(--ink)); opacity: .85; }
+.m-info-today-label { min-width: 0; text-align: start; text-wrap: balance; }
 .m-info a.m-info-today:hover { background: color-mix(in srgb, var(--accent-soft) 80%, var(--accent)); }
 .m-info a.m-info-today:active { transform: translateY(1px); }
 .m-info a.m-info-today:focus-visible { outline-offset: 4px; border-radius: 14px; }

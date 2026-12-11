@@ -303,6 +303,14 @@ function intervocalic(chars: HebChar[], i: number, mode: GlottalMode): boolean {
   // ps-book1 37:17 Z:ROW(O74WT (nothing). These are the only 3 captured of the corpus's 11 such words.
   if (p && c.ch === ')' && p.subword === c.subword && (c.vowel === 'O' || c.kind === 'shureq')
     && (p.kind === 'shureq' || (p.ch === 'W' && !p.vowel && !p.sound && chars[i - 2]?.vowel === 'O'))) return true;
+  // R-G2-SHUREQ-ONSET (reference b83 3): a vowelless alef/ayin opening a shureq syllable (the next letter is its W. in the same
+  // sub-word) takes that shureq's U as its vowel, so G2 holds after a written u vowel (qubuts): golden b83-3 Exo 20:15
+  // WA/Y.FNU80(W. mark 1941 `AL<0,220>U` (ours had `U`). Not after a shureq vav: that is G2v's case, an ayin keeps
+  // nothing there (ps-book5 Ps 107:27 YFN25W.(W. mark 640 and 109:10 YFN74W.(W. mark 1606 `U`, as Z:ROW(O74WT above).
+  // The corpus's other two such words, Isa 6:4 WA/Y.FNU33(W.03 and Qoh 12:3 $E/Y.FZU33(W.03, are UNVERIFIED.
+  const n = chars[i + 1];
+  if (G2_SHUREQ_ONSET.on && p && p.subword === c.subword && !c.vowel && !c.sound && n?.kind === 'shureq' && n.subword === c.subword
+    && p.kind === 'full' && !HATAF.has(p.vowel)) return (mode === 'sound' ? SOUND_CLASS : WRITTEN_CLASS)(p) === 'u';
   if (!p || p.subword !== c.subword || !p.sound || !c.sound) return false;
   // G3: not after a hataf (the previous syllable is a reduced vowel): golden m663-1 Gen 28:22 ):A(A&.:R/E71N.W., mark
   // 789 `JH<10,>A1` then mark 790 `AH`, no AL for the ayin (reference msg 50669); a hataf AFTER a full vowel keeps it (the
@@ -313,6 +321,8 @@ function intervocalic(chars: HebChar[], i: number, mode: GlottalMode): boolean {
   return kp !== '' && kp === kc;
 }
 const HATAF: ReadonlySet<string> = new Set([':A', ':E', ':F']);
+/** R-G2-SHUREQ-ONSET's switch (intervocalic); a test turns it off for its red. */
+export const G2_SHUREQ_ONSET = { on: true };
 const SOUND_CLASS = (c: HebChar): string => ({ AH: 'a', A1: 'a', EH: 'e', E1: 'e', AX: 'e', EY: 'ey', IY: 'i', O: 'o', O1: 'o', U: 'u' } as Record<string, string>)[c.sound] ?? '';
 const WRITTEN_CLASS = (c: HebChar): string => {
   if (c.kind === 'shureq') return 'u';

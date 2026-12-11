@@ -11,7 +11,7 @@ export type UnitView = {
   name: string;
   prev?: string | null; next?: string | null; prev2?: string | null; next2?: string | null;
   groupHead?: string; outerHead?: string; onOneWord?: boolean; syllableCount?: number; stressSyl?: number; mileil?: boolean;
-  endOfAliyah?: boolean; endOfBook?: boolean; endOfChapter?: boolean; eocCarry?: boolean; startOfVerse?: boolean; beforePesik?: boolean; prevDisjunctive?: boolean;
+  endOfAliyah?: boolean; endOfBook?: boolean; endOfChapter?: boolean; eocCarry?: boolean; eobCarry?: boolean; startOfVerse?: boolean; beforePesik?: boolean; prevDisjunctive?: boolean;
   /** the unit before is on the same word */ prevOnWord?: boolean;
   attribs?: readonly string[];
 };
@@ -40,8 +40,18 @@ export function attrHolds(key: string, value: string, u: UnitView): boolean | nu
     // torahfull-play.txt Ex 20:4 WA/):A$E71R before B.A/M.A74YIM05 (MUNACH_LEGARMEH) sings MERCHA BEFORE="MUNACH"
     // `^g g g` (marks 636–638, all 207 Hz), not the DEFAULT `^c g e` (the tropedef's own comment on that context:
     // "Should be Before MUNACH_LEGARMEH"). Not Torah-only: golden m663-2 (Haftarah style) 1SA20:21 sings the same pair
-    // the same way (mark 160, reference msg 50669). UNVERIFIED for any other trope, legarmeh or AFTER.
-    case 'BEFORE': return u.next === value || (u.name === 'MERCHA' && value === 'MUNACH' && u.next === 'MUNACH_LEGARMEH')
+    // the same way (mark 160, reference msg 50669).
+    // R-BEFORE-LEGARMEH-BASE (reference b85, widening L1): BEFORE compares the next unit's BASE name, so a munach legarmeh is
+    // "MUNACH" there, and BEFORE="MUNACH_LEGARMEH" never holds. Golden b85-2-shmini-haf (N.Schwartz Haftarah, Sh'mini
+    // Atzeret Sephardim and Chabad, 1Ki 8:54-66) sings 1Ki 8:65 MI/L.:/BO71W) before X:AMF74T05 (MUNACH_LEGARMEH, sung
+    // as one: `^d d d e f d g`) with MERCHA DEFAULT `^d6 f10 d4` (`M IY<489,165> | L AX<163,165> | V 'O<326,196>-
+    // 'O<652,165>`, marks 783-786), not the style's MERCHA BEFORE="MUNACH_LEGARMEH" `^d8 d4` (ours: one note, one mark
+    // fewer). The data's 39 "Should be Before MUNACH_LEGARMEH" comments sit on MERCHA BEFORE="MUNACH" contexts written
+    // MUNACH (consistent: a legarmeh is MUNACH to BEFORE). The data's other BEFORE="MUNACH_LEGARMEH" is Zemel's MERCHA (Torah;
+    // no capture). Applies to every trope (L1 was MERCHA only). Reach (every style over its books): 22 merchas go to
+    // their DEFAULT (9 N.Schwartz Haftarah, 13 Zemel Torah) and 3 Yerushalmi PASHTAs (Exo 29:22, 32:1, Lev 7:21)
+    // newly take PASHTA BEFORE="MUNACH". UNVERIFIED for any trope but MERCHA (no capture), and for AFTER.
+    case 'BEFORE': return (u.next === 'MUNACH_LEGARMEH' ? 'MUNACH' : u.next) === value
       || (value === 'PESIK' && !!u.beforePesik);
     // P6: AFTER=DISJUNCTIVE holds after any disjunctive (golden m5-3 Psalm 150:6 HA75L:LW.-YF75H.00 after the REVIA
     // YF81H.: SILLUQ AFTER=DISJUNCTIVE `^d e4`, marks 138–141)
@@ -93,6 +103,16 @@ export function attrHolds(key: string, value: string, u: UnitView): boolean | nu
       // 'AH<326,185>`, mark 1), and the TIPCHA sings its DEFAULT `^f# a f#` (`T IY<326,185> | CH 'AH<326,220> |
       // 'AH<326,185>`, marks 2–4), not this context's `^D D C#12 …`. UNVERIFIED at a reader's book end (no capture).
       if (value === 'END_OF_CHAPTER') return !!u.endOfChapter && !u.eocCarry && !u.endOfBook;
+      // R-GROUP-BOOK-END (reference b75): unlike END_OF_ALIYAH, TROPE_GROUP="END_OF_BOOK" DOES name the closing extent of the
+      // verse that ends its book (B1's extent), and holds there. Golden b75-5-bchukotai (Moroccan (Idelsohn), B'chukotai
+      // "Shabbat", toolbar Play) sings Lev 27:34 B.:/HA90R SIYNF75Y00 at the end of Sh'vi'i AND of the Maftir with TIPCHA
+      // TROPE_GROUP="END_OF_BOOK" `^f10 g8` and SILLUQ TROPE_GROUP="END_OF_BOOK" `^a8 g2` (`B AX<122,174> | H 'AH<326,196>R |
+      // S IY<326,220> | N 'AH<1304,196>Y`, marks 3662-3666 and 3800-3804), not the DEFAULTs `^b-8 a8` and `^g8 ^C8 a4`
+      // that the reading's other aliyah ends sing (R-GROUP-ALIYAH; Shishi's end 27:28, marks 3428-3430). This style holds
+      // the data's only TROPE_GROUP="END_OF_BOOK" contexts (MERCHA, TIPCHA, SILLUQ), so the rule reaches the closing
+      // extents of the five Torah book ends in Moroccan (Idelsohn); Lev 27:34 is the one captured. UNVERIFIED where
+      // END_OF_BOOK is only carried (B2, Simchat Torah's Gen 1:1): left out there, as END_OF_CHAPTER is at R-EOC-CARRY.
+      if (value === 'END_OF_BOOK') return !!u.endOfBook && !u.eobCarry;
       const want = value === 'SOF_PASUK' ? 'SILLUQ' : value;
       // R-GROUP-BOOK (reference b55): the closing extent of the verse that ends its book (END_OF_BOOK) is not in the SOF_PASUK
       // group. Golden b55-lev27-halab (Syrian Halab, B'har+B'chukotai Maftir, Play to end of Aliyah) sings Lev 27:34
@@ -243,7 +263,7 @@ export function unitView(units: TropeUnit[], i: number, sylCount: (u: TropeUnit)
     // so does a legarmeh's paseq (`pesikAfter`) for the unit after it
     name: u.name, prev: units[i - 1]?.pesik || (units[i - 1]?.pesikAfter && units[i - 1].v === u.v) ? 'PESIK' : at(i - 1), next: u.pesik ? 'PESIK' : at(i + 1), prev2: units[i - 1]?.twice ? at(i - 1) : at(i - 2), next2: units[i + 1]?.twice ? at(i + 1) : at(i + 2), groupHead: u.groupHead, outerHead: u.outerHead,
     onOneWord: u.onOneWord, syllableCount: n, stressSyl: u.stressSyl, mileil: u.stressSyl < n - 1,
-    endOfAliyah: u.flags.endOfAliyah, endOfBook: u.flags.endOfBook, endOfChapter: u.flags.endOfChapter, eocCarry: u.flags.eocCarry,
+    endOfAliyah: u.flags.endOfAliyah, endOfBook: u.flags.endOfBook, endOfChapter: u.flags.endOfChapter, eocCarry: u.flags.eocCarry, eobCarry: u.flags.eobCarry,
     startOfVerse: i === 0 || units[i - 1].v !== u.v, attribs: u.flags.attribs,
     prevDisjunctive: i > 0 && units[i - 1].v === u.v && units[i - 1].disjunctive && !units[i - 1].pesikAfter,
     prevOnWord: i > 0 && units[i - 1].v === u.v && units[i - 1].word === u.word,

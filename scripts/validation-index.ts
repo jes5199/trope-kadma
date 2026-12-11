@@ -52,7 +52,8 @@
 //     `ranges` with how many of its verses were captured: rangeBadge calls a range whose every verse was captured so
 //     Verified BY CAPTURE (not verse by verse).
 // Not covered: a date-specific Maftir (no entry: the UI says so), non-default accents and speeds (their captures'
-// headers or marks differ, so they credit nothing), Psalms ranges (no custom type opens them).
+// headers or marks differ, so they credit nothing), Psalms ranges (no custom type opens them; the front page's
+// verse count still counts a Psalms verse that counts in some Tehillim reading in step 4: matchedVerseIds, tt-kjd9).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -144,7 +145,8 @@ export type BuildResult = {
   /** the build's inputs and intermediate state (scripts and tests that study it) */
   ctx: { db: ReadingsDb; sedrot: ReturnType<typeof parseSedrot>; styles: Style[]; opts: Opt[]; styleOf: (type: string, name: string) => Style | null;
     build: (o: Pick<Opt, 'option'>, style: Style) => { call: Call; occ: Occ[]; rowsOf: ReadingRow[][]; playing: PlayPart[] } | null;
-    rec: Map<string, Map<string, Set<string>>>; captured: Captured[] };
+    rec: Map<string, Map<string, Set<string>>>; captured: Captured[];
+    /** verses counted on the front page from a reading, not a range (step 5 cannot place them: Psalms) */ unranged: Set<string> };
 };
 /** a verse occurrence captured mark for mark (step 3): style key `${type}|${style}`, where, and its marks' content */
 export type Captured = { sk: string; golden: string; reading: string; occ: Occ; content: string; rowsOf: ReadingRow[][]; playing: PlayPart[] };
@@ -344,6 +346,9 @@ export async function buildValidationIndex(log: (s: string) => void = () => {}):
 
   // ── 4. every reading that reads a recorded verse in that style
   const readings: ValidationIndex['readings'] = {};
+  /** `${type}|${style}` → the verses that count in some reading (step 4): the verse count's source for a verse no
+   *  custom range opens (step 5) */
+  const inReading = new Map<string, Set<string>>();
   for (const [sk, verses] of [...rec].sort((a, b) => a[0].localeCompare(b[0]))) {
     const [type, name] = [sk.slice(0, sk.indexOf('|')), sk.slice(sk.indexOf('|') + 1)];
     const style = styleOf(type, name)!;
@@ -359,6 +364,7 @@ export async function buildValidationIndex(log: (s: string) => void = () => {}):
       }
       const n = [...ok.values()].filter(Boolean).length;
       for (const [id, good] of ok) if (!good) gaps[verses.has(id) ? 'differs' : 'never']++;
+      for (const [id, good] of ok) if (good) { const s = inReading.get(sk) ?? new Set<string>(); s.add(id); inReading.set(sk, s); }
       if (!n) continue;
       const e = readings[o.id] ?? { m: ok.size, s: {} };
       e.s[slugify(name)] = n;
@@ -376,6 +382,9 @@ export async function buildValidationIndex(log: (s: string) => void = () => {}):
   // that a verse's chunk depends only on its position letter, not on how far the range runs beyond its neighbours
   // (scripts/verse-context-study.ts checks it: the verse alone, with ±1 and in its whole chapter).
   const rangeKinds: NonNullable<ValidationIndex['verses']> = {};
+  /** verses that count in some reading (step 4) but that no custom range of their type opens (Tehillim: no custom type
+   *  opens a Psalms range), so step 5 cannot place them; the front page's verse count takes them from step 4 */
+  const unranged = new Set<string>();
   const codeOf = Object.fromEntries(Object.entries(BOOK_CODES).map(([k, v]) => [v, k]));
   for (const [sk, verses] of [...rec].sort((a, b) => a[0].localeCompare(b[0]))) {
     const [type, name] = [sk.slice(0, sk.indexOf('|')), sk.slice(sk.indexOf('|') + 1)];
@@ -384,19 +393,21 @@ export async function buildValidationIndex(log: (s: string) => void = () => {}):
       await breathe();
       const m = /^(\S+) (\d+):(\d+)$/.exec(id);
       const code = m && codeOf[m[1]];
-      if (!m || !code) continue;
+      if (!m || !code) { if (inReading.get(sk)?.has(id)) unranged.add(id); continue; }
       const here = { ch: +m[2], v: +m[3] };
       const prev = stepVerse(m[1], here, -1), next = stepVerse(m[1], here, 1);
       const tries: [string, ChV | null, ChV | null][] = [['o', here, here], ['f', here, next], ['l', prev, here], ['i', prev, next]];
-      let kinds = '';
+      let kinds = '', opened = false;
       for (const [k, from, to] of tries) {
         if (!from || !to) continue;
         const op = openRef({ kind: 'range', code, from, to }, sedrot, db);
         if ('error' in op || styleType(op.option.type) !== type) continue;
+        opened = true;
         const ours = build({ option: op.option }, style);
         const oc = ours?.occ.find((x) => x.id === id);
         if (oc && contents.has(oc.marks.map((n) => ours!.call.seg.get(n)).join('\n'))) kinds += k;
       }
+      if (!opened && inReading.get(sk)?.has(id)) unranged.add(id);
       if (!kinds) continue;
       const slug = slugify(name);
       const byStyle = (rangeKinds[`${type}|${slug}`] ??= {});
@@ -448,10 +459,12 @@ export async function buildValidationIndex(log: (s: string) => void = () => {}):
   // real verse rows (ReadingsDb.verses, not the empty and ~y repeat placeholders) of the books the catalogue reads
   // (BOOK_CODES). That leaves out book 'cls': not Bible text but the lessons' trope-name drills (rows of trope names
   // only, e.g. "tipcha mercha sof-pasuq"; chapters 1-7, 132 rows), which no reading opens.
+  // A verse no custom range opens (Tehillim: no custom type opens a Psalms range, so step 5 never places it and the
+  // `verses` map has no Tehillim entry) counts instead when it counts in some reading in step 4 (the Tehillim by
+  // Chapter / by Book / by Day readings): matched mark for mark in some style at its position there. Without it the
+  // numerator left out every Psalms verse while verseTotal includes them (tt-kjd9).
   const bibleBooks = new Set(Object.values(BOOK_CODES));
-  const matchedVerses = new Set<string>();
-  for (const chs of Object.values(index.verses ?? {}))
-    for (const [bc, list] of Object.entries(chs)) list.split(',').forEach((k, i) => { if (k) matchedVerses.add(`${bc}:${i + 1}`); });
+  const matchedVerses = matchedVerseIds(index.verses, unranged);
   const verseTotal = db.verses.filter((r) => bibleBooks.has(r.book)).length;
   const stats = { verified: readingsCount.verifiedInSomeMelody, total: readingsCount.total, byCapture: readingsCount.byCaptureInSomeMelody,
     verses: matchedVerses.size, verseTotal };
@@ -459,7 +472,16 @@ export async function buildValidationIndex(log: (s: string) => void = () => {}):
     Object.entries(index.readings).map(([k, e]) => `${JSON.stringify(k)}:${JSON.stringify(e)}`).join(',\n')}\n},\n"verses":{\n${
     Object.entries(index.verses ?? {}).map(([k, chs]) => `${JSON.stringify(k)}:${JSON.stringify(chs)}`).join(',\n')}\n},\n"ranges":${JSON.stringify(index.ranges ?? {})}}\n`;
   const json = `{"v":1,"inputs":"${inputHash()}","output":"${sha(body)}",\n${body}`;
-  return { index, counts, readings: readingsCount, gaps, credited, json, ctx: { db, sedrot, styles, opts, styleOf, build, rec, captured } };
+  return { index, counts, readings: readingsCount, gaps, credited, json, ctx: { db, sedrot, styles, opts, styleOf, build, rec, captured, unranged } };
+}
+
+/** The front page's matched verses ({{V}}): every verse the `verses` map places at some range position, and the
+ *  verses no custom range opens that count in some reading (`unranged`, step 4). Ids are `${book} ${ch}:${v}`. */
+export function matchedVerseIds(verses: ValidationIndex['verses'], unranged: Iterable<string>): Set<string> {
+  const out = new Set<string>(unranged);
+  for (const chs of Object.values(verses ?? {}))
+    for (const [bc, list] of Object.entries(chs)) list.split(',').forEach((k, i) => { if (k) out.add(`${bc}:${i + 1}`); });
+  return out;
 }
 
 /** the verse `d` (±1) away from `at` in `book`, across chapter ends; null past the book's ends */
@@ -532,6 +554,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   console.log(`verses of indexed readings not counted: never captured in that style ${r.gaps.never}, captured but sung differently here ${r.gaps.differs}`);
   const vk = Object.values(r.index.verses ?? {}).flatMap((chs) => Object.values(chs).flatMap((l) => l.split(',').filter(Boolean)));
   console.log(`captured ranges: ${Object.entries(r.index.ranges ?? {}).map(([k, rs]) => `${k} ${Object.entries(rs).map(([x, n]) => `${x}=${n}`).join(' ')}`).join('; ') || 'none'}`);
+  const ub = new Map<string, number>();
+  for (const v of r.ctx.unranged) ub.set(v.split(' ')[0], (ub.get(v.split(' ')[0]) ?? 0) + 1);
+  console.log(`verses counted from a reading (no custom range places them): ${[...ub].map(([b, n]) => `${b} ${n}`).join(', ') || 'none'}`);
   console.log(`range positions: ${vk.length} (style, verse) entries; ${['o', 'f', 'l', 'i'].map((k) => `${k} ${vk.filter((x) => x.includes(k)).length}`).join(', ')}`);
   const statsAt = process.argv.indexOf('--stats');
   if (statsAt > 0) fs.writeFileSync(process.argv[statsAt + 1], JSON.stringify({ ...r.readings, pairs: r.counts }) + '\n');

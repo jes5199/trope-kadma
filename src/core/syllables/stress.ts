@@ -88,14 +88,17 @@ export function isSecondary(chars: HebChar[], i: number, code: string, silluq = 
   if (code === '71') return chars.some((c, j) => j > i && ((c.subword === chars[i].subword && c.accents.includes('73'))
     || j === silluq || c.accents.some((a) => !NON_STRESS.has(a) && a !== '75')));
   // S4k (R-TARCHA-SILLUQ): a tarcha before its word's silluq is secondary too (golden ps-book1 38:19 M"73/XA+.F)T/I75Y00
-  // `M EY<652>`, ps-book3 81:13 B.:75/MOW(:ACO73WT"Y/HE75M00 `T S O<652>`: every captured case). Psalms only: a tipcha
-  // before its word's silluq also occurs in Lev 21:4, Num 15:21 and Hos 11:6, none captured.
+  // `M EY<652>`, ps-book3 81:13 B.:75/MOW(:ACO73WT"Y/HE75M00 `T S O<652>`: every captured case).
+  // R-TIPCHA-SILLUQ (reference b74 2): in every book, so is a tipcha before its word's silluq: golden b74-2-acharei-kdoshim-pm
+  // (Schubert) Lev 21:4 L:/H"73XAL./O75W00 `H EY<326,233>- EY<326,277>- EY<652,207>` (marks 158–160: no `'`, the
+  // silluq's L'O stressed; ours stressed both). The data's other two such words, Num 15:21 L:/DORO73T"Y/KE75M00 and Hos
+  // 11:6 MI75/M.O(:ACO73WT"Y/HE75M00, are not captured.
   // S4m (R-TIPCHA-ETNACHTA): a tipcha before any later stress-bearing accent of its word is secondary, an etnachta (92)
   // across a maqaf too (golden m5-6-ruth-default Ruth 1:10 WA/T.O)MA73R:NFH-L./F92H. marks 578–579 `M AH | AH R` with no
   // `'`, the 92's L'AH stressed). In the data (readings.jsonl) the later accent is a 74 (21 words, Psalms: S4k above) or
   // a 92 (Gen 8:18 WA/Y."73C")-NO92XA, Ruth 1:10, Num 28:26 B.:/$FBU(O73T"Y/KE92M, Jer 2:31 MA):P."73L:YF92H: Ruth
   // captured, the other three UNVERIFIED); nothing else.
-  if (code === '73') return chars.some((c, j) => j > i && ((psalm && j === silluq)
+  if (code === '73') return chars.some((c, j) => j > i && (j === silluq
     || c.accents.some((a) => !NON_STRESS.has(a) && a !== '75')));
   return false;
 }
@@ -206,6 +209,13 @@ export function stressedLetters(chars: HebChar[], ctx: StressCtx, trace?: Trace)
             const n = chars[at].vowel === ':' ? at : nucleusOf(chars, subs.get(chars[at].subword)!, at, trace);
             if (n >= 0 && !out.has(n)) out.set(n, a);
             continue;
+          } else if (a === '13' && chars[i].vowel === ':') {
+            // R-DECHI-SHEWA-OWN (docs/EXCEPTIONS.md E8): a dechi with no companion on a letter with a shewa (no vowel of
+            // its own to stress) leaves the word its last-vowel stress, not the next vowel's. Golden ps-book5 Ps 118:16
+            // 13Y:HWFH `AL A1 | D O<326> | N 'AH<652>Y` (marks 4729-4731). The data's only such word (every other dechi
+            // with no companion sits on a full vowel; 104:9 &AM:T.F is S2c's). The telisha gedola on the name (E7, Eze
+            // 36:4 14Y:HWIH) is R-NAME-PREPOS-FIRST's: it is not a dechi.
+            at = lastNucleus(chars, idx); trace?.('R-DECHI-SHEWA-OWN dechi on a shewa letter, no companion → last vowel');
           } else { at = i; trace?.('S2 prepositive, no companion → its own (first) letter'); }
         } else trace?.(COMPANION.has(a) ? 'S1 companion code with no pre/postpositive is an accent' : 'S1 accent letter');
         addStress(at, a);

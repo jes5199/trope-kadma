@@ -13,6 +13,10 @@
 // numbers is not covered at all: the two calls have drifted apart (another arrangement past some point, e.g. the plain
 // Tazria laid over our Rosh Chodesh form), so the golden says nothing about it. Pure, apart from parseGroup.
 import { parseGroup } from '../../src/core/speak/parse';
+import { ANNUAL, pickerRange, pickerRows, rowOptions, type CycleChoice, type PickerFilter, type PickerRow } from '../../src/core/calendar/picker';
+import type { Locale } from '../../src/core/calendar/parsha';
+import type { SedrotReading } from '../../src/core/catalog/sedrot';
+import { encodeReadingId } from '../../src/mobile/profile';
 
 /** a speak() string: the header before the first mark, and each mark's phoneme group by number (validation-index's) */
 export type SpeakCall = { head: string; seg: Map<number, string> };
@@ -132,4 +136,123 @@ export function proposable<C extends { key: string; sk: string; pairs: ReadonlyS
     if (gain.length) out.push({ cand: c, gain });
   }
   return out.sort((a, b) => b.gain.length / b.cand.min - a.gain.length / a.cand.min);
+}
+
+/**
+ * Reading categories the activated original offers in no list (reference b80 item 4, shots/b80/README.txt; OBSERVED.md "Demo
+ * readings", b53): the Demo readings. A capture of one is a Custom reading of its range (b80 4: "Demo - B'reisheet
+ * Haftarah" as a custom Haftarah, Reading 1 = ISA42:5-42:7), and its verses are credited by whatever capture covers
+ * them, so the planner never proposes the reading itself.
+ */
+export const NOT_OFFERED: ReadonlySet<string> = new Set(['Demo']);
+
+/** The candidates a reference can open from a list: every one whose category the original offers. */
+export const offeredCands = <C extends { cat: string }>(cands: readonly C[]): C[] => cands.filter((c) => !NOT_OFFERED.has(c.cat));
+
+/**
+ * The span the planner searches for a picker row (pickerPath in verify-plan.ts): Diaspora and Israel, the default range
+ * around today and one and two years either side, the All / Megillot / Tehillim filters, the annual cycle and the three
+ * triennial years.
+ */
+export const SEARCH_LOCALES: readonly Locale[] = ['diaspora', 'israel'];
+export const SEARCH_OFFSETS: readonly number[] = [0, 1, -1, 2, -2];
+export const SEARCH_FILTERS: readonly PickerFilter[] = ['all', 'megillot', 'tehillim'];
+export const SEARCH_CYCLES: readonly CycleChoice[] = [ANNUAL, { cycle: 1, annualMaftir: false }, { cycle: 2, annualMaftir: false }, { cycle: 3, annualMaftir: false }];
+
+/** Where a reference finds a catalogue reading: the first row in the searchable span (in SEARCH_* order) whose list offers it. */
+export type OfferedPath = { locale: Locale; off: number; filter: PickerFilter; cycle: CycleChoice['cycle']; row: string; dates: string; list: string; line: string };
+
+/**
+ * Every catalogue reading some picker row in the searchable span offers, by reading id (profile.ts encodeReadingId, the
+ * validation index's ids): a plain line opens `reading~optionIdx`, a line with a date-specific Maftir (Shabbat Shekalim,
+ * HaChodesh …) `reading~optionIdx~m<maftirIdx>`; a line with the annual Maftir is not a catalogue reading. Each id keeps
+ * the first row that offers it. Reference b81 item 3: plain Vayakhel+P'kudei "Shabbat" (Maftir EXO40:34-38) is in no row, as
+ * combined V+P falls on Shabbat Parah or HaChodesh and the row offers those (14-Mar-2026: "Shabbat HaChodesh", "Shabbat
+ * afternoon (Vayikra)", "Weekday"); tt-7zw8: the Rosh Chodesh (ThreeTorahs) Tazria likewise.
+ */
+export function offeredPaths(sedrot: readonly SedrotReading[], today: number): Map<string, OfferedPath> {
+  const out = new Map<string, OfferedPath>();
+  const byName = new Map(sedrot.map((r) => [r.name, r]));
+  const seen = new Set<string>();
+  for (const locale of SEARCH_LOCALES) for (const off of SEARCH_OFFSETS) {
+    const rg = pickerRange(today, off, locale);
+    for (const filter of SEARCH_FILTERS) for (const row of pickerRows(rg.from, rg.to, locale, filter) as PickerRow[]) {
+      const k = `${locale}\t${row.key}\t${row.reading}\t${row.dates}`;
+      if (seen.has(k)) continue;
+      seen.add(k);
+      const rd = byName.get(row.reading);
+      if (!rd) continue;
+      for (const cyc of SEARCH_CYCLES) {
+        let ro;
+        try { ro = rowOptions(row, rd, locale, cyc); } catch { continue; }
+        for (const g of ro.groups) for (const it of g.items) {
+          if (it.annualMaftir) continue;
+          const m = it.maftir ? rd.options.indexOf(it.maftir) : -1;
+          if (it.maftir && m < 0) continue;
+          const id = encodeReadingId({ kind: 'catalog', reading: rd.name, optionIdx: it.optionIdx, ...(m >= 0 && { maftirIdx: m }) });
+          if (!out.has(id)) out.set(id, { locale, off, filter, cycle: cyc.cycle, row: row.label, dates: row.dates, list: g.title, line: it.label });
+        }
+      }
+    }
+  }
+  return out;
+}
+
+/** The candidates a reference can open from a row: a custom range always (the Custom reading dialog), a catalogue reading
+ *  only when some row in the searchable span offers it (`offered`: reading ids, from offeredPaths). */
+export const reachableCands = <C extends { kind: string; reading?: { id: string } }>(cands: readonly C[], offered: { has(id: string): boolean }): C[] =>
+  cands.filter((c) => c.kind !== 'reading' || (!!c.reading && offered.has(c.reading.id)));
+
+/**
+ * Readings already requested from the reference, not yet gated (tt-qj5p). A batch is appended to the request file (the
+ * tt-handoff requests doc) as "# Batch NN (date), ..." or "# Batch qaN ...", and gated later: its goldens land as
+ * tests/fixtures/golden/bNN-* (qaN-*) with a manifest entry. Between the two the batch is IN FLIGHT, and planning the
+ * next batch must not propose its items again. The reference's header labels are set by hand (the planner's b83 went out as
+ * "# Batch 82"), so the items are matched by their text, never by a batch number: each planner item reads
+ * `N. <label>, melody "<style>" ...` (the label as the planner writes it: nameOf, or a custom range's label), and a
+ * candidate is pending when its own label and style name are those. The header label only decides gated or not.
+ */
+export type PendingItem = { batch: string; label: string; melody: string };
+
+/** the goldens' file prefix of a reference batch label: "82" -> "b82", "54b" -> "b54b", "qa11" -> "qa11" */
+export const goldenPrefix = (label: string): string => (/^\d/.test(label) ? `b${label}` : label);
+
+/** The items of every batch in the request text whose label is not gated, in file order. */
+export function pendingItems(text: string, gated: (label: string) => boolean): PendingItem[] {
+  const out: PendingItem[] = [];
+  let batch: string | null = null;
+  for (const line of text.split('\n')) {
+    const h = /^# Batch (\w+)/.exec(line);
+    if (h) { batch = gated(h[1]) ? null : h[1]; continue; }
+    if (/^# /.test(line)) { batch = null; continue; }
+    const m = batch && /^\d+\.\s+(.+?), melody "([^"]+)"/.exec(line);
+    if (m) out.push({ batch: batch!, label: m[1], melody: m[2] });
+  }
+  return out;
+}
+
+/** a candidate's match key: its label and its style's name (sk = "type|style") */
+export const pendingKey = (label: string, melody: string): string => `${label}\t${melody}`;
+export const candPendingKey = (c: { label: string; sk: string }): string => pendingKey(c.label, c.sk.slice(c.sk.indexOf('|') + 1));
+
+/** The candidates not already requested: every one whose (label, style name) is no pending item's. */
+export function notPending<C extends { label: string; sk: string }>(cands: readonly C[], pending: readonly PendingItem[]): C[] {
+  const keys = new Set(pending.map((p) => pendingKey(p.label, p.melody)));
+  return cands.filter((c) => !keys.has(candPendingKey(c)));
+}
+
+/**
+ * A pending capture counts as made (byte-exact, as the greedy assumes of its own batches): the pairs it records leave
+ * every reading's missing pairs in its style, and a reading left missing nothing is no longer missing. Without this the
+ * plan proposes a neighbour that sings the same verses (b82 item 2 unlocked T'tzaveh / Weekday; the next plan picked
+ * T'tzaveh / Weekday itself). `missing`: reading → its missing pairs in a style, as proposable takes it.
+ */
+export function creditPending<M extends { sk: string; pairs: readonly string[] }>(missing: ReadonlyMap<string, M>,
+  made: readonly { sk: string; pairs: ReadonlySet<string> }[]): Map<string, M> {
+  const out = new Map<string, M>();
+  for (const [id, m] of missing) {
+    const left = m.pairs.filter((p) => !made.some((c) => c.sk === m.sk && c.pairs.has(p)));
+    if (left.length) out.set(id, { ...m, pairs: left });
+  }
+  return out;
 }

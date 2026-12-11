@@ -37,6 +37,8 @@ export type SylOpts = { trace?: Trace };
 
 const GUTTURAL = new Set([')', 'H', 'X', '(']);
 const BGDKPT = new Set(['B', 'G', 'D', 'K', 'P', 'T']);
+/** R-QAMATS-BATIM (Q3t, reference b81 3): the switch the red test turns off. */
+export const QAMATS_BATIM = { on: true };
 
 /** `gap`: the token index of a word-initial `=` that is a syllable of its own (R-GAP-SYLLABLE) */
 export type Analysis = { chars: HebChar[]; stress: Map<number, string>; gap?: number };
@@ -195,7 +197,7 @@ function nameOfHashem(chars: HebChar[], trace?: Trace, prayer = false): void {
  * `E1<326,165>-` five times then `E1<652,165> ]` (marks 243-248, the TELISHA_GEDOLA's six notes) and no LO-HIM (ours sang
  * `E1` as an upbeat, the melisma on `L 'O`, then `H IY M`). The data's only such name. Not the dechi (13): it does not
  * stress its own letter when the word offers another place (S2c, S2d, R-DECHI-METEG-OWN), and golden ps-book5 Ps 118:16
- * 13Y:HWFH sings the whole name `AL A1 | D O | N 'AH Y` (its stress there is pinned, the m5 ratchet). With a companion (Deu 1:8
+ * 13Y:HWFH sings the whole name `AL A1 | D O | N 'AH Y`, stressed on its last syllable (stress.ts R-DECHI-SHEWA-OWN). With a companion (Deu 1:8
  * 14Y:HWF44H) or on a later letter (a postpositive on the last he) the name is sung whole as before.
  */
 function namePreposFirst(chars: HebChar[], j: number): boolean {
@@ -298,6 +300,13 @@ export function shewa(chars: HebChar[], i: number, stress: Map<number, string>, 
   // a full vowel (R-QAMATS-SHEWA's next-letter conditions, qamatsShewaNext). See the note at qamatsShewaNext.
   if (!psalm && sp !== undefined && QAMATS_CONJ.has(sp) && pi === i - 1 && chars[pi].vowel === 'F' && chars[pi].kind === 'full'
     && !chars[pi].hint && qamatsShewaNext(chars, i)) return [true, 'W6q qamats stressed by a munach, mercha or galgal, before a plain letter → vocal (R-QAMATS-SHEWA-CONJ)'];
+  // W6u (R-SHUREQ-SHEWA-CONJ, reference b77 4): the same for a stem shureq stressed by a conjunctive outside Psalms (a long
+  // vowel, as W6q's gadol qamats): golden b77-4 Jer 1:19 W:/LO)-Y74W.K:LW. `L O JH | Y 'U | CZ AX<61> | L U` (marks
+  // 1085-1088; ours `Y 'U CZ | L U`, one mark short, every later mark numbered off; the upbeat W:/ then compresses one
+  // more step, `V AX<82>`, as golden). Not the conjunction W./ (short). Psalms' W6c already reads it vocal. docs/EXCEPTIONS.md E22.
+  if (!psalm && sp !== undefined && QAMATS_CONJ.has(sp) && pi === i - 1 && chars[pi].kind === 'shureq'
+    && !(chars[pi].morphStart && chars[pi].subStart) && qamatsShewaNext(chars, i))
+    return [true, 'W6u shureq stressed by a munach, mercha or galgal, before a plain letter → vocal (R-SHUREQ-SHEWA-CONJ)'];
   if (sp !== undefined &&!(POSTPOSITIVE.has(sp) || PREPOSITIVE.has(sp)) && !(psalm && W6_OFF_PSALM.has(sp))
     && !(eichah && W6_OFF_EICHAH.has(sp))) return [false, 'W6 after the stressed vowel → silent'];
   // W6d (R-SHEWA-PSALM-QAMATS): in Psalms a qamats stressed by a conjunctive is gadol (long), so the shewa after it is
@@ -389,6 +398,20 @@ const qamatsShewaNext = (chars: HebChar[], i: number): boolean => {
 };
 const QAMATS_CONJ: ReadonlySet<string> = new Set(['74', '71', '93']);
 
+/**
+ * R-BARE-ALEF-SHUREQ (reference b77 2): a letter with no vowel sign at all (not even a shewa) that is not a mater or guttural
+ * ()HWY), right before a vowelless alef and its shureq, opens that shureq's syllable with the alef, as a vocal shewa
+ * would: the text leaves the shewa out of re'uveni, רֽאוּבֵנִי. The qamats before it is then in an open syllable: gadol
+ * (Q2r). Golden b77-2 Jos 1:12 W:/LF/R75)W.B"NIY03 `V AX | L AH | R JH U | V EY | N 'IY` (marks 796-800; ours `L O R |
+ * JH U`). The data's other such words are the same gentilic: Num 26:7 and 34:14 HF/R)W.B"NIY, Deu 3:12, 3:16 and 29:7
+ * LF/R)W.B"NIY, Deu 4:43 (UNVERIFIED: not captured). docs/EXCEPTIONS.md E23.
+ */
+const bareBeforeAlefShureq = (chars: HebChar[], j: number): boolean => {
+  const c = chars[j], a = chars[j + 1], u = chars[j + 2];
+  return !!c && !!a && !!u && c.vowel === '' && !c.kind && !c.dagesh && !')HWY'.includes(c.ch) && a.ch === ')' && a.vowel === ''
+    && !a.kind && u.kind === 'shureq' && c.subword === a.subword && a.subword === u.subword && chars[j - 1]?.subword === c.subword;
+};
+
 /** R-QAMATS-SHEWA-U: the letter after the shewa at s is bare and the next is a shureq W. that is the word's last letter. */
 const endsInShureqAfter = (chars: HebChar[], s: number): boolean =>
   s + 3 === chars.length && chars[s + 1].vowel === '' && chars[s + 2].kind === 'shureq' && chars[s + 2].subword === chars[s].subword;
@@ -419,8 +442,14 @@ export function qamats(chars: HebChar[], i: number, stress: Map<number, string>,
   // are Jon 4:2 (the same word, uncaptured) and Exo 32:31 / Gen 50:17 )F74N.F8x), whose munach makes the alef's syllable
   // secondary (S4q, gadol by its meteg role) anyway. The other 26 Q3 words (XFN./"NIY, K.FL.W., (FZ./IY …) stay qatan:
   // not an alef rule (Exo 39:34 HA/M:]-)FD.FMI80YM, me'oddamim, is a qamats qatan in the grammar), a word rule.
+  // Q3t (R-QAMATS-BATIM, reference b81 3, narrows Q3b): the begadkefat exception is the word batim alone, B + qamats + T.
+  // (B.FT."Y, BFT.IYM, HA/B.FT.IYM …: all 53 such words of the data; 24 captured mark for mark in 21 verses, every one `B AH`); before any other
+  // doubled begadkefat Q3 holds. Golden b81-3 Exo 39:34 HA/M:]-)FD.FMI80YM `H AH M | JH O | DD AH` (mark 7903; ours `JH AH`):
+  // me'oddamim, whose other five spellings carry the qatan hint M:)F]+D.FMI. Reach: 39:34 alone (docs/EXCEPTIONS.md E25).
+  // QAMATS_BATIM.on = false restores Q3b (every begadkefat).
+  const lene = (x: HebChar) => BGDKPT.has(x.ch) && (!QAMATS_BATIM.on || (c.ch === 'B' && x.ch === 'T'));
   if (isAna(chars, i)) return [false, 'Q3a ana )FN.F → gadol'];
-  if (n && n.dagesh && n.subword === c.subword && !BGDKPT.has(n.ch) && (n.kind || nextIn(chars, i + 1)?.kind === 'shureq')
+  if (n && n.dagesh && n.subword === c.subword && !lene(n) && (n.kind || nextIn(chars, i + 1)?.kind === 'shureq')
     && !stress.has(i) && !hasMeteg(chars, i))
     return [true, 'Q3 before a doubled letter → qatan'];
   // Q3m (R-Q3-MAQAF, reference b68): Q3 across a maqaf. An unstressed qamats (no meteg) closing a sub-word before a maqaf,
@@ -466,6 +495,7 @@ export function qamats(chars: HebChar[], i: number, stress: Map<number, string>,
   if (n.vowel === '' && n.ch === 'H' && !n.dagesh && nextIn(chars, i + 1)?.kind !== 'shureq')
     return [false, 'Q2h before a quiescent H inside a word → gadol'];
   if (n.vowel === '' && nextIn(chars, i + 1)?.kind === 'shureq') return [false, 'Q2 before a shureq onset → gadol'];
+  if (bareBeforeAlefShureq(chars, i + 1)) return [false, 'Q2r before a bare letter that opens an alef-shureq syllable → gadol (R-BARE-ALEF-SHUREQ)'];
   return [true, 'Q1 unstressed closed syllable → qatan'];
 }
 
@@ -493,15 +523,23 @@ function lettered({ chars, stress }: Analysis): Syllable[] {
     let at = i;
     const p = prevIn(chars, i);
     if (c.kind === 'shureq' && p && !p.sound && !(starts.length && starts[starts.length - 1].at === i - 1)) at = i - 1;
+    if (c.kind === 'shureq' && at === i - 1 && bareBeforeAlefShureq(chars, i - 2)) at = i - 2; // R-BARE-ALEF-SHUREQ
     if (!starts.some((s) => chars[s.at].subword === c.subword)) while (at > 0 && chars[at - 1].subword === c.subword) at--;
-    // R-SHEWA-OPEN (ps-book1 34:10): a vocal shewa's syllable is open. The vowelless letters between it and the next
-    // nucleus open that nucleus's syllable: golden Y:R74)W. `Y AX<122,147> | R JH 'U` (marks 14300-14301; ours was
-    // `Y AX R | JH 'U`, the resh a coda, and the munach's 174 Hz on the upbeat). No AX mark of any golden has a coda
-    // (45,882 + 179 marks). It moves a letter in four words of the data: 34:10 and 1Sa 12:24 Y:R)W. (the resh), Gen 45:14
-    // and Jud 5:30 CAW.:)R"Y (a quiescent alef, sung the same in either place).
+    // R-SHEWA-OPEN (ps-book1 34:10; restated by reference qa3): a vocal shewa's syllable does not close on a sounded
+    // consonant. The vowelless letters between it and the next nucleus open that nucleus's syllable, from the first
+    // letter that is not a quiescent alef: golden Y:R74)W. `Y AX<122,147> | R JH 'U` (marks 14300-14301; ours was
+    // `Y AX R | JH 'U`, the resh a coda, and the munach's 174 Hz on the upbeat). A quiescent alef right after the shewa
+    // stays in its syllable: golden qa3-1 Gen 45:14 (AL-CAW.:)R"71Y `VV AX JH | R 'EY` (marks 11-12; the first form of
+    // this rule moved the alef too, `V AX | JH R 'EY`). Apart from that alef no AX mark of any golden has a coda. It
+    // moves a letter in two words of the data: 34:10 and 1Sa 12:24 Y:R)W. (the resh). Gen 45:14 and Jud 5:30 CAW.:)R"Y
+    // keep the alef with the shewa.
     else {
       const prev = starts[starts.length - 1];
-      if (prev && !prev.carry && chars[prev.nucleus].kind === 'shewa' && chars[prev.nucleus].subword === c.subword) at = Math.min(at, prev.nucleus + 1);
+      if (prev && !prev.carry && chars[prev.nucleus].kind === 'shewa' && chars[prev.nucleus].subword === c.subword) {
+        let j = prev.nucleus + 1;
+        while (j < at && chars[j].ch === ')' && !chars[j].kind) j++;
+        at = Math.min(at, j);
+      }
     }
     starts.push({ at, nucleus: i, carry: false });
     if (c.carrySound) starts.push({ at: i, nucleus: i, carry: true });

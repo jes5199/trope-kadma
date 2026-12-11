@@ -14,6 +14,7 @@ import { anchorLabel, bookSections, calendarSections, searchBoth, weekStep, type
 import { BADGE_LABEL, readingBadge, type ValidationIndex } from './validation';
 import type { PickerView } from './profile';
 import { goToFor, VERSIFICATION_CREDIT, type GoToEntry } from './goTo';
+import { phrased } from './Phrased';
 import validationIndex from './generated/validation.json';
 import './ReadingsPicker.css';
 
@@ -73,7 +74,7 @@ export function ReadingsPicker({ catalog, db, today, locale, view, onView, style
     <li key={e.id + e.title + e.sub}>
       <button class={`m-rp-item${alt ? ' alt' : ''}${e.id === current ? ' on' : ''}${e.today ? ' today' : ''}`} data-id={e.id} aria-current={e.id === current ? 'true' : undefined}
         onClick={() => onPick(e)}>
-        <span class="m-rp-title">{e.title}{e.today && <em class="m-rp-today">Today</em>}</span>
+        <span class="m-rp-title">{phrased(e.title)}{e.today && <em class="m-rp-today">Today</em>}</span>
         {e.sub && <small class="m-rp-sub">{e.sub}</small>}
         {badge(e)}
       </button>
@@ -128,7 +129,7 @@ export function ReadingsPicker({ catalog, db, today, locale, view, onView, style
               {goTo.entries.map((e) => (
                 <li key={`go:${e.kind}:${e.id}`}>
                   <button class={`m-rp-item m-rp-go${e.id === current ? ' on' : ''}`} data-go={e.kind} data-id={e.id} onClick={() => onGo(e)}>
-                    <span class="m-rp-title">{e.title}</span>
+                    <span class="m-rp-title">{phrased(e.title)}</span>
                     {e.sub && <small class="m-rp-sub">{e.sub}</small>}
                     {badge(e)}
                   </button>

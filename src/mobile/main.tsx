@@ -5,6 +5,7 @@ import { onQuery, thisWeekRow, todayAbs, todayStep } from './week';
 import { formatPickerDate } from '../core/calendar/hebrew';
 import { applyFixWhen } from './fixWhen';
 import { setupInfoPlay } from './infoPlay';
+import { setPhrased } from './phrases';
 import './mobile.css';
 
 // The info page is mobile.html's static #info (so a plain fetch of `/` shows its text): shown on its addresses, removed
@@ -39,7 +40,23 @@ function weekLine(root: HTMLElement) {
     a.className = 'm-info-today';
     a.href = `${READ_HOME}?${onQuery(today)}`;
     a.setAttribute('aria-label', `Open today's reading: ${t.name}, ${formatPickerDate(today)}`);
-    a.textContent = `Today: ${t.name}`;
+    // a row (R-CHIP-COLUMNS): the dot, "Today:", then the name in its own column, wrapping between phrases (phrases.ts
+    // R-LABEL-PHRASES) inside it: "Chanukah Day 6 / (Rosh Chodesh)", never under "Today:". The space between "Today:"
+    // and the name is a text node (dropped from the flex layout) so the chip's text stays "Today: Chanukah Day 6 (Rosh Chodesh)".
+    // R-CHIP-LEFT (jes, 2026-12-11: "maybe it wants to be left justified"): the row starts at the chip's left padding,
+    // short names too (mobile.css), so the name column's unused width after a balanced wrap is trailing space at the
+    // right, never a gap inside the group: R-CHIP-COLUMNS's hugLines (shrinking the name to its widest line, for centring) is gone.
+    const dot = document.createElement('span');
+    dot.className = 'm-info-today-dot';
+    dot.setAttribute('aria-hidden', 'true');
+    const tag = document.createElement('span');
+    tag.className = 'm-info-today-tag';
+    tag.textContent = 'Today:';
+    const label = document.createElement('span');
+    label.className = 'm-info-today-label';
+    setPhrased(label, t.name);
+    a.append(dot, tag, ' ', label);
     open.before(a); // above the week's button (jes: today's first)
   } catch { /* the line is a nicety: the page stands without it */ }
 }
+

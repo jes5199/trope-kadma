@@ -35,6 +35,9 @@ export type NameCtx = {
   styleTropes: ReadonlySet<string>;
   /** The word carries a paseq (05) after this unit. */
   beforePesik: boolean;
+  /** R-LEGARMEH-HINT: the data writes `]+` (`05]+`: a legarmeh in any group) or `]-` (`05]-`: never a legarmeh)
+   *  after the word's paseq. */
+  legarmehHint?: '+' | '-';
   /** The governing disjunctive of the unit's group (computed before naming legarmeh). */
   groupHead: string;
   /** Psalms: 82 is TZINNORIT. */
@@ -65,10 +68,27 @@ export function melodyBaseName(code: string, ctx: Pick<NameCtx, 'onLastSyllable'
  * 1:21 HA95/XAY.F74H05 (PAZER group) plays MUNACH TROPE_GROUP=PAZER (g↑ a g); 70/94/71 + 05 play MAPACH/DARGA/
  * MERCHA (Common Melody has no *_LEGARMEH for them).
  * UNVERIFIED (R-NAME LEG): only MUNACH_LEGARMEH is exercised; the REVIA-group condition could equally be "fall back
- * to the base trope when only the legarmeh DEFAULT matches" — the golden does not separate the two.
+ * to the base trope when only the legarmeh DEFAULT matches" — the golden does not separate the two (b74 2's hinted
+ * paseq sings the legarmeh DEFAULT, the style's only context: R-LEGARMEH-HINT).
+ *
+ * R-LEGARMEH-HINT (reference b74 2): a paseq the data writes `05]+` makes its unit a legarmeh in any group. Golden
+ * b74-2-acharei-kdoshim-pm (Schubert) Lev 21:10 (AL-RO)$/O74W05]+, in the PASHTA's group before $E70MEN, sings
+ * MUNACH_LEGARMEH DEFAULT `^g8 f12 g12 a12 f12 g8` (marks 459–465: `AH<326,207>L | R O<326,207> | SH 'O<245,185>- 'O<245,207>-
+ * 'O<245,233>- 'O<245,185>- 'O<326,207>`; ours MUNACH, `C` on all four). Every captured unhinted munach + paseq outside a
+ * revia group sings MUNACH (Gen 1:21 PAZER in 10 styles, Num 11:26, 32:33, Deu 5:8, 7:1, Lev 23:20 PAZER, Num 32:29
+ * and Isa 66:19 TELISHA_GEDOLA, Gen 37:22, 42:21, 43:11 ZARKA, Exo 34:6, Est 9:9 ZAKEF_KATON, Gen 39:10 ETNACHTA,
+ * Zec 4:2 AZLA; Ruth 1:2 $:N"75Y-BFNF74Y/W05, the shape of Lev 21:10 with no hint, is captured only in the Ruth styles,
+ * whose legarmeh DEFAULT has the munach DEFAULT's notes, so it separates nothing). The data's `05]+` words are Lev 21:10,
+ * Lev 10:6 (the same shape, UNVERIFIED) and Gen 28:9 (before a kadma + azla). Its one `05]-` is Isa 42:5.
+ * Settled by reference qa4 (speak-qa4): Gen 28:9 )E75T-MFX:ALA74T05]+ in Schubert (AZLA group, before a kadma, not a mahpach)
+ * sings MUNACH_LEGARMEH (`^g g g | f g a f | g`, marks 24-31), so the hint, not the next accent, decides.
+ * R-LEGARMEH-HINT converse (reference qa4 2): the data's one `05]-`, Isa 42:5 HF/)"74L05]- in a REVIA group, sings plain
+ * MUNACH in Common Melody (Haftarah), whose MUNACH_LEGARMEH (a D D- D E D) differs: `[H AH<326,165>][JH 'EY<326,220>L]`
+ * then the paseq pause (marks 8-10; ours sang the figure). So `]-` makes the unit its base trope in any group.
  */
-export function legarmehName(base: string, ctx: Pick<NameCtx, 'beforePesik' | 'groupHead' | 'styleTropes'>): string {
+export function legarmehName(base: string, ctx: Pick<NameCtx, 'beforePesik' | 'legarmehHint' | 'groupHead' | 'styleTropes'>): string {
   if (!ctx.beforePesik) return base;
   const leg = `${base}_LEGARMEH`;
-  return ctx.styleTropes.has(leg) && ctx.groupHead === 'REVIA' ? leg : base;
+  if (ctx.legarmehHint === '-') return base;
+  return ctx.styleTropes.has(leg) && (ctx.groupHead === 'REVIA' || ctx.legarmehHint === '+') ? leg : base;
 }

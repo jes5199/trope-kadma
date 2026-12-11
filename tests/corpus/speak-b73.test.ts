@@ -13,8 +13,8 @@
 //                                                                         24,857 B  marks 0..644    13
 // The picker ranges the shots show are pinned to an explicit "today" (2026-12-10, the capture day), never the clock: the
 // default range 20-Nov.-2025..30-Dec.-2027 (Rosh Chodesh Kislev its first row); item 2's range 2-Nov.-2023..11-Dec.-2025
-// is taken from its shot as dates (our pickerRange(10-Dec-2026, -2) gives 14-Sept.-2023..23-Oct.-2025, and the presses
-// that reached the shot's range are not recorded: tt-6rrw). Results: docs/OBSERVED.md "reference batch 73".
+// is two "− year" presses from there (R-YEAR-RC, reference qa3 item 2: tests/corpus/picker-qa3.test.ts; was tt-6rrw).
+// Results: docs/OBSERVED.md "reference batch 73".
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
@@ -120,8 +120,8 @@ describe('b73: four whole readings, each in its melody (the second batch of the 
     const lab = (r: { from: number; to: number }) => `${rangeLabel(r.from)}..${rangeLabel(r.to)}`;
     const def = pickerRange(CAPTURE_DAY, 0);
     expect(lab(def)).toBe('20-Nov.-2025..30-Dec.-2027');
-    // b73-2-picker.png's range, as the shot prints it (the presses that reached it are not recorded: tt-6rrw)
-    const back2 = { from: absFromIso('2023-11-02'), to: absFromIso('2025-12-11') };
+    // b73-2-picker.png's range: two "− year" presses from the capture day (R-YEAR-RC; reference qa3 2b, 2c)
+    const back2 = pickerRange(CAPTURE_DAY, -2);
     expect(lab(back2)).toBe('2-Nov.-2023..11-Dec.-2025');
     // b73-1-picker.png: Rosh Chodesh Kislev 21-Nov-2025 is the default range's first row, Tol'dot 22-Nov-2025 the next
     const rows = pickerRows(def.from, def.to, 'diaspora', 'all').slice(0, 3).map((r) => `${r.label} ${r.dates}`);

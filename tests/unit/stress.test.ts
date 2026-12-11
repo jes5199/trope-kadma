@@ -26,6 +26,14 @@ describe('stress (golden Gen 1–6 examples)', () => {
     expect(s('14D.E$E)')).toBe("EH' EH");
     expect(s('10LF/M.FH')).toBe("AH' AH");
   });
+  // R-DECHI-SHEWA-OWN (E8): a dechi with no companion on a letter with a shewa (no vowel of its own) does not stress the
+  // next vowel; the word keeps its last-vowel stress. Golden ps-book5 Ps 118:16 13Y:HWFH `AL A1 | D O<326> | N 'AH<652>Y`
+  // (marks 4729-4731). The data's only such word. Not the telisha gedola (E7, Eze 36:4 14Y:HWIH: its first syllable alone).
+  it('R-DECHI-SHEWA-OWN: a dechi on a shewa letter, no companion → last vowel: 13Y:HWFH (Ps 118:16)', () => {
+    expect(s('13Y:HWFH')).toBe("A1 O AH'");
+    expect(s('14Y:HWIH')).toBe('E1');
+    expect(s('13LA/M:]NAC."XA')).toBe("AH' EY AH");
+  });
   it('S2 prepositive with companion 44: 14HF/)F44REC (1:30)', () => expect(s('14HF/)F44REC')).toBe("AH AH' EH"));
   it('S3 75 is a meteg except the verse-final silluq', () => {
     expect(s('WA75/Y:HIY-)O75WR00', true)).toBe("AH IY O'");

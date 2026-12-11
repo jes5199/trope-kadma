@@ -443,8 +443,8 @@ wrong (Tehillim only):
   its word is secondary (golden ps-book1 18:16 MI/G.A(:ARF74T/:KF74 and m506-book4 104:7 `R AH | T AX<122>`, the tav's
   shewa then vocal; ps-book1 22:27 D.O74R:$F92Y/W `DD O<326>`), and in Psalms a tarcha (73) before its word's silluq
   (38:19 M"73/XA+.F)T/I75Y00 `M EY<652>`, ps-book3 81:13 B.:75/MOW(:ACO73WT"Y/HE75M00). Each is every captured case;
-  74 before 74/92 occurs in Psalms only, 73 before a silluq also in Lev 21:4, Num 15:21, Hos 11:6 (not captured; the
-  rule is scoped to Psalms). Book 1 603 → 606, Book 3 363 → 364, Book 4 316 → 317.
+  74 before 74/92 occurs in Psalms only, 73 before a silluq also in Lev 21:4, Num 15:21, Hos 11:6 (then not captured;
+  the rule was scoped to Psalms until reference b74 captured Lev 21:4: R-TIPCHA-SILLUQ, every book). Book 1 603 → 606, Book 3 363 → 364, Book 4 316 → 317.
 - **R-PESIK-NEXT (`events.ts`)**: in Tehillim a paseq word's next unit is the paseq (BEFORE=X looks at PESIK, and
   BEFORE=PESIK holds as before): a MUNACH + paseq before an ETNACHTA sings TROPE_GROUP=ETNACHTA `^d8 f8`, not
   BEFORE=ETNACHTA `^f8 f8` (golden ps-book1 35:21 HE)F74X05 HE)F92X `H EH<326,147>`, ps-book3 74:18 X"R"74P05

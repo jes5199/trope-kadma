@@ -4,6 +4,11 @@
 //
 // Usage: nice -n 19 npx tsx scripts/verify-plan.ts [--all-styles] [--no-ranges] [--out docs/verify-plan.md]
 //          [--first-batch 71] [--request bNN | --request PATH] [--request-batch K] [--names-weight W | --no-names]
+//          [--pending PATH | --no-pending]
+//   --pending PATH: the reference's request file (default $TT_HANDOFF/requests/js-verification-batch-6.md, or
+//   $TT_PENDING_REQUESTS). Every item of a batch there with no gate yet (no tests/fixtures/golden/bNN-* named in the
+//   test-matrix manifest) is IN FLIGHT and never proposed again (tt-qj5p: plan the next batch while the last is gated).
+//   Items are matched by their text (label and melody), not the batch number: the reference relabels headers by hand.
 //   --request bNN writes batch bNN (the labels start at --first-batch) as the reference request; --request PATH sets the
 //   request's file. The old --request-batch K (0-based) still works; with a label too, the two must agree (tt-iwxm).
 //   NAME CELLS (default on, weight 0.1; scripts/lib/verify-plan-names.ts): a second credit, each divine-name Layer 2
@@ -44,11 +49,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { buildValidationIndex, inputHash, MIN_RUN, type Opt } from './validation-index';
-import { parseGoldenCalls, overlay, coverageOf, capturedWhole, blockedOn, fixQueue, type Blocked } from './lib/verify-plan-captured';
+import { parseGoldenCalls, overlay, coverageOf, capturedWhole, blockedOn, fixQueue, offeredCands, offeredPaths, reachableCands, type Blocked,
+  goldenPrefix, pendingItems, notPending, candPendingKey, pendingKey, type PendingItem } from './lib/verify-plan-captured';
 import { stylesOfType, defaultStyle, styleType } from '../src/core/melody/styles';
 import type { Style } from '../src/core/melody/tropedef';
 import { parseGroup } from '../src/core/speak/parse';
-import { slugify } from '../src/mobile/profile';
+import { encodeReadingId, slugify } from '../src/mobile/profile';
 import { openRef, rangeType } from '../src/mobile/reading';
 import { BOOK_CODES, type ChV } from '../src/core/catalog/range';
 import { MT_VERSES } from '../src/core/versification';
@@ -60,7 +66,7 @@ import { melodyRowTypes } from '../src/core/melody/auxMelody';
 import { chosenStyle } from '../src/core/melody/styles';
 import { readerChant } from '../src/ui/readerPlay';
 import { DEFAULT_PREFS } from '../src/ui/store';
-import { ANNUAL, CYCLE_LABELS, pickerRange, pickerRows, rowOptions, type CycleChoice, type PickerFilter } from '../src/core/calendar/picker';
+import { CYCLE_LABELS } from '../src/core/calendar/picker';
 import { absFromIso } from '../src/core/calendar/hebrew';
 import type { SedrotOption } from '../src/core/catalog/sedrot';
 
@@ -77,6 +83,9 @@ const REQUEST = reqArgs.find((a) => !/^b\d+$/.test(a)) ?? path.join(ROOT, 'docs/
 const NAME_WEIGHT = argv.includes('--no-names') ? 0 : argv.includes('--names-weight') ? Number(argv[argv.indexOf('--names-weight') + 1]) : NAME_WEIGHT_DEFAULT;
 if (!(NAME_WEIGHT >= 0)) throw new Error('--names-weight: a number >= 0');
 const TODAY = absFromIso('2026-12-09');
+const PENDING = argv.includes('--no-pending') ? null : argv.includes('--pending') ? argv[argv.indexOf('--pending') + 1]
+  : process.env.TT_PENDING_REQUESTS ?? '$TT_HANDOFF/requests/js-verification-batch-6.md';
+if (PENDING && !fs.existsSync(PENDING)) throw new Error(`--pending: no request file at ${PENDING} (--no-pending to plan without it)`);
 
 /** reference minutes per capture besides playback: fresh launch, select reading + style, style shot, capture files */
 const OVERHEAD_MIN = 4;
@@ -333,6 +342,30 @@ for (const [sk, m] of table) for (const [id, e] of m) {
   const o = optById.get(id)!;
   cands.push({ key: `${id}|${sk}`, kind: 'reading', sk, label: nameOf(o), pairs: new Set(e.pairs), rows: o.rows, reading: o, min: minutesOf(e.sec), cat: category(o) });
 }
+// the Demo readings: in no list of the activated original (reference b80 item 4), never proposed (offeredCands)
+{
+  const offered = offeredCands(cands), dropped = cands.length - offered.length;
+  if (!dropped) throw new Error('control (d) failed: no Demo candidate to drop (the category is gone, or the filter is blind)');
+  cands.splice(0, cands.length, ...offered);
+  log(`CONTROL (d): ${dropped} Demo (reading, style) candidates dropped (no list of the original offers them); ${cands.length} left`);
+}
+// a reading no picker row in the searchable span offers (reference b81 item 3: plain Vayakhel+P'kudei "Shabbat"; tt-7zw8: the
+// Rosh Chodesh Tazria) is never proposed: the reference cannot open it, and opens a neighbour instead (reachableCands)
+const offered = offeredPaths(sedrot, TODAY);
+{
+  // controls: plain V+P "Shabbat" (b81 3) must be dropped; Noach "Shabbat" and V+P "Shabbat HaChodesh" (its ~m Maftir,
+  // the b81 capture) kept
+  const idOf = (rd: string, name: string) => { const r = sedrot.find((x) => x.name === rd)!; return encodeReadingId({ kind: 'catalog', reading: rd, optionIdx: r.options.findIndex((o) => o.name === name && o.cycle === '0') }); };
+  const vp = idOf("Vayakhel+P'kudei", 'Shabbat'), noach = idOf('Noach', 'Shabbat');
+  if (offered.has(vp)) throw new Error('control (e) failed: plain Vayakhel+P\'kudei "Shabbat" is offered (the filter is blind)');
+  if (!offered.has(noach)) throw new Error('control (e) failed: Noach "Shabbat" is not offered (the row search is empty)');
+  if (![...offered].some(([k, p]) => k.startsWith(`${vp}~0~m`) && p.line === 'Shabbat HaChodesh'))
+    throw new Error('control (e) failed: V+P "Shabbat HaChodesh" (a date-specific Maftir line) is not offered');
+  const kept = reachableCands(cands, offered), dropped = cands.length - kept.length;
+  if (!dropped) throw new Error('control (e) failed: no unreachable candidate dropped (V+P Shabbat should be one)');
+  cands.splice(0, cands.length, ...kept);
+  log(`CONTROL (e): ${dropped} (reading, style) candidates dropped (no picker row in the searchable span offers them); ${offered.size} readings offered; ${cands.length} left`);
+}
 const familyOf = (sk: string) => [...table.keys()].filter((k) => slugOf(k) === slugOf(sk));
 
 /** per sk: pair → unverified readings missing it; row → unverified readings missing it */
@@ -447,7 +480,9 @@ function addRangeCands(sks: Iterable<string>) {
       for (const p of ms.pairs) for (const c of rangeCandsFor(sk, p)) {
         if (candKeys.has(c.key)) continue;
         candKeys.add(c.key);
-        if (capturedWhole(coverage, c.sk, c.pairs)) continue; // a range already captured (tt-2lup) cands.push(c); scores.set(c.key, score(gainOf(c), c));
+        if (capturedWhole(coverage, c.sk, c.pairs)) continue; // a range already captured (tt-2lup)
+        if (pendingKeys.has(candPendingKey(c))) { pendingRanges++; continue; } // a range requested, in flight (tt-qj5p)
+        cands.push(c); scores.set(c.key, score(gainOf(c), c));
       }
     }
   }
@@ -466,6 +501,43 @@ if (already && !capturedCands.includes(already)) throw new Error(`control (c) fa
 if (capturedCands.length === cands.length) throw new Error('control (c) failed: every candidate counts as captured');
 for (const c of capturedCands) cands.splice(cands.indexOf(c), 1);
 log(`CONTROL (c): ${capturedCands.length} (reading, style) candidates already captured whole, not proposed${already ? ` (incl. ${already.label} in ${already.sk})` : ''}; ${cands.length} left`);
+
+// ── (f) already requested (tt-qj5p): a batch in the request file with no gate yet is in flight; its items are never
+// proposed again, AND each counts as captured byte-exact (as the greedy assumes of its own earlier batches): its verses
+// are recorded and its rows checked before the greedy starts, so a neighbour that sings the same verses (b82 item 2's
+// T'tzaveh / Weekday) is not proposed in its place. Gated = some golden named for the batch (bNN-*, qaN-*) that the
+// test-matrix manifest names too. Its controls: if items are pending, at least one must match a candidate (else the
+// matcher is blind: the planner's item format changed); an applied item must gain nothing more (as control (b)); and
+// after the plan, no pick of any batch may be a pending item (checked below the batches).
+let pendingList: PendingItem[] = [], pendingRanges = 0, pendingDropped = 0;
+const N_TODAY = vAny.size, C_TODAY = cAny.size;
+const pendingKeys = new Set<string>();
+{
+  if (PENDING) {
+    const GOLDEN_DIR = path.join(ROOT, 'tests/fixtures/golden');
+    const goldens = fs.readdirSync(GOLDEN_DIR);
+    const manifest = fs.readFileSync(path.join(ROOT, 'scripts/lib/test-matrix-manifest.ts'), 'utf8');
+    const gated = (label: string) => { const p = goldenPrefix(label); return goldens.some((f) => f.startsWith(`${p}-`)) && manifest.includes(`'${p}-`); };
+    pendingList = pendingItems(fs.readFileSync(PENDING, 'utf8'), gated);
+    for (const p of pendingList) pendingKeys.add(pendingKey(p.label, p.melody));
+  }
+  const kept = notPending(cands, pendingList), dropped = cands.length - kept.length;
+  pendingDropped = dropped;
+  const batchesIn = [...new Set(pendingList.map((p) => p.batch))];
+  // planner-shaped items (a catalogue reading "R / option", or a custom range) that match no candidate at all
+  const keysAll = new Set(cands.map(candPendingKey));
+  const unmatched = pendingList.filter((p) => !keysAll.has(pendingKey(p.label, p.melody)) && (p.label.includes(' / ') || p.label.startsWith('Custom ')));
+  if (pendingList.some((p) => p.label.includes(' / ')) && !dropped)
+    throw new Error(`control (f) failed: ${pendingList.length} items pending (batch ${batchesIn.join(', ')}), yet none matches a candidate (the item matcher is blind)`);
+  // count each pending capture as made (applyCand: hoisted; it reads only the model's state, built above)
+  const pendingCands = cands.filter((c) => !kept.includes(c));
+  for (const c of pendingCands) { const g = gainOf(c); applyCand(c, g.n); for (const sk of familyOf(c.sk)) reindex(sk); }
+  const still = pendingCands.filter((c) => gainOf(c).n.length);
+  if (still.length) throw new Error(`control (f) failed: a pending capture, counted as made, still gains: ${still.map((c) => `${c.label} in ${c.sk}`).join('; ')}`);
+  cands.splice(0, cands.length, ...kept);
+  log(`CONTROL (f): pending captures counted as made (byte-exact): N ${N_TODAY} -> ${vAny.size}, by capture ${C_TODAY} -> ${cAny.size}`);
+  log(`CONTROL (f): ${PENDING ? `${pendingList.length} items requested and not yet gated (batch ${batchesIn.join(', ') || 'none'}, ${path.basename(PENDING)})` : 'no request file (--no-pending)'}; ${dropped} (reading, style) candidates dropped as requested; ${cands.length} left${unmatched.length ? `; matching no candidate (captured, unreachable or another style set): ${unmatched.map((p) => `${p.label} in ${p.melody}`).join('; ')}` : ''}`);
+}
 
 // ── the greedy plan (lazy: after a pick, the picked style's family is re-scored; other scores only fall)
 const scores = new Map<string, number>(cands.map((c) => [c.key, score(gainOf(c), c)]));
@@ -549,6 +621,12 @@ for (const p of plan) {
   const b = batches[batches.length - 1];
   if (b && b.min + p.c.min <= BATCH_MAX || (b && b.min < BATCH_MIN)) { b.picks.push(p); b.min += p.c.min; }
   else batches.push({ name: `b${FIRST_BATCH + batches.length}`, picks: [p], min: p.c.min });
+}
+// control (f), the gate: no batch of the plan proposes an item already requested (incl. a range added mid-greedy)
+{
+  const bad = batches.flatMap((b) => b.picks.filter((p) => pendingKeys.has(candPendingKey(p.c))).map((p) => `${b.name}: ${p.c.label} in ${p.c.sk}`));
+  if (bad.length) throw new Error(`control (f) failed: a pending (requested, not yet gated) item is proposed again: ${bad.join('; ')}`);
+  log(`CONTROL (f): no batch proposes a pending item (${pendingKeys.size} pending; ${pendingRanges} custom-range candidates dropped as requested)`);
 }
 const nGain = (b: Batch) => b.picks.reduce((a, p) => a + p.n.length, 0);
 const namesGain = (b: Batch) => b.picks.reduce((a, p) => a + p.names, 0);
@@ -672,6 +750,8 @@ L.push('## Blocked on our fix (not proposed)');
 L.push('');
 L.push(`Readings the door has already captured in a style (a golden covers every verse: scripts/lib/verify-plan-captured.ts) are not proposed again: ${capturedCands.length} (reading, style) candidates dropped. Where a covered verse differs from our call (a known diff, ours to fix), the reading counts for no capture. ${blocked.length} (reading, style) pairs wait on such a fix; ${blocked.filter((b) => !b.otherMissing && !b.rowsMissing).length} of them need nothing else.`);
 L.push('');
+L.push(`Readings already requested from the door and not yet gated (tt-qj5p: a batch in the request file with no goldens yet) are not proposed again: ${pendingList.length} items pending${pendingList.length ? ` (batch ${[...new Set(pendingList.map((p) => p.batch))].join(', ')})` : ''}, ${pendingDropped} (reading, style) candidates and ${pendingRanges} custom ranges dropped. They count as captured byte-exact: the plan starts from N ${N0} (today ${N_TODAY}), by capture ${C0} (today ${C_TODAY}).`);
+L.push('');
 L.push('The fix queue, by (reading, style) pairs unlocked: "unlocks" = pairs that the fix of every known-diff verse they list makes Verified (nothing else missing), "alone" = of those, the ones this verse alone blocks; "needs" = every blocked pair that lists it.');
 L.push('');
 L.push('| # | style | known-diff verse | unlocks | alone | needs | readings (first few) |');
@@ -732,32 +812,14 @@ function speakText(option: SedrotOption, style: Style): string | null {
     aux ? chosenStyle(styles, aux, undefined) : null);
   return 'error' in rc ? null : rc.chant.text;
 }
-/** a picker row (Diaspora first, the default range around TODAY first) whose option list offers this very option */
+/** a picker row (Diaspora first, the default range around TODAY first) whose option list offers this very reading */
 function pickerPath(o: Opt): string | null {
-  const name = readingOf.get(o.option)!;
-  const rd = sedrot.find((x) => x.name === name)!;
-  const idx = rd.options.indexOf(o.option);
-  const cycles: CycleChoice[] = [ANNUAL, { cycle: 1, annualMaftir: false }, { cycle: 2, annualMaftir: false }, { cycle: 3, annualMaftir: false }];
-  for (const locale of ['diaspora', 'israel'] as const) for (const off of [0, 1, -1, 2, -2]) {
-    const rg = pickerRange(TODAY, off, locale);
-    for (const filter of ['all', 'megillot', 'tehillim'] as PickerFilter[]) {
-      for (const row of pickerRows(rg.from, rg.to, locale, filter)) {
-        if (row.reading !== name) continue;
-        for (const cyc of cycles) {
-          let ro;
-          try { ro = rowOptions(row, rd, locale, cyc); } catch { continue; }
-          for (const g of ro.groups) for (const it of g.items) {
-            if (it.optionIdx !== idx || it.maftir || it.annualMaftir) continue;
-            const where = [locale === 'diaspora' ? 'Diaspora' : 'In Israel', filter === 'all' ? 'All Readings' : filter === 'megillot' ? 'Megillot only' : 'Tehillim only',
-              off === 0 ? 'the default range' : `the range ${off > 0 ? '+' : ''}${off} year`].join(', ');
-            const cycle = cyc.cycle ? `, cycle dropdown "${CYCLE_LABELS.find(([c]) => c === cyc.cycle)![1]}"` : '';
-            return `Select reading (${where}${cycle}): row "${row.label}${row.dates ? ` | ${row.dates}` : ''}", list "${g.title}", option "${it.label}"`;
-          }
-        }
-      }
-    }
-  }
-  return null;
+  const p = offered.get(o.id);
+  if (!p) return null;
+  const where = [p.locale === 'diaspora' ? 'Diaspora' : 'In Israel', p.filter === 'all' ? 'All Readings' : p.filter === 'megillot' ? 'Megillot only' : 'Tehillim only',
+    p.off === 0 ? 'the default range' : `the range ${p.off > 0 ? '+' : ''}${p.off} year`].join(', ');
+  const cycle = p.cycle ? `, cycle dropdown "${CYCLE_LABELS.find(([c]) => c === p.cycle)![1]}"` : '';
+  return `Select reading (${where}${cycle}): row "${p.row}${p.dates ? ` | ${p.dates}` : ''}", list "${p.list}", option "${p.line}"`;
 }
 {
   // --request-batch K: write the plan's K-th batch (0 = the first) as the request, e.g. the next batch while the reference
@@ -770,7 +832,7 @@ function pickerPath(o: Opt): string | null {
   const R: string[] = [];
   R.push(`# Batch ${FIRST_BATCH + K} (${new Date().toISOString().slice(0, 10)}), verification captures: readings unlocked per door-hour`);
   R.push('');
-  R.push(`HIGH priority. ${K ? `Batch ${K + 1}` : 'The first batch'} of the greedy plan in docs/verify-plan.md (scripts/verify-plan.ts): each capture is a reading played WHOLE in one melody, so that its every verse is recorded and every other catalogue reading that sings those verses the same way is Verified too. Together these ${b.picks.length} captures should take the info page's count from ${nBefore}${K ? ` (after the batch${K > 1 ? 'es' : ''} before it)` : ''} to ${b.picks.at(-1)!.N} of ${catalogue.length} readings (by capture ${cBefore} -> ${b.picks.at(-1)!.byCap}), if the original matches our call; a difference is a finding (tell us where: the first differing mark). Door time ~${b.min.toFixed(0)} min (our estimate: 4 min a capture + real-time playback; custom ranges 5 min).`);
+  R.push(`HIGH priority. ${K ? `Batch ${K + 1}` : 'The first batch'} of the greedy plan in docs/verify-plan.md (scripts/verify-plan.ts): each capture is a reading played WHOLE in one melody, so that its every verse is recorded and every other catalogue reading that sings those verses the same way is Verified too. Together these ${b.picks.length} captures should take the info page's count from ${nBefore}${K ? ` (after the batch${K > 1 ? 'es' : ''} before it)` : ''} to ${b.picks.at(-1)!.N} of ${catalogue.length} readings (by capture ${cBefore} -> ${b.picks.at(-1)!.byCap})${!K && N0 !== N_TODAY ? ` (counting the batch in flight as byte-exact: today ${N_TODAY})` : ''}, if the original matches our call; a difference is a finding (tell us where: the first differing mark). Door time ~${b.min.toFixed(0)} min (our estimate: 4 min a capture + real-time playback; custom ranges 5 min).`);
   R.push('');
   R.push('Fresh launch per speech capture; full speak strings + .times + SHA256SUMS; a style shot per capture (the What you hear melody, as set); Diaspora; defaults otherwise (speed, voice, accent, nothing unticked). For a catalogue reading: open it from the picker row given, start from the FIRST tab\'s first word with every tab ticked, one Play to the end of the reading. For a custom range: as b64 (Custom reading dialog, the range as Reading 1 and nothing else; say which fields you set), open it, toolbar Play from w1 to the end. Set the melody named in the item (for its reading type) before the Play. The expected size is our call\'s: the string\'s index marks run 0..N-1, and its length in characters (one byte each, Latin-1); a different count is worth a note, not a stop.');
   R.push('');
@@ -778,16 +840,12 @@ function pickerPath(o: Opt): string | null {
     const c = p.c, sname = c.sk.slice(c.sk.indexOf('|') + 1), style = styleByKey.get(c.sk)!;
     let where: string, text: string | null, what: string;
     if (c.kind === 'reading') {
-      // a reading our picker model reaches in no row near today: play instead a reading whose call in this melody is
-      // the same verse for verse (identical contents), that a row offers
-      let o = c.reading!, path = pickerPath(o), swap = '';
-      if (!path) {
-        const same = (x: Opt) => { const a = table.get(c.sk)?.get(x.id)?.pairs, b0 = table.get(c.sk)?.get(o.id)?.pairs; return !!a && !!b0 && a.length === b0.length && a.every((q, k) => q === b0[k]); };
-        const alt = catalogue.find((x) => x !== o && same(x) && pickerPath(x));
-        if (alt) { swap = ` (in place of ${nameOf(o)}, which no picker row near today offers: our call for the two is identical in this melody)`; o = alt; path = pickerPath(alt); }
-      }
+      // every candidate left is offered by a row in the searchable span (CONTROL (e), reachableCands): a reading with no
+      // path here is a bug in the filter, not a request to the reference ("say how you reached it", b81 item 3)
+      const o = c.reading!, path = pickerPath(o);
+      if (!path) throw new Error(`no picker row offers ${nameOf(o)}, yet it was proposed: reachableCands and pickerPath disagree`);
       const tabs = tabParts(o.option);
-      where = `${path ?? `Select reading: reading "${readingOf.get(o.option)}", option "${o.option.name}" (no picker row found by our picker model, 2 years either side: say how you reached it)`}${swap}. Start from the first tab "${tabs[0].label}" (${tabs.length} tab${tabs.length > 1 ? 's' : ''}: ${tabs.map((t) => t.raw).join(', ')}), every tab ticked`;
+      where = `${path}. Start from the first tab "${tabs[0].label}" (${tabs.length} tab${tabs.length > 1 ? 's' : ''}: ${tabs.map((t) => t.raw).join(', ')}), every tab ticked`;
       text = speakText(o.option, style);
       what = nameOf(o);
     } else {

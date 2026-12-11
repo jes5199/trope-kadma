@@ -4,12 +4,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { LEGACY_HOME, READINGS_PATH, READ_HOME } from '../../src/mobile/base';
-import { fillInfoStats, formatCount, readInfoStats, readLastFix } from '../../tools/mobile-route-plugin';
+import { fixedOn } from '../../src/mobile/fixWhen';
+import { fillInfoStats, formatCount, parseFixAt, readInfoStats, readLastFix } from '../../tools/mobile-route-plugin';
 
 // mobile.html as the build serves it: {{N}} of {{M}} filled from the generated validation index (never literals here)
 const SOURCE = fs.readFileSync(path.resolve(__dirname, '../../mobile.html'), 'utf8');
 const STATS = readInfoStats()!;
 const FIX = readLastFix()!; // the most recent fix: src/mobile/generated/last-fix.json
+// its Pacific date, from its "at" (never a literal: the fix moves); fixedOn itself is pinned on fixed inputs in
+// tests/unit/mobile-info-stats.test.ts and tests/unit/mobile-fix-when.test.ts
+const FIX_ON = fixedOn(parseFixAt(FIX.at));
 const HTML = fillInfoStats(SOURCE, STATS, FIX);
 const doc = new DOMParser().parseFromString(HTML, 'text/html');
 const info = doc.getElementById('info')!;
@@ -22,7 +26,7 @@ const TEXT = [
   'Browse all readings',
   "Trope Kadma brings Thomas Buchler's Trope Trainer to the web. It chants with the program's original voices, and it reads the original readings, melodies and lessons.",
   "Read about Thomas Buchler and Trope Trainer in Input: \"His software sang the words of God. Then it went silent.\"",
-  `Early test version. Trope Kadma can chant every verse of every reading. We are still checking it, line by line, against recordings of the original program, and fixing every difference we find. The most recent: ${FIX.phrase}, fixed on 9 December 2026. So far we have confirmed that ${formatCount(STATS.verses!)} of ${formatCount(STATS.verseTotal!)} verses, and ${formatCount(STATS.verified)} of ${formatCount(STATS.total)} whole readings, match the original exactly; the rest have not been confirmed yet. A badge on each reading shows how far it has been checked.`,
+  `Early test version. Trope Kadma can chant every verse of every reading. We are still checking it, line by line, against recordings of the original program, and fixing every difference we find. The most recent: ${FIX.phrase}, ${FIX_ON}. So far we have confirmed that ${formatCount(STATS.verses!)} of ${formatCount(STATS.verseTotal!)} verses, and ${formatCount(STATS.verified)} of ${formatCount(STATS.total)} whole readings, match the original exactly; the rest have not been confirmed yet. A badge on each reading shows how far it has been checked.`,
   'Not affiliated. This is a non-commercial software preservation and research project. Trope Kadma is not affiliated with Kinnor Software or with Hazzan Solutions. Kinnor Software ceased operations in 2019. Hazzan Solutions makes its own TropeTrainer, at tropetrainer.com.',
   "The original program. Copies of Trope Trainer's installers and manuals are preserved at the Internet Archive. We use data from these disc images to power this web app.",
   // the DECtalk card (its closing sentence rests on tests/dectalk/audio-m499-prefix.test.ts)

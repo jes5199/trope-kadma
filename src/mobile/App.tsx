@@ -40,6 +40,7 @@ import { encodeReadingId } from './profile';
 import { canonicalAddress, parseRoute, profileKey, routeUrl } from './niceUrl';
 import validationIndex from './generated/validation.json';
 import { ReadingsPicker } from './ReadingsPicker';
+import { phrased } from './Phrased';
 import type { PickEntry } from './readingsList';
 
 /** The product's name in this UI (owner request; the workalike keeps its own). */
@@ -99,6 +100,8 @@ export function App() {
   /** the tabs played while on "mine" (per reading, this session: the defaults keep no tabs) */
   const [mineTabs, setMineTabs] = useState<string[] | null>(null);
   const [sheet, setSheet] = useState<Sheet>(null);
+  /** the Escape handler of the latest render (R-ESC-CURRENT, below) */
+  const onEscape = useRef<((e: KeyboardEvent) => void) | null>(null);
   /** the control an overlay was opened from: Escape closes the overlay and gives it the focus back (owner request) */
   const opener = useRef<HTMLElement | null>(null);
   const openSheet = (s: Sheet, e: Event) => { opener.current = e.currentTarget as HTMLElement; setSheet(s); };
@@ -534,25 +537,29 @@ export function App() {
   // the badge's check), else the tab's info bar, else the share toast; the focus goes back to the control that opened it.
   // In the picker's search field with text in it, Escape is left to the field: it clears the search (the browser's own
   // behaviour for a search field), and the next Escape closes the picker.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || e.defaultPrevented) return;
-      const t = e.target as HTMLInputElement | null;
-      if (t?.tagName === 'INPUT' && t.type === 'search' && t.value) return;
-      const back = (fallback: string) => {
-        const el = opener.current?.isConnected ? opener.current : document.querySelector<HTMLElement>(fallback);
-        opener.current = null;
-        setTimeout(() => el?.focus(), 0); // after the overlay (which may hold the focus) is gone
-      };
-      if (picking || page) { e.preventDefault(); closePicker(); back('.m-readings'); return; }
-      if (sheet) { e.preventDefault(); setSheet(null); back(sheet === 'settings' ? '.m-gear' : sheet === 'style' ? '.m-style' : '.m-badge'); return; }
-      if (tabInfoOpen) { e.preventDefault(); setTabInfoOpen(false); back('.m-tab.on'); return; }
-      if (altsOpen) { e.preventDefault(); setAltsOpen(false); back('.m-cal-more'); return; }
-      if (toast) { e.preventDefault(); setToast(null); back('.m-share'); }
+  // R-ESC-CURRENT: the listener is registered once and calls the handler of the LATEST render (a ref set during render).
+  // Re-registering in a useEffect each render left a window after a state change (an effect runs after paint) in which
+  // the old handler, from before e.g. Other versions opened, got the key and did nothing (flaky sweep, alert 641).
+  onEscape.current = (e: KeyboardEvent) => {
+    if (e.key !== 'Escape' || e.defaultPrevented) return;
+    const t = e.target as HTMLInputElement | null;
+    if (t?.tagName === 'INPUT' && t.type === 'search' && t.value) return;
+    const back = (fallback: string) => {
+      const el = opener.current?.isConnected ? opener.current : document.querySelector<HTMLElement>(fallback);
+      opener.current = null;
+      setTimeout(() => el?.focus(), 0); // after the overlay (which may hold the focus) is gone
     };
+    if (picking || page) { e.preventDefault(); closePicker(); back('.m-readings'); return; }
+    if (sheet) { e.preventDefault(); setSheet(null); back(sheet === 'settings' ? '.m-gear' : sheet === 'style' ? '.m-style' : '.m-badge'); return; }
+    if (tabInfoOpen) { e.preventDefault(); setTabInfoOpen(false); back('.m-tab.on'); return; }
+    if (altsOpen) { e.preventDefault(); setAltsOpen(false); back('.m-cal-more'); return; }
+    if (toast) { e.preventDefault(); setToast(null); back('.m-share'); }
+  };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => onEscape.current?.(e);
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  });
+  }, []);
 
   // ---- render
   if (loadError) return <main class="m-app"><p class="m-error" role="alert">{APP_NAME} could not load its texts: {loadError}</p></main>;
@@ -630,7 +637,7 @@ export function App() {
               {altsOpen && (
                 <ul class="m-cal-alts" id="m-cal-alts" aria-label={`Other versions of ${calStep.name}`}>
                   {calAlts.map((it) => (
-                    <li key={`${it.optionIdx}/${it.maftir?.name ?? ''}`}><button type="button" onClick={() => chooseAlt(it)}>{it.label}</button></li>
+                    <li key={`${it.optionIdx}/${it.maftir?.name ?? ''}`}><button type="button" onClick={() => chooseAlt(it)}>{phrased(it.label)}</button></li>
                   ))}
                 </ul>
               )}

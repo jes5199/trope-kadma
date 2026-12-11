@@ -29,6 +29,7 @@ import { READINGS_PATH, READ_HOME, READ_PREFIX, readingsUrl } from '../src/mobil
 import { VOICE_BLOCK } from '../src/core/speak/hearOpts';
 import { pageScrollChecks } from './lib/page-scroll-checks';
 import { readingsDateChecks } from './lib/readings-date-checks';
+import { labelWrapChecks } from './lib/label-wrap-checks';
 import { fixWhen, fixedOn } from '../src/mobile/fixWhen';
 import { readLastFix } from '../tools/mobile-route-plugin';
 
@@ -430,6 +431,9 @@ try {
   check(todayBtn.text === 'Today: Chanukah Day 5' && todayBtn.href === `${READ_HOME}?on=2026-12-09` && todayBtn.week === 'Mikeitz · 12-Dec-2026'
     && todayBtn.aria === "Open today's reading: Chanukah Day 5, 9-Dec-2026" && todayBtn.above, 'on a holiday weekday the info page offers "Today: Chanukah Day 5" above this week\'s button', todayBtn);
   await shot(page, 'm7-today-front');
+  // a label wraps between its phrases at 360 and 320 px (src/mobile/phrases.ts R-LABEL-PHRASES): "Today: Chanukah Day 6
+  // (Rosh Chodesh)" never breaks inside "(Rosh Chodesh)" or "Chanukah Day 6", on the info page and in the Readings index
+  await labelWrapChecks(page, base, check, shot);
   const noToday: Record<string, number> = {};
   for (const iso of ['2026-12-15', '2026-12-12']) {
     await page.goto(`${base}/info?today=${iso}`);
@@ -485,6 +489,20 @@ try {
   const m2 = await menu();
   check(m0.oneLine && m0.text === 'Other versions (1)' && m0.expanded === 'false' && m1.expanded === 'true' && JSON.stringify(m1.items) === JSON.stringify(['Day 5 Weekday - Sephardim'])
     && m2.expanded === 'false' && m2.items.length === 0 && m2.focus, 'Chanukah Day 5\'s "Other versions (1)" menu lists its Sephardim line; Escape closes it, the focus back on its button', { m0, m1, m2 });
+  // R-ESC-CURRENT: Escape at the very moment the menu first shows open (a MutationObserver, before the render's effects
+  // run) still closes it. Red with the Escape listener re-registered in a per-render useEffect (the stale handler).
+  const escRace = await page.evaluate(() => new Promise<string | null>((resolve) => {
+    const b = document.querySelector<HTMLElement>('.m-cal-more')!;
+    const mo = new MutationObserver(() => {
+      if (b.getAttribute('aria-expanded') !== 'true') return;
+      mo.disconnect();
+      b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      setTimeout(() => resolve(b.getAttribute('aria-expanded')), 300);
+    });
+    mo.observe(b, { attributes: true, attributeFilter: ['aria-expanded'] });
+    b.click();
+  }));
+  check(escRace === 'false', 'Escape the moment Other versions opens still closes it (R-ESC-CURRENT: no stale handler)', escRace);
   await page.click('.m-cal-more');
   await page.click('.m-cal-alts button');
   await page.waitForFunction(() => /Sephardim/.test(document.querySelector('h1.m-title')?.textContent ?? ''), null, { timeout: 15000 }).catch(() => {});

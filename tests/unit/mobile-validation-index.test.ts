@@ -4,7 +4,7 @@
 // here until the JSON is regenerated (nice -n 19 npx tsx scripts/validation-index.ts, or scripts/test-matrix.ts
 // --validation). TT_VALIDATION_FULL=1 also regenerates the whole index and compares (~4 min).
 import fs from 'node:fs';
-import { buildValidationIndex, checkIndex, inputFiles, INDEX_PATH } from '../../scripts/validation-index';
+import { buildValidationIndex, checkIndex, inputFiles, INDEX_PATH, matchedVerseIds } from '../../scripts/validation-index';
 
 it('STALE CHECK: the committed validation.json was made from the inputs as they are now, and is unedited', () => {
   expect(checkIndex()).toBeNull();
@@ -25,6 +25,13 @@ it('the check goes red on a hand-edited index, and on one made from other inputs
   expect(edited).not.toBe(text);
   expect(checkIndex(edited)).toMatch(/edited/);
   expect(checkIndex(text.replace(/"inputs":"[0-9a-f]{64}"/, `"inputs":"${'0'.repeat(64)}"`))).toMatch(/stale/);
+});
+
+it('matchedVerseIds (the front page {{V}}): a Psalms-only match moves the count; a verse counts once (tt-kjd9)', () => {
+  const map = { 'Torah|s': { 'gen 1': 'f,,i' }, 'Torah|t': { 'gen 1': 'o' } };
+  expect(matchedVerseIds(map, []).size).toBe(2);
+  expect([...matchedVerseIds({}, ['psa 1:1'])]).toEqual(['psa 1:1']);
+  expect(matchedVerseIds(map, ['psa 1:1', 'psa 1:1', 'gen 1:1']).size).toBe(3);
 });
 
 it.runIf(process.env.TT_VALIDATION_FULL === '1')('FULL: the committed validation.json equals a regeneration', async () => {

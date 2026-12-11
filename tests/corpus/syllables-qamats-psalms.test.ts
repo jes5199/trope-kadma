@@ -42,7 +42,7 @@ describe('R-QAMATS-SHEWA-U (syllabify.ts Q1u): the qamats before R-QAMATS-SHEWA\
   it('control: no -u ending, qatan (1Sa 15:14 B.:/)FZ:NF92Y `JH O | ZZ AX`, golden b66-6 811: N and its own qamats follow the shewa\'d zayin)', () => {
     expect(vowels('B.:/)FZ:NF92Y')).toEqual(['AX', 'O', 'AX', 'AH']);
   });
-  it('control: the shureq must end the word: before a maqaf (1Ki 8:50 P.F$:(W.-B/F92K:, uncaptured) Q1q keeps it qatan', () => {
+  it('control: the shureq must end the word: before a maqaf (1Ki 8:50 P.F$:(W.-B/F92K:, golden qa2-1 marks 28-30 `P O`) Q1q keeps it qatan', () => {
     expect(vowels('P.F$:(W.-B/F92K:')[0]).toBe('O');
   });
 });

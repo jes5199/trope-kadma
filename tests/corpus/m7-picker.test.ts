@@ -302,12 +302,12 @@ const UNREACHABLE = [
   // Shekalim" (Vayakhel 6-Mar-2027, Shabbat Shekalim, lists "Shabbat Shekalim" with that Maftir instead, b21 item 4).
   "Sukkot #3", "Vayakhel #22",
   // Reference batch 60 (2026-12-08): the original's holiday lists, re-read, offer these nowhere (the list grew by evidence,
-  // not by a lost control: our lists had shown lines the original does not). Megillot 3, R-RKS-NOT-LISTED: Shavuot's
-  // "Megillat Ruth", Sukkot's "Kohelet/Ecclesiastes", Pesach's "Shir HaShirim" (Shavuot b60 4-shavuot-*.png and m7
-  // r5 pg04-r04 both locales; Sukkot pg06-r07; Pesach UNVERIFIED, below the fold); the same ranges open from "Megillot
-  // only". Rosh Chodesh 1, R-RC-FIRST-DAY-OPTION: "Chanukah Day 7" (Rosh Chodesh Tevet always starts on Chanukah's
+  // not by a lost control: our lists had shown lines the original does not). Shavuot's "Megillat Ruth" (#8), left here
+  // by R-RKS-NOT-LISTED (b60 4-shavuot-*.png and m7 r5 pg04-r04, Friday Shavuot), is listed again on a Wednesday Shavuot
+  // (reference qa10 3-a, qa9 2-a: R-RKS-SHAVUOT-RUTH) and left the list. Sukkot's "Kohelet/Ecclesiastes" and Pesach's "Shir HaShirim" are listed in a year with a Shabbat among the
+  // intermediate days or a later Yom Tov (R-RKS-LATER-SHABBAT, reference b76 b76-1-picker.png: Pesach 2026; qa6 item 2). Rosh Chodesh 1, R-RC-FIRST-DAY-OPTION: "Chanukah Day 7" (Rosh Chodesh Tevet always starts on Chanukah's
   // sixth day; m7 pg07-r12, b60 israel-opened.png show "Chanukah Day 6" alone).
-  "Pesach #40", "Rosh Chodesh #2", "Shavuot #8", "Sukkot #33",
+  "Rosh Chodesh #2",
 ];
 
 describe('reachability: every option the old picker could open, the dialog can open', () => {

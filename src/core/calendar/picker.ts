@@ -7,7 +7,7 @@
  * The calendar itself (which parasha, which holiday, which per-day option) comes from schedule.ts and parsha.ts.
  */
 import {
-  absToHebrew, ADAR, ADAR_II, dayOfWeek, formatPickerDate, hebrewToAbs, isLeapYear, monthLength, roshHashanah, SHABBAT,
+  absToGregorian, absToHebrew, ADAR, gregorianToAbs, ADAR_II, dayOfWeek, formatPickerDate, hebrewToAbs, isLeapYear, monthLength, roshHashanah, SHABBAT,
   TISHREI,
 } from './hebrew';
 import { PARSHIOT, shabbatReading, triennialVariant, type Locale } from './parsha';
@@ -32,6 +32,28 @@ export function shiftHebrewYears(abs: number, delta: number): number {
   else if (m === ADAR && !isLeapYear(h.y) && isLeapYear(y)) m = ADAR_II;
   return hebrewToAbs({ y, m, d: Math.min(h.d, monthLength(y, m)) });
 }
+
+/** Whether day `d` of month `m` exists in Hebrew year `y` (Adar II only in a leap year; Cheshvan and Kislev 29 or 30). */
+export const hebrewDateExists = (y: number, m: number, d: number): boolean =>
+  (m !== ADAR_II || isLeapYear(y)) && d <= monthLength(y, m);
+
+/** The same calendar day `delta` years on (29 February becomes the 28th). R-YEAR-RC's "− year". */
+export function shiftCalendarYears(abs: number, delta: number): number {
+  const g = absToGregorian(abs);
+  const y = g.y + delta;
+  const leap = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+  return gregorianToAbs({ y, m: g.m, d: g.m === 2 && g.d === 29 && !leap ? 28 : g.d });
+}
+
+/**
+ * R-YEAR-YK-EVE (reference qa7 and qa8, shots/qa7/qa7-1-b.png, shots/qa8/qa8-1-b-after-minus-year.png): a year step that lands
+ * on a Yom Kippur row centres the range on its eve, 9 Tishrei, a day before the row: Yom Kippur 12-Oct-2024 −year →
+ * 4-Sept.-2022..13-Oct.-2024 (centre 24-Sep-2023), Yom Kippur 25-Sep-2023 −year → 14-Sept.-2021..24-Oct.-2023 (centre
+ * 4-Oct-2022). Every other holiday centres on its first day: Rosh Hashanah (qa6), Pesach (qa8 2), Chanukah (b17). The
+ * listed rows are the same either way here; the range's two ends are a day earlier. A one-label rule (docs/EXCEPTIONS.md):
+ * nothing in the content data dates Yom Kippur from its eve. UNVERIFIED for "+ year".
+ */
+export const EVE_CENTRED: ReadonlySet<string> = new Set(['Yom Kippur']);
 
 /**
  * One press of "+ year" (delta +1) or "− year" (delta −1): the new centre of the range, and the day around which the
@@ -58,6 +80,30 @@ export function shiftHebrewYears(abs: number, delta: number): number {
 export function stepYear(centre: number, row: PickerRow | undefined, delta: number, locale: Locale): { centre: number; select: number } {
   const fallback = () => { const c = shiftHebrewYears(centre, delta); return { centre: c, select: c }; };
   if (!row || row.abs === undefined) return fallback();
+  // R-YEAR-RC (reference qa3 item 2, shots/qa3/qa3-2-*, clock 10-Dec-2026, Diaspora): a Rosh Chodesh row has no counterpart a
+  // year on or back. "+ year" goes to 1 Tishrei of the row's Hebrew year + 1 (R-YEAR-NO-MATCH-TISHREI, below): Rosh
+  // Chodesh Tevet 10-Dec-2026 → Rosh Hashanah 2-Oct-2027, though Rosh Chodesh Tevet 30-Dec-2027 is listed (b60's Rosh
+  // Chodesh Adar II 9-Mar-2027 goes there too). "− year" centres the range on the row's day one calendar year back and
+  // selects the Rosh Chodesh row nearest that day, without re-centring on it: Rosh Chodesh Tevet 10-Dec-2026 → centre
+  // 10-Dec-2025 (20-Nov.-2024 .. 30-Dec.-2026), Rosh Chodesh Kislev 21-Nov-2025 (Tevet 5786 is not listed); from there →
+  // centre 21-Nov-2024 (2-Nov.-2023 .. 11-Dec.-2025), Rosh Chodesh Kislev 1-Dec-2024/2-Dec-2024. UNVERIFIED: a calendar
+  // year against 365 days (no 29 February in either step), and "nearest" against "same label, else nearest" (each
+  // observation fits both).
+  // R-YEAR-RC-NO-DATE (reference qa6 item 1, shots/qa6/qa6-1-press02/03.png): "− year" from a Rosh Chodesh row whose first
+  // day has no Hebrew date a year back (30 Cheshvan 5785 → 5784's Cheshvan has 29 days) is R-YEAR-NO-MATCH-TISHREI: Rosh
+  // Chodesh Kislev 1-Dec-2024/2-Dec-2024 → Rosh Hashanah 16-Sep-2023 (27-Aug.-2022 .. 5-Oct.-2024), not the calendar
+  // year back. The two presses before it start from days that exist a year back (30 Kislev 5787 → 5786, 1 Kislev 5786
+  // → 5785) and keep R-YEAR-RC. b60's Rosh Chodesh Adar II (no Adar II a year on) is the same failure.
+  if (row.kind === 'roshChodesh') {
+    const h = absToHebrew(row.abs);
+    if (delta > 0 || !hebrewDateExists(h.y + delta, h.m, h.d)) {
+      const t = hebrewToAbs({ y: h.y + delta, m: TISHREI, d: 1 }); return { centre: t, select: t };
+    }
+    const c = shiftCalendarYears(row.abs, delta);
+    const rc = pickerRows(c - 60, c + 60, locale, 'all').filter((r) => r.kind === 'roshChodesh' && r.abs !== undefined);
+    const best = rc.length ? rc.reduce((a, b) => (Math.abs(b.abs! - c) < Math.abs(a.abs! - c) ? b : a)).abs! : c;
+    return { centre: c, select: best };
+  }
   const target = shiftHebrewYears(row.abs, delta);
   const near = (keep: (r: PickerRow) => boolean): number | undefined => {
     const c = pickerRows(target - 60, target + 60, locale, 'all').filter((r) => r.abs !== undefined && keep(r));
@@ -69,16 +115,69 @@ export function stepYear(centre: number, row: PickerRow | undefined, delta: numb
     const first = near(holding(parts[0]));
     const last = parts.length > 1 ? near(holding(parts[parts.length - 1])) : first;
     if (first === undefined && last === undefined) return fallback();
-    return { centre: first ?? last!, select: last ?? first! };
+    // R-YEAR-AWE-AFTER-YK covers a Ten-Days parsha row too (reference qa13 1): the range keeps the parsha rule's centre.
+    const awe = aweStep(delta) && AWE_ROWS.has(row) ? afterYomKippurParsha(target, locale) : undefined;
+    return { centre: first ?? last!, select: awe?.abs ?? last ?? first! };
   }
   const same = near((r) => r.label === row.label);
-  if (same !== undefined) return { centre: same, select: same };
+  // R-YEAR-AWE-AFTER-YK (replaces R-YEAR-HOLIDAY-WEEK-PARSHA and its weekday branch R-YEAR-WEEKDAY-HOLIDAY-NEXT-SHABBAT;
+  // reference qa6..qa13): "− year" from ANY row of the Ten Days of Repentance (first day 1-10 Tishrei: the holiday rows Rosh
+  // Hashanah, the Fast of Gedalia, Yom Kippur; the parsha rows Vayeilech or Ha'azinu that fall there; a V'zot Hab'rachah
+  // row starting there, UNVERIFIED) selects the parsha row on the first Shabbat AFTER the Yom Kippur of the year back,
+  // when that Shabbat has one (Ha'azinu, in a year whose Rosh Hashanah is a Monday or Tuesday); otherwise the row its kind's own rule selects (a parsha the parsha rule
+  // b22 above, any other its same-label row). The range keeps its kind's centre: a parsha's same-name row, any other's
+  // same-label row (R-YEAR-YK-EVE for Yom Kippur).
+  //   jumps, a year back 5783 (Ha'azinu 8-Oct-2022, after Yom Kippur 5-Oct) or 5782 (Ha'azinu 18-Sep-2021, after 16-Sep):
+  //     qa6 Rosh Hashanah 16-Sep-2023 (Sat), qa8 1 Yom Kippur 25-Sep-2023 (Mon), qa9 1 Yom Kippur 5-Oct-2022 (Wed), qa10 1
+  //     Rosh Hashanah 26-Sep-2022 (Mon; not Vayeilech 11-Sep-2021, the Shabbat of Rosh Hashanah 5782's own week), qa11 1
+  //     Fast of Gedalia 28-Sep-2022 (Wed; not Fast of Gedalia 9-Sep-2021, which a Rosh Hashanah/Yom Kippur label set gave),
+  //     qa13 1 Vayeilech 1-Oct-2022 (6 Tishrei; not Vayeilech 11-Sep-2021, the parsha rule), qa13 3 Rosh Hashanah
+  //     26-Sep-2022 In Israel (the same Ha'azinu 18-Sep-2021, range 18-Aug.-2020..27-Sept.-2022);
+  //   keeps its label, a year back 5784 (Ha'azinu 23-Sep-2023 before Yom Kippur 25-Sep, Sukkot on the Shabbat after) or
+  //     5787 (Ha'azinu 19-Sep-2026, Sukkot 26-Sep): qa7 Yom Kippur 12-Oct-2024, b60 x-rcadar2-3 Rosh Hashanah 2-Oct-2027.
+  // Every other holiday keeps its label whatever its weekday or its week's parsha: Pesach (qa8 2), Shavuot Wed→Fri/Sat
+  // (qa9 2), Purim Sun→Tue with Ki Tissa that Shabbat (qa10 2), Shavuot in Israel Wed→Fri with Nasso the next day (qa10 3),
+  // Chanukah (b17). A Ten-Days Ha'azinu (qa6's presses from 26-Sep-2020 and 23-Sep-2017) gives the same row either way.
+  // R-YEAR-AWE-PLUS (reference qa15 1): "+ year" applies it too. Rosh Hashanah 7-Sep-2021 (range 6-Sept.-2021..16-Oct.-2023,
+  // "− year" ×4) → Ha'azinu 8-Oct-2022 selected, the range unchanged: the centre is still the same-label row, Rosh
+  // Hashanah 26-Sep-2022, which is already the range's centre, so nothing moves (no separate "target in range" rule: every
+  // "− year" from a fresh launch lands inside the old range and re-centres, qa3 2, qa6). qa3 f (Rosh Hashanah 2-Oct-2027 →
+  // 21-Sep-2028, 5789, Sukkot on the Shabbat after Yom Kippur) fits either way. UNVERIFIED: "+ year" from a Ten-Days
+  // parsha row (none captured; ours jumps as "− year" does).
+  const eve = (abs: number) => (EVE_CENTRED.has(row.label) ? abs - 1 : abs);
+  if (same !== undefined && aweStep(delta) && AWE_ROWS.has(row)) {
+    const p = afterYomKippurParsha(target, locale);
+    if (p) return { centre: eve(same), select: p.abs! };
+  }
+  if (same !== undefined) return { centre: eve(same), select: same };
   // R-YEAR-NO-MATCH-TISHREI (reference b60 x-rcadar2-1/2.png, Israel): a dated row with no same-label row a year on (Rosh
   // Chodesh Adar II 9-Mar-2027, 5787, +year: 5788 has no Adar II) centres the range on 1 Tishrei of the row's Hebrew
   // year + delta (2-Oct-2027, range 12-Sept-2026 .. 21-Oct-2028), where the list then selects Rosh Hashanah.
   const t = hebrewToAbs({ y: absToHebrew(row.abs).y + delta, m: TISHREI, d: 1 });
   return { centre: t, select: t };
 }
+
+/** R-RKS-SHAVUOT-RUTH's switch (rowOptions); a test turns it off for its red. */
+export const RKS_SHAVUOT_RUTH = { on: true };
+
+/** R-YEAR-AWE-PLUS's switch (stepYear): off, R-YEAR-AWE-AFTER-YK is "− year" only, as before qa15; a test turns it off for its red. */
+export const AWE_PLUS = { on: true };
+const aweStep = (delta: number): boolean => delta < 0 || (delta > 0 && AWE_PLUS.on);
+
+/** 1-10 Tishrei, the Ten Days of Repentance. */
+export const inTenDays = (abs: number): boolean => { const h = absToHebrew(abs); return h.m === TISHREI && h.d <= 10; };
+
+/** R-YEAR-AWE-AFTER-YK's rows (stepYear): any dated row whose first day is in the Ten Days. A test swaps `has` for its red. */
+export const AWE_ROWS = { has: (row: PickerRow): boolean => row.abs !== undefined && inTenDays(row.abs) };
+
+/** R-YEAR-AWE-AFTER-YK: the parsha row on the first Shabbat after the Yom Kippur that follows `abs` (a day of the Ten Days a year back), if any. */
+function afterYomKippurParsha(abs: number, locale: Locale): PickerRow | undefined {
+  const yk = pickerRows(abs - 1, abs + 12, locale, 'all').find((r) => r.label === 'Yom Kippur' && r.abs !== undefined && r.abs >= abs);
+  if (!yk) return undefined;
+  const d = yk.abs! + ((SHABBAT - dayOfWeek(yk.abs!) + 7) % 7 || 7);
+  return parshaOn(d, locale);
+}
+const parshaOn = (d: number, locale: Locale) => pickerRows(d, d, locale, 'all').find((r) => r.kind === 'parsha' && r.abs === d);
 
 /** The new centre of one ±year press (stepYear). */
 export const stepCentre = (centre: number, row: PickerRow | undefined, delta: number, locale: Locale): number =>
@@ -374,11 +473,16 @@ function afternoonFits(name: string, next: string): boolean {
 }
 
 /** The parasha row's Torah label with its date-specific Maftir (observed): "Shabbat Shekalim", "Shabbat Rosh Chodesh",
- *  "Shabbat: Chanukah Day 1", and for the three-Torah option "Shabbat Mikeitz+Rosh Chodesh (Shvi'i:Rosh Chodesh) Day 6"
- *  (that form is seen once, Mikeitz 20-Dec-2025; UNVERIFIED for Shekalim/HaChodesh on Rosh Chodesh). */
+ *  "Shabbat: Chanukah Day 1". A three-Torah option (R-THREE-TORAHS-COLON) is its name, " (Shvi'i:Rosh Chodesh)", then
+ *  ": " and the Maftir's name like any "name: Maftir" label ("Shabbat: Shlishi at Exodus 25:31 (Shvi'i:Rosh Chodesh):
+ *  Shabbat Shekalim", T'rumah 1-Mar-2025, qa14); a Chanukah Maftir alone keeps a bare " Day n" ("Shabbat
+ *  Mikeitz+Rosh Chodesh (Shvi'i:Rosh Chodesh) Day 6", Mikeitz 20-Dec-2025). UNVERIFIED for HaChodesh on Rosh Chodesh. */
 export function torahLabel(o: SedrotOption, maftir: SedrotOption | undefined): string {
   if (!maftir) return o.name;
-  if (special(o) === 'ThreeTorahs') return `${o.name} (Shvi'i:Rosh Chodesh) ${maftir.name.replace(/^Chanukah /, '')}`;
+  if (special(o) === 'ThreeTorahs') {
+    const day = /^Chanukah (Day \d+)$/.exec(maftir.name);
+    return `${o.name} (Shvi'i:Rosh Chodesh)${day ? ` ${day[1]}` : `: ${maftir.name}`}`;
+  }
   if (o.name === 'Shabbat' && maftir.name.startsWith('Shabbat')) return maftir.name;
   return `${o.name}: ${maftir.name}`;
 }
@@ -463,6 +567,31 @@ function withinDays(name: string, days: number): boolean {
   return !m || Number(m[1]) <= days;
 }
 
+/**
+ * R-AFTERNOON-DAY-N-SHABBAT (reference qa9 2-a, qa9-2-a-shavuot2024-selected.png, Diaspora): a "Shabbat afternoon Day N …" line
+ * is listed only when the row's day N is a Shabbat. Shavuot 12/13-Jun-2024 (Wed/Thu) lists "Day 1", "Day 2 (Weekday)",
+ * the two haftarot and Megillat Ruth, and no "Shabbat afternoon Day 2 (Nasso …)"; Shavuot 26/27-May-2023 (Fri/Sat, qa9 2-b)
+ * lists both. The only lines so named are Shavuot's two.
+ */
+export const AFTERNOON_DAY_N_SHABBAT = { on: true };
+function dayNShabbat(name: string, days: ReadonlyArray<{ abs: number }>): boolean {
+  const m = /^Shabbat afternoon Day (\d)/.exec(name);
+  if (!m || !AFTERNOON_DAY_N_SHABBAT.on) return true;
+  const d = days[Number(m[1]) - 1];
+  return !!d && dayOfWeek(d.abs) === SHABBAT;
+}
+
+/**
+ * R-AFTERNOON-NEEDS-SHABBAT (reference b82 4, b82-4-picker.png, Diaspora): a holiday's afternoon option (CYCLE 4) that names a
+ * Shabbat ("Shabbat afternoon - Diaspora (V'zot Hab'rachah)", "Israel Shabbat afternoon (B'reisheet)", "Mincha on
+ * Shabbat - … (Ha'azinu)") is listed only when a day of the row is a Shabbat. Sh'mini Atzeret 12-Oct-2028 (a Thursday)
+ * lists the two Weekday lines and the two haftarot, and no "Shabbat afternoon - Diaspora (V'zot Hab'rachah)", which
+ * 3-Oct-2026 (a Shabbat, m7 pg06-r09) lists. Sukkot and Pesach always hold a Shabbat; a weekday Rosh Hashanah's "Mincha on
+ * Shabbat" lines follow the rule UNVERIFIED (every Rosh Hashanah list captured is a Shabbat one).
+ */
+export const AFTERNOON_NEEDS_SHABBAT = { on: true };
+const namesShabbat = (name: string) => /\bShabbat\b/.test(name);
+
 /** Torah options of a holiday or Rosh Chodesh row (observed lists: Rosh Hashanah, Yom Kippur, Sukkot, Sh'mini Atzeret,
  *  Simchat Torah, Chanukah 2025/2026, Pesach, Shavuot, Tisha B'Av): file order, the other locale's out, and
  *  - an option with a SPECIAL is listed when a day of the row has that SPECIAL ("Shabbat Day 1", "Intermed. Day 2" …;
@@ -496,10 +625,17 @@ function holidayTorah(row: PickerRow, reading: SedrotReading, locale: Locale): O
     const sp = special(o);
     if (sp && tags.has(sp)) ok = true;
     else if (perDay.includes(o.name)) ok = true;
-    else if (o.cycle === '4') ok = afternoonFits(o.name, next) && withinDays(o.name, e.days.length);
+    else if (o.cycle === '4') ok = afternoonFits(o.name, next) && withinDays(o.name, e.days.length) && dayNShabbat(o.name, e.days)
+      && (anyShabbat || !namesShabbat(o.name) || !AFTERNOON_NEEDS_SHABBAT.on);
     else if (DAY_NAMED.test(o.name)) ok = twins.some((t) => o.name.startsWith(t) && !/Rosh Chodesh/.test(o.name));
     else if (/\bWeekday\b/.test(o.name)) ok = !allShabbat;
     else if (/^Shabbat\b/.test(o.name) && !/afternoon/.test(o.name)) ok = anyShabbat;
+    // R-SHABBAT-FORM-REPLACES (reference qa7, qa7-1-a-yk2024-selected.png): a one-day holiday on a Shabbat whose day takes a
+    // "Shabbat …" option (SPECIAL "Shabbat Day 1") lists the Shabbat forms in place of the plain morning options (CYCLE 5,
+    // no SPECIAL): Yom Kippur 12-Oct-2024 opens on "Shabbat Yom Kippur-Shacharit-Holiday Melody", "… -Standard Melody",
+    // "… -Some Sephardim-Std. Melody", "Shabbat Shacharit Reform-Holiday/Standard Melody", then the Minchah lines; no
+    // "Shacharit-Holiday Melody" or "Shacharit Reform Alt." (both listed on Yom Kippur 25-Sep-2023, a Monday, qa7-1-b).
+    else if (o.cycle === '5' && !sp && allShabbat && [...tags].some((t) => /^Shabbat\b/.test(t))) ok = false;
     else ok = true;
     if (ok) out.push({ optionIdx: i, label: o.name });
   });
@@ -559,14 +695,36 @@ export function rowOptions(row: PickerRow, reading: SedrotReading, locale: Local
     groups = [{ title: `Torah readings (${reading.name})`, items: torah }];
     const chanukah = reading.name === 'Chanukah' && row.entry ? chanukahHaftarot(row) : null;
     const nDays = row.entry?.days.length ?? 1;
+    // R-CHM-HAFTARAH-SHABBAT (reference qa6 item 2, qa6-2-pesach2025-*.png): a haftarah named "Shabbat Chol HaMoed" is listed
+    // only when a day of the row is an intermediate day on Shabbat: Pesach 13-Apr-2025 (its Shabbat the seventh day)
+    // lists none of Pesach's four, Pesach 2-Apr-2026 (b76-1) all four. Sukkot's, spelled "Shabbat Chol Hamoed", is listed
+    // either way (Sukkot 2026, no Shabbat Chol HaMoed, m7 pg06-r07; Sukkot 2025, b74, qa6): the name test is
+    // case-sensitive (UNVERIFIED as a mechanism: the four observations fit it, no other feature in the data parts them).
+    const shabbatChm = !!row.entry?.days.some((d) => dayOfWeek(d.abs) === SHABBAT && /Intermed\./.test(d.option ?? ''));
     const haft = items((o) => o.type === 'Haftarah' && forLocale(o, locale) && (!chanukah || chanukah.includes(o.name))
-      && withinDays(o.name, nDays), (o) => haftarahLabel(o.name));
+      && withinDays(o.name, nDays) && (shabbatChm || !o.name.includes('Shabbat Chol HaMoed')), (o) => haftarahLabel(o.name));
     if (haft.length) groups.push({ title: `Haftarah readings (${reading.name})`, items: haft });
     // R-RKS-NOT-LISTED (reference b60 4-shavuot-*.png; m7 r5 pg04-r04 both locales, pg06-r07): a holiday row lists the
-    // Esther and Eichah megillot (Purim "Megillat Esther", pg02-r11; Tisha B'Av "Eichah/Lamentations", pg12-r03) but no
-    // Ruth-Koheles-ShirHashirim option: Shavuot shows no "Megillat Ruth", Sukkot 2026 no "Kohelet/Ecclesiastes".
-    // Pesach's "Shir HaShirim" follows (UNVERIFIED: below the fold). They open from "Megillot only".
-    const meg = items((o) => MEGILLAH_TYPES.has(o.type) && o.type !== 'Ruth-Koheles-ShirHashirim');
+    // Esther and Eichah megillot (Purim "Megillat Esther", pg02-r11; Tisha B'Av "Eichah/Lamentations", pg12-r03) but a
+    // Ruth-Koheles-ShirHashirim option only under R-RKS-LATER-SHABBAT or R-RKS-SHAVUOT-RUTH. They open from "Megillot only".
+    // R-RKS-LATER-SHABBAT (reference b76 b76-1-picker.png; reference qa6 item 2, qa6-2-sukkot2025-*.png, qa6-2-pesach2025-*.png,
+    // Diaspora): the row lists its Ruth/Kohelet/Shir HaShirim option when a Shabbat falls on one of its days after the
+    // festival's opening Yom Tov days (two in the Diaspora, one in Israel), the Shabbat the megillah is read on:
+    //   Pesach 2-Apr-2026, Shabbat 4-Apr the third day ("Intermed. Day 1 (on Shabbat)"): Shir HaShirim;
+    //   Pesach 13-Apr-2025, Shabbat 19-Apr the seventh day ("Day 7 (Shabbat)", no Shabbat Chol HaMoed): Shir HaShirim;
+    //   Sukkot 7-Oct-2025, Shabbat 11-Oct the fifth day ("Intermed. Day 3 - Shabbat"): Kohelet/Ecclesiastes;
+    //   Sukkot 26-Sep-2026, Shabbat the first day: none; Shavuot 22-May-2026, Shabbat the second day: no Ruth.
+    // It replaces R-RKS-SHABBAT-CHM (a Shabbat Chol HaMoed only), which Pesach 2025 refutes, and "Pesach always, the
+    // others never", which Sukkot 2025 refutes. A Diaspora Pesach always has one (its first day is never a Friday).
+    // R-RKS-SHAVUOT-RUTH (reference qa10 3-a, Israel, and qa9 2-a, Diaspora): Shavuot lists Megillat Ruth unless the day after
+    // its first day is a Shabbat (its first day a Friday). Listed: 12-Jun-2024 (Wed) in both locales. Not listed: Friday
+    // Shavuot 22-May-2026 (b60 4-shavuot, Israel; m7, both), 26-May-2023 (qa9 2-b, Diaspora; qa10 3-b, Israel, where the
+    // row itself has no Shabbat: so not "no Shabbat among its days"). UNVERIFIED: a Monday or Sunday Shavuot (2-Jun-2025,
+    // 5-Jun-2022), the other two weekdays 6 Sivan can fall on.
+    const opening = locale === 'israel' ? 1 : 2;
+    const laterShabbat = !!row.entry?.days.some((d, i) => i >= opening && dayOfWeek(d.abs) === SHABBAT);
+    const shavuotRuth = RKS_SHAVUOT_RUTH.on && reading.name === 'Shavuot' && row.abs !== undefined && dayOfWeek(row.abs + 1) !== SHABBAT;
+    const meg = items((o) => MEGILLAH_TYPES.has(o.type) && (o.type !== 'Ruth-Koheles-ShirHashirim' || laterShabbat || shavuotRuth));
     if (meg.length) groups.push({ title: `Megillah readings (${reading.name})`, items: meg });
     // Hoshana Rabbah lists its Tehillim books under the Torah reading (reference batch 21, hoshana-rabbah.png).
     const teh = items((o) => o.type === 'Tehillim');

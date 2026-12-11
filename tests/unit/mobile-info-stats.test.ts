@@ -33,6 +33,7 @@ describe('fillInfoStats', () => {
   it('the build date is the Pacific date; a timestamp must be exact UTC', () => {
     expect(fixedOn(parseFixAt(FIX.at))).toBe('fixed on 9 December 2026');
     expect(fixedOn(parseFixAt('2026-12-10T07:59:59Z'))).toBe('fixed on 9 December 2026'); // 11:59 PM PST on the 9th
+    expect(fixedOn(parseFixAt('2026-12-10T08:00:01Z'))).toBe('fixed on 10 December 2026'); // 12:00 AM PST on the 10th
     expect(fixedOn(parseFixAt('2026-07-01T06:30:00Z'))).toBe('fixed on 30 June 2026'); // PDT, UTC-7
     expect(() => parseFixAt('2026-12-09T08:17:09+01:00')).toThrow();
     expect(() => parseFixAt('2026-02-30T00:00:00Z')).toThrow();

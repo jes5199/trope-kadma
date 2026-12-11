@@ -4,6 +4,7 @@ import type { ReadingRow } from '../readings';
 import type { Style } from './tropedef';
 import type { Syllable } from '../syllables/syllabify';
 import { tropeUnits, prepareVerses, isDisjunctive, type TropeUnit, type VerseIn, type VerseRef, type UnitOpts, type PhraseEnds } from './units';
+
 export { prepareVerses } from './units';
 import { selectContext, unitView } from './context';
 import { allocate, type SylNote } from './allocate';
@@ -12,6 +13,9 @@ import { hz, pitchNumber, transposition } from './pitch';
 import { dur2ms, DEFAULT_BPM } from './duration';
 import { journeysAttribs, letteredOrdinals, melodyAttribs, melodyPassages, songOfMosesAttribs, verseKey } from './passages';
 import { isMelodyCode, melodyBaseName, NOT_A_UNIT } from './tropeNames';
+
+/** R-KETIV-GAP-A6-ALL-BOOKS on/off (a test turns it off for its red). */
+export const KETIV_A6_ALL_BOOKS = { on: true };
 
 /**
  * One sung note. Events map one-to-one, in order, onto the golden string's `[:index mark N]` groups.
@@ -91,12 +95,14 @@ export type AuxMelody = { style: Style; sings(ref: VerseRef): boolean };
 
 export type MelodyTrace = { units: TropeUnit[]; selections: Array<ReturnType<typeof selectContext>>; diag: string[] };
 
-/** allocate.ts A11b: the post-tonic vocal shewa syllables of a word not followed by a dagesh letter. */
+/** allocate.ts A11b: the post-tonic vocal shewa syllables of a word not followed by a dagesh letter. R-A6-POSTCHATEF: a
+ *  chatef (hataf) syllable counts as a vocal shewa does (docs/EXCEPTIONS.md E21): golden ps-book2 69:15 W./MI/M.A73(:AMAQ."Y, the tarcha's upbeats
+ *  d4 on U and MI sing e. 489 (k 2 + the (:A after the stress = 3; marks 12910-12911), not q 652. */
 function postShewa(w: VerseIn['words'][number], stress: number): number {
   const syls = w.syllables;
   let n = 0;
   for (let i = stress + 1; i < syls.length; i++) {
-    if (syls[i].kind !== 'shewa') continue;
+    if (syls[i].kind !== 'shewa' && syls[i].kind !== 'chatef') continue;
     const next = syls[i + 1];
     const t = next ? w.tokens[next.letters[0]] : undefined;
     if (!(t && t.t === 'letter' && t.marks.some((m) => m.kind === 'dagesh'))) n++;
@@ -254,6 +260,14 @@ export function melodyForVerses(verses: VerseIn[], style: Style, opts: MelodyOpt
     // BEFORE=REVIA. Without a read prefix the next is kept: golden m5-2 Esther 1:16 WA/Y.O74)MER *MW.M:KFN
     // **M:MW.KF81N sings BEFORE=REVIA (red when widened to every ketiv gap, as were Shavuot Day 2, Lech L'cha, Psalms).
     // Every other captured K1 pair (gen 33:4, deu 2:33, 33:9, psa 21:2, 77:1, 92:16, 105:28, 126:4, 148:2) is unchanged.
+    // R-KETIV-GAP-A6-ALL-BOOKS (reference b80 8; widens R-KETIV-GAP-A6 past Tehillim): the gap hides the unit before from A6 in
+    // every book, still only when the qere took the ketiv's read prefix (K1, `lent`). Golden b80-8 (Ha'azinu haftarah,
+    // Common Melody) 2Sa 22:23 K.I71Y KFL-*MI$:P.F+OW **MI$:P.F+F73Y/W: the TIPCHA's upbeats over KOL, MISH, PA sing k = 3
+    // (`O <326>`, `IY<326>`, `AH<326>`, marks 684-686), not A6's k + 1 after the MERCHA (245). A ketiv with no read prefix
+    // hides nothing: golden b69-7 (Gaster) Jer 2:15 (FRF71Y/W *NIC.:TFH **NIC.:T73W. sings A6 (`N IY<245>`, mark 706).
+    const ketivA6 = ketivGap || (!!pu0 && pu0.v === u.v && pu0.word < u.word - 1
+      && verses[u.v].words.slice(pu0.word + 1, u.word).some((w) => w.tokens.some((t) => t.t === 'kq' && t.kind === 'ketiv'))
+      && !!verses[u.v].words[u.word].lent && KETIV_A6_ALL_BOOKS.on);
     const nu0 = units[i + 1];
     const k1Next = !!nu0 && nu0.v === u.v && nu0.word > u.word + 1 && !!verses[u.v].words[nu0.word].lent;
     // R-PESIK-NEXT (Tehillim): a paseq word's next is the paseq, not the word after it: a MUNACH + paseq before an
@@ -274,15 +288,29 @@ export function melodyForVerses(verses: VerseIn[], style: Style, opts: MelodyOpt
     const next = units[i + 1];
     // A6 looks past a MUGRASH marker (it owns no syllable, P3) to the unit before it (golden m5-3 Psalm 150:1: the
     // REVIA after it compresses as k, `L AX<122>`)
+    // R-A6-OLEH-SHALSHELET (below): an empty yored (its word's one syllable is the oleh's: 68:20 60YO71WM) is not looked
+    // past; it is the unit that assimilates the next (R-A6-YORED), not the oleh before it.
     let pj = i - 1;
-    while (pj >= 0 && units[pj].syllables[1] < units[pj].syllables[0]) pj--;
+    while (pj >= 0 && units[pj].syllables[1] < units[pj].syllables[0] && units[pj].rest !== 'q') pj--;
     const prev = units[pj];
     // R-A6-YORED (reference b40): a yored (the MERCHA of an oleh ve-yored, R-OLEH-YORED: a group head with a q rest)
     // assimilates the unit after it, as the MERCHA it is: golden b40-4c (Tehillim Tutorial "Melody of Oleh v'Yored", Sephardic
     // - Syrian) after the names line `… (OWLEH-W:YO60WR"71D P?`, Y:$W.(O93WT's upbeat shewa sings `Y AX<82>` (k + 1, mark 12)
     // and WA75/Y.IG.FLW.02 `V AH | YY IY | GG AH` s. 245 (k + 1, marks 50–52). In the readings (ps-book1/3, m506) no
     // captured word after a yored tells k from k + 1: they are unchanged either way.
-    const assimilates = (x: TropeUnit | undefined) => !!x && (!x.disjunctive || x.rest === 'q');
+    // R-A6-OLEH-SHALSHELET (docs/EXCEPTIONS.md E16): in Tehillim an OLEH and a SHALSHELET without paseq, sung as
+    // conjunctives (no rest, no group: units.ts TEHILLIM_CONJUNCTIVE), do not assimilate the next unit: they are
+    // disjunctives for A6, as the ZARKA is. Golden ps-book2 50:23 Y:75KA60B.:DF71N/:NIY, the yored's upbeat shewa
+    // `B AX<122,174>` (mark 4567; k 1 + A11b 1, ours with A6 `<82>`), and ps-book5 137:9 W:/NIP."64C after $E/Y.O)X"65Z
+    // `V AX<122,147>` (mark 13445; k 2). The other two prose-disjunctive conjunctives do assimilate: the tarcha (220
+    // captured units tell it) and the ILLUY (23). No captured unit after an OLEH or a SHALSHELET sings A6.
+    // R-A6-SILLUQ-WORD (E17): nor does a conjunctive on the SILLUQ's own word assimilate the SILLUQ. Golden m506-book4
+    // and m506-ps106 106:39 B.:/MA71(AL:L"Y/HE75M `AL AH<326> | L AX<82> | L EY<326>` (marks 8451-8453; k 3), where the
+    // same word's ETNACHTA in 106:29 sings A6 (`AL AH<245>`), as do the 224 captured SILLUQs after a conjunctive on the
+    // word before and the 25 other units after a MERCHA on their own word.
+    const noA6 = (x: TropeUnit) => (!!opts.tehillim && (x.name === 'OLEH' || x.name === 'SHALSHELET') && !x.disjunctive)
+      || (u.name === 'SILLUQ' && x.v === u.v && x.word === u.word);
+    const assimilates = (x: TropeUnit | undefined) => !!x && (!x.disjunctive || x.rest === 'q') && !noA6(x);
     // R-A6-MAHPAKH (reference b40: a mahpakh on the unit's own word does not assimilate it) is retired by reference b50: the
     // mahpakh assimilates as every conjunctive does, and Qoh 1:7's k = 3 in Spiro is k = 2 (R-MAHPAKH-SHEWA-STRESS) + 1.
     const msStress = mahpakhShewaStress(syls, u, units[i - 1]);
@@ -295,7 +323,7 @@ export function melodyForVerses(verses: VerseIn[], style: Style, opts: MelodyOpt
     // ADJUST_HIGH_MILEIL_LAST_NOTE="FALSE"): golden b29-2, Jacobson Est 2:4 w7 T.A74XAT, EST2:4 ATTRIB="7" `g6 a6`:
     // `T'AH<489,233>` then `CH AH T<326,261>` (mark 1705–1706); the copy (A3) would sing a6 on TA as well.
     const alloc = allocate(sel.context.notes, { syllables: syls, owned, stressSyl: u.stressSyl,
-      last: !next || next.v !== u.v || next.word !== u.word, paseqTk: u.code === '04' && u.beforePesik, assimilate: !passage && assimilateRhythm && !ketivGap && (pj < 0 ? i === 0 && !!opts.prevAssimilates : assimilates(prev)), truncate,
+      last: !next || next.v !== u.v || next.word !== u.word, paseqTk: u.code === '04' && u.beforePesik, assimilate: !passage && assimilateRhythm && !ketivA6 && (pj < 0 ? i === 0 && !!opts.prevAssimilates : assimilates(prev)), truncate,
       noRisingCopy: noRisingCopy || !!passage, postShewa: postShewa(verses[u.v].words[u.word], u.stressSyl),
       // K2 / R-LENT-UNIT: the Psalm opening's empty `=` syllable counts as a one-syllable lent prefix (allocate.ts)
       lent: u.syllables[0] === 0 ? verses[u.v].words[u.word].lent ?? (verses[u.v].words[u.word].leadEmpty ? 1 : undefined) : undefined,

@@ -55,7 +55,7 @@
   font-style: normal; font-size: 12px; font-weight: 700; margin-inline-start: 8px; padding: 1px 7px; border-radius: 999px;
   background: var(--accent); color: var(--on-accent); vertical-align: 1px;
 }
-.m-rp-title { grid-area: t; font-weight: 600; overflow-wrap: anywhere; }
+.m-rp-title { grid-area: t; font-weight: 600; overflow-wrap: anywhere; text-wrap: pretty; }
 .m-rp-sub { grid-area: s; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 .m-rp-badge { grid-area: b; display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; white-space: nowrap; color: var(--muted); }
 .m-rp-badge.verified { color: var(--ok); }

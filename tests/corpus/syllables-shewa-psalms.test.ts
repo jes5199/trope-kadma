@@ -36,19 +36,23 @@ describe('positive control: the goldens sing these words so', () => {
     ['ps-book2.txt', 7840, '[:index mark 7840][M <0,147>AX<82,147> ]'],
     ['ps-book2.txt', 7841, '[:index mark 7841][N <0,147>AH<326,147> ]'],
   ])('%s mark %i', (f, n, body) => expect(markOf(f, n)?.trim()).toBe(body));
-  it('no AX mark of any golden has a coda (R-SHEWA-OPEN\'s evidence), over a non-empty corpus', () => {
+  it('no AX mark of any golden has a sounded coda (R-SHEWA-OPEN\'s evidence), over a non-empty corpus; the one coda is qa3-1\'s quiescent alef', () => {
     const files = fs.readdirSync(evidenceDir).filter((f) => f.endsWith('.txt'));
-    let ax = 0, coda = 0;
-    for (const f of files) for (const m of golden(f).matchAll(/AX<\d+(?:,\d+)?>([^\]]*)\]/g)) { ax++; if (m[1].trim() && m[1].trim() !== '-') coda++; }
+    let ax = 0;
+    const coda: string[] = [];
+    for (const f of files) for (const m of golden(f).matchAll(/AX<\d+(?:,\d+)?>([^\]]*)\]/g)) { ax++; if (m[1].trim() && m[1].trim() !== '-') coda.push(`${f} ${m[1].trim()}`); }
     expect(files.length).toBeGreaterThan(400);
     expect(ax).toBeGreaterThan(40000);
-    expect(coda).toBe(0);
+    expect(coda).toEqual(['qa3-1-gen45_14.txt JH<10,>']); // Gen 45:14 (AL-CAW.:)R"71Y `VV AX JH | R 'EY` (mark 11)
   });
 });
 
 describe('R-SHEWA-OPEN (syllabify.ts lettered): a vocal shewa\'s syllable is open', () => {
   it('34:10 Y:R74)W. `Y AX | R JH U` (golden ps-book1 14300-14301): the resh opens the shureq\'s syllable', () => {
     expect(marks('Y:R74)W.')).toEqual(['Y AX', 'R JH<10,> U']);
+  });
+  it('restated by door qa3: a quiescent alef right after the shewa stays in its syllable, Gen 45:14 CAW.:)R"71Y `VV AX JH | R EY` (golden qa3-1 marks 11-12)', () => {
+    expect(marks('CAW.:)R"71Y', { lastWordOfVerse: false })).toEqual(['T S AH', 'VV AX JH<10,>', 'R EY']);
   });
   it('controls: a shureq\'s onset after a vocal shewa (1Sa 15:6 R:D61W.), a vocal shewa before a full vowel (59:1) unchanged', () => {
     expect(marks('R:D61W.', { lastWordOfVerse: false })).toEqual(['R AX', 'D U']);
@@ -103,18 +107,21 @@ describe('reach over the whole data', () => {
           if (r.startsWith('W9') && !/W9 article/.test(r)) add('W9p', id);
         },
       });
-      // R-SHEWA-OPEN: no vocal-shewa syllable has a coda; the words whose letters it moves
+      // R-SHEWA-OPEN: no vocal-shewa syllable has a sounded coda; the words whose shewa keeps a quiescent alef
       for (const s of syllablesOf(a)) {
         if (s.kind !== 'shewa') continue;
         const inS = a.chars.filter((c) => c.tok >= s.letters[0] && c.tok <= s.letters[1]);
-        const nuc = inS.findIndex((c) => c.kind === 'shewa');
-        if (nuc < inS.length - 1) add('coda', id);
+        const tail = inS.slice(inS.findIndex((c) => c.kind === 'shewa') + 1);
+        if (tail.length) add(tail.every((c) => c.ch === ')' && !c.kind) ? 'alef coda' : 'coda', id);
       }
     });
   }
   it('the positive control: the data is there', () => expect(seen.size).toBeGreaterThan(10000));
-  it('no vocal shewa closes its syllable anywhere (was 34:10, 1Sa 12:24, Gen 45:14, Jud 5:30)', () => {
+  it('no vocal shewa closes its syllable on a sounded letter anywhere (was 34:10, 1Sa 12:24)', () => {
     expect(hits.get('coda') ?? []).toEqual([]);
+  });
+  it('a quiescent alef closes it in two words: Gen 45:14 (captured, qa3-1) and Jud 5:30, the same word', () => {
+    expect(hits.get('alef coda')).toEqual(['gen 45:14', 'jud 5:30']);
   });
   it('R-SHEWA-MUGRASH changes 39:5 alone (after a short vowel W7 already read the shewa silent)', () => expect(hits.get('W6m')).toEqual(['psa 39:5']));
   it('the widened R-SHEWA-ARTICLE decides 59:1 alone', () => expect(hits.get('W9p')).toEqual(['psa 59:1']));
