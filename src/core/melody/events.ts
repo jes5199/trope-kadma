@@ -16,6 +16,8 @@ import { isMelodyCode, melodyBaseName, NOT_A_UNIT } from './tropeNames';
 
 /** R-KETIV-GAP-A6-ALL-BOOKS on/off (a test turns it off for its red). */
 export const KETIV_A6_ALL_BOOKS = { on: true };
+/** R-K1-PREV on/off (a test turns it off for its red). */
+export const K1_PREV = { on: true };
 
 /**
  * One sung note. Events map one-to-one, in order, onto the golden string's `[:index mark N]` groups.
@@ -55,6 +57,7 @@ export type MelodyOpts = {
   voiceAdj: 6 | 0 | -6 | -12;
   bpm?: number;
   /** the last row ends an aliyah (END_OF_ALIYAH on its closing phrase) */ endOfAliyah?: boolean;
+  /** with endOfAliyah: the row before the last closes with END_OF_ALIYAH too (R-EOA-KQ-BACK) */ endOfAliyahPrev?: boolean;
   /** the last row ends its book (END_OF_BOOK instead of END_OF_ALIYAH on its closing phrase: B1) */ endOfBook?: boolean;
   /** the previous part of the call ended its book (B2: END_OF_BOOK carries into this part's opening clause) */ carryEndOfBook?: boolean;
   /** R-A6-PART: the previous part of the call ended on a unit that assimilates the next (A6): this part's first unit is
@@ -155,7 +158,7 @@ function auxRuns(verses: VerseIn[], style: Style, opts: MelodyOpts, trace?: Melo
     const t: MelodyTrace = { units: [], selections: [], diag: [] };
     const ev = melodyForVerses(r.vs, r.aux ? auxStyle : started ? after : style, {
       ...base, noChapterEnds: true,
-      endOfAliyah: last && opts.endOfAliyah, endOfChapter: last && opts.endOfChapter, endOfBook: last && opts.endOfBook,
+      endOfAliyah: last && opts.endOfAliyah, endOfAliyahPrev: last && opts.endOfAliyahPrev, endOfChapter: last && opts.endOfChapter, endOfBook: last && opts.endOfBook,
       carryEndOfBook: k === 0 && opts.carryEndOfBook }, t);
     const bend = (r.aux ? auxStyle : started ? after : style).pitchbend;
     out.push(...ev.map((e) => ({ ...e, unit: e.unit < 0 ? e.unit : e.unit + units,
@@ -180,6 +183,7 @@ export function melodyForVerses(verses: VerseIn[], style: Style, opts: MelodyOpt
   const unitOpts: UnitOpts = {
     styleTropes: new Set(style.tropes.keys()),
     endOfAliyahVerse: opts.endOfAliyah ? verses.length - 1 : undefined,
+    endOfAliyahPrevVerse: opts.endOfAliyah && opts.endOfAliyahPrev && verses.length > 1 ? verses.length - 2 : undefined,
     endOfBookVerse: opts.endOfBook ? verses.length - 1 : undefined, carryEndOfBook: opts.carryEndOfBook,
     tehillim: opts.tehillim, phraseEnds: opts.phraseEnds,
     // R-MELODY-WORDS: the passage functions take the word's number among the verse's lettered words (passages.ts)
@@ -268,6 +272,15 @@ export function melodyForVerses(verses: VerseIn[], style: Style, opts: MelodyOpt
     const ketivA6 = ketivGap || (!!pu0 && pu0.v === u.v && pu0.word < u.word - 1
       && verses[u.v].words.slice(pu0.word + 1, u.word).some((w) => w.tokens.some((t) => t.t === 'kq' && t.kind === 'ketiv'))
       && !!verses[u.v].words[u.word].lent && KETIV_A6_ALL_BOOKS.on);
+    // R-K1-PREV (reference b93 1; the mirror of R-K1-NEXT, every book): a unit on a qere word that took its ketiv's read
+    // prefix (K1), with the unread ketiv between it and the unit before, has no previous unit: AFTER=X matches nothing.
+    // Golden b93-1 (Moroccan (Idelsohn), Sh'mini "Shabbat") Lev 9:22 )AH:ARO94N )ET-*YFDOW **YFDF91Y/W: the TEVIR sings
+    // DEFAULT `^g4 f8 g8 a4` (`JH EH<652,196>T | Y AH<652,196> | D 'AH<326,174>- 'AH<326,196>- 'AH<652,220>V`, marks
+    // 995-999), not AFTER="DARGA" `^f4 a8 g11 a11 b-8` (ours was 174 upbeats and four notes, one mark more). The DARGA
+    // before it already sang DEFAULT, not BEFORE="TEVIR" (R-K1-NEXT), so the ketiv hides the pair from both sides.
+    const k1Prev = K1_PREV.on && !!pu0 && pu0.v === u.v && pu0.word < u.word - 1
+      && verses[u.v].words.slice(pu0.word + 1, u.word).some((w) => w.tokens.some((t) => t.t === 'kq' && t.kind === 'ketiv'))
+      && !!verses[u.v].words[u.word].lent;
     const nu0 = units[i + 1];
     const k1Next = !!nu0 && nu0.v === u.v && nu0.word > u.word + 1 && !!verses[u.v].words[nu0.word].lent;
     // R-PESIK-NEXT (Tehillim): a paseq word's next is the paseq, not the word after it: a MUNACH + paseq before an
@@ -278,7 +291,8 @@ export function melodyForVerses(verses: VerseIn[], style: Style, opts: MelodyOpt
       ? selectContext(style, { ...view, name: passage.trope, attribs: [...(view.attribs ?? []), passage.attrib] })
       : selectContext(style, { ...view, beforePesik: !!opts.tehillim && u.beforePesik,
         ...(opts.tehillim && u.beforePesik ? { next: 'PESIK' } : {}),
-        ...(ketivGap ? { prevDisjunctive: false } : {}), ...(k1Next ? { next: null } : {}) });
+        ...(ketivGap ? { prevDisjunctive: false } : {}), ...(k1Prev ? { prev: null } : {}),
+        ...(k1Next ? { next: null } : {}) });
     trace?.selections.push(sel);
     const syls = verses[u.v].words[u.word].syllables;
     if (!perWord.has(key)) perWord.set(key, syls.map(() => []));
@@ -327,6 +341,10 @@ export function melodyForVerses(verses: VerseIn[], style: Style, opts: MelodyOpt
       noRisingCopy: noRisingCopy || !!passage, postShewa: postShewa(verses[u.v].words[u.word], u.stressSyl),
       // K2 / R-LENT-UNIT: the Psalm opening's empty `=` syllable counts as a one-syllable lent prefix (allocate.ts)
       lent: u.syllables[0] === 0 ? verses[u.v].words[u.word].lent ?? (verses[u.v].words[u.word].leadEmpty ? 1 : undefined) : undefined,
+      // R-LENT-SPLIT (allocate.ts): the word's last unit counts the lent syllables an earlier unit of the word sings
+      ...(u.syllables[0] > 0 && (verses[u.v].words[u.word].lent ?? 0) > 0 && (!next || next.v !== u.v || next.word !== u.word)
+        && units.some((x) => x.v === u.v && x.word === u.word && x.syllables[0] === 0)
+        ? { lentBefore: verses[u.v].words[u.word].lent } : {}),
       // R-PASHTA-PAST-STRESS / R-FILL-PAST-STRESS: the 03 after its word's 33 (the 33 marks the stress). Not "after the
       // syllabifier's stressed syllable": a meteg-stressed word (Lev 21:3 HF35Y:TF73H) then lost its TIPCHA's g (b18-5 red)
       // R-MAHPAKH-SHEWA-STRESS (below) sets both for a PASHTA after its word's own mahpakh (b53: not a KADMA)

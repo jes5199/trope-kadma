@@ -47,14 +47,14 @@ const press = (row: PickerRow, loc: Locale = 'diaspora') => {
 };
 const lines = (r: PickerRow, loc: Locale = 'diaspora') =>
   rowOptions(r, byName.get(r.reading)!, loc).groups.flatMap((g) => g.items.map((i) => i.label));
-const listed = (from: string, to: string, loc: Locale = 'diaspora') => pickerRows(absFromIso(from), absFromIso(to), loc, 'all').map(show);
+const listed = (from: string, to: string, loc: Locale = 'diaspora') => pickerRows(absFromIso(from), absFromIso(to) + 1, loc, 'all').map(show); // a window through `to` (R-RANGE-END-FIRST-DAY)
 const without = <T>(label: string, f: () => T): T => {
   const has = AWE_ROWS.has;
   AWE_ROWS.has = (r) => r.label !== label && has(r);
   try { return f(); } finally { AWE_ROWS.has = has; }
 };
 const near = (t: number, loc: Locale) => pickerRows(t - 60, t + 60, loc, 'all').filter((r) => r.abs !== undefined);
-const parshaOn = (d: number, loc: Locale) => pickerRows(d, d, loc, 'all').find((r) => r.kind === 'parsha' && r.abs === d);
+const parshaOn = (d: number, loc: Locale) => pickerRows(d, d + 1, loc, 'all').find((r) => r.kind === 'parsha' && r.abs === d);
 const lastDay = (r: PickerRow) => (r.entry ? r.entry.days[r.entry.days.length - 1].abs : r.abs!);
 /** The same-label row nearest the same Hebrew date a year back (b17). */
 const sameBack = (row: PickerRow, loc: Locale) => {

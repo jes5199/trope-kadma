@@ -358,7 +358,8 @@ transcribed from `r5-*-rows/pgNN-rMM.png`: label, date column, preselected optio
   25-Nov-2024 .. 4-Jan-2027, two days later than the original. No rule tried fits all four points.
 
 ### The left list (`r1`, `r2`)
-- Rows are dated readings whose every date falls inside the range, sorted by first date. On a tie, a parasha comes
+- Rows are dated readings whose every date falls inside the range and whose first date is before its last day
+  (R-RANGE-END-FIRST-DAY, tt-well, 2026-12-11 below), sorted by first date. On a tie, a parasha comes
   before a holiday. Dates: one date, "a/b" for two, "a > b" for three or more.
 - Maroon book headers ("B'reisheet/Genesis", "Sh'mot/Exodus", "Vayikra/Leviticus", "B'midbar/Numbers",
   "D'varim/Deuteronomy") stay pinned while the list scrolls. A holiday sits under the book of the latest parasha
@@ -1156,7 +1157,7 @@ Sweep: Common Melody / Torah, Gen–Deut chapter by chapter (`tests/corpus/no-no
 | Group | Words | What the original does (capture) | Ours |
 |---|---|---|---|
 | A: the verse's silluq written 95 (no 75) | gen 41:9 w8 `HA/Y.O95WM00`, exo 7:23 w6, lev 21:18 w13 | Sung as SILLUQ with `.` and the closing rest, **in Psalms only** (m506 Ps 95:9, 148:12, Sephardic - Syrian). No Torah capture covers these words. | S3 (`units.ts wordUnits`, since 5edaf32): sung as SILLUQ. Torah UNVERIFIED: reference request js-verification-batch-2 item 1 (Mikeitz Kohen). |
-| B: the Decalogue's `00]L` inside a row | exo 20:13 w1/w4/w7, deu 5:17 w1/w4/w7 | m663-4 marks 4997–5016: `L 'O … T IY R … 'AH CH.` `[JH<978,>-]`, then the same after v'lo tinaf and v'lo tignov. Each short commandment ends its own verse. m553c marks 550/577/657: Ex 20:2, 20:3, 20:4 (no `00`) end with no `.`, so 20:2–6 run as one verse. **The original sings the one text in the data, and that text is the upper accentuation (ta'am elyon): one verse per commandment.** There is no second (lower) text to choose. | S5 (since 9648e6f): byte-gated on m663-4 Deut 5:17 (`speak-m663.test.ts`). Exo 20:13 has the same structure; no capture of its own. |
+| B: the Decalogue's `00]L` inside a row | exo 20:13 w1/w4/w7, deu 5:17 w1/w4/w7 | m663-4 marks 4997–5016: `L 'O … T IY R … 'AH CH.` `[JH<978,>-]`, then the same after v'lo tinaf and v'lo tignov. Each short commandment ends its own verse. m553c marks 550/577/657: Ex 20:2, 20:3, 20:4 (no `00`) end with no `.`, so 20:2–6 run as one verse. **The original sings the one text in the data, and that text is the upper accentuation (ta'am elyon): one verse per commandment.** There is no second (lower) text to choose. | S5 (since 9648e6f): byte-gated on m663-4 Deut 5:17 (`speak-m663.test.ts`) and, since reference b88, on Exo 20:13 itself: b88-8 (custom Torah EXO20:12-20:14, Common Melody, marks 0..152) byte for byte, lo tirtzach / lo tinaf / lo tignov / lo ta'aneh each ending its own verse (`speak-b88.test.ts`). **Captured.** |
 | C: a read prefix before a maqaf and a ketiv (K1) | 20 words: gen 33:4 w5 `(AL-*CAW.F)RO/W`, gen 34:3 w5, 34:12 w10, 36:5 w2, 36:14 w10, 39:20 w8, exo 21:8 w3, 22:4 w5, 35:11 w5, lev 9:22 w2, 11:21 w8, 21:5 w0, 25:30 w9, deu 2:33 w6, 22:21 w1, 22:24 w9, 22:25 w3, 27:10 w5, 32:13 w1, 33:9 w8 | The prefix is sung, as pre-tonic syllables of the qere: m461 Deut 33:9 marks 414–418, m671-1 Ex 21:8 (`):A$ER-*LO) **L/OW`), m663-2 1Sa 20:38. **The chant does not drop it.** Which pane word is highlighted while it is sung: no capture. | K1/K2: its notes are events of the qere word, so the pane's עַל־ is never highlighted and the staff puts AL under the qere. The highlight and staff are UNVERIFIED: reference request js-verification-batch-2 item 2 (Gen 33:4). |
 | D: the inverted nun | num 10:35 w0, 10:36 w7 `N]8` | No letters. No capture of Num 10:35. | Nothing is sung and there is no rest. UNVERIFIED: reference request item 3 (B'ha'alotcha Shishi). |
 The sweep gate pins the set (the 20 prefixes, 55 ketivs, 2 nuns; A and B close on SILLUQ). It went red on the 2aeb7d5
@@ -3872,7 +3873,7 @@ B. The picker In Israel (tests/corpus/picker-b60.test.ts).
   23 Tishrei in Israel only (R-CAL-ISRU-CHAG-ISRAEL), black Pesach Sheni / Lag B"Omer / Tu B'Av, Shabbat Chazon and Nachamu
   (R-CAL-CHAZON-NACHAMU), "Eve Omer 50" on 5 Sivan (R-CAL-OMER-50). B'har and B'chukotai 2029, Mattot and Masei 2022 apart.
 - Item 8: Holidays only matches row for row and ends with Chanukah 25-Dec-2027 > 1-Jan-2028, past the 28-Dec-2027 range end
-  (R-HOLIDAYS-ONLY-FIRST-DAY; reference ask tt-9ar1).
+  (R-HOLIDAYS-ONLY-FIRST-DAY; reference ask tt-9ar1; replaced by R-RANGE-END-OVERHANG, reference QA16 2026-12-11).
 - Item 9: the opening rows (3-Dec Vayeishev; 10-Dec Rosh Chodesh Tevet; 17-Jul-2027 Balak alone in Israel, Chukkat+Balak in
   the Diaspora; 18/19/21-Jul Fast of Tammuz; 25-Jul Mattot+Masei) and their ranges match; "In Israel" is kept on reopen (b and
   c differ only by the focus rectangle). The b22 ±year sequences in Israel match Diaspora's. Rosh Chodesh Adar II +year (no
@@ -4199,8 +4200,8 @@ reading is opened in the gate from the picker line the reference's picker shot s
   weekday - (Chabad)"** (Moroccan (Idelsohn), 20,073 B, 0-518): byte for byte at the first run, no engine change.
 - **3, the row**: the request's "Noach 21-Oct-2028" (range +1 year) was not in the reference's list: after +year the range was
   12-Sept-2026..21-Oct-2028 and All Readings ended B'reisheet 14-Oct-2028, Rosh Chodesh Heshvan 20/21-Oct-2028 (Torah
-  "Rosh Chodesh" only). Ours lists Noach 21-Oct-2028 for that range (a Shabbat on the range's last day): tt-well (with
-  tt-9ar1, the list's end). Our Noach option's call is the same string as Va'eira's (gated).
+  "Rosh Chodesh" only). Ours listed Noach 21-Oct-2028 for that range (a Shabbat on the range's last day): **fixed**,
+  R-RANGE-END-FIRST-DAY (tt-well, 2026-12-11, below). Our Noach option's call is the same string as Va'eira's (gated).
 - **4 Sukkot Israel "Intermed. Day 4"** (Moroccan (Idelsohn) 19,158 B, 0-495; 4x the same in Gaster 21,782 B, 0-575):
   NOT a finding. The README names "(some Chabad)", but both picker shots (4 and x-4gaster) highlight "Israel - Intermed.
   Day 4 - weekday - (standard)" and the Details pane names it, Kohen..Revii NUM29:26-29:28, as the four tabs show: the
@@ -5540,3 +5541,913 @@ tests/fixtures/golden/b87-1-mattot-masei.txt; gate tests/corpus/speak-b87.test.t
 - Validation index regenerated: 851 -> 864 of 1075 verified (by capture 472 -> 477), verses 7109 -> 7264 (the plan's
   864). Mattot+Masei "Shabbat" (244 of 244) and its Maftir and triennial variants, Mattot and Masei read apart, in
   Moroccan (Idelsohn). Floor pins raised (red on main's index, green on the new one).
+
+## 2026-12-11 reference batch 88: batch 8 of the verify plan (b88), seven whole readings and Exo 20:12-14 (speech; shots/b88, SHA256SUMS checked)
+TT6 6.0.422 under Wine, Diaspora, a fresh launch per capture, defaults (Accent blank), every tab ticked (*-top.png), the
+melody set in What you hear (*-style.png), toolbar Play from the first tab's w1 to the end. Item 8 from the Custom
+reading dialog (b88-8-dialog.png: type Torah, Rishon = EXO20:12-20:14, nothing else), one speak call. Goldens
+tests/fixtures/golden/b88-*.txt; gate tests/corpus/speak-b88.test.ts.
+| # | row > line | melody | marks | B | result |
+|---|---|---|---|---|---|
+| 1 | Sh'mini Atzeret 3-Oct-2026 > "Haftarah: Haftarat Sh'mini Atzeret-Diaspora: Most Ashkenazim" (1Ki 8:54-9:1) | Kreinces | 0..955 | 37,216 | byte for byte |
+| 2 | Vayeitzei 29-Nov-2025 > "Haftarah: Most Ashkenazim (HOS12:13-14:10)" | Moses Gaster | 0..1347 | 51,354 | byte for byte |
+| 3 | Tehillim only > Tehillim by Chapter > "Tehillim Chapter 144" (Ps 144:1-15) | Syrian | 0..517 | 20,085 | byte for byte |
+| 4 | B'har 22-May-2027 > "Haftarah: Most Ashkenazim and Sephardim" (Jer 32:6-27) | Moses Gaster | 0..1543 | 59,040 | byte for byte |
+| 5 | Yitro 7-Feb-2026 > "Haftarah: Most Ashkenazim" (Isa 6:1-7:6, 9:5-6, two tabs) | Moses Gaster | 0..1440 | 54,802 | byte for byte |
+| 6 | Tehillim only > Tehillim by Chapter > "Tehillim Chapter 27" (Ps 27:1-14) | Syrian | 0..553 | 21,436 | byte for byte |
+| 7 | Tehillim only > Tehillim by Chapter > "Tehillim Chapter 34" (Ps 34:1-23) | Syrian | 0..557 | 21,962 | byte for byte |
+| 8 | Custom reading, Torah, Rishon = EXO20:12-20:14 | Common Melody | 0..152 | 5,869 | byte for byte |
+- All eight byte for byte at the first run; no rule changed. Item 5's first reference run opened Yitro's Torah "Shabbat" by
+  mistake and was discarded (README); the gated file is the recapture of the haftarah. Every row's option list and
+  Details match the *-picker.png shots (Vayeitzei: three Torah lines, four haftarot; Tehillim by Chapter 136..149, 25..38
+  and 34..47 in order).
+- **Item 1 and R-BEFORE-LEGARMEH-BASE.** 1Ki 8:65 is the verse b85-2 (N.Schwartz) fixed. Kreinces (Haftarah) has no
+  MERCHA BEFORE="MUNACH_LEGARMEH"; it has MERCHA BEFORE="MUNACH" `^a8 a8` (the data's "Should be Before MUNACH_LEGARMEH"
+  comment on it) and DEFAULT `^a8 C6`. The original sings MI/L.:/BO71W) before the munach legarmeh X:AMF74T05 with
+  BEFORE="MUNACH" (marks 760-762, all 165 Hz: `M IY<326,165> | L AX<122,165> | V 'O<326,165>`). So the rule's reading,
+  a legarmeh is MUNACH to BEFORE, holds in a second style with the opposite outcome (a specific context, not the
+  DEFAULT). Red (speak-b88): with that MERCHA context removed, item 1 differs at 1Ki 8:65.
+- **Item 8, the first capture of Exo 20:13** (rule S5, until now gated only on Deut 5:17, m663-4). The original sings the
+  data's one text (ta'am elyon): 20:12, then lo tirtzach, lo tinaf, lo tignov and lo ta'aneh... each as its own verse
+  (6 verse ends in 3 verses). Each short commandment: "lo" on 233 Hz falling to 207 Hz (`L 'O<326,233>- 'O<652,207>`),
+  a 326 ms rest, then the verb with the sof-pasuk cadence, its unstressed syllable at 207 Hz, the stress at 233 Hz
+  (489 ms) falling to 185 Hz (652 ms) with `.`, then a 978 ms verse-end rest (marks 53-59, 60-66, 67-73); 20:12 and
+  lo ta'aneh's "shaker" close the same way (marks 50-52, 87-89).
+- Reds (speak-b88): each Torah/Haftarah golden in Common Melody (item 8 in Moses Gaster); the neighbour lines (Sh'mini
+  Atzeret Sephardim and Chabad, Vayeitzei Some Ashkenazim, B'har Chabad, Yitro "Shabbat"); Tehillim Chapters 143, 26
+  and 33; EXO20:12-20:13; a one-byte change to our call.
+- Validation index regenerated: 864 -> 874 of 1075 verified (by capture 477 -> 486), verses 7264 -> 7325 (the plan's
+  874). Verified by capture: the Sh'mini Atzeret Most Ashkenazim haftarah in Kreinces (14 of 14); the Vayeitzei Most
+  Ashkenazim (28 of 28; its Some Ashkenazim line, + Joel 2:26-27, 30 of 30), B'har (22 of 22; its Chabad line, 17 of 17) and Yitro
+  Most Ashkenazim (21 of 21; its Sephardim and Chabad line, 13 of 13) haftarot in Moses Gaster; Tehillim by Chapter 144, 27 and 34 in Syrian,
+  each now whole (the chapter's first verse opens the call); the custom range EXO20:12-20:14 in Common Melody (captured
+  whole). Floor pins raised (red on main's index, green on the new one).
+
+## 2026-12-11 reference batch 89: the High Holiday melodies, one whole reading per HiHoliday melody (speech; shots/b89, SHA256SUMS checked)
+TT6 6.0.422 under Wine, Diaspora, default range, a fresh launch per capture, defaults (Accent blank), every tab ticked
+(*-top.png), the melody set in What you hear (*-style.png), toolbar Play from the first tab's w1 to the end. Each line
+opened from its row in the picker (*-picker.png: the row's Torah lines, the line selected, its Details). Goldens
+tests/fixtures/golden/b89-*.txt; gate tests/corpus/speak-b89.test.ts. No planner estimate: our call computed and
+compared byte for byte.
+| # | row > line | melody | tabs | marks | B | result |
+|---|---|---|---|---|---|---|
+| 1 | Rosh Hashanah 12-Sep-2026 > "Shabbat Rosh Hashanah Day 1-Holiday Melody" (Gen 21:1-34, Maftir Num 29:1-6) | Binder High Holiday | 8 | 0..2196 | 84,393 | byte for byte |
+| 2 | Rosh Hashanah 12-Sep-2026 > "Rosh Hashanah Day 2-Holiday Melody" (Gen 22:1-24, Maftir Num 29:1-6) | Jacobson High Holiday | 6 | 0..1887 | 72,633 | byte for byte |
+| 3 | Yom Kippur 21-Sep-2026 > "Shacharit-Holiday Melody" (Lev 16:1-34, Maftir Num 29:7-11) | Spiro High Holiday | 7 | 0..2811 | 107,737 | byte for byte |
+| 4 | Yom Kippur 21-Sep-2026 > "Shacharit Reform Alt.-Holiday Melody" (Deu 29:9-14, 30:1-20) | Chabad High Holiday | 6 | 0..2028 | 77,116 | byte for byte |
+| 5 | Yom Kippur 21-Sep-2026 > "Minchah-Holiday Melody (Some Congregations)" (Lev 18:1-30) | N.Schwartz High Holy Days high key | 3 | 0..1317 | 50,984 | byte for byte |
+| 6 | Rosh Hashanah 12-Sep-2026 > "Rosh Hashanah-Holiday Melody (Reform Svc 2-B'reisheet)" (Gen 1:1-2:3, Maftir Num 29:1-6) | Binder Hi Holiday (Mod) | 6 | 0..2335 | 89,929 | byte for byte |
+- All six byte for byte at the first run; no rule changed. The first whole High Holiday readings captured, and the first
+  capture of "Ashkenazic - N.Schwartz High Holy Days high key" (until now matched only on one staff shot, b28 2a).
+- The picker: Rosh Hashanah 12-Sep-2026/13-Sep-2026 lists exactly its nine Torah lines (then four haftarot); Yom Kippur
+  21-Sep-2026 begins with the thirteen Torah lines in view (the shot's list scrolls), "Shacharit Reform  Alt.-Standard
+  Melody" with its two spaces as the data has it. Every Details matches our tabs (MAFTIR included on items 1, 2, 3, 6).
+- **The melody menu.** Each of the six lines opens as type HiHoliday, labelled "High Holiday Torah", and What you hear
+  offers exactly the six HiHoliday melodies in the original list's order: Binder Hi Holiday (Mod), Jacobson High Holiday,
+  Binder High Holiday, Chabad High Holiday, Spiro High Holiday, N.Schwartz High Holy Days high key (stylesOfType, file
+  order). Gated (speak-b89 MELODY MENU); red: the same rows' Standard Melody lines open as Torah, whose menu holds none of
+  the six.
+- Reds (speak-b89): each golden in the next HiHoliday melody; each against a neighbour HiHoliday line; a one-byte change.
+- Validation index regenerated: 874 -> 880 of 1075 verified (by capture 486 -> 492), verses 7325 unchanged (these verses
+  were already counted in other melodies). Verified by capture: the six lines above, each in its melody, every verse
+  (40, 30, 39, 26, 30, 40). Pins red on main's index, green on the new one (mobile-validation.test.ts).
+
+## 2026-12-11 reference batch 90: batch 10 of the verify plan, five whole readings (speech; shots/b90, SHA256SUMS checked)
+TT6 6.0.422 under Wine, Diaspora, a fresh launch per capture, defaults (Accent blank), every tab ticked (*-top.png), the
+melody set in What you hear (*-style.png), toolbar Play from the first tab's w1 to the end. Each line opened from the
+range, cycle, row and line its *-picker.png shows (the Details pane = our tabs). Goldens tests/fixtures/golden/b90-*.txt;
+gate tests/corpus/speak-b90.test.ts.
+| # | row > line | melody | tabs | marks | B | result |
+|---|---|---|---|---|---|---|
+| 1 | Vaychi 3-Jan-2026 > "Shabbat" (Gen 47:28-50:26) | Moroccan (Idelsohn) | 8 | 0..4231 | 168,794 | byte for byte |
+| 2 | Tehillim > Tehillim by Chapter > "Tehillim Chapter 103" (Ps 103:1-22) | Syrian | 1 | 0..583 | 22,919 | byte for byte |
+| 3 | B'reisheet 14-Oct-2028 (+1 year) > "Haftarah: Sephardim, Chabad and Frankfurt a.M." (Isa 42:5-21) | Schubert | 1 | 0..808 | 30,952 | byte for byte |
+| 4 | Mishpatim 6-Feb-2027 (cycle "Triennial reading - year 3") > "Shabbat Triennial year 3" (Exo 23:20-24:18) | Common Melody | 8 | 0..2012 | 77,834 | byte for byte |
+| 5 | Vayeishev 13-Dec-2025 > "Haftarah" (Amos 2:6-3:8) | Spiro | 1 | 0..961 | 36,998 | byte for byte |
+- All five byte for byte at the first run; no rule changed. The reference's size check (marks and length) matched on all five.
+- The picker: each row lists exactly the lines its shot shows; with the cycle on "Triennial reading - year 3" Mishpatim
+  lists "Shabbat Triennial year 3" in place of "Shabbat". Tehillim by Chapter lists Chapters 103..116 in order.
+- **Item 3, the list's end (picker, not sung; tt-well, second sighting after b66):** after +year (12-Sept.-2026..21-Oct.-2028)
+  the original's All Readings list ends B'reisheet 14-Oct-2028, Rosh Chodesh Heshvan 20-Oct-2028/21-Oct-2028; ours also
+  listed Noach 21-Oct-2028 (a Shabbat on the range's last day). **Fixed** by R-RANGE-END-FIRST-DAY (tt-well, below);
+  speak-b90 now pins the list ending at Rosh Chodesh Heshvan.
+- Reds (speak-b90): each Torah/haftarah golden in another melody (Common Melody, or Idelsohn for item 4); each against a
+  neighbour line (Weekday; the other B'reisheet haftarah; Mishpatim's Annual "Shabbat"); Ps 103 against chapters 102 and
+  104; a one-byte change.
+- Validation index regenerated: 880 -> 890 of 1075 verified (by capture 492 -> 498), verses 7325 -> 7424. Verified by
+  capture: Vaychi "Shabbat" in Idelsohn (85 of 85; the index also credits Vaychi~2, Vaychi~9 and Vayigash~8 in Idelsohn by this capture), Tehillim by Chapter 103
+  in Syrian (22 of 22: Ps 103:1 now opens a call, so "Tehillim by Chapter~102" is whole, was 21 of 22 verse by verse),
+  B'reisheet's Sephardim haftarah in Schubert (17 of 17), Mishpatim Triennial year 3 in Common Melody (32 of 32),
+  Vayeishev's haftarah in Spiro (19 of 19). Floor pins red on main's index, green on the new one (mobile-validation.test.ts).
+
+## 2026-12-11, tt-well: no row starts on the range's last day (R-RANGE-END-FIRST-DAY)
+Evidence: every list end in the shots. A scan of the 513 Select-reading dialog shots (1000x620 crops) for a left-list
+scrollbar at its top or bottom found 41 tops and 9 bottoms (positive controls b66-3, b90-3, qa11-1-pre-top found), plus
+the m7 r8 whole-list strips (16-Sept-2023..25-Oct-2025, 23-Nov-2024..2-Jan-2027 both modes, 12-Nov-2028..22-Dec-2030,
+6-Dec-2034..14-Jan-2037).
+
+| Observation (list end) | 'to' or 'from' day | (a) first day < to | (b) dropped only when another row covers the day | (c) both ends exclusive |
+|---|---|---|---|---|
+| b66 3, b90 3, b82 4, b86 1: no Noach 21-Oct-2028 (Shabbat RC), RC Heshvan 20/21-Oct listed | to | fits | fits | fits Noach; RC (ends on to) needs first-day reading |
+| m7 r8: no Noach 25-Oct-2025 (plain Shabbat) | to | fits | **refuted** | fits |
+| m7 r8 (D and I): no Sh'mot 2-Jan-2027 (plain Shabbat) | to | fits | **refuted** | fits |
+| b21 holidays-bottom (Holidays only): no Fast of Gedalia 30-Sep-2030 (one-day holiday) | to | fits | **refuted** | fits |
+| qa15 bottom: RC Heshvan 15/16-Oct-2023 (ends on to) listed | to | fits | fits | fits (first-day) |
+| qa11/qa13 tops (D and I): R'eh, RC Elul 27-Aug-2022 listed | from | fits | fits | **refuted** |
+| b22/b60 tops: Vayikra 21-Mar-2026; m7 r8: Rosh Hashanah 16-Sep-2023, Chayei Sarah 23-Nov-2024 listed | from | fits | fits | **refuted** |
+
+- **Rule:** a row (and the V'zot Hab'rachah row) is listed only if its first day is before 'to', in All Readings and
+  Holidays only alike. 'from' is inclusive. `picker.ts` `pickerRows`; gated by `tests/corpus/picker-range-end.test.ts`
+  (red on the old code: 4 of 9; the from-day controls green both ways) and speak-b90's range pin.
+- **Not decided here (tt-9ar1):** a row running PAST 'to'. b21 all-bottom (All Readings, 17-Nov-2025..27-Dec-2027) ENDS
+  with Chanukah 25-Dec-2027 > 1-Jan-2028, but m7 r8 (12-Nov-2028..22-Dec-2030) ends at Vayeishev 21-Dec-2030 without
+  Chanukah 21-Dec-2030 > 28-Dec. Ours keeps "every day in range" for All, which matches r8 and not b21.
+  **Decided** by reference QA16 (below): R-RANGE-END-OVERHANG, a row is listed iff its last day is at most 'to'+5.
+
+## 2026-12-11 reference batch 91: the greedy verify plan, seven whole readings (speech; shots/b91, SHA256SUMS checked)
+TT6 6.0.422 under Wine, Diaspora, a fresh launch per capture, defaults (Accent blank), every tab ticked (*-top.png), the
+melody set in What you hear (*-style.png), toolbar Play from the first tab's w1 to the end. Each line opened from the
+range, cycle, row and line its *-picker.png shows (the Details pane = our tabs). Goldens tests/fixtures/golden/b91-*.txt;
+gate tests/corpus/speak-b91.test.ts.
+| # | row > line | melody | tabs | marks | B | result |
+|---|---|---|---|---|---|---|
+| 1 | Vaychi 3-Jan-2026 > "Haftarah" (1Ki 2:1-12) | Chabad | 1 | 0..812 | 31,430 | byte for byte |
+| 2 | Yitro 7-Feb-2026 (cycle "Triennial reading - year 1") > "Shabbat Triennial year 1" (Exo 18:1-27) | Moroccan (Idelsohn) | 8 | 0..1589 | 62,481 | byte for byte |
+| 3 | Tisha B'Av 23-Jul-2026 > "Tisha B'Av - Shacharit" (Deu 4:25-40) | Propis | 3 | 0..1162 | 44,730 | byte for byte |
+| 4 | Mishpatim 6-Feb-2027 (cycle "Triennial reading - year 2") > "Shabbat Triennial year 2" (Exo 22:4-23:19) | Common Melody | 8 | 0..2317 | 89,947 | byte for byte |
+| 5 | Yom Kippur 21-Sep-2026 > "Minchah (Alt. Gates of Rep. Holiday Melody)" (Lev 19:1-4, 11-18, 32-37; High Holiday Torah) | Binder Hi Holiday (Mod) | 3 | 0..866 | 32,968 | byte for byte |
+| 6 | K'doshim 11-May-2024 (-2 years) > "Haftarah: Some Ashkenazim (EZE22:1-19)" | Common Melody | 1 | 0..850 | 32,736 | byte for byte |
+| 7 | Bo 24-Jan-2026 > "Haftarah" (Jer 46:13-28) | Rosowsky | 1 | 0..985 | 37,513 | byte for byte |
+- All seven byte for byte at the first run; no rule changed. The reference's size check (marks and length) matched on all seven.
+- The picker: each row lists exactly the lines its shot shows (Yom Kippur: the twelve lines its scrolled shot shows, in
+  order), with the Details' tabs; the range after "-year" twice is 2-Nov.-2023..11-Dec.-2025.
+- **Item 6, the fourth K'doshim haftarah line (picker text, not sung; tt-zybq, third sighting after b70 and b80):** the
+  shot shows "Ashkenazim (when Special Haftarah read for Acharei: AMO9:7-15)" with no "Haftarah: " prefix; ours prefixes
+  it. Still one name in evidence (the Mattot/Masei "... Haftarah with ..." lines the wider rule would reach are unshown), so
+  it stays open; speak-b91 reads only that exact line through it and pins ours as it is, so a fix turns it red.
+- Reds (speak-b91): each golden in another melody (Common Melody, or Idelsohn for the Common Melody items; item 5 in
+  Chabad High Holiday); each against a neighbour line (Weekday; Tisha B'Av Minchah; the Alt. Gates of Rep. Std Melody
+  line; K'doshim's EZE22:1-16 haftarah); a one-byte change.
+- Validation index regenerated: 890 -> 899 of 1075 verified (by capture 498 -> 505), verses 7424 -> 7482, the +9 the
+  request expected. Verified by capture, each in its melody, every verse: Vaychi's haftarah in Chabad (12), Yitro
+  Triennial year 1 in Idelsohn (27; the Annual "Shabbat" and Yitro~9 also whole in Idelsohn by it), Tisha B'Av Shacharit
+  in Propis (16), Mishpatim Triennial year 2 in Common Melody (46), Yom Kippur Minchah (Alt. Gates of Rep. Holiday
+  Melody) in Binder Hi Holiday (Mod) (18), K'doshim's EZE22:1-19 haftarah in Common Melody (19), Bo's haftarah in
+  Rosowsky (16). The matrix gains a deu x Propis speech cell. Floor pins red on main's index (9 of 10), green on the new
+  one (mobile-validation.test.ts).
+
+## 2026-12-11 reference batch 92: the greedy verify plan, five whole readings (speech; shots/b92, SHA256SUMS checked)
+TT6 6.0.422 under Wine, Diaspora, the default range (21-Nov.-2025..31-Dec.-2027), a fresh launch per capture, defaults
+(Accent blank), every tab ticked (*-top.png), the melody set in What you hear (*-style.png), toolbar Play from the first
+tab's w1 to the end. Each line opened from the row and line its *-picker.png shows (the Details pane = our tabs).
+Goldens tests/fixtures/golden/b92-*.txt; gate tests/corpus/speak-b92.test.ts.
+| # | row > line | melody | tabs | marks | B | result |
+|---|---|---|---|---|---|---|
+| 1 | Sh'mini 11-Apr-2026 > "Haftarah: Chabad and Sephardim" (2Sa 6:1-19) | Syrian - Halab (Aleppo) | 1 | 0..1154 | 44,886 | byte for byte |
+| 2 | Vayishlach 6-Dec-2025 > "Haftarah: (Obadiah 1:1-1:21)" | Schubert | 1 | 0..1180 | 45,072 | byte for byte |
+| 3 | Lech L'cha 24-Oct-2026 > "Haftarah" (Isa 40:27-41:16) | Common Melody | 1 | 0..918 | 35,708 | byte for byte |
+| 4 | Ki Tissa 27-Feb-2027 > "Haftarah: Most Ashkenazim" (1Ki 18:1-39) | Eliot Vogel | 1 | 0..2613 | 101,617 | byte for byte |
+| 5 | D'varim 18-Jul-2026 > "Shabbat" (Deu 1:1-3:22) | Moroccan (Idelsohn) | 8 | 0..5789 | 230,320 | byte for byte |
+- All five byte for byte at the first run; no rule changed. The reference's size check (marks and length) matched on all five.
+- The picker: each row lists exactly the lines its shot shows, with the Details' tabs.
+- Item 5: "Shabbat - Sheni at v1:11" splits the same verses at other tab ends (Kohen 1:1-10, Levi 1:11-21), so its whole
+  Play is the same string as the golden; speak-b92 pins that, and uses Weekday as item 5's neighbour-line red.
+- Reds (speak-b92): each golden in another melody (Common Melody, or Chabad for the Common Melody item); each against a
+  neighbour line (Sh'mini's Most Ashkenazim haftarah; Vayishlach's Hosea haftarah; Lech L'cha Weekday; Ki Tissa's
+  Sephardim and Chabad haftarah; D'varim Weekday); a one-byte change.
+- Validation index regenerated: 899 -> 909 of 1075 verified (by capture 505 -> 512), verses 7482 -> 7656, the +10 the
+  request expected. Newly whole, each in its melody: Sh'mini's 2Sa 6:1-19 haftarah in Halab (19), Vayishlach's Obadiah
+  haftarah in Schubert (21), Lech L'cha's haftarah in Common Melody (21), Ki Tissa's Most Ashkenazim haftarah in Eliot
+  Vogel (39) and with it the Sephardim and Chabad haftarah (1Ki 18:20-39, 20), D'varim "Shabbat" in Idelsohn (105) and
+  with it "Shabbat - Sheni at v1:11" (105) and Triennial years 1, 2 and 3 (47, 29, 29). Floor pins red on main's index
+  (7 of 8; the melody-only red holds on both), green on the new one (mobile-validation.test.ts).
+
+## 2026-12-11 reference QA16: the list's end past 'to', and the "Haftarah: " prefix (picker; shots/qa16, SHA256SUMS checked; tt-9ar1, tt-zybq)
+TT6 6.0.422 under Wine, All Readings, Annual. Items 1-4: the clock shifted to the given date, fresh launch, the left list
+scrolled to its end (qa16-N-c-bottom); every range as predicted. Gate tests/corpus/picker-qa16.test.ts.
+
+**R-RANGE-END-OVERHANG (tt-9ar1).** A row running past 'to' is listed iff its last day is at most 'to'+5, in All readings
+and Holidays only alike (one test in `picker.ts` `pickerRows`; it replaces R-HOLIDAYS-ONLY-FIRST-DAY and All's "every day
+in range"). R-RANGE-END-FIRST-DAY stays: the first day must be in ['from', 'to'). Evidence (first and last day against
+'to'; Y = listed):
+
+| Observation | list | first | last | seen | C1 first<=to-2 | C2 last<=to+5 | C3 default first-day, ±year every day | C4 first-day | old code |
+|---|---|---|---|---|---|---|---|---|---|
+| QA16 1: Chanukah 25-Dec-2027 > 1-Jan-2028, to 26-Dec-2027 (D, default) | All | to-1 | to+6 | N | N | **N** | Y ✗ | Y ✗ | N |
+| QA16 2: Sukkot 16 > 21-Oct-2027, to 17-Oct-2027 (D, default) | All | to-1 | to+4 | Y | N ✗ | **Y** | Y | Y | N ✗ |
+| QA16 3: Pesach 22 > 28-Apr-2027, to 23-Apr-2027 (I, default) | All | to-1 | to+5 | Y | N ✗ | **Y** | Y | Y | N ✗ |
+| QA16 4: Chanukah 13 > 20-Dec-2028, to 16-Dec-2028 (D, +year) | All | to-3 | to+4 | Y | Y | **Y** | N ✗ | Y | N ✗ |
+| b21 all-bottom: Chanukah 25-Dec-2027 > 1-Jan-2028, to 27-Dec-2027 (D, default) | All | to-2 | to+5 | Y | Y | **Y** | Y | Y | N ✗ |
+| m7 r8: Chanukah 21 > 28-Dec-2030, to 22-Dec-2030 (D and I, ±year) | All | to-1 | to+6 | N | N | **N** | N | Y ✗ | N |
+| b60 8: Chanukah 25-Dec-2027 > 1-Jan-2028, to 28-Dec-2027 (I, default) | Holidays | to-3 | to+4 | Y | Y | **Y** | Y | Y | Y |
+| QA16 side note: Chanukah 25-Dec-2027 > 1-Jan-2028, to 31-Dec-2027 (D, default) | Holidays | to-6 | to+1 | Y | Y | **Y** | Y | Y | Y |
+
+✗ = refuted. Only C2 fits all eight; every other picker gate (picker-*, m7-*, the speak-b* picker pins) is unchanged under
+it. Other readings refuted: last<=to+4 (QA16 3, b21), "overhang at most the days in range" (QA16 3), "up to the first
+Shabbat on or after 'to'" (QA16 1: that Shabbat is 1-Jan-2028, not listed). The Holidays-only list follows the same rule
+(the old code took any row starting in range there); no Holidays-only shot runs past to+5 yet, so that half is the
+consistency choice, pinned in the gate as "rule, not observed". Effect today: the default range at the real clock
+(21-Nov-2025..31-Dec-2027) now lists Chanukah 25-Dec-2027 > 1-Jan-2028 in All readings too (to+1).
+- Item 4 also pins the press: as opened 18-Oct.-2025..27-Nov.-2027 on Chayei Sarah 7-Nov-2026; "+year" gives
+  7-Nov.-2026..16-Dec.-2028 with Chayei Sarah 27-Nov-2027 selected (ours as it was).
+- Reds (old code): items 2, 3, 4, b21 all-bottom and the Holidays-only consistency pin; items 1, m7 r8, b60 and the side note
+  were already right.
+
+**R-HAFTARAH-WORD (tt-zybq).** A haftarah line reads "Haftarah: <name>" unless the name contains the word "Haftarah"
+anywhere (was: starts with it). `picker.ts` `haftarahLabel` (also the Recent list's line names). Item 5 (real clock,
+"− year", 20-Nov-2024..30-Dec-2026, Mattot+Masei 26-Jul-2025): Torah "Shabbat Rosh Chodesh", "Shabbat afternoon
+(D'varim)", "Weekday"; the four haftarah lines unprefixed: "Mattot+Haftarah with first + last Rosh Chodesh verses -
+Ashkenazim" (the data's own spelling), "Mattot+Masei Haftarah ... - Sephardi[m]" (cut at the edge), "... - Chabad",
+"Haftarah Shabbat Rosh Chodesh (some congregations)". With K'doshim's "Ashkenazim (when Special Haftarah read for Acharei:
+AMO9:7-15)" (b70, b80, b91) that is four names with the word inside. The rule changes eight labels in sedrot.xml: those
+four, the three Masei "Masei Haftarah with first + last Rosh Chodesh verses - ..." lines and "Demo - B'reisheet Haftarah"
+(item 6: no Demo row could be found, unshown). "Haftarat ..." and "Haftarh ..." names are not the word and keep the
+prefix, as before. Every other haftarah label is unchanged.
+- Reds (old code): picker-qa16 item 5 and the K'doshim pin; speak-b70, speak-b80 and speak-b91 now pin the reference's
+  unprefixed line (their known-diff and "ours" pins flipped).
+- Both are picker rules, not audible fixes: last-fix.json unchanged, the rule list acknowledged.
+
+## 2026-12-11 reference batch 93: the greedy verify plan, four whole readings (speech; shots/b93, SHA256SUMS checked)
+TT6 6.0.422 under Wine, Diaspora, the default range (21-Nov.-2025..31-Dec.-2027), a fresh launch per capture, defaults
+(Accent blank), every tab ticked (*-top.png), the melody set in What you hear (*-style.png), toolbar Play from the first
+tab's w1 to the end. Each line opened from the row and line its *-picker.png shows (the Details pane = our tabs).
+Goldens tests/fixtures/golden/b93-*.txt; gate tests/corpus/speak-b93.test.ts.
+| # | row > line | melody | tabs | marks | B | result |
+|---|---|---|---|---|---|---|
+| 1 | Sh'mini 11-Apr-2026 > "Shabbat" (Lev 9:1-11:47 in seven, Maftir 11:45-47) | Moroccan (Idelsohn) | 8 | 0..4474 | 179,024 | byte for byte after **R-K1-PREV**, **R-PREPOS-SHARED-STRESS** and **R-PESIK-CONJ-ALL-BOOKS** (ours was 0..4475, 179,054) |
+| 2 | Emor 2-May-2026 > "Haftarah" (Eze 44:15-31) | Common Melody | 1 | 0..1012 | 39,108 | byte for byte |
+| 3 | Pesach 2-Apr-2026 > 9-Apr-2026 > "Haftarah: Pesach Day 2" (2Ki 23:1-9, 21-25) | Weisberg | 2 | 0..1366 | 52,525 | byte for byte |
+| 4 | Nasso 30-May-2026 > "Haftarah" (Jud 13:2-25) | Kreinces | 1 | 0..1340 | 52,492 | byte for byte |
+- Items 2, 3 and 4 byte for byte at the first run. Item 4 is the reference's recapture (README: two earlier runs, one that
+  opened the Torah reading and one that selected nothing, were discarded).
+- The picker: each row lists exactly the lines its shot shows, with the Details' tabs. Nasso 2026 has two Weekday lines,
+  "Weekday (Num 4:21-4:33)" and "Weekday (Num 4:21-4:37)", as b93-4-picker.png shows (pinned). Pesach's shot is the top of
+  a scrolled list (its first twelve lines pinned).
+- Item 1 differed in three verses (first differing mark 995); the rest of the 4,475 marks were the same after each
+  shift. Each is fixed by a general rule:
+  - **R-K1-PREV** (events.ts; the mirror of R-K1-NEXT, every book). Lev 9:22 )AH:ARO94N )ET-*YFDOW **YFDF91Y/W: a DARGA,
+    then the qere that took its ketiv's read prefix )ET- (K1) with the TEVIR. The original sings TEVIR DEFAULT `^g4 f8 g8 a4`
+    (`JH EH<652,196>T | Y AH<652,196> | D 'AH<326,174>- 'AH<326,196>- 'AH<652,220>V`, marks 995-999); ours sang TEVIR
+    AFTER="DARGA" `^f4 a8 g11 a11 b-8` (174 upbeats, four notes on DA, one mark more). The DARGA itself already sang
+    DEFAULT, not BEFORE="TEVIR" (R-K1-NEXT): the unread ketiv between them hides each from the other's context. The rule:
+    a unit on a K1 qere, with the ketiv between it and the unit before, has no previous unit (AFTER=X matches nothing).
+    Reach (every style over its books, each K1 verse alone, rule on vs off): 27 (verse, style) pairs in 13 verses:
+    Lev 9:22 (Common Melody, Chabad, Casablanca, Idelsohn (captured), Halab), Gen 33:4 (Rosowsky, Rosowsky (High Silluq),
+    Weisberg, Binder, Binder/Mod 1, Spiro, Yerushalmi, Halab), Gen 34:3 (Casablanca), Gen 34:12 (Spiro, Yerushalmi), Exo
+    22:4 (Casablanca), Deu 2:33 (Yerushalmi), 22:21 (Casablanca, Gaster), 27:10 (Casablanca, Gaster), 32:13 (Chabad), 1Ki
+    6:10, 2Ki 4:34, Jer 17:19 (Gaster), 2Sa 22:23 (Binder). Every other captured K1 verse is unchanged in its captured
+    style (every corpus gate green). UNVERIFIED beyond Lev 9:22 in Idelsohn. Also hiding AFTER=DISJUNCTIVE (R-KETIV-GAP,
+    Tehillim) in every book gave the same verses, styles and first marks, so it is left out and R-KETIV-GAP keeps its
+    Tehillim scope.
+  - **R-PREPOS-SHARED-STRESS** (stress.ts; narrows S2's "a prepositive with no companion stresses its own first
+    letter"). Lev 10:4 14QIR:B62W.]3 (telisha gedola, no companion, and gershayim): the original sings `K IY<652,220>R`
+    unstressed, then on `V 'U` the GERSHAYIM's `D F E D C# b` and the TELISHA_GEDOLA's `g a b- a g a` (marks 1373-1386:
+    the R-UNIT ORD order Gen 5:29 14ZE62H showed). Ours stressed QIR and sang the telisha's melisma there. The rule: a
+    prepositive with no companion on a sub-word that has a stressing accent of its own takes that accent's syllable. Reach:
+    the data's two such words, Lev 10:4 (every Torah style changes there) and Gen 5:29 (one syllable, unchanged).
+    docs/EXCEPTIONS.md E27.
+  - **R-PESIK-CONJ-ALL-BOOKS** (units.ts; widens R-PESIK-CONJ past Tehillim). Lev 10:12 W:/)EL-)I63YTFMF71R05? B.FNFY/W02
+    (kadma + mercha + paseq): `M 'AH<326,233>- 'AH<326,220>R` and straight on to `B AH<326,220>` (marks 1790-1792), no
+    rest; ours rested e (`[JH<326,>-]`). Reach: in the catalogue only Lev 10:12 (every Torah style: the rest goes; in the
+    Ashkenazic styles and Casablanca the notes before it move too, as the unit is no group head: UNVERIFIED); Neh 8:7
+    W:/$"R"71B:YF74H05]3 is in no catalogue reading. docs/EXCEPTIONS.md E28.
+  - Interactions: R-BEFORE-LEGARMEH-BASE and L1 decide BEFORE (the next unit) on a munach legarmeh; none of the three
+    words is one, and R-K1-PREV changes only AFTER. The mercha + paseq of Lev 10:12 keeps its name (no MERCHA_LEGARMEH:
+    no REVIA group, no `]+` hint), so the legarmeh rules do not reach it. S1/S5 place the gershayim's stress on the shureq
+    of B.W. as before; R-PREPOS-SHARED-STRESS only moves the telisha there. The Moroccan (Idelsohn) rules of earlier
+    batches (R-BB-ZARKA-TWICE, R-GROUP-ALIYAH, R-GROUP-BOOK-END, R-QAMATS-BATIM, R-G2-SHUREQ-ONSET) hold on item 1 and
+    on their own gates (speak-b45, b71, b75, b81, b83, b87, b92 green).
+- Red/green (speak-b93): each rule's marks pinned to the golden; with one rule off only its own verse's marks differ (Lev
+  9:22 marks 995-1000, Lev 10:4 1373-1386, Lev 10:12 1792); all three off give our old call (0..4475, 179,054 B, first
+  difference at mark 995). Reds: each golden in another melody (Common Melody, or Chabad for the Common Melody item) and
+  against a neighbour line (Sh'mini and Emor Weekday, Pesach Day 1's haftarah, Nasso Weekday (Num 4:21-4:37)); a one-byte
+  change.
+- Validation index regenerated: 909 -> 916 of 1075 verified (by capture 512 -> 517), verses 7656 -> 7786, the +7 the
+  request expected. Newly whole, each in its melody: Sh'mini "Shabbat" in Idelsohn (91) and with it Triennial years 1, 2
+  and 3 (35, 41, 47), Emor's haftarah in Common Melody (17), Pesach Day 2's haftarah in
+  Weisberg (14), Nasso's haftarah in Kreinces (24). Sh'mini Weekday and the Shabbat afternoon (Sh'mini) lines of Tzav and
+  Pesach (Lev 9:1-16) gain Idelsohn (16, already Verified in Common Melody). Floor pins red on main's index (5 of 6; the
+  melody-only red holds on both), green on the new one (mobile-validation.test.ts).
+- Audible fixes: last-fix.json now names R-PREPOS-SHARED-STRESS (Lev 10:4); the rule list acknowledged.
+
+## 2026-12-11 reference batch 94: the greedy verify plan, four whole readings (speech; shots/b94, SHA256SUMS checked)
+TT6 6.0.422 under Wine, Diaspora, the default range (21-Nov.-2025..31-Dec.-2027), a fresh launch per capture, defaults
+(Accent blank), every tab ticked (*-top.png), the melody set in What you hear (*-style.png), toolbar Play from the first
+tab's w1 to the end. Each line opened from the row and line its *-picker.png shows (the Details pane = our tabs).
+Goldens tests/fixtures/golden/b94-*.txt; gate tests/corpus/speak-b94.test.ts.
+| # | row > line | melody | tabs | marks | B | result |
+|---|---|---|---|---|---|---|
+| 1 | Vayeira 31-Oct-2026 > "Haftarah: Most Ashkenazim" (2Ki 4:1-37) | Moses Gaster (Spanish-Portuguese) | 1 | 0..2261 | 87,628 | byte for byte |
+| 2 | Rosh Hashanah 12-Sep-2026/13-Sep-2026 > "Haftarah Rosh Hashanah Day 2" (Jer 31:1-19) | Common Melody | 1 | 0..1103 | 42,387 | byte for byte |
+| 3 | B'shalach 31-Jan-2026 > "Haftarah: Ashkenazim" (Jud 4:4-5:31) | Common Melody | 1 | 0..2944 | 115,083 | byte for byte |
+| 4 | Chayei Sarah 7-Nov-2026 > "Shabbat" (Gen 23:1-25:18 in seven, Maftir 25:16-18) | Moroccan (Idelsohn) | 8 | 0..5039 | 200,810 | byte for byte |
+- All four byte for byte at the first run. No rule changed.
+- The picker: Vayeira, B'shalach and Chayei Sarah 2026 list exactly the lines their shots show, with the Details' tabs;
+  Rosh Hashanah's shot is the top of a scrolled list (its first twelve lines pinned).
+- Reds (speak-b94): each golden in another melody (Common Melody, or Chabad for the Common Melody items) and against a
+  neighbour line (Vayeira's and B'shalach's Sephardic haftarot, Rosh Hashanah Day 1's haftarah, Chayei Sarah Weekday); a
+  one-byte change.
+- Validation index regenerated: 916 -> 925 of 1075 verified (by capture 517 -> 523), verses 7786 -> 7957, the +9 the
+  request expected. Newly whole, each in its melody: Vayeira's Most Ashkenazim haftarah in Gaster (37) and with it the
+  Sephardim and Frankfurt line (2Ki 4:1-23, 23), Rosh Hashanah Day 2's haftarah in Common Melody (19), B'shalach's
+  Ashkenazim haftarah in Common Melody (52) and with it the Sephardim line (Jud 5:1-31, 31), Chayei Sarah "Shabbat" in
+  Idelsohn (105) and Triennial years 1, 2 and 3 (29, 43, 33). Vayeira's Shabbat afternoon (Chayei Sarah) and Chayei
+  Sarah Weekday (Gen 23:1-16) gain Idelsohn (16). Floor pins red on main's index (6 of 7; the melody-only red holds on
+  both), green on the new one (mobile-validation.test.ts).
+
+## 2026-12-11 reference batch 95: the greedy verify plan, three whole readings (speech; shots/b95, SHA256SUMS checked)
+TT6 6.0.422 under Wine, Diaspora, the default range (21-Nov.-2025..31-Dec.-2027), a fresh launch per capture, defaults
+(Accent blank), every tab ticked (*-top.png), the melody set in What you hear (*-style.png), toolbar Play from the first
+tab's w1 to the end. Each line opened from the row and line its *-picker.png shows (the Details pane = our tabs).
+Goldens tests/fixtures/golden/b95-*.txt; gate tests/corpus/speak-b95.test.ts.
+| # | row > line | melody | tabs | marks | B | result |
+|---|---|---|---|---|---|---|
+| 1 | Va'etchanan 25-Jul-2026 > "Haftarah" (Isa 40:1-26) | Common Melody | 1 | 0..1102 | 42,649 | byte for byte |
+| 2 | Korach 20-Jun-2026 > "Shabbat" (Num 16:1-18:32 in seven, Maftir 18:30-32) | Moroccan (Idelsohn) | 8 | 0..5149 | 205,143 | byte for byte |
+| 3 | Tzav 28-Mar-2026 > "Shabbat" (Lev 6:1-8:36 in seven, Maftir 8:33-36) | Moroccan (Idelsohn) | 8 | 0..4896 | 196,129 | byte for byte |
+- All three byte for byte at the first run. No rule changed.
+- Item 3: the reference says it is byte-identical to the Tzav it opened by mistake in b86. That capture was discarded (b86
+  README) and is not in the handoff (no 196,129 B file but b95-3), so there is no repeatability control.
+- The picker: Va'etchanan, Korach and Tzav 2026 list exactly the lines their shots show, with the Details' tabs.
+- Reds (speak-b95): each golden in another melody (Chabad for item 1, Common Melody for 2 and 3) and against the
+  neighbour line Weekday; a one-byte change.
+- Validation index regenerated: 925 -> 934 of 1075 verified (by capture 523 -> 528), verses 7957 -> 8151, the +9 the
+  request expected. Newly whole, each in its melody: Va'etchanan's haftarah in Common Melody (26), Korach "Shabbat" in
+  Idelsohn (95) and Triennial years 1, 2 and 3 (50, 40, 36), Tzav "Shabbat" in Idelsohn (97) and Triennial years 1, 2
+  and 3 (33, 28, 36); the date-specific Maftir variants of both follow. Korach~9, Sh'lach~8, Tzav~9 and Vayikra~12 gain
+  Idelsohn (13, 13, 11, 11). Floor pins red on main's index (5 of 5), green on the new one (mobile-validation.test.ts).
+
+## 2026-12-11 reference batch 96: the greedy verify plan, seven whole readings (speech; shots/b96, SHA256SUMS checked)
+TT6 6.0.422 under Wine, Diaspora, a fresh launch per capture, defaults (Accent blank), every tab ticked (*-top.png), the
+melody set in What you hear (*-style.png), toolbar Play from the first tab's w1 to the end. Each line opened from the row
+and line its *-picker.png shows (the Details pane = our tabs). Item 1 in the +1 year range (12-Sept.-2026..21-Oct.-2028),
+item 7 in the -1 year range (20-Nov.-2024..30-Dec.-2026), item 6 under Tehillim only, the rest in the default range.
+Goldens tests/fixtures/golden/b96-*.txt; gate tests/corpus/speak-b96.test.ts.
+| # | row > line | melody | tabs | marks | B | result |
+|---|---|---|---|---|---|---|
+| 1 | B'midbar 27-May-2028 > "Haftarah" (Hos 2:1-22) | Common Melody | 1 | 0..1157 | 44,825 | byte for byte |
+| 2 | Pesach 2-Apr-2026 > 9-Apr-2026 > "Haftarah: Pesach Day 8" (Isa 10:32-12:6) | Chabad | 1 | 0..1165 | 45,429 | byte for byte |
+| 3 | T'tzaveh 20-Feb-2027 > "Haftarah" (Eze 43:10-27) | Common Melody | 1 | 0..1170 | 44,935 | byte for byte after **R-LENT-SPLIT** (ours was the same size, 3 marks different) |
+| 4 | Ki Tavo 29-Aug-2026 > "Haftarah" (Isa 60:1-22) | Common Melody | 1 | 0..1142 | 44,466 | byte for byte after **R-LONG-SHEWA-CONJ** (ours was 0..1141, 44,435) |
+| 5 | T'rumah 21-Feb-2026 > "Haftarah" (1Ki 5:26-6:13) | Common Melody | 1 | 0..1158 | 44,933 | byte for byte after **R-HIRIQ-VAV** (ours was 44,924) |
+| 6 | Tehillim by Chapter > "Tehillim Chapter 37" (Ps 37:1-40) | Syrian | 1 | 0..1073 | 41,889 | byte for byte |
+| 7 | Mishpatim 22-Feb-2025 > "Haftarah" (Jer 34:8-22, 33:25-26) | Rosowsky | 2 | 0..1364 | 52,424 | byte for byte |
+- Items 1, 2, 6 and 7 byte for byte at the first run. Item 3 matched in size only (the README's "size-match" is not a byte
+  comparison): its bytes differed at marks 143, 144 and 147. Items 4 and 5 differed in size, as the README says.
+- Item 3, **R-LENT-SPLIT** (allocate.ts, events.ts; widens K2 / R-LENT-UNIT). Eze 43:11 W:/KFL-*CW.RFTOW
+  **C63W.ROTF70/YW: the qere took its ketiv's read prefix W:/KFL- (two syllables, K1) and has two accents, KADMA on CU and
+  MAHPAKH on TF. The original sings the KADMA's upbeats on the lent syllables at k = 0 (`V AX<163>`, `CZ O<489>L`; ours k 2:
+  122, 326) and the MAHPAKH's one upbeat on RO at s. 245 (k 1 + the 2 lent syllables + A6; ours k 1 + A6, e 326). The rule:
+  a unit that is not its word's last and owns only lent pre-tonic syllables compresses as k = 0 for any number of lent
+  syllables (it was one only: 1Sa 20:38), and the word's last unit counts the lent syllables an earlier unit sings. Reach
+  (every Haftarah style, each qere verse of the data alone, rule on vs off): Eze 43:11 alone, in 25 styles (docs/EXCEPTIONS.md E31).
+- Item 4, **R-LONG-SHEWA-CONJ** (syllabify.ts shewa W6l; completes W6q qamats and W6u shureq). Isa 60:21 YI74YR:$W.: the
+  munach's hiriq-yod is long, and the shewa after it is vocal, `Y 'IY | R AX<61> | SH U` (marks 1070-1072; ours `Y 'IY R |
+  SH U`, one mark short). The rule: outside Psalms, after a hiriq-yod, holam or tsere stressed by a munach, mercha or galgal
+  (a quiescent mater may stand between), a bare shewa before a plain letter with a full vowel is vocal; Psalms' W6c
+  already reads so (Ps 37:22, the same word, vocal in ps-book1 and in item 6). Reach: 14 words outside Psalms, Isa 60:21 the
+  only one captured; the holam and tsere ones (Gen 19:5, 26:32, Hab 2:8, 2:17, Isa 29:20, 51:7, Jer 17:19, 46:8, 46:9, Eze
+  22:27, 36:14, Amo 9:5, Mic 6:11) are UNVERIFIED: the whole corpus suite is the same with them in or out (both runs made).
+  docs/EXCEPTIONS.md E30.
+- Item 5, **R-HIRIQ-VAV** (generate.ts letter). 1Ki 6:1 ZI81W, the month Ziv: the original sings the vav,
+  `'IY<652,165>V <0,165>` (mark 459; ours had no V, 9 B short). M2 silenced every bare vav right after a hiriq, which is
+  right only for the perpetual qere hi' written HIW) (200 words, each before its alef). The rule: silent only before an
+  alef. Reach: 1Ki 6:1 and 6:37 ZI75W00, the data's only such words (docs/EXCEPTIONS.md E29).
+- Interaction with the recent rules: R-K1-PREV off changes none of items 3-5 (the KADMA of Eze 43:11 sings the same
+  context either way). R-KETIV-GAP-A6-ALL-BOOKS is engaged and confirmed twice more: off, item 3 differs at marks 143-144
+  (the lent W:/KFL- would be assimilated by the TELISHA_KETANA before the ketiv) and item 5 at marks 972-974 (another
+  qere of 1Ki 6). R-LENT-SPLIT's k = 0 for the KADMA is taken with A6 hidden, as that rule says. R-PREPOS-SHARED-STRESS,
+  R-PESIK-CONJ-ALL-BOOKS and R-BEFORE-LEGARMEH-BASE reach none of the changed words; their gates (speak-b88, b93) and the
+  whole corpus suite (174 files, in seven chunks) are green with the three rules.
+- Red/green (speak-b96): each rule's marks pinned to the golden; with one rule off only its own marks differ (item 3 marks
+  143-147, item 4 1070-1071, item 5 459) and the other two items stay byte for byte; off, each gives our old call (0..1170
+  44,935; 0..1141 44,435; 0..1158 44,924). Reds: each golden in another melody (Chabad, or Common Melody for items 2 and 7;
+  Syrian is Tehillim's only style, so item 6 is checked against Chapters 36 and 38) and against a neighbour line; a
+  one-byte change.
+- The picker: each row lists the lines its shot shows. T'rumah 2026's afternoon line reads "Shabbat afternoon
+  (T'tazaveh)" (sic, as the shot). Pesach's three "(Some - EZE...)" lines carry a trailing blank in sedrot.xml that the shot
+  cannot show; the gate compares labels with it trimmed. Pesach and Tehillim by Chapter are scrolled: the shown run is pinned.
+- Repeatability control (b95 item 3): the b86 session's Tzav capture, first said discarded, is now in the handoff
+  (shots/b86/control/b86-5-tzav.txt, reference #52512, in b86's SHA256SUMS). Its sha256
+  ba602fc1da16b312ff3f82aba27a6d7045509a00860b0521b9465c5d4bc38d5d equals b95-3's and our golden's: two separate sessions,
+  same reading and melody, byte-identical (196,129 B). Pinned as a constant in speak-b95 (it does not read the handoff).
+- Also: syllables-shewa-psalms' golden scan (no AX mark with a sounded coda) lists b94-3 mark 2880 `VV AX<82,247>JH<10,>`
+  (the same quiescent alef as qa3-1's Gen 45:14) since b94; the expectation now names both.
+- Validation index regenerated: 934 -> 941 of 1075 verified (by capture 528 -> 535), verses 8151 -> 8274, the +7 the
+  request expected. Newly whole, each in its melody: the haftarot of B'midbar (Common Melody, 22), Pesach Day 8 (Chabad,
+  25), T'tzaveh (Common Melody, 18), Ki Tavo (Common Melody, 22), T'rumah (Common Melody, 20) and Mishpatim (Rosowsky,
+  17); Tehillim by Chapter 37 in Syrian 39 -> 40 of 40 (37:1 opens the call), now Verified. Floor pins red on main's index
+  (8 of 9; the melody-only red holds on both),
+  green on the new one (mobile-validation.test.ts).
+
+## 2026-12-11 reference batch 97: the greedy verify plan, two whole readings (speech; shots/b97, SHA256SUMS checked)
+TT6 6.0.422 under Wine, Diaspora, the default range (21-Nov.-2025..31-Dec.-2027), a fresh launch per capture, defaults
+(Accent blank), every tab ticked (*-top.png), the melody set in What you hear (*-style.png), toolbar Play from the first
+tab's w1 to the end. Each line opened from the row and line its *-picker.png shows (the Details pane = our tabs).
+Goldens tests/fixtures/golden/b97-*.txt; gate tests/corpus/speak-b97.test.ts.
+| # | row > line | melody | tabs | marks | B | result |
+|---|---|---|---|---|---|---|
+| 1 | Tol'dot 22-Nov-2025 > "Shabbat" (Gen 25:19-28:9 in seven, Maftir 28:7-9) | Moroccan (Idelsohn) | 8 | 0..5118 | 203,828 | byte for byte with b96's **R-LONG-SHEWA-CONJ** (main before b96: 0..5117, 203,790) |
+| 2 | T'tzaveh 20-Feb-2027 > "Shabbat" (Exo 27:20-30:10 in seven, Maftir 30:8-10) | Moroccan (Idelsohn) | 8 | 0..5270 | 209,691 | byte for byte |
+- Item 2 byte for byte at the first run (the reference's size-match was a byte match too).
+- Item 1 differed from the call the request was made from (main at b95) at one word, first differing mark 2218: Gen 26:32
+  WA/Y.O71)M:RW. L/O73W ("and they said to him"), the holam of YO stressed by a mercha (71), no meteg, then the quiescent
+  alef and M:. The original sings `V AH | YY 'O | M AX<61,174> | R U | L 'O` (marks 2217-2221): the shewa under the mem is
+  vocal, a syllable of its own. We sang `V AH | YY 'O M | R U` (W6: silent after the stressed vowel), one mark and 38
+  characters short, every later mark numbered one off and otherwise the same.
+  - The same phenomenon as b96 4 (Isa 60:21 YI74YR:$W.), fixed there while this batch was diagnosed: **R-LONG-SHEWA-CONJ**
+    (syllabify.ts W6l) reads the bare shewa after a hiriq-yod, holam or tsere stressed by a conjunctive (74 71 93; a
+    quiescent mater between allowed) as vocal outside Psalms. Gen 26:32 was one of its 13 UNVERIFIED words; b97 is its
+    first holam golden (docs/EXCEPTIONS.md E30 updated). No second rule: a holam-only W6o, written here first, reached
+    exactly the 12 holam words of W6l's 14 and was dropped for W6l on the rebase. Reach unchanged: 14 words outside
+    Psalms, now 2 captured (Isa 60:21, Gen 26:32).
+- Red/green (speak-b97): the rule's marks pinned to the golden; with R-LONG-SHEWA-CONJ off our call is the old one
+  (0..5117, 203,790 B, first difference at mark 2218) and every other mark matches the golden's one place on. Reds: each
+  golden in Common Melody, and against the neighbour line Weekday; a one-byte change.
+- Validation index regenerated (on main after b96): 941 -> 949 of 1075 verified (by capture 535 -> 539), verses 8274 ->
+  8445, the +8 the request expected. Newly whole, each in Idelsohn: Tol'dot "Shabbat" (106) and Triennial years 1, 2 and
+  3 (38, 40, 28), T'tzaveh "Shabbat" (101) and Triennial years 1, 2 and 3 (32, 31, 38). The Weekday lines (Tol'dot~9,
+  T'tzaveh~9) and the week before's Shabbat afternoon lines (Chayei Sarah~8, T'rumah~14) gain Idelsohn (21, 14, 21, 14).
+  Floor pins red on main's index, green on the new one (mobile-validation.test.ts).
+- No new rule name: last-fix.json keeps b96's R-LONG-SHEWA-CONJ (the same rule this batch's fix is).
+
+## 2026-12-11 reference batch 100: the greedy verify plan, two whole readings (speech; shots/b100, SHA256SUMS checked)
+TT6 6.0.422 under Wine, Diaspora, the default range (21-Nov.-2025..31-Dec.-2027), a fresh launch per capture, defaults
+(Accent blank), every tab ticked (*-top.png), the melody set in What you hear (*-style.png), toolbar Play from the first
+tab's w1 to the end. Each line opened from the row and line its *-picker.png shows (the Details pane = our tabs).
+Goldens tests/fixtures/golden/b100-*.txt; gate tests/corpus/speak-b100.test.ts.
+| # | row > line | melody | tabs | marks | B | result |
+|---|---|---|---|---|---|---|
+| 1 | Sh'lach 13-Jun-2026 > "Shabbat" (Num 13:1-15:41 in seven, Maftir 15:37-41) | Moroccan (Idelsohn) | 8 | 0..5540 | 221,266 | byte for byte |
+| 2 | Emor 2-May-2026 > "Shabbat" (Lev 21:1-24:23 in seven, Maftir 24:21-23) | Moroccan (Idelsohn) | 8 | 0..5644 | 225,658 | byte for byte |
+- Both byte for byte at the first run (the reference's size-match was a byte match too). No engine change, no new rule.
+- Reds (speak-b100): each golden against Common Melody, and against the neighbour line Weekday; a one-byte change. Picker:
+  each row lists exactly the lines its shot shows; the rows either side pinned from the capture day's range.
+- Validation index regenerated (on main after b97): 949 -> 957 of 1075 verified (by capture 539 -> 543), verses 8445 ->
+  8543, the +8 the request expected (its 963 -> 971 counted b98 and b99 in flight). Newly whole, each in Idelsohn:
+  Sh'lach "Shabbat" (119) and Triennial years 1, 2 and 3 (40, 45, 34), Emor "Shabbat" (124; main had 53) and Triennial
+  years 1, 2 and 3 (40, 39, 45). The Weekday lines (Sh'lach~9, Emor~9) and the week before's Shabbat afternoon lines
+  (B'ha'alotcha~8, Acharei+K'doshim~8, K'doshim~12) gain Idelsohn (20, 15, 20, 15, 15).
+  - Side effect, by the index's own rules: Sh'lach opens (mark 0) with Num 13:1 "va-y'dabber YHVH el Moshe lemor", the
+    words and marks of Exo 30:11, the first verse of Ki Tissa and of the Shekalim Maftir. So Ki Tissa gains that verse in
+    Idelsohn (38 -> 39 of 139), and the Shabbat Shekalim variants (`~m<i>` of Mishpatim, T'rumah, Vayakhel, P'kudei,
+    Vayakhel+P'kudei, Ki Tissa), indexed only once their Maftir reads a verse in question, now appear in Idelsohn at their
+    base counts plus that verse. Likewise one verse each (text Sh'lach shares) in Nasso, B'ha'alotcha, Pinchas, Balak, the Chanukah days. None
+    becomes Verified. Floor pins red on main's index (5 of 5), green on the new one (mobile-validation.test.ts).
+- last-fix.json unchanged (no rule).
+## 2026-12-11 reference batch 99: the greedy verify plan, four whole readings (speech; shots/b99, SHA256SUMS checked)
+TT6 6.0.422 under Wine, Diaspora, the default range (21-Nov.-2025..31-Dec.-2027), a fresh launch per capture, defaults
+(Accent blank), every tab ticked (*-top.png), the melody set in What you hear (*-style.png), toolbar Play from the first
+tab's w1 to the end. Each line opened from the row and line its *-picker.png shows (the Details pane = our tabs).
+Goldens tests/fixtures/golden/b99-*.txt; gate tests/corpus/speak-b99.test.ts.
+| # | row > line | melody | tabs | marks | B | result |
+|---|---|---|---|---|---|---|
+| 1 | D'varim 18-Jul-2026 > "Haftarah - Standard melody" (Isa 1:1-27) | Common Melody | 1 | 0..1242 | 48,041 | byte for byte |
+| 2 | Shoftim 15-Aug-2026 > "Shabbat" (Deu 16:18-21:9 in seven, Maftir 21:7-9) | Moroccan (Idelsohn) | 8 | 0..5455 | 216,356 | byte for byte after **R-MATER-VAV-BEFORE-VAV** (ours was 216,347) |
+| 3 | Sh'mot 10-Jan-2026 > "Haftarah: Ashkenazim" (Isa 27:6-28:13, 29:22-23) | Common Melody | 2 | 0..1262 | 48,725 | byte for byte after **R-SHEWA-DAGESH-ALEF** (ours was 0..1261, 48,688) |
+| 4 | Sukkot 26-Sep-2026 > 1-Oct-2026 > "Haftarah: Sukkot Shabbat Chol Hamoed" (Eze 38:18-39:16) | Common Melody | 1 | 0..1308 | 50,418 | byte for byte |
+- Items 1 and 4 byte for byte at the first run. Items 2 and 3 differed from the request's call (made on main at b95) and
+  still differed on main after b96 and b97: b96's R-LONG-SHEWA-CONJ, R-HIRIQ-VAV and R-LENT-SPLIT reach neither word.
+- Item 2, **R-MATER-VAV-BEFORE-VAV** (generate.ts letter), first differing mark 1910: Deu 18:10 B.:N/O75W-W./BIT./O73W
+  ("his son or his daughter"). The original sings `B AX | N <0,233>O <245,233>V <0,233> | U | V IY | T 'O`: the holam
+  male's vav, before the maqaf and the conjunction W., is the coda V. We sang `N O` (M2: a bare vav right after O is
+  silent), 9 characters short, every other mark the same. The rule: a vav mater is silent after O (or IY, or O and a
+  quiescent alef) unless the next letter is a vav. Reach: the data's only vav mater before a vav (text search over every
+  reading), captured in Idelsohn (docs/EXCEPTIONS.md E33).
+- Item 3, **R-SHEWA-DAGESH-ALEF** (syllabify.ts shewa W5a), first differing mark 66: Isa 27:8 B.:/SA)S.:)F73H ("in
+  measure"). The original sings `B AX<82> | S AH JH<10,> | SS AX<82> | JH<10,>'AH<489>` (marks 66-69): the shewa under the
+  doubled samekh is vocal. We sang `B AX<122> | S AH JH SS | JH 'AH` (W5 needs the dagesh letter right after the vowel;
+  the quiescent alef between sent it to W7, silent after the short patach), one mark and 37 characters short, every later
+  mark numbered one off and otherwise the same. The rule: W5 also with only quiescent alefs between the vowel and the
+  dagesh letter (after a vowel sound a dagesh is forte). Reach (every word of the readings, rule on vs off): Isa 27:8 alone
+  (docs/EXCEPTIONS.md E34).
+- Red/green (speak-b99): each rule's marks pinned to the golden; each rule off gives our old call (item 2 216,347 B,
+  first difference at mark 1910 and no other mark; item 3 0..1261, 48,688 B, first difference at mark 66, every later
+  mark the golden's one place on), and each rule off leaves the other items byte for byte. Reds: each golden in another
+  melody, and against a neighbour line (Weekday; Haftarah: Sephardim; Haftarah: Sukkot Day 2); a one-byte change.
+  D'varim's "Haftarah - Eichah Melody" line is the same Isa 1:1-27, so in Common Melody it gives the same string.
+- Validation index regenerated (on main after b100): 957 -> 964 of 1075 verified (by capture 543 -> 548), verses 8543 ->
+  8668. Newly whole: Shoftim "Shabbat" (97) and Triennial years 1, 2 and 3 (30, 30, 37) in Idelsohn, Sh'mot "Haftarah:
+  Ashkenazim" (23) and Sukkot "Haftarah: Sukkot Shabbat Chol Hamoed" (22) in Common Melody, and D'varim "Haftarah -
+  Standard melody" 26 -> 27 in Common Melody. Shoftim's Weekday line and R'eh's Shabbat afternoon line gain Idelsohn (18,
+  18). Floor pins red on main's index, green on the new one (mobile-validation.test.ts).
+
+## 2026-12-11 reference batch 102: the greedy verify plan, two whole readings (speech; shots/b102, SHA256SUMS checked)
+TT6 6.0.422 under Wine, Diaspora, the default range (21-Nov.-2025..31-Dec.-2027), a fresh launch per capture, defaults
+(Accent blank), every tab ticked (*-top.png), the melody set in What you hear (*-style.png), toolbar Play from the first
+tab's w1 to the end. Each line opened from the row and line its *-picker.png shows (the Details pane = our tabs); item 2
+with the row selected first, then the cycle dropdown on "Triennial reading - year 2".
+Goldens tests/fixtures/golden/b102-*.txt; gate tests/corpus/speak-b102.test.ts.
+| # | row > line | melody | tabs | marks | B | result |
+|---|---|---|---|---|---|---|
+| 1 | Bo 24-Jan-2026 > "Shabbat" (Exo 10:1-13:16 in seven, Maftir 13:14-16) | Moroccan (Idelsohn) | 8 | 0..5835 | 233,632 | byte for byte |
+| 2 | Va'etchanan 25-Jul-2026, Triennial year 2 > "Shabbat Triennial year 2" (Deut 5:1-6:25 in seven, Maftir 6:23-25) | Common Melody | 8 | 0..3693 | 143,044 | byte for byte |
+- Both byte for byte at the first run (the reference's size-match was a byte match too). No engine change, no new rule.
+- Reds (speak-b102): each golden against another melody (Common Melody / Chabad), and against the neighbour line Weekday;
+  item 2 against the Annual "Shabbat" line of the same row; a one-byte change. Picker: each row lists exactly the lines
+  its shot shows (item 2 under the year-2 cycle; Annual lists "Shabbat", year 3 "Shabbat Triennial year 3"); the rows
+  either side pinned from the capture day's range.
+- Validation index regenerated (on main after b99/b100): 964 -> 970 of 1075 verified (by capture 548 -> 551), verses
+  8668 -> 8697 (the request's 975 -> 981 counted batches in flight). Newly whole: Bo "Shabbat" in Idelsohn (106; main had
+  51) and Triennial years 1, 2 and 3 (32, 35, 39), the Bo Weekday line and Va'eira's Shabbat afternoon (Bo) line (11
+  each); Va'etchanan Triennial years 2 and 3 in Common Melody (55, main 51; 66, main 63). Side effect, by the index's own
+  rules: Exo 13:1-16 is the Torah reading of the Pesach intermediate days that read it (Diaspora day 1 and day 2 on
+  Sunday, Israel day 2 and day 3 on Sunday), so those become whole in Idelsohn (7 -> 23 of 23). Floor pins red on
+  main's index, green on the new one (mobile-validation.test.ts).
+- last-fix.json unchanged (no rule).
+
+## 2026-12-11 reference batch 103: the greedy verify plan, three whole readings (speech; shots/b103, SHA256SUMS checked)
+TT6 6.0.422 under Wine, Diaspora, the default range (21-Nov.-2025..31-Dec.-2027), a fresh launch per capture, defaults
+(Accent blank), every tab ticked (*-top.png), the melody set in What you hear (*-style.png), toolbar Play from the first
+tab's w1 to the end. Each line opened from the row and line its *-picker.png shows (the Details pane = our tabs).
+Goldens tests/fixtures/golden/b103-*.txt; gate tests/corpus/speak-b103.test.ts.
+| # | row > line | melody | tabs | marks | B | result |
+|---|---|---|---|---|---|---|
+| 1 | Lech L'cha 24-Oct-2026 > "Shabbat" (Gen 12:1-17:27 in seven, Maftir 17:24-27) | Moroccan (Idelsohn) | 8 | 0..5864 | 234,527 | byte for byte |
+| 2 | Vayikra 21-Mar-2026 > "Haftarah" (Isa 43:21-44:23) | Eliot Vogel | 1 | 0..1540 | 59,689 | byte for byte |
+| 3 | Sukkot 26-Sep-2026 > 1-Oct-2026 > "Haftarah: Sukkot Day 1" (Zec 14:1-21) | Common Melody | 1 | 0..1451 | 56,255 | byte for byte |
+- All three byte for byte at the first run (the reference's size-match was a byte match too). No engine change, no new rule.
+- Reds (speak-b103): each golden against another melody (Common Melody / Chabad), and against a neighbour line (Weekday,
+  Weekday, Haftarah: Sukkot Day 2); a one-byte change. Picker: each row lists exactly the lines its shot shows; the rows
+  either side pinned from the capture day's range.
+- Validation index regenerated (on main after b102): 970 -> 976 of 1075 verified (by capture 551 -> 555), verses
+  8697 -> 8862 (the request's 981 -> 987 counted batches in flight). Newly whole: Lech L'cha "Shabbat" in Idelsohn (126;
+  main had none) and Triennial years 1, 2 and 3 (38, 45, 43), the Lech L'cha Weekday line and Noach's Shabbat afternoon
+  (Lech L'Cha) line (13 each); the Vayikra haftarah in Eliot Vogel (31); the Sukkot Day 1 haftarah in Common Melody (21).
+  Floor pins red on main's index, green on the new one (mobile-validation.test.ts).
+- last-fix.json unchanged (no rule).
+## 2026-12-11 reference batch 101: the greedy verify plan, four whole readings (speech; shots/b101, SHA256SUMS checked)
+TT6 6.0.422 under Wine, Diaspora, the default range (21-Nov.-2025..31-Dec.-2027), a fresh launch per capture, defaults
+(Accent blank), every tab ticked (*-top.png), the melody set in What you hear (*-style.png), toolbar Play from the first
+tab's w1 to the end. Each line opened from the row (and, for 2 and 4, then the cycle dropdown) and line its *-picker.png
+shows (the Details pane = our tabs). Goldens tests/fixtures/golden/b101-*.txt; gate tests/corpus/speak-b101.test.ts.
+| # | row > line | melody | tabs | marks | B | result |
+|---|---|---|---|---|---|---|
+| 1 | Tol'dot 22-Nov-2025 > "Haftarah" (Mal 1:1-2:7) | Common Melody | 1 | 0..1346 | 52,183 | byte for byte |
+| 2 | Ki Tavo 29-Aug-2026, Triennial year 1 > "Shabbat Triennial year 1" (Deu 26:1-27:10, Maftir 27:7-10) | Avery/Binder | 8 | 0..2232 | 86,744 | byte for byte after **R-EOA-KQ-BACK** (ours was 0..2234, 86,812) |
+| 3 | D'varim 18-Jul-2026 > "Haftarah - Eichah Melody" (Isa 1:1-27) | Common Melody; Eichah Melody: Spiro (default) | 1 | 0..1464 | 55,586 | byte for byte |
+| 4 | Ki Tavo 29-Aug-2026, Triennial year 2 > "Shabbat Triennial year 2" (Deu 26:12-28:6, Maftir 28:4-6) | Binder Mod 2 | 8 | 0..2358 | 91,861 | byte for byte |
+- Items 1, 3 and 4 byte for byte at the first run (on main after b99).
+- Item 3's melody: b101-3-style.png shows two rows, "Melody: Ashkenazic - Common Melody" and "Eichah Melody: Ashkenazic -
+  Spiro" (the TYPEAUX="Eichah" row on its default). The line sings Isa 1:1 and 1:27 in Common Melody and 1:2-26 in
+  Spiro's Eichah melody (H19, as b25 3a): the golden is b25-3a's string (Play to end of Aliyah) plus the toolbar Play's
+  closing mark 1464. All Common Melody (the "Standard melody" line's call) is red.
+- Item 2, **R-EOA-KQ-BACK** (core/speak/sections.ts eoaKqBack), first differing mark 1964: Deut 27:9 LA/YHWF73H
+  ):ELOHE75Y/KF ("to the LORD your God"). The original closes 27:9 with END_OF_ALIYAH, TIPCHA `^d10 C8 a8` and SILLUQ
+  `^a10 g8 d3` (`L A1<245,155> | D O<245,155> | N 'AH<326,277> 'AH<326,233>Y | … CZ AH<652,155>`), in Sh'vi'i
+  (DEU27:5-27:10, marks 1964-1972) and again in the Maftir (DEU27:7-27:10, 2166-2173), as it closes 27:10. We sang 27:9
+  plain (TIPCHA DEFAULT `^g8 a10 C12 g8`, one mark more each time), 2 marks and 68 characters more. Every other verse
+  close of the 33 is the golden's (END_OF_ALIYAH on the eight part ends only). Not the style's data: Avery/Binder's
+  TIPCHA and SILLUQ have no other context with those notes (only END_OF_ALIYAH), and forcing END_OF_ALIYAH on 27:9 alone
+  makes the call byte for byte. The same 27:9 and 27:10 end item 4's Chamishi (DEU27:6-27:10, then Shishi from 27:11),
+  and there 27:9 closes plain (Binder Mod 2 ends it on f, 185 Hz; its END_OF_ALIYAH would end on d); so does Exo 22:25
+  in b91 4 (Mishpatim year 2, R'vi'i ending on the ketiv/qere verse 22:26, then 22:27). The rule: a Torah part whose
+  last verse has a ketiv/qere (27:10 *MIC:WOT/OW **MIC:WOT/FYW), and after which the call does not go on to the next
+  verse (the Maftir jumps back to 27:7; the Maftir ends the call), closes its verse before the last with END_OF_ALIYAH
+  too. Its mechanism is UNVERIFIED; the binary question (layout or style) and the captures that settle it are in
+  docs/EXCEPTIONS.md E35. Reach (every Torah option with its Maftir, every tab played): Ki Tavo year 1's Sh'vi'i and
+  Maftir only; a call that ends on another tab with a ketiv/qere last verse (played alone, Play to end of Aliyah) too,
+  UNVERIFIED (E35 lists them).
+- Red/green (speak-b101): the rule off gives our old call (0..2234, 86,812 B, first difference at mark 1964) and leaves
+  item 4 byte for byte; the rule without its layout condition is red on item 4 (mark 1321, 27:9 in Chamishi) and on b91
+  4. Reds: each golden in another melody, against a neighbour line (Weekday; "Haftarah - Standard melody"), Avery/Binder
+  and Binder Mod 2 swapped, a one-byte change.
+- Validation index regenerated (on main after b103): 976 -> 980 of 1075 verified (by capture 555 -> 559), verses 8862 ->
+  8904. Newly whole: Tol'dot "Haftarah" (21) and D'varim "Haftarah - Eichah Melody" (26 -> 27) in Common Melody, Ki Tavo
+  "Shabbat Triennial year 1" in Avery/Binder (29) and "Shabbat Triennial year 2" in Binder Mod 2 (40). Ki Tavo's other
+  lines and Ki Teitzei's Shabbat afternoon line gain some verses in both styles (none Verified). Floor pins red on main's
+  index (5 of 6; the sixth is the other-melody red), green on the new one (mobile-validation.test.ts).
+- last-fix.json -> b101 (R-EOA-KQ-BACK).
+
+
+## 2026-12-11 reference batch 98: the greedy verify plan, four whole readings (speech; shots/b98, SHA256SUMS checked)
+TT6 6.0.422 under Wine, Diaspora, the default range (21-Nov.-2025..31-Dec.-2027), a fresh launch per capture, defaults
+(Accent blank), every tab ticked (*-top.png), the melody set in What you hear (*-style.png), toolbar Play from the first
+tab's w1 to the end. Each line opened from the row, cycle and line its *-picker.png shows (the Details pane = our tabs);
+item 4 with the cycle dropdown on "Triennial reading - year 2", set after the row.
+Goldens tests/fixtures/golden/b98-*.txt; gate tests/corpus/speak-b98.test.ts.
+| # | row > line | melody | tabs | marks | B | result |
+|---|---|---|---|---|---|---|
+| 1 | Vayigash 27-Dec-2025 > "Shabbat" (Gen 44:18-47:27 in seven, Maftir 47:25-27) | Moroccan (Idelsohn) | 8 | 0..5247 | 209,341 | byte for byte after **R-PREPOS-75** (ours was 0..5248, 209,373) |
+| 2 | Pesach 2-Apr-2026 > 9-Apr-2026 > "Haftarah: Pesach Day 1" (Jos 3:5-7, 5:2-15, 6:1, 6:27) | Propis | 4 | 0..1301 | 50,104 | byte for byte |
+| 3 | Shoftim 15-Aug-2026 > "Haftarah" (Isa 51:12-52:12) | Propis | 1 | 0..1289 | 49,640 | byte for byte |
+| 4 | Ki Teitzei 22-Aug-2026 > "Shabbat Triennial year 2" (Deu 23:8-24:13 in seven, Maftir 24:10-13) | Schubert | 8 | 0..1922 | 74,433 | byte for byte |
+- Items 2, 3 and 4 byte for byte at the first run (the README's size-match was a byte match each time, checked).
+- Item 1 differed at one word, first differing mark 1853: Gen 45:23 14NO75&:)O44T ("carrying", telisha gedola with its
+  companion on )O, a 75 on the holam of NO). The original sings `N O S | JH 'O` (marks 1853-1854): the shewa silent.
+  Ours was `N O | S AX | JH 'O` (W7: a long holam with a meteg before the shewa → vocal), one mark and 32 characters too
+  many, every later mark numbered one off and otherwise the same. b96's rules (R-LONG-SHEWA-CONJ and the rest) did not
+  move it: the holam is unstressed.
+  - **R-PREPOS-75** (syllabify.ts shewa W7t): outside Psalms, in a word whose stress a prepositive's companion places
+    (in the prose books only the telisha gedola 14 + 44 has one), a 75 on the vowel before a bare shewa makes the shewa
+    silent, as a stress there would (W6). Controls that bound it: the same verse's NO35&:)I73YM (a 35, tipcha) is vocal
+    in the same golden, `N O | S AX | JH 'IY M` (marks 1830-1832); Lev 4:15 14W:/SF35M:K44W. (telisha with a 35) is
+    vocal, golden b86-5 `S AH | M AX | CZ 'U` (marks 3232-3234); Gen 42:34 W:/)"75D:(F81H (a 75, no prepositive) is
+    vocal, golden b2-1 marks 4906-4908; Psalms' dechi with a companion and a 75, 106:30 13P.I75YN:XF25S, is vocal,
+    golden m506-ps106 `P IY | N AX | CH 'AH S` (marks 757-759).
+  - Reach (every word of readings.jsonl, rule on vs off): Gen 45:23 alone. docs/EXCEPTIONS.md E32, with the binary
+    question (the telisha, or the holam?) and the captures that would answer it (Gen 37:25 or Deu 31:25 NO75&:)...).
+  - Opposite in sign to b97's Tol'dot difference (one mark short, Gen 26:32 WA/Y.O71)M:RW.): that one is a holam
+    STRESSED by a conjunctive, read vocal by b96's R-LONG-SHEWA-CONJ (W6l, the stressed-vowel branch); this one an
+    UNSTRESSED holam with a 75, read silent by R-PREPOS-75 (W7t, the unstressed branch, `!stress.has(pi)`). The two
+    branches cannot both decide one shewa, and no word is in both reaches. speak-b97 green with R-PREPOS-75.
+- Red/green (speak-b98): the rule's marks pinned to the golden, and its control word's; with the rule off our call is the
+  old one (0..5248, 209,373 B, first difference at mark 1853) and the only differing run is ours 1853-1854 against the
+  golden's 1853. Reds: each golden in Common Melody, against a neighbour line (Weekday, Haftarah: Pesach Day 2), item 4
+  against Triennial year 1; a one-byte change.
+- Validation index regenerated (on main after b97, b99-b103): 980 -> 987 of 1075 verified (by capture 559 -> 564),
+  verses 8904 -> 9070, the +7 the request expected (by capture +5, one more than its +4). Newly whole: Vayigash "Shabbat" in Idelsohn
+  (106; main had 11 in Common Melody only) and Triennial year 1 (44), Pesach Day 1 haftarah in Propis (Pesach~28, 19),
+  Shoftim's haftarah in Propis (Shoftim~10, 24), Ki Teitzei "Shabbat Triennial year 2" in Schubert (Ki Teitzei~4, 32; the
+  matrix gains deu x Schubert). Vayigash Triennial years 2 and 3 (28, 34) whole by their verses; Mikeitz~13 and
+  Vayigash~9 gain Idelsohn (13, 13); Ki Teitzei "Shabbat" 28 of 110 in Schubert. Floor pins red on main's index (5 of 6; the melody-only red holds on both),
+  green on the new one (mobile-validation.test.ts).
+- Audible fix: last-fix.json now names R-PREPOS-75 (Gen 45:23); the rule list acknowledged.
+- Also: syllables-shewa-psalms' coda scan lists b98-1 mark 1410 `VV AX<82,220>JH<10,>` (Gen 45:14, qa3-1's quiescent alef
+  again); the expectation names it.
+
+## 2026-12-11 reference batch 106b: R-PREPOS-75's binary question, telisha or holam (speech; shots/b106b, SHA256SUMS checked)
+Follow-up to b98 (docs/EXCEPTIONS.md E32). Two custom readings (as b88 item 8): type Torah, a one-verse range in the
+Rishon slot (*-dialog0.png before, *-dialog.png after Set), Open, "Ashkenazic - Common Melody" (*-style.png), toolbar
+Play, one speak call each. Goldens tests/fixtures/golden/b106b-*.txt; gate tests/corpus/speak-b106b.test.ts.
+| # | custom range | the word | marks | B | result |
+|---|---|---|---|---|---|
+| 1 | GEN37:25-37:25 | NO75&:)I81YM (a 75 on the holam, revia; no prepositive) | 0..94 | 3,652 | byte for byte |
+| 2 | DEU31:25-31:25 | NO75&:)"91Y (a 75 on the holam, telisha qetana; no prepositive) | 0..35 | 1,493 | byte for byte |
+- Both byte for byte at the first run, with R-PREPOS-75 on or off (it does not reach either word).
+- **The answer: the telisha.** Both sing the shewa after the meteg'd holam VOCAL, `N O | S AX`: golden b106b-1 marks
+  62-63 `N <0,207>O <326,207>`, `S <0,207>AX<122,207>`; golden b106b-2 marks 14-15 `N <0,138>O <326,138>`,
+  `S <0,138>AX<122,138>`. So the 75 on the holam does not close the syllable by itself; Gen 45:23's silent shewa
+  (b98-1, `N O S | JH 'O`) needs the telisha gedola. R-PREPOS-75 keeps its prepositive condition and its name; the
+  engine is unchanged (only a test-only knob, PREPOS_75.anyWord, off in the app, to run the refuted reading).
+- Reach (every word of readings.jsonl, 137,363 words): the rule on vs off still Gen 45:23 alone (the b98 figure,
+  reproduced). The refuted "holam/75 alone" reading (anyWord) would change 688 word occurrences, these two among them.
+- Red/green (speak-b106b): the word's three marks pinned to the golden in each; the rule off gives the same two calls;
+  anyWord breaks both goldens at the word (first difference at mark 62 and 14, one mark short). Reds: each golden
+  against its neighbour verse (Gen 37:26, Deu 31:24), against Kreinces, and a one-byte change.
+- E32's binary question answered (the telisha); its other styles stay UNVERIFIED (no other telisha gedola word with a 75
+  before a shewa in the data). No audible change: last-fix.json unchanged.
+- Validation index regenerated (inputs hash; output changed only in the captured ranges): 987 of 1075 verified (by
+  capture 564), verses 9070, unchanged; GEN37:25 and DEU31:25 join the Common Melody captured ranges.
+
+## 2026-12-11 reference batch 104: the greedy verify plan, four whole readings (speech; shots/b104, SHA256SUMS checked)
+TT6 6.0.422 under Wine, Diaspora, a fresh launch per capture, defaults (Accent blank), every tab ticked (*-top.png), the
+melody set in What you hear (*-style.png), toolbar Play from the first tab's w1 to the end. Each line opened from the
+range, row (and, for 2, then the cycle dropdown) and line its *-picker.png shows (the Details pane = our tabs).
+Goldens tests/fixtures/golden/b104-*.txt; gate tests/corpus/speak-b104.test.ts.
+| # | row > line | melody | tabs | marks | B | result |
+|---|---|---|---|---|---|---|
+| 1 | Chayei Sarah 7-Nov-2026 > "Haftarah" (1Ki 1:1-31) | Syrian - Halab (Aleppo) | 1 | 0..1766 | 68,857 | byte for byte |
+| 2 | Ki Teitzei 22-Aug-2026, Triennial year 3 > "Shabbat Triennial year 3" (Deu 24:14-25:19, Maftir 25:17-19) | Common Melody | 8 | 0..1807 | 69,397 | byte for byte after **R-SHEWA-ALEF-CLOSED** (ours was 0..1809, 69,471) |
+| 3 | B'reisheet 14-Oct-2028 (the range +1 year, 12-Sept.-2026..21-Oct.-2028) > "Haftarah: Most Ashkenazim" (Isa 42:5-43:10) | Common Melody | 1 | 0..1468 | 57,338 | byte for byte |
+| 4 | Tisha B'Av 23-Jul-2026 > "Eichah/Lamentations" (Lam 1-5, tabs Ch. 1..Ch. 5; Details "Reading section 1: LAM1:1-5:22, Reading section 2: LAM5:21-5:21") | Spiro (the default) | 5 | 0..6427 | 249,029 | byte for byte |
+- Items 1, 3 and 4 byte for byte at the first run (the reference's size-match was a byte match too).
+- Item 4's melody list (README): Spiro (the default), Spiro:No detours, Rosen/JTS. Ours is the same list in the same
+  order (the Eichah TYPE's styles in tropedef megillot.xml order) with the same default (pinned in speak-b104).
+- Item 2, **R-SHEWA-ALEF-CLOSED** (core/syllables/syllabify.ts shewa W7a), first differing mark 1415: Deu 25:17
+  B.:/C"35)T/:KE71M ("when you came out"). The original sings `B AX<122> | T S EY JH<10,>T | CZ 'EH M`: the shewa under T
+  is silent, T closes the syllable after the quiescent alef (marks 1415-1417 in Sh'vi'i, 1627-1629 in the Maftir). We
+  sang it vocal (W7: a tsere is long), `B AX<82> | T S EY JH<10,> | T AX<82> | CZ 'EH M`, one mark and 37 B more each
+  time: 2 marks and 74 B over the call; every other mark the golden's. Not b101's R-EOA-KQ-BACK (that is a verse close;
+  Deu 25:19 has no ketiv/qere). The rule: with a quiescent alef between the vowel and the shewa'd letter, the shewa is
+  silent, except after a holam (O)M: is a holam male: WA/Y.O)M:RW. and kin, vocal in 168 captured words). A tsere right
+  before the shewa'd letter stays vocal (captured: 1Ki 8:66, 18:37, 2Ki 7:12). The data's own hints agree: every other
+  tsere or qamats + alef + shewa word writes `]+` (11 words: Deu 16:3 C"75)T:]+/KF, 23:5, Gen 32:7 LI/Q:RF75)T:]+/KF80,
+  ...), a hint needed only if the unhinted word reads silent. Reach (scripts/shewa-study.ts, rule on vs off, every word
+  of the readings): 4 words change, Deu 25:17 (captured) and the unhinted 1Ki 2:37, 2:42, Mic 7:15 C")T/:KF
+  (UNVERIFIED); the patach + alef words (Gen 2:2 M:LA)K:T./O73W, Deu 1:44, Exo 32:30 ...) were silent already (W7 short)
+  and stay so. One-off log: docs/EXCEPTIONS.md E36.
+- Red/green (speak-b104): the rule off gives our old call (0..1809, 69,471 B, first difference at mark 1415, only that
+  word moves, twice) and leaves items 1 and 3 byte for byte; the syllables of the controls (a tsere with no alef, a
+  holam + alef, the hinted form, a patach + alef) are unchanged by it. Reds: each golden in another melody (Common
+  Melody / Chabad / Rosen/JTS, and Spiro:No detours for item 4), against a neighbour line (Weekday; the Sephardim
+  haftarah), the Annual line for item 2, a one-byte change.
+- Item 2 re-checked on main after b101 (R-EOA-KQ-BACK) and b98 (R-PREPOS-75): with R-SHEWA-ALEF-CLOSED off the call is
+  still our old 0..1809 (first difference at mark 1415). b101's rule does not reach it (Deu 25:19 has no ketiv/qere), and
+  the difference is not a cadence: it is a syllable inside the verse.
+- Audible fix: last-fix.json -> b104 (R-SHEWA-ALEF-CLOSED, Deu 25:17); the rule list acknowledged.
+- Validation index regenerated (on main after b98): 987 -> 993 of 1075 verified (by capture 564 -> 570), verses 9070 ->
+  9253. Newly whole: the Chayei Sarah haftarah in Halab (31), Ki Teitzei "Shabbat Triennial year 3" in Common Melody (28),
+  the B'reisheet "Haftarah: Most Ashkenazim" in Common Melody (31), and Eichah in Spiro on its three lines (Tisha B'Av,
+  Megillot, Megillat Eichah: 44 -> 154). Partly: Ki Teitzei's annual Shabbat line (10 -> 32), the date-specific Zachor
+  Maftirs (Deu 25:17-19) of T'rumah, T'tzaveh, Tzav and Vayikra, the B'reisheet Sephardim haftarah (16). Floor pins
+  red on main's index, green on the new one (mobile-validation.test.ts).
+
+## 2026-12-11 reference batch 106a: b101's Ki Tavo years 1 and 2 with the melodies swapped (speech; shots/b106a, SHA256SUMS checked)
+Ki Tavo 29-Aug-2026, row then cycle, Diaspora, the default range, a fresh launch per capture, defaults, every tab ticked,
+toolbar Play from Rishon w1 to the end. Goldens tests/fixtures/golden/b106a-*.txt; gate tests/corpus/speak-b106a.test.ts.
+| # | line | melody | tabs | marks | B | result |
+|---|---|---|---|---|---|---|
+| 1 | "Shabbat Triennial year 1" (Deu 26:1-27:10, Maftir 27:7-10) | Binder Mod 2 | 8 | 0..2200 | 85,651 | byte for byte |
+| 2 | "Shabbat Triennial year 2" (Deu 26:12-28:6, Maftir 28:4-6) | Avery/Binder | 8 | 0..2424 | 94,105 | byte for byte |
+- The README's "0..2199" and "0..2423" are one short: the files' last marks are 2200 and 2424 (2201 and 2425 marks); the
+  lengths are as stated.
+- **R-EOA-KQ-BACK is the layout, not the melody** (settles docs/EXCEPTIONS.md E35's question, bead tt-6xmz): year 1 closes
+  Deut 27:9 with END_OF_ALIYAH in Binder Mod 2 too (Sh'vi'i marks 1928-1931 `N 'AH<489,277> | 'AH<652,233>Y`, and the
+  Maftir), and year 2 closes it plain in Avery/Binder too (Chamishi, marks 1351-1354, then Shishi from 27:11): b101 with
+  the melodies exchanged. Both byte for byte at the first run with the rule as b101 wrote it; no change.
+- Red/green (speak-b106a): the rule off, item 1 goes red at mark 1928 (0..2194, 85,449 B) and item 2 stays byte for
+  byte; without its layout condition, item 2 goes red at mark 1351 and item 1 stays. Each golden in b101's melody is red.
+- b104-2 (Ki Teitzei year 3) is not this rule: its difference was a syllable (R-SHEWA-ALEF-CLOSED, reference batch 104).
+- Validation index (with b104): Ki Tavo year 1 now whole in Binder Mod 2 (29) and year 2 in Avery/Binder (40); both lines
+  were already Verified in the other melody, so the front page stays 993 of 1075 (by capture 570), verses 9253.
+- mobile-validation's b101 melody red named year 2 in Avery/Binder, which b106a has now captured; it names N. Schwartz
+  (4 of 40) instead.
+## 2026-12-12 reference batch 108: the greedy verify plan, three whole readings (speech; shots/b108, SHA256SUMS checked)
+TT6 6.0.422 under Wine, Diaspora, the default range, a fresh launch per capture, defaults (Accent blank), every tab
+ticked (*-top.png), the melody set in What you hear (*-style.png), toolbar Play from the first tab's w1 to the end. Each
+line opened from the row (and, for 1, then the cycle dropdown) and line its *-picker.png shows (the Details pane = our
+tabs). Goldens tests/fixtures/golden/b108-*.txt; gate tests/corpus/speak-b108.test.ts.
+| # | row > line | melody | tabs | marks | B | result |
+|---|---|---|---|---|---|---|
+| 1 | R'eh 8-Aug-2026, Triennial year 1 > "Shabbat Triennial year 1" (Deu 11:26-12:28 in seven, Maftir 12:26-28) | Binder | 8 | 0..2612 | 101,980 | byte for byte |
+| 2 | Korach 20-Jun-2026 > "Haftarah" (1Sa 11:14-12:22) | Common Melody | 1 | 0..1656 | 64,401 | byte for byte |
+| 3 | B'midbar 16-May-2026 > "Shabbat" (Num 1:1-4:20 in seven, Maftir 4:17-20) | Moroccan (Idelsohn) | 8 | 0..6790 | 272,238 | byte for byte |
+- All three byte for byte at the first run (the reference's size-match was a byte match too). No engine change, no new rule.
+- The midnight move: items 1 and 2 were picked on 2026-12-11 (range 21-Nov.-2025..31-Dec.-2027); item 3 after local
+  midnight, on 2026-12-12, when the default range had moved to 22-Nov.-2025..1-Jan.-2028 (one row fewer at the top; the
+  reference's first attempt at item 3 hit the Rosh Chodesh Sivan row and was discarded). Ours gives both ranges from each
+  pick's own day (pickerRange), and the 12th's list is the 11th's less its first row; rows and dates unchanged. The gate
+  pins each item's capture day, never the clock.
+- Reds (speak-b108): each golden against another melody (Common Melody, Chabad, Common Melody) and a neighbour line
+  (Weekday each); item 1 against the Annual "Shabbat" line; a one-byte change. Picker: each row lists exactly the lines
+  its shot shows (B'midbar: both "Shabbat afternoon (Nasso: ...)" lines and "Haftarah: Shabbat Erev Rosh Chodesh").
+- Validation index regenerated (on main after b104): 993 -> 999 of 1075 verified (by capture 570 -> 574), verses
+  9253 -> 9438 (the request's 1014 -> 1020 counted batches in flight). Newly whole: R'eh "Shabbat Triennial year 1" in
+  Binder (35; main had none), with R'eh's annual Shabbat line gaining 30 and the lines R'eh~9 and Eikev~8 17 each;
+  the Korach haftarah in Common Melody (24); B'midbar "Shabbat" in Moroccan (Idelsohn) (159) and its Triennial years
+  1, 2 and 3 (54, 47, 58), and the lines B'midbar~10, B'chukotai~12 and B'har+B'chukotai~8 (19 each).
+  Floor pins red on main's index, green on the new one (mobile-validation.test.ts). last-fix.json unchanged (no rule).
+## 2026-12-12 reference batch 108a: R-SHEWA-ALEF-CLOSED on 1Ki 2:37 and Mic 7:15 (speech; shots/b108a, SHA256SUMS checked)
+Two custom readings, type Haftarah, a one-verse range in the Reading 1 slot (*-dialog.png), Open, "Ashkenazic - Common
+Melody" (*-style.png), toolbar Play, one speak call each. Goldens tests/fixtures/golden/b108a-*.txt; gate
+tests/corpus/speak-b108a.test.ts.
+| # | custom range | marks | B | the word | result |
+|---|---|---|---|---|---|
+| 1 | 1KI2:37-2:37 | 0..57 | 2,280 | marks 10-11 C")T/:KF `T S EY JH<10,>T \| CZ 'AH` | byte for byte |
+| 2 | MIC7:15-7:15 | 0..24 | 1,099 | marks 3-4 C")T/:KF `T S EY JH<10,>T \| CZ 'AH` | byte for byte |
+- The original sings the shewa after the tsere and quiescent alef SILENT in both, as R-SHEWA-ALEF-CLOSED predicts
+  (b104-2's Deu 25:17). E36 confirmed on 3 of the rule's 4 words (1Ki 2:42 is the same word, uncaptured); bead tt-d80a
+  closed. Red: the rule's switch off breaks both at the word, one mark more each.
+- The Haftarah type's book list (README): the 19 prophets 1 Kings .. Zechariah, the same list and order as ours. The
+  README writes "Nehemiah"; the original's list (m553c c22-haf-books.png) and ours spell it "Nechemiah": no difference.
+
+## 2026-12-11 reference batch 105: the greedy verify plan, three whole readings (speech; shots/b105, SHA256SUMS checked)
+TT6 6.0.422 under Wine, Diaspora, the default range (21-Nov.-2025..31-Dec.-2027), a fresh launch per capture, defaults
+(Accent blank), every tab ticked (*-top.png), the melody set in What you hear (*-style.png), toolbar Play from the first
+tab's w1 to the end. Each line opened from the row and line its *-picker.png shows (the Details pane = our tabs).
+Goldens tests/fixtures/golden/b105-*.txt; gate tests/corpus/speak-b105.test.ts.
+| # | row > line | melody | tabs | marks | B | result |
+|---|---|---|---|---|---|---|
+| 1 | Va'eira 17-Jan-2026 > "Haftarah" (Eze 28:25-29:21) | Common Melody | 1 | 0..1517 | 59,057 | byte for byte |
+| 2 | Pesach 2-Apr-2026 > 9-Apr-2026 > "Shir HaShirim" (Song 1:1-8:14, Ch. 1 .. Ch. 8) | Spiro | 8 | 0..5687 | 218,042 | byte for byte with R-QAMATS-SHEWA-W8 |
+| 3 | Va'eira 17-Jan-2026 > "Shabbat" (Exo 6:2-9:35 in seven, Maftir 9:33-35) | Moroccan (Idelsohn) | 8 | 0..6248 | 250,227 | byte for byte |
+- 1 and 3 byte for byte at the first run. 2 differed at one mark of 5688: Song 7:3 $FR:R/"K:03 (shorrekh, "your navel"),
+  mark 4395, the original `SH O | R AX | R 'EY CZ`, ours `SH AH`. R-QAMATS-SHEWA-W8 (syllabify.ts qamats Q1w): Q1q and
+  Q1u (R-QAMATS-SHEWA, R-QAMATS-SHEWA-U) hold for W8's vocal shewa too (the first of two identical letters): an unhinted,
+  unstressed qamats with no meteg before it is qatan, gadol when the word ends in -u. Reach (every word of the data, rule
+  on vs off): Song 7:3 and Isa 10:31 NFD:DF73H (UNVERIFIED: not captured); docs/EXCEPTIONS.md E37. Red: the switch off
+  puts the gate's first difference back at mark 4395.
+- Picker: each row lists the lines its shot shows (Va'eira exactly; Pesach the run its scrolled shot shows, ending in
+  "Shir HaShirim", compared trimmed: three "(Some - EZE...)" lines of the data end in a space no shot can show). The
+  Shir HaShirim melody list is Spiro (the default) then Rosowsky/JTS, as the reference's list. Reds (speak-b105): each golden
+  against another melody (Eliot Vogel, Rosowsky/JTS, Common Melody) and a neighbour line (Weekday, Haftarah: Pesach
+  Day 8, Weekday); a one-byte change.
+- Validation index regenerated (on main after b108): 999 -> 1007 of 1075 verified (by capture 574 -> 580), verses
+  9438 -> 9671 (the request's 993 -> 1001 counted from before b108). Newly whole: the Va'eira haftarah in Common Melody (23); Shir HaShirim
+  in Spiro on its three lines (Pesach, Megillot, Megillat Shir HaShirim: 16 -> 117); Va'eira "Shabbat" in Idelsohn (121)
+  and Triennial years 1, 2 and 3 (36, 37, 48). Floor pins red on main's index (4 of 5; the melody red stays green), green
+  on the new one (mobile-validation.test.ts).
+- last-fix.json: R-QAMATS-SHEWA-W8 (Song 7:3), the newest audible fix.
+
+## 2026-12-12 reference batch 107: the greedy verify plan, three whole readings (speech; shots/b107, SHA256SUMS checked)
+TT6 6.0.422 under Wine, Diaspora, the default range (21-Nov.-2025..31-Dec.-2027), a fresh launch per capture, defaults
+(Accent blank), every tab ticked (*-top.png), the melody set in What you hear (*-style.png), toolbar Play from the first
+tab's w1 to the end. Each line opened from the row and line its *-picker.png shows (the Details pane = our tabs).
+Goldens tests/fixtures/golden/b107-*.txt; gate tests/corpus/speak-b107.test.ts.
+| # | row > line | melody | tabs | marks | B | result |
+|---|---|---|---|---|---|---|
+| 1 | Sh'lach 13-Jun-2026 > "Haftarah" (Jos 2:1-24) | Common Melody | 1 | 0..1626 | 63,073 | byte for byte |
+| 2 | Shavuot 22-May-2026/23-May-2026 > "Haftarah Day 1" (Eze 1:1-28, 3:12) | Common Melody | 2 | 0..1609 | 62,671 | byte for byte |
+| 3 | Noach 17-Oct-2026 > "Shabbat" (Gen 6:9-11:32 in seven, Maftir 11:29-32) | Moroccan (Idelsohn) | 8 | 0..6547 | 261,055 | byte for byte |
+- All three byte for byte at the first run (on main before b105, and again on main after it). No engine change, no new rule.
+- Reds (speak-b107): each golden against another melody (Eliot Vogel, Eliot Vogel, Common Melody) and a neighbour line
+  (Weekday, Haftarah Day 2, Weekday); a one-byte change. Picker: each row lists exactly the lines its shot shows; the rows
+  either side pinned from the capture day's range.
+- Validation index regenerated (on main after b105): 1007 -> 1013 of 1075 verified (by capture 580 -> 584), verses
+  9671 -> 9862 (the request's 1008 -> 1014 counted batches in flight). Newly whole: the Sh'lach haftarah (24) and the
+  Shavuot Haftarah Day 1 (29) in Common Melody; Noach "Shabbat" in Idelsohn (153) and Triennial years 1, 2 and 3 (52, 69,
+  32). Floor pins red on main's index (4 of 5; the melody red stays green), green on the new one (mobile-validation.test.ts).
+- last-fix.json unchanged (no rule).
+## 2026-12-12 reference batch 109: the greedy verify plan, two whole readings in Moroccan (Idelsohn) (speech; shots/b109, SHA256SUMS checked)
+TT6 6.0.422 under Wine, Diaspora, the default range 22-Nov-2025..1-Jan-2028 (picked 2026-12-12), a fresh launch per
+capture, defaults (Accent blank), every tab ticked (*-top.png), "Sephardic - Moroccan - (Idelsohn)" set in What you hear
+(*-style.png), toolbar Play from the first tab's w1 to the end, one speak call each. Each line opened from the row and
+line its *-picker.png shows (the Details pane = our tabs). Goldens tests/fixtures/golden/b109-*.txt; gate
+tests/corpus/speak-b109.test.ts.
+| # | row > line | tabs | marks | B | result |
+|---|---|---|---|---|---|
+| 1 | B'ha'alotcha 6-Jun-2026 > "Shabbat" (Num 8:1-12:16 in seven, Maftir 12:14-16) | 8 | 0..6698 | 266,646 | byte for byte after R-EXTRA-A11 |
+| 2 | Eikev 1-Aug-2026 > "Shabbat" (Deu 7:12-11:25 in seven, Maftir 11:22-25) | 8 | 0..6722 | 268,520 | byte for byte |
+- Item 1: the README's "marks equal" was off by one: the golden runs 0..6698 (6,699 marks), ours (and the plan) 0..6697.
+  Re-checked on main after b104 (R-SHEWA-ALEF-CLOSED) and b105: the same. First difference mark 5388, Num 11:26
+  HF/)O92H:EL/FH (ETNACHTA `^a8 a4 c20 EXTRA`, mil'el, two post-tonic syllables). The original sings the chataf HE
+  `H E1<245,220>-] [E1<61,131>`: the copied `a` short (A11) and then the EXTRA `c`, short the A11 way (20 → 25 × 3,
+  f. 61); LAH `a` 652 + `c` 122 as ours. Ours sang the EXTRA on the last post-tonic syllable only: one mark, 32 B.
+- R-EXTRA-A11 (allocate.ts EXTRA_A11): a post-tonic syllable before the last sings the EXTRA notes after its A11 note,
+  each Round(d × 5/4) × 3. Reach (830 distinct Torah options, Idelsohn and Casablanca, on vs off): Num 11:26 alone
+  (annual and triennial B'ha'alotcha), captured in Idelsohn, Casablanca UNVERIFIED. docs/EXCEPTIONS.md E38. Red: the
+  switch off gives mark 5388 back, 32 B short; on, byte for byte. Item 2 the same either way.
+- Item 2: the reference's first attempt opened R'eh (wrong row) and was discarded; the recapture's picker shot shows Eikev.
+- Reds (speak-b109): each golden against Common Melody and against the Weekday line; a one-byte change. Picker: each row
+  lists exactly the lines its shot shows; the rows around each pick, from the capture day's range.
+- Validation index regenerated (on main after b107): 1013 -> 1021 of 1075 verified (by capture 584 -> 588), verses
+  9862 -> 9981 (the request's 1020 -> 1028 counted batches in flight). Newly whole in Moroccan (Idelsohn):
+  B'ha'alotcha "Shabbat" (136, Num 11:26 by R-EXTRA-A11; main had 1) and its Triennial years 1-3 (40, 43, 53), Eikev
+  "Shabbat" (111; main had none) and its years 1-3 (38, 37, 36); the lines B'ha'alotcha~9, Nasso~8 (14 each),
+  Eikev~9, Va'etchanan~8 (25 each) and Pesach~10/~25 (21 each); the Chanukah and Mikeitz lines that read Num 8:1-4 gain
+  those 4. Floor pins red on main's index, green on the new one (mobile-validation.test.ts). last-fix.json -> b109
+  (R-EXTRA-A11).
+
+
+## 2026-12-12 reference batch 110: the greedy verify plan, two whole readings (speech; shots/b110, SHA256SUMS checked)
+TT6 6.0.422 under Wine, Diaspora, the default range (22-Nov.-2025..1-Jan.-2028), a fresh launch per capture, defaults
+(Accent blank), every tab ticked (*-top.png), the melody set in What you hear (*-style.png), toolbar Play from the first
+tab's w1 to the end. Each line opened from the row and line its *-picker.png shows (the Details pane = our tabs).
+Goldens tests/fixtures/golden/b110-*.txt; gate tests/corpus/speak-b110.test.ts.
+| # | row > line | melody | tabs | marks | B | result |
+|---|---|---|---|---|---|---|
+| 1 | Tisha B'Av 23-Jul-2026 > "Haftarah: Haftarat Tisha B'Av-Shacharit-Eichah Melody" (Jer 8:13-9:23) | Weisberg; "Eichah Melody:" row Spiro (default) | 1 | 0..2119 | 80,797 | byte for byte |
+| 2 | Vayishlach 6-Dec-2025 > "Shabbat" (Gen 32:4-36:43 in seven, Maftir 36:40-43) | Moroccan (Idelsohn) | 8 | 0..6870 | 273,999 | byte for byte |
+- Both byte for byte at the first run (the reference's size-match was a byte match too). No engine change, no new rule.
+- Item 1's melodies, verse by verse (mark numbers stripped, since the two melodies split words into different mark
+  counts): Jer 8:13-9:21 (32 verses) are NOT the all-Weisberg call's verses; 9:22-23 are, byte for byte. So the
+  Tisha B'Av Shacharit line sings every verse but the last two in the Eichah melody (Spiro), the last two in the
+  Haftarah melody, as H19 says and auxMelody.ts STANDARD_ENDS 'JER8:13-9:23' {first 0, last 2} has it (b25 3c sang
+  the same split). It is NOT b101 3's D'varim pattern (first and last verse standard): 8:13 is in
+  the Eichah melody here. Reds: the all-Weisberg call (no second melody) is not the golden; the second melody in
+  Rosen/JTS changes 8:13-9:21 and leaves 9:22-23 identical.
+- Picker: each row lists exactly the lines its shot shows (Tisha B'Av: two Torah lines, four haftarah lines, Eichah;
+  Vayishlach: Shabbat, Shabbat afternoon (Vayeishev), Weekday, the Obadiah and Hosea haftarot). Reds (speak-b110):
+  each golden against Common Melody and a neighbour line (the "Standard Melody" line, Weekday); a one-byte change.
+- Validation index regenerated (on main after b109): 1021 -> 1026 of 1075 verified (by capture 588 -> 591), verses
+  9981 -> 10010 (the request's 1028 -> 1033 counted batches in flight). Newly whole: the Tisha B'Av Shacharit
+  "Eichah Melody" line in Weisberg (Tisha B'Av~3, 34; its 9:22-23 also count for the "Standard Melody" line, 2);
+  Vayishlach "Shabbat" in Idelsohn (153) and Triennial years 1, 2 and 3 (50, 46, 57), with the lines Vayishlach~9
+  and Vayeitzei~8 (10 each). Floor pins red on main's index (3 of 4; the melody red stays green), green on the new
+  one (mobile-validation.test.ts). last-fix.json unchanged (no rule).
+
+
+## 2026-12-12 reference batch 106: the greedy verify plan, four whole readings (speech; shots/b106, SHA256SUMS checked)
+TT6 6.0.422 under Wine, Diaspora, a fresh launch per capture, defaults (Accent blank), every tab ticked (*-top.png), the
+melody set in What you hear (*-style.png), toolbar Play from the first tab's w1 to the end. Each line opened from the
+row and line its *-picker.png shows (the Details pane = our tabs); item 2 in the range +1 year (12-Sept.-2026..21-Oct.-2028).
+Goldens tests/fixtures/golden/b106-*.txt; gate tests/corpus/speak-b106.test.ts.
+| # | row > line | melody | tabs | marks | B | result |
+|---|---|---|---|---|---|---|
+| 1 | Eikev 1-Aug-2026 > "Haftarah" (Isa 49:14-51:3) | Common Melody | 1 | 0..1513 | 58,859 | byte for byte |
+| 2 | Chukkat 1-Jul-2028 > "Haftarah" (Jud 11:1-33) | Spiro | 1 | 0..2128 | 82,770 | byte for byte |
+| 3 | Tazria 10-Apr-2027 > "Haftarah" (2Ki 4:42-5:19) | Common Melody | 1 | 0..1584 | 61,415 | one rule; one known diff (tt-1t1x) |
+| 4 | Sh'mot 10-Jan-2026 > "Shabbat" (Exo 1:1-6:1 in seven, Maftir 5:22-6:1) | Moroccan (Idelsohn) | 8 | 0..6361 | 253,961 | byte for byte |
+- Items 1, 2 and 4 byte for byte at the first run. Item 3 (the README's "0..1583" is the reference's count; the file's
+  last mark is 1584, 1585 marks) differed from our call (0..1579, 61,214 B) in two places, 5 marks and 201 B in all:
+  not a ketiv/qere of the range, a verse or a range difference, nor a variant: one prefixed divine name and one ketiv.
+- 2Ki 5:17 K.I73Y )IM-LA/YHWF75H, marks 1447-1451: the original sings `IY M | L AH | AL A1 | D O | N 'AH` (the prefix's
+  own patach, then the yod's A1 with its AL onset); ours `L A1 | D O`, as Gen 4:3 LA75/YHWF75H, one mark short.
+  R-NAME-PREFIX-MAQAF (syllabify.ts nameOfHashem, switch NAME_PREFIX_MAQAF): a vowelled prefix before YHWH (Adonai) in
+  a sub-word after a maqaf keeps its vowel; the yod sings A1. Reach: this word only (readings.jsonl: the one prefixed
+  name after a maqaf; the prayer texts: 152 files with LA/YHWH, none after a maqaf). docs/EXCEPTIONS.md E39. Red: the
+  switch off puts the first difference back at mark 1447.
+- KNOWN DIFF (tt-1t1x), 2Ki 5:18 YIS:LAX- *NF)- Y:HWF71H, golden marks 1542-1547: the data's only ketiv with no qere
+  that ends in a maqaf (Ruth 3:12 *)IM, no maqaf, is silent in the original, m5-6-ruth). Ours sings none of the three
+  words. The original sings 4 marks: `[<0,165>'<326,165><0,165> ]` (a stressed syllable with no phonemes), `AL A1`,
+  `D O<196>-` `O<165>` (the MERCHA's two notes on DO, no `N 'AH Y`); YIS:LAX- is unsung in both; the next word's AH
+  then sings 245 (ours 326). No general mechanism found that this one word can tell apart; pinned exactly (RATCHET
+  test), everything else in the reading byte-equal. A probe of the verse alone in two melodies would settle it.
+- Picker: each row lists exactly the lines its shot shows; the rows around each pick, from the capture day's range.
+  Reds (speak-b106): each golden against a neighbour melody and against the Weekday line; a one-byte change.
+- Validation index regenerated (on main after b110): 1026 -> 1032 of 1075 verified (by capture 591 -> 595), verses
+  10010 -> 10197 (the request's 1001 -> 1008 counted batches in flight). Newly whole: the Eikev haftarah in Common
+  Melody (27), the Chukkat haftarah in Spiro (33), Sh'mot "Shabbat" in Idelsohn (124) and Triennial years 1-3 (47, 39,
+  38) and Vaychi~8 / Sh'mot~9 (17 each); the Tazria haftarah partly (20 of 22: 5:18-19 lie past the known diff).
+  Floor pins red on main's index, green on the new one (mobile-validation.test.ts). last-fix.json -> b106
+  (R-NAME-PREFIX-MAQAF).
+
+## 2026-12-12 Stage 3's resize CPU gate under parallel gates (tt-2puj)
+
+Not a behaviour of the original: our own gate. `continuous-e2e.ts` stage 3 judged the median resize CPU over the median
+yardstick (both of five) and fired falsely twice under 3-4 parallel heavy gates: 3.15 (alert 643, cpuMs
+[444,647,467,375,260], refMs [230,140,147,141,127]) and 3.04 (alert 650, cpuMs [447,1752,2260,324,337], refMs
+[161,975,137,139,147]). Load bursts hit resizes and yardsticks that did not pair up, so the two medians came from
+different moments. Now the gate pairs them. A yardstick runs before the first resize and after each one, each resize's
+ratio is its CPU over the mean of the yardsticks on either side of it, and the gate is the median of the five ratios
+under 3. A breach runs the five again with the widths reversed and fails only if that median breaches too. The old
+ratio is still logged as `oldRatio`.
+- Replay of the logged samples (each ratio over the yardstick after the resize): alert 643 gives 3.15 -> 2.66 and
+  alert 650 gives 3.04 -> 2.33. Over 83 logged sweeps the old math's top values are 2.79-3.15 and the paired median's
+  are 2.63-2.95 (median 2.20).
+- Green, live: idle 1.70. Under 2 steady and 3 bursty nice-0 burners: 2.24, 2.18, 2.03 (the 3 s gross wall bound goes
+  red there, because the burners starve the nice-19 browser). Under 2 steady and 8 bursty nice-19 burners: 2.13, 2.19,
+  1.92, 2.25 (old 2.06-2.36). The bursty runs did not reproduce the old false red live; the replay above shows it.
+- Red, live, `--slow-resize=300` (fixed work, about 2x the ~300 ms resize): idle 3.73 then 3.56 on the retry; under
+  the nice-19 burners 4.35/3.93, 4.45/3.99 and 4.04/3.51. That is 4 of 4 runs red, with both attempts breaching.

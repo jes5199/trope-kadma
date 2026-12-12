@@ -7,6 +7,8 @@ import { isMelodyCode } from '../melody/tropeNames';
 export const POSTPOSITIVE = new Set(['01', '02', '03', '04']);
 /** Written on the word's first letter (10 yetiv, 13 dehi, 14 telisha gedola). */
 export const PREPOSITIVE = new Set(['10', '13', '14']);
+/** R-PREPOS-SHARED-STRESS on/off (a test turns it off for its red). */
+export const PREPOS_SHARED = { on: true };
 /**
  * Stress companions of a pre/postpositive accent: invisible 24 25 31 44, the first sign of a double
  * pashta 33, and 82 (the zarqa-shaped sign, invisible outside Psalms) that precedes 02.
@@ -216,6 +218,14 @@ export function stressedLetters(chars: HebChar[], ctx: StressCtx, trace?: Trace)
             // with no companion sits on a full vowel; 104:9 &AM:T.F is S2c's). The telisha gedola on the name (E7, Eze
             // 36:4 14Y:HWIH) is R-NAME-PREPOS-FIRST's: it is not a dechi.
             at = lastNucleus(chars, idx); trace?.('R-DECHI-SHEWA-OWN dechi on a shewa letter, no companion → last vowel');
+          } else if (PREPOS_SHARED.on && PREPOSITIVE.has(a) && (at = idx.find((j) => j !== i && chars[j].accents.some((x) => !NON_STRESS.has(x)
+            && !METEG.has(x) && !COMPANION.has(x) && !POSTPOSITIVE.has(x) && !PREPOSITIVE.has(x))) ?? -1) >= 0) {
+            // R-PREPOS-SHARED-STRESS (reference b93 1): a prepositive with no companion on a sub-word that has a stressing
+            // accent of its own stresses that accent's syllable, and both sing there (the other's notes first, R-UNIT
+            // ORD). Golden b93-1 (Moroccan (Idelsohn)) Lev 10:4 14QIR:B62W.]3: `K IY<652,220>R` unstressed, then on
+            // `V 'U` GERSHAYIM's `D F E D C# b` and TELISHA_GEDOLA's `g a b- a g a` (marks 1373-1386); ours stressed
+            // QIR and sang the telisha's melisma there. The data's only other such word, Gen 5:29 14ZE62H, is one syllable.
+            trace?.('R-PREPOS-SHARED-STRESS prepositive, no companion → the sub-word\'s own stressing accent');
           } else { at = i; trace?.('S2 prepositive, no companion → its own (first) letter'); }
         } else trace?.(COMPANION.has(a) ? 'S1 companion code with no pre/postpositive is an accent' : 'S1 accent letter');
         addStress(at, a);

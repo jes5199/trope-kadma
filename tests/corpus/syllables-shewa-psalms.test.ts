@@ -43,7 +43,10 @@ describe('positive control: the goldens sing these words so', () => {
     for (const f of files) for (const m of golden(f).matchAll(/AX<\d+(?:,\d+)?>([^\]]*)\]/g)) { ax++; if (m[1].trim() && m[1].trim() !== '-') coda.push(`${f} ${m[1].trim()}`); }
     expect(files.length).toBeGreaterThan(400);
     expect(ax).toBeGreaterThan(40000);
-    expect(coda).toEqual(['qa3-1-gen45_14.txt JH<10,>']); // Gen 45:14 (AL-CAW.:)R"71Y `VV AX JH | R 'EY` (mark 11)
+    // Gen 45:14 (AL-CAW.:)R"71Y `VV AX JH | R 'EY` (qa3-1 mark 11), and the same quiescent alef of tsavar in b94-3 (the
+    // B'shalach haftarah, mark 2880 `VV AX<82,247>JH<10,>`, gated byte for byte in speak-b94; this scan lists it since b94),
+    // and Gen 45:14 again in b98-1 (Vayigash "Shabbat", Idelsohn, mark 1410 `VV AX<82,220>JH<10,>`, gated in speak-b98)
+    expect(coda).toEqual(['b94-3-bshalach-haf-ashk.txt JH<10,>', 'b98-1-vayigash-moroccan.txt JH<10,>', 'qa3-1-gen45_14.txt JH<10,>']);
   });
 });
 

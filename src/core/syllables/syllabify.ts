@@ -152,6 +152,8 @@ export const NAME_SPELLINGS: Readonly<Record<string, number>> = {
   'Y:HOWIH': 14, 'M"/Y:HWFH': 12, 'BA/YHWFH': 7, 'K.A/YHWFH': 4, 'LA/YHOWFH': 4, 'HAL:Y:HWFH': 1,
   'WA/YHOWFH': 1, 'HA/YHWFH': 1, 'W./BA/YHWFH': 1, 'W:/L"/YHWIH': 1, '$:E/Y:HWFH': 1, 'Y:EHWIH': 2,
 };
+/** R-NAME-PREFIX-MAQAF on/off (a test turns it off for its red). */
+export const NAME_PREFIX_MAQAF = { on: true };
 function nameOfHashem(chars: HebChar[], trace?: Trace, prayer = false): void {
   for (let j = 0; j + 3 < chars.length; j++) {
     const [y, h, w, h2] = chars.slice(j, j + 4);
@@ -168,7 +170,12 @@ function nameOfHashem(chars: HebChar[], trace?: Trace, prayer = false): void {
     // `V AX | L EY<245> | E1<245> | L O | H 'IY M` (marks 688-692), the same in all six other accents (dn1 items 4, 8, 12,
     // 16, 20, 24; Galician `l ah y | eh`). Before Adonai the prefix vowel is the name's A1 (LA/YHWFH `L A1`, 485 words).
     // The data's only Elohim-read name after a vowelled prefix (NAME_SPELLINGS).
-    if (y.vowel === '' && p?.kind && w.vowel !== 'I') {
+    // R-NAME-PREFIX-MAQAF (reference b106 3): …but not when the prefixed name follows a maqaf (its prefix is not in the word's
+    // first sub-word): the prefix keeps its own vowel and the yod carries the A1, with its AL onset after that vowel.
+    // Golden b106-3 2Ki 5:17 K.I73Y )IM-LA/YHWF75H `IY M | L AH | AL A1 | D O | N 'AH` (marks 1447-1451; ours was
+    // `L A1 | D O`, one mark short). The data's only prefixed name after a maqaf (docs/EXCEPTIONS.md E39).
+    const afterMaqaf = !!p && p.subword > chars[0].subword && NAME_PREFIX_MAQAF.on;
+    if (y.vowel === '' && p?.kind && w.vowel !== 'I' && !afterMaqaf) {
       p.sound = first; p.kind = 'chatef'; // the yod stays silent
       // R-NAME-SHUREQ-PREFIX (reference b65b 2, ps-book1): a shureq conjunction right before that prefix (W./BA/YHWFH) holds the
       // prefix and its A1 in its own syllable, one mark: golden b65b-2 and ps-book1 Ps 26:1 `[U <326,147>B A1<0,147> ]`,
@@ -251,6 +258,11 @@ export function shewa(chars: HebChar[], i: number, stress: Map<number, string>, 
   while (pi >= 0 && chars[pi].subword === c.subword && !chars[pi].kind) pi--;
   if (pi < 0 || chars[pi].subword !== c.subword) return [true, 'W1 no vowel before → vocal'];
   if (c.dagesh && pi === i - 1) return [true, 'W5 dagesh forte (after a vowel) → vocal'];
+  // W5a (R-SHEWA-DAGESH-ALEF, reference b99 3): W5 also with a quiescent alef between the vowel and the dagesh letter (no
+  // lene can follow a vowel sound, so the dagesh is forte). Golden b99-3 (Sh'mot haftarah, Common Melody) Isa 27:8
+  // B.:/SA)S.:)F73H `B AX | S AH JH | SS AX<82> | JH 'AH` (marks 66-69); ours closed `S AH JH SS`, one mark short.
+  if (SHEWA_DAGESH_ALEF.on && c.dagesh && pi < i - 1 && chars.slice(pi + 1, i).every((x) => x.ch === ')' && !x.kind))
+    return [true, 'W5a dagesh forte after a vowel and a quiescent alef → vocal (R-SHEWA-DAGESH-ALEF)'];
   // W8: under the first of two identical letters the shewa is vocal, also after the stressed vowel (golden m5-3
   // Psalm 150: HA71L:LW. `H 'AH | L AX | L U` mark 1, HA75L:LW.-)"71L `L AX<82>` mark 7; docs/M5-GATES.md P1)
   if (n && n.ch === c.ch && n.subword === c.subword) return [true, 'W8 before the same letter → vocal'];
@@ -307,6 +319,18 @@ export function shewa(chars: HebChar[], i: number, stress: Map<number, string>, 
   if (!psalm && sp !== undefined && QAMATS_CONJ.has(sp) && pi === i - 1 && chars[pi].kind === 'shureq'
     && !(chars[pi].morphStart && chars[pi].subStart) && qamatsShewaNext(chars, i))
     return [true, 'W6u shureq stressed by a munach, mercha or galgal, before a plain letter → vocal (R-SHUREQ-SHEWA-CONJ)'];
+  // W6l (R-LONG-SHEWA-CONJ, reference b96 4): the rest of W6q/W6u's family. Outside Psalms, after a hiriq-yod, holam or tsere
+  // (W7's long vowels; a quiescent mater may stand between) stressed by a conjunctive (74 71 93), the bare shewa before a
+  // plain letter (qamatsShewaNext) is vocal, as Psalms' W6c reads every such word (ps 37:22 YI74YR:$W., 24:1 W:/YO74$:B"Y,
+  // 45:9 H"71YK:L"Y; Eichah's W6e Lam 1:12 K.FL-(O74B:R"Y). Golden b96-4 (Ki Tavo haftarah, Common Melody) Isa 60:21
+  // YI74YR:$W. `Y 'IY | R AX<61> | SH U` (marks 1070-1072; ours `Y 'IY R | SH U`, one mark short, every later mark
+  // numbered off). The holam too: golden b97-1 (Tol'dot "Shabbat", Idelsohn) Gen 26:32 WA/Y.O71)M:RW. `YY 'O | M AX<61> |
+  // R U` (marks 2218-2220; ours `YY 'O M | R U`, one mark short). Reach: 14 words outside Psalms, Isa 60:21 and Gen 26:32
+  // captured; the others (Gen 19:5, Hab 2:8, 2:17, Isa 29:20, 51:7, Jer 17:19 (tsere), 46:8, 46:9, Eze 22:27, 36:14,
+  // Amo 9:5, Mic 6:11) are UNVERIFIED. docs/EXCEPTIONS.md E30.
+  if (LONG_SHEWA_CONJ.on && !psalm && sp !== undefined && QAMATS_CONJ.has(sp) && chars[pi].kind === 'full'
+    && ['I', 'O', '"'].includes(chars[pi].vowel) && isLong(chars, pi) && qamatsShewaNext(chars, i))
+    return [true, 'W6l hiriq-yod, holam or tsere stressed by a munach, mercha or galgal, before a plain letter → vocal (R-LONG-SHEWA-CONJ)'];
   if (sp !== undefined &&!(POSTPOSITIVE.has(sp) || PREPOSITIVE.has(sp)) && !(psalm && W6_OFF_PSALM.has(sp))
     && !(eichah && W6_OFF_EICHAH.has(sp))) return [false, 'W6 after the stressed vowel → silent'];
   // W6d (R-SHEWA-PSALM-QAMATS): in Psalms a qamats stressed by a conjunctive is gadol (long), so the shewa after it is
@@ -328,6 +352,29 @@ export function shewa(chars: HebChar[], i: number, stress: Map<number, string>, 
   // `CH 'AH | L AX<61> | T S U` (marks 104–108; ours was `'AH L | T S U`, one mark short: R-PREFIX-LAM's last mark).
   if (eichah && sp === '74' && chars[pi].vowel === 'F') return [true, 'W6f qamats stressed by a munach (Eichah) → vocal'];
   if (!plain && !stress.has(pi) && qamatsShewa(chars, pi, i)) return [true, 'W7q after an unhinted qamats, before a plain letter → vocal (R-QAMATS-SHEWA)'];
+  // W7t (R-PREPOS-75, reference b98 1): outside Psalms, in a word whose stress a prepositive's companion places (the telisha
+  // gedola 14 + 44: the prose books' only prepositive with a companion), a 75 on the vowel before the shewa closes that
+  // syllable, as a stress would (W6): the shewa is silent. Golden b98-1 (Moroccan (Idelsohn)) Gen 45:23 14NO75&:)O44T
+  // `N O S | JH 'O` (mark 1853; ours `N O | S AX`, one mark and 32 characters too many, every later mark numbered off).
+  // Only the 75: the same verse's NO35&:)I73YM (a 35, tipcha) is vocal in the same golden, `N O | S AX | JH 'IY`, and so
+  // are the telisha words with a 35 (W7, Lev 4:15 14W:/SF35M:K44W. golden b86-5 `S AH | M AX | CZ 'U`, marks 3232-3234).
+  // Not in Psalms: a dechi (13) with its companion keeps the vowel long there (golden m506-ps106 106:30 13P.I75YN:XF25S
+  // `P IY | N AX | CH 'AH S`, marks 757-759). Not every 75: Gen 42:34 W:/)"75D:(F81H (revia) is vocal (golden b2-1
+  // marks 4906-4908). Reach: Gen 45:23 alone (docs/EXCEPTIONS.md E32).
+  // The telisha, not the holam (reference b106b): Gen 37:25 NO75&:)I81YM and Deu 31:25 NO75&:)"91Y (a 75 on the same holam,
+  // no prepositive) are vocal, `N O | S AX` (goldens b106b-1 marks 62-63, b106b-2 marks 14-15, Common Melody).
+  if (PREPOS_75.on && !psalm && !stress.has(pi) && chars[pi].accents.includes('75')
+    && (PREPOS_75.anyWord || [...stress].some(([j, a]) => j > pi && PREPOSITIVE.has(a)))) return [false, 'W7t a 75 before the shewa, in a word stressed by a prepositive\'s companion → silent (R-PREPOS-75)'];
+  // W7a (R-SHEWA-ALEF-CLOSED, reference b104 2): with a quiescent alef between the vowel and the shewa'd letter, the alef
+  // closes the syllable: silent, whatever the vowel's length, except a holam (O)M: is a holam male, W7 vocal: 168
+  // captured WA/Y.O)M:RW. and kin). Golden b104-2 (Ki Teitzei "Shabbat Triennial year 3", Common Melody) Deu 25:17
+  // B.:/C"35)T/:KE71M `B AX<122> | T S EY JH T | CZ 'EH M` (marks 1415-1417, twice: Sh'vi'i and the Maftir; ours was
+  // `B AX<82> | T S EY JH | T AX | CZ 'EH M`, W7's tsere, one mark more each). The data's own hints agree: the other
+  // tsere/qamats + alef + shewa words all write `]+` (vocal: 11 words), needed only if the app reads them silent unhinted
+  // (Deu 16:3 C"75)T:]+/KF, 23:5 B.:/C"35)T:]+/KE74M, Gen 32:7 LI/Q:RF75)T:]+/KF80, ...). Reach: Deu 25:17 (captured) and
+  // the unhinted 1Ki 2:37, 2:42, Mic 7:15 C")T/:KF (UNVERIFIED). docs/EXCEPTIONS.md E36.
+  if (SHEWA_ALEF_CLOSED.on && pi < i - 1 && chars[pi].vowel !== 'O' && chars.slice(pi + 1, i).every((x) => x.ch === ')' && !x.kind))
+    return [false, `W7a after ${lengthKey(chars, pi)} and a quiescent alef → silent (R-SHEWA-ALEF-CLOSED)`];
   return isLong(chars, pi, plain) ? [true, `W7 after long ${lengthKey(chars, pi)} → vocal`] : [false, `W7 after short ${lengthKey(chars, pi)} → silent`];
 }
 
@@ -397,6 +444,17 @@ const qamatsShewaNext = (chars: HebChar[], i: number): boolean => {
   return n.kind === 'full' || n.kind === 'shureq' || (!n.vowel && nextIn(chars, i + 1)?.kind === 'shureq');
 };
 const QAMATS_CONJ: ReadonlySet<string> = new Set(['74', '71', '93']);
+/** R-LONG-SHEWA-CONJ's switch (shewa W6l); a test turns it off for its red. */
+export const LONG_SHEWA_CONJ = { on: true };
+/** R-QAMATS-SHEWA-W8's switch (qamats Q1w); a test turns it off for its red. */
+export const QAMATS_SHEWA_W8 = { on: true };
+/** R-SHEWA-DAGESH-ALEF's switch (shewa W5a); a test turns it off for its red. */
+export const SHEWA_DAGESH_ALEF = { on: true };
+/** R-PREPOS-75's switch (shewa W7t); a test turns it off for its red. `anyWord` (test only, never on in the app) drops
+ *  the prepositive condition: the "holam, not telisha" reading reference b106b refuted (speak-b106b's red). */
+export const PREPOS_75 = { on: true, anyWord: false };
+/** R-SHEWA-ALEF-CLOSED's switch (shewa W7a); a test turns it off for its red. */
+export const SHEWA_ALEF_CLOSED = { on: true };
 
 /**
  * R-BARE-ALEF-SHUREQ (reference b77 2): a letter with no vowel sign at all (not even a shewa) that is not a mater or guttural
@@ -470,6 +528,18 @@ export function qamats(chars: HebChar[], i: number, stress: Map<number, string>,
   if (n && n.kind === 'shewa' && !stress.has(i) && qamatsShewa(chars, i, i + 1))
     return endsInShureqAfter(chars, i + 1) ? [false, 'Q1u before a vocal shewa (R-QAMATS-SHEWA), the word ends in -u → gadol']
       : [true, 'Q1q before a vocal shewa (R-QAMATS-SHEWA) → qatan'];
+  // Q1w (R-QAMATS-SHEWA-W8, reference b105 2): Q1q and Q1u hold too when the vocal shewa is W8's, under the first of two
+  // identical letters (qamatsShewaNext leaves W8's shape out): an unhinted, unstressed qamats with no meteg before it is
+  // qatan, gadol when the word ends in -u. Golden b105-2 Song 7:3 $FR:R/"K:03 `SH O | R AX | R 'EY CZ` (mark 4395; ours
+  // `SH AH`: the shewa's syllable left the qamats open). The -u words keep gadol (Q1u): Eze 28:19 $FM:M73W., Isa 52:14
+  // $FM:M70W., Jos 6:15 SFB:B71W. Reach (every word of the data, rule on vs off): Song 7:3 and Isa 10:31 NFD:DF73H
+  // (UNVERIFIED: not captured); every other such qamats carries a meteg. docs/EXCEPTIONS.md E37.
+  if (QAMATS_SHEWA_W8.on && n && n === chars[i + 1] && n.kind === 'shewa' && !stress.has(i) && !hasMeteg(chars, i) && !n.hint) {
+    const t = nextIn(chars, i + 1);
+    if (t && t.ch === n.ch && t.subword === n.subword && n.subword === c.subword && (t.kind === 'full' || (!t.vowel && nextIn(chars, i + 2)?.kind === 'shureq')))
+      return endsInShureqAfter(chars, i + 1) ? [false, 'Q1wu before W8\'s vocal shewa (R-QAMATS-SHEWA-W8), the word ends in -u → gadol']
+        : [true, 'Q1w before W8\'s vocal shewa (R-QAMATS-SHEWA-W8) → qatan'];
+  }
   if (stress.has(i) || hasMeteg(chars, i) || !n || n.kind) return [false, ''];
   const p = chars[i - 1]?.subword === c.subword ? chars[i - 1] : undefined;
   const beforeMaqaf = n.subEnd && n.subword === c.subword && c.subword < chars[chars.length - 1].subword;

@@ -206,9 +206,13 @@ const RANK: Readonly<Record<string, number>> = {
   GERESH: 4, AZLA: 4, GERSHAYIM: 4, PAZER: 4, KARNEI_FARAH: 4, TELISHA_GEDOLA: 4,
 };
 
+/** R-PESIK-CONJ-ALL-BOOKS on/off (a test turns it off for its red). */
+export const PESIK_CONJ_ALL_BOOKS = { on: true };
+
 export type UnitOpts = {
   styleTropes: ReadonlySet<string>;
   /** index (into verses) of the verse that ends the part: its final phrase gets END_OF_ALIYAH */ endOfAliyahVerse?: number;
+  /** R-EOA-KQ-BACK (core/speak/sections.ts): another verse whose final phrase gets END_OF_ALIYAH (the one before) */ endOfAliyahPrevVerse?: number;
   /**
    * index (into verses) of the verse that ends its book: its final phrase (the END_OF_ALIYAH extent) gets END_OF_BOOK
    * INSTEAD of END_OF_ALIYAH (B1, golden m16-b Vaychi Gen 50:26 and m16-c Simchat Torah Deut 34:12; docs/M5-GATES.md)
@@ -368,8 +372,12 @@ export function tropeUnits(verses: VerseIn[], opts: UnitOpts): TropeUnit[] {
     // R-PESIK-CONJ (reference b36): so is a mehuppakh + munach with a paseq (70 + 74 + 05): golden b36-3 Ps 68:21
     // HF70/)"74L05 `H AH | JH 'EY<652> L` and no rest (marks 674–676; ours rested e). Every paseq word whose last unit is
     // a MERCHA or MUNACH after another unit on the word: 82 + 71 (above) and 70 + 74 (68:21, the data's only one).
-    const pesikConj = (i: number) => pesikWord(i) && (pre[i].base === 'MERCHA' || pre[i].base === 'MUNACH')
-      && pre[i - 1]?.word === pre[i].word;
+    // R-PESIK-CONJ-ALL-BOOKS (reference b93 1; widens R-PESIK-CONJ past Tehillim): the same in every book. Golden b93-1
+    // (Moroccan (Idelsohn), Sh'mini "Shabbat") Lev 10:12 W:/)EL-)I63YTFMF71R05? B.FNFY/W02 (kadma + mercha + paseq):
+    // `M 'AH<326,233>- 'AH<326,220>R` and straight on to `B AH<326,220>` (marks 1790-1792), no rest (ours rested e).
+    // The prose data's only other such word is Neh 8:7 W:/$"R"71B:YF74H05]3 (in no catalogue reading).
+    const pesikConj = (i: number) => (pesikWord(i) || (PESIK_CONJ_ALL_BOOKS.on && pre[i].beforePesik && pre[i].nOnWord > 1))
+      && (pre[i].base === 'MERCHA' || pre[i].base === 'MUNACH') && pre[i - 1]?.word === pre[i].word;
     // R-AZLA-LEGARMEH (reference b48; R-PESIK-WORD widened): an azla legarmeh heads its group alone on its word too (63 … 05):
     // the MERCHA before it sings DEFAULT `^d8 e8`, not TROPE_GROUP=REVIA. Golden ps-book5 117:2 K.I71Y GF82BA70R
     // (FL"63Y/NW.05 and 143:3 K.I71Y RF82DA70P )OWY"63B05 `K 'IY<326,165>`, 137:1 (A71L NAH:ARO63WT05 `'AH<326,165> L`.
@@ -429,7 +437,7 @@ export function tropeUnits(verses: VerseIn[], opts: UnitOpts): TropeUnit[] {
     // END_OF_ALIYAH extent (C3, UNVERIFIED R-CTX EOA): in the part's last verse, the units after the last
     // disjunctive that is neither TIPCHA nor SILLUQ (the closing tipcha + silluq clauses).
     let eoaFrom = Infinity;
-    if (opts.endOfAliyahVerse === v) {
+    if (opts.endOfAliyahVerse === v || opts.endOfAliyahPrevVerse === v) {
       eoaFrom = 0;
       pre.forEach((p, i) => { if (p.base && disj(p.base) && p.base !== 'TIPCHA' && p.base !== 'SILLUQ') eoaFrom = i + 1; });
     }

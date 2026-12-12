@@ -177,7 +177,7 @@ function afterYomKippurParsha(abs: number, locale: Locale): PickerRow | undefine
   const d = yk.abs! + ((SHABBAT - dayOfWeek(yk.abs!) + 7) % 7 || 7);
   return parshaOn(d, locale);
 }
-const parshaOn = (d: number, locale: Locale) => pickerRows(d, d, locale, 'all').find((r) => r.kind === 'parsha' && r.abs === d);
+const parshaOn = (d: number, locale: Locale) => pickerRows(d, d + 1, locale, 'all').find((r) => r.kind === 'parsha' && r.abs === d);
 
 /** The new centre of one ±year press (stepYear). */
 export const stepCentre = (centre: number, row: PickerRow | undefined, delta: number, locale: Locale): number =>
@@ -299,12 +299,29 @@ export function vzotDate(y: number): number | null {
   return null;
 }
 
+/** R-RANGE-END-OVERHANG: how many days past 'to' a listed row may run (reference QA16). */
+const OVERHANG_DAYS = 5;
+
 const TEHILLIM_READINGS = ['Daily Tehillim (complete each month)', 'Daily Tehillim (complete each week)', 'Tehillim by Chapter', 'Tehillim by Book'];
 
 /**
- * The left list for a filter. Dated rows are those whose every date lies in [from, to] (observed at the end of a range:
- * Chanukah 21..28-Dec-2030 is not listed in a range ending 22-Dec-2030). Sorted by first date; on the same date the
- * parasha comes before the holiday (Vayeishev, then Chanukah, 5-Dec-2026).
+ * The left list for a filter. Dated rows are those whose first date is in [from, to) (R-RANGE-END-FIRST-DAY, below)
+ * and whose last date is at most five days past `to` (R-RANGE-END-OVERHANG, below). Sorted by first date; on the same
+ * date the parasha comes before the holiday (Vayeishev, then Chanukah, 5-Dec-2026).
+ *
+ * R-RANGE-END-FIRST-DAY (tt-well): no row starts ON the range's last day; 'from' is inclusive. Observed, every list
+ * end in the shots: the 'to' day's row is missing for Noach 21-Oct-2028 (Shabbat Rosh Chodesh; b66 3, b90 3, b82 4,
+ * b86 1), Noach 25-Oct-2025 and Sh'mot 2-Jan-2027 (plain Shabbatot; m7 r8 strips) and, in Holidays only, Fast of
+ * Gedalia 30-Sep-2030 (b21 holidays-bottom). A row ENDING on 'to' is listed (Rosh Chodesh Heshvan 20/21-Oct-2028,
+ * 15/16-Oct-2023, qa15), and so is a row starting on 'from' (R'eh 27-Aug-2022 qa11/qa13, Vayikra 21-Mar-2026 b22,
+ * Rosh Hashanah 16-Sep-2023 and Chayei Sarah 23-Nov-2024 m7 r8).
+ *
+ * R-RANGE-END-OVERHANG (tt-9ar1, reference QA16): a row running past 'to' is listed iff its last day is at most 'to'+5, in
+ * All readings and Holidays only alike. Listed: Sukkot 16 > 21-Oct-2027 to 17-Oct (last day to+4, QA16 2), Israel
+ * Pesach 22 > 28-Apr-2027 to 23-Apr (+5, QA16 3), Chanukah 13 > 20-Dec-2028 to 16-Dec (+4, QA16 4), Chanukah
+ * 25-Dec-2027 > 1-Jan-2028 to 27-Dec (+5, b21 all-bottom), to 28-Dec (+4, b60 Holidays only), to 31-Dec (+1, QA16 6
+ * Holidays only). Not listed: Chanukah 25-Dec-2027 > 1-Jan-2028 to 26-Dec (+6, QA16 1) and Chanukah 21 > 28-Dec-2030
+ * to 22-Dec (+6, m7 r8). The first day does not decide it (to-1 both listed, QA16 2/3, and not, QA16 1).
  */
 export function pickerRows(from: number, to: number, locale: Locale, filter: PickerFilter): PickerRow[] {
   if (filter === 'megillot') {
@@ -317,11 +334,8 @@ export function pickerRows(from: number, to: number, locale: Locale, filter: Pic
   const holidaysOnly = filter === 'holidays';
   for (const e of buildSchedule(from, to, locale, { tehillim: false })) {
     const days = e.days.map((d) => d.abs);
-    // R-HOLIDAYS-ONLY-FIRST-DAY (reference b60 8-holidays-list-05/06.png, Israel, range to 28-Dec-2027): "Holidays only"
-    // lists a row whose first day is in the range though it runs past the end (Chanukah 25-Dec-2027 > 1-Jan-2028).
-    // "All readings" wants every day in it (r8: Chanukah 21-Dec-2030 is not listed in a range ending 22-Dec-2030).
-    // Reference ask tt-9ar1: the All list at the b60 range end, to tell this from a cut a few days past `to`.
-    if (holidaysOnly ? days[0] < from || days[0] > to : days.some((a) => a < from || a > to)) continue;
+    if (days[0] < from || days[0] >= to) continue; // R-RANGE-END-FIRST-DAY
+    if (days.at(-1)! > to + OVERHANG_DAYS) continue; // R-RANGE-END-OVERHANG
     if (e.kind === 'roshChodesh' && !listsRoshChodesh(days)) continue;
     if (e.kind === 'parsha' && holidaysOnly) continue;
     const label = e.kind === 'roshChodesh' ? (RC_LABELS[e.label] ?? e.label) : (HOLIDAY_LABELS[e.label] ?? e.label);
@@ -335,7 +349,7 @@ export function pickerRows(from: number, to: number, locale: Locale, filter: Pic
   if (!holidaysOnly) {
     for (let y = absToHebrew(from).y; y <= absToHebrew(to).y; y++) {
       const a = vzotDate(y);
-      if (a === null || a < from || a > to) continue;
+      if (a === null || a < from || a >= to) continue; // R-RANGE-END-FIRST-DAY
       rows.push({ key: `V'zot|${a}`, kind: 'vzot', label: "V'zot Hab'rachah", dates: `Mon,Thu+Shab from ${formatPickerDate(a)}`,
         red: false, section: BOOK_HEADERS.Deuteronomy, reading: "V'zot Hab'rachah", abs: a });
     }
@@ -441,8 +455,13 @@ const TORAH_TYPES = new Set(['Torah', 'HiHoliday']);
 const isTriennial = (o: SedrotOption) => o.cycle === '1' || o.cycle === '2' || o.cycle === '3';
 const special = (o: SedrotOption) => o.attr('SPECIAL');
 
-/** Haftarah lines read "Haftarah: <name>" unless the name already starts with "Haftarah" (observed). */
-export const haftarahLabel = (name: string): string => (/^Haftarah/.test(name) ? name : `Haftarah: ${name}`);
+/**
+ * R-HAFTARAH-WORD (tt-zybq, reference QA16 5): haftarah lines read "Haftarah: <name>" unless the name contains the word
+ * "Haftarah" anywhere. Observed unprefixed: "Haftarah Shabbat Rosh Chodesh (some congregations)", the three Mattot+Masei
+ * "... Haftarah with first + last Rosh Chodesh verses - ..." lines (QA16 5) and K'doshim's "Ashkenazim (when Special
+ * Haftarah read for Acharei: AMO9:7-15)" (b70, b80, b91).
+ */
+export const haftarahLabel = (name: string): string => (/\bHaftarah\b/.test(name) ? name : `Haftarah: ${name}`);
 
 /** An option for the other locale is not listed (observed: Sukkot, Sh'mini Atzeret, Hoshana Rabbah). */
 function forLocale(o: SedrotOption, locale: Locale): boolean {

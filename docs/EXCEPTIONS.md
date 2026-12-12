@@ -423,6 +423,232 @@ Update the status when a capture settles it.
 - **Binary question:** is it qubuts against shureq vav before the ayin, or alef against ayin under G2v (no alef case is
   read in the data: Num 32:7 *T:NW.)W.N is a ketiv)?
 
+## E27. Lev 10:4 14QIR:B62W.]3 ("come near"): a telisha gedola with no companion beside a gershayim sings on its stress
+- **Status:** narrow rule, R-PREPOS-SHARED-STRESS (stress.ts, reference b93 1). It reaches one word of the data in a reading
+  (Lev 10:4, captured, every Torah style); the data's only other prepositive-without-companion word with a stressing accent
+  of its own, Gen 5:29 14ZE62H, is one syllable and unchanged.
+- **Golden:** b93-1-shmini-shabbat (Sh'mini "Shabbat", Lev 9:1-11:47 + 11:45-47, Moroccan (Idelsohn)), marks 1373-1386.
+- **What the original does:** `K IY<652,220>R` (unstressed), then on `V 'U` the GERSHAYIM's `D F E D C# b` and then the
+  TELISHA_GEDOLA's `g a b- a g a` (13 notes on one syllable, the order Gen 5:29 showed).
+- **What we did:** stressed QIR (S2: a prepositive with no companion stresses its own first letter) and sang the telisha's
+  melisma there, the gershayim's on VU (one mark fewer).
+- **The rule:** a prepositive accent (10, 13, 14) with no companion on a sub-word that carries a stressing accent of its own
+  (not pre/postpositive, companion, meteg or a non-stress sign) takes that accent's syllable.
+- **Binary question:** does the original place a prepositive by the word's other accent, or by a lexical stress (the
+  `]3` written after both words)?
+
+## E28. Lev 10:12 W:/)EL-)I63YTFMF71R05 ("and to Itamar"): kadma + mercha + paseq takes no rest
+- **Status:** narrow rule, R-PESIK-CONJ-ALL-BOOKS (units.ts, reference b93 1), widening R-PESIK-CONJ (reference b36, Tehillim) to
+  every book. It reaches one word in a catalogue reading, Lev 10:12 (captured in Moroccan (Idelsohn)); the prose data's
+  only other such word, Neh 8:7 W:/$"R"71B:YF74H05]3, is in no catalogue reading.
+- **Golden:** b93-1-shmini-shabbat, marks 1790-1792.
+- **What the original does:** `M 'AH<326,233>- 'AH<326,220>R` and straight on to `B AH<326,220>` (B.FNFY/W02): no rest.
+- **What we did:** a paseq word's rest e, `[JH<326,>-]` (one mark more).
+- **The rule:** as R-PESIK-CONJ: a paseq word whose last unit is a MERCHA or MUNACH after another unit on the word is a
+  conjunctive and a paseq that is no unit's (no rest; its next is PESIK). In the other Torah styles the widening also moves
+  the notes around it (the unit is no group head): UNVERIFIED (no capture).
+- **Binary question:** is the rest dropped because the paseq follows a conjunctive on a word with two accents, or because
+  of the kadma before it (an azla legarmeh's s rest is R-PESIK-WORD's)?
+
+## E29. 1Ki 6:1 ZI81W (the month Ziv): a bare vav after a hiriq is the consonant v
+- **Status:** narrow rule, R-HIRIQ-VAV (generate.ts letter, reference b96 5). It reaches the data's only two such words, 1Ki
+  6:1 ZI81W (captured, the T'rumah haftarah) and 1Ki 6:37 ZI75W00 (UNVERIFIED: in no catalogue reading).
+- **Golden:** b96-5-trumah-haf (T'rumah 21-Feb-2026 "Haftarah", 1Ki 5:26-6:13, Common Melody), mark 459.
+- **What the original does:** `ZZ 'IY ... 'IY<652,165>V <0,165>`: the vav is sung as the coda V.
+- **What we did:** no V (9 B short), because M2 made every bare vav right after an `IY` silent.
+- **The rule:** after a hiriq the bare vav is silent only when an alef follows: the perpetual qere hi' written HIW) (200
+  words in the data, every one before its alef). Everywhere else it is the consonant.
+- **Binary question:** is the silent vav after a hiriq a rule about the following alef, or a word entry for HIW)?
+
+## E30. Isa 60:21 YI74YR:$W. ("they shall inherit"): the shewa after a hiriq-yod stressed by a munach is vocal
+- **Status:** rule, R-LONG-SHEWA-CONJ (syllabify.ts shewa W6l, reference b96 4), the rest of W6q (qamats, R-QAMATS-SHEWA-CONJ)
+  and W6u (shureq, R-SHUREQ-SHEWA-CONJ). It changes 14 words outside Psalms; Isa 60:21 is the only one captured. The
+  other 13 (holam: Gen 19:5 and 26:32 WA/Y.O7x)M:RW., Hab 2:8 and 2:17, Isa 29:20, Jer 46:8 and 46:9, Eze 22:27, Isa
+  51:7, Amo 9:5, Eze 36:14, Mic 6:11; tsere: Jer 17:19 Y"74C:)W.) are UNVERIFIED: every corpus gate is the same with the
+  holam and tsere in or out.
+- **Golden:** b96-4-kitavo-haf (Ki Tavo 29-Aug-2026 "Haftarah", Isa 60:1-22, Common Melody), marks 1070-1072.
+- **What the original does:** `Y 'IY | R AX<61> | SH U`: the shewa is a syllable of its own.
+- **What we did:** `Y 'IY R | SH U` (W6: silent after the stressed vowel), one mark and 31 B short.
+- **The rule:** outside Psalms, after a hiriq-yod, holam or tsere stressed by a conjunctive (munach, mercha, galgal),
+  with only a quiescent mater between, a bare shewa before a plain letter with a full vowel is vocal. Psalms' W6c already
+  reads every such word so (Ps 37:22, the same YI74YR:$W., is vocal in the ps-book1 and b96-6 goldens).
+- **Binary question:** does the original test "long vowel under a conjunctive accent" (then the holam and tsere words go
+  the same way), or a list of vowels? One capture of Gen 19:5 or Hab 2:8 would tell.
+- **Answered for the holam (reference b97 1):** golden b97-1-toldot-shabbat (Tol'dot 22-Nov-2025 "Shabbat", Moroccan
+  (Idelsohn)) Gen 26:32 WA/Y.O71)M:RW. `V AH | YY 'O | M AX<61> | R U` (marks 2217-2220): the holam under a mercha, with the
+  quiescent alef between, reads the shewa vocal, as this rule does. Without the rule our call was one mark and 38 B short
+  from mark 2218. Two words of the 14 are now captured (Isa 60:21 hiriq-yod, Gen 26:32 holam); the tsere (Jer 17:19)
+  stays UNVERIFIED.
+
+## E31. Eze 43:11 W:/KFL-*CW.RFTOW **C63W.ROTF70/YW: a qere with a two-syllable lent prefix and two accents
+- **Status:** narrow rule, R-LENT-SPLIT (allocate.ts, events.ts; reference b96 3), widening K2 / R-LENT-UNIT. Reach (every
+  style of the book's type, each qere verse alone, rule on vs off): one verse, Eze 43:11, in 25 Haftarah styles (Common
+  Melody captured; the other 24 UNVERIFIED). No other qere in the data has a lent prefix and two units.
+- **Golden:** b96-3-ttzaveh-haf (T'tzaveh 20-Feb-2027 "Haftarah", Eze 43:10-27, Common Melody), marks 143-147.
+- **What the original does:** the KADMA (on CU) sings its upbeats on the lent W:/KFL- at k = 0, `V AX<163>`, `CZ O<489>L`;
+  the MAHPAKH (on TF) sings its one upbeat on RO at s. 245 (k 1 + the 2 lent syllables + A6 = 4).
+- **What we did:** `V AX<122>`, `CZ O<326>L` (k 2) and `R O<326>` (k 1 + A6). Same size, different bytes.
+- **The rule:** (1) a unit that is not its word's last and owns only lent pre-tonic syllables compresses them as k = 0,
+  for any number of lent syllables (K2 had one: 1Sa 20:38 )ET-); (2) the word's last unit counts the lent syllables an
+  earlier unit sings. Ex 21:8 )A$ER-*LO) **L/OW (two lent syllables, one unit, the last) keeps its normal count.
+- **Binary question:** does the original count the second unit's upbeats from the word's start (the four syllables
+  before TF's stress, + A6, would also give s.), or add the lent prefix's syllables, as here? A qere with a lent prefix, two
+  units and two or more pre-tonic syllables of its own in the second unit would tell them apart; the data has none.
+
+## E32. Gen 45:23 14NO75&:)O44T ("carrying"): a 75 before the shewa in a telisha gedola word closes its syllable
+- **Status:** narrow rule, R-PREPOS-75 (syllabify.ts shewa W7t; reference b98 1); its trigger, the telisha, confirmed by
+  reference b106b (below). Reach (every word of readings.jsonl, rule
+  on vs off): one word, Gen 45:23, captured in Moroccan (Idelsohn); other styles UNVERIFIED.
+- **Golden:** b98-1-vayigash-moroccan (Vayigash 27-Dec-2025 "Shabbat", Gen 44:18-47:27, Moroccan (Idelsohn)), mark 1853.
+- **What the original does:** `N O S | JH 'O` (the shewa silent), though the holam is unstressed (the telisha's
+  companion 44 stresses )O).
+- **What we did:** W7 read the long holam with a meteg as open, `N O | S AX | JH 'O`: one mark and 32 characters too
+  many, every later mark numbered one off.
+- **The rule:** outside Psalms, in a word whose stress a prepositive's companion places (in the prose books only the
+  telisha gedola 14 + 44 has one), a 75 on the vowel before a bare shewa makes the shewa silent, as a stress there would
+  (W6). Not a 35: the same verse's NO35&:)I73YM is vocal in the same golden, and so is Lev 4:15 14W:/SF35M:K44W. (golden
+  b86-5, a telisha word with a 35). Not any 75: Gen 42:34 W:/)"75D:(F81H (a revia word) is vocal, `EY | D AX | 'AH`
+  (golden b2-1-mikeitz-kohen marks 4906-4908). Not Psalms: 106:30 13P.I75YN:XF25S (dechi + companion + 75) is vocal
+  (m506-ps106 marks 757-759).
+- **Binary question (ANSWERED, reference b106b: the telisha):** is it the telisha that matters, or the holam (Gen 42:34's
+  75 is on a tsere)? Reference b106b captured both candidates as one-verse custom ranges in Common Melody: Gen 37:25
+  NO75&:)I81YM (golden b106b-1-custom-gen37, marks 62-63) and Deu 31:25 NO75&:)"91Y (golden b106b-2-custom-deu31, marks
+  14-15), a 75 on the same holam with no prepositive, both sing the shewa vocal, `N O | S AX`. The meteg'd holam alone
+  does not close the syllable: the rule keeps its prepositive condition and its name. Both byte for byte with the rule
+  on or off (it does not reach them); the "holam" reading (the 75 alone, PREPOS_75.anyWord) breaks both at the word, one
+  mark short (speak-b106b's red). Open only in that no other telisha gedola word with a 75 before a shewa exists in the
+  data, so the other styles of Gen 45:23 stay UNVERIFIED.
+
+## E33. Deu 18:10 B.:N/O75W-W./BIT./O73W ("his son or his daughter"): a holam male's vav before the conjunction vav is v
+- **Status:** narrow rule, R-MATER-VAV-BEFORE-VAV (generate.ts letter, reference b99 2). It reaches the data's only word where
+  a vav mater stands right before another vav (here across the maqaf, before the shureq conjunction W.): Deu 18:10,
+  captured in Moroccan (Idelsohn); every other style UNVERIFIED.
+- **Golden:** b99-2-shoftim-shabbat (Shoftim 15-Aug-2026 "Shabbat", Deu 16:18-21:9, Moroccan (Idelsohn)), mark 1910.
+- **What the original does:** `B AX | N <0,233>O <245,233>V <0,233> | U | V IY | T 'O`: the vav is sung as the coda V.
+- **What we did:** `N O` (M2: a bare vav right after O is silent), 9 B short, every mark otherwise the same.
+- **The rule:** a bare vav after O (or IY, or O and a quiescent alef) is silent unless the next letter is a vav; then it
+  is the consonant.
+- **Binary question:** is it the next VAV (a letter test) or the maqaf joining two sub-words (the original reading the
+  compound as one word, so NOWW. has two vavs in a row)? The data has no OW W. inside one word, nor a holam male before
+  a maqaf and another letter that would tell them apart.
+
+## E34. Isa 27:8 B.:/SA)S.:)F73H ("in measure"): the shewa under a doubled letter after a quiescent alef is vocal
+- **Status:** narrow rule, R-SHEWA-DAGESH-ALEF (syllabify.ts shewa W5a, reference b99 3), widening W5 (dagesh forte after a
+  vowel). Reach (every word of the readings, rule on vs off): Isa 27:8 alone, captured in Common Melody; every other
+  style UNVERIFIED.
+- **Golden:** b99-3-shmot-haf-ashk (Sh'mot 10-Jan-2026 "Haftarah: Ashkenazim", Isa 27:6-28:13, 29:22-23, Common Melody),
+  marks 66-69.
+- **What the original does:** `B AX<82> | S AH JH<10,> | SS AX<82> | JH<10,>'AH<489>`: the shewa under S. is a syllable.
+- **What we did:** `B AX<122> | S AH JH SS | JH 'AH` (W5 asked for the dagesh letter RIGHT after the vowel; with the alef
+  between, W7 decided: silent after a short patach), one mark and 37 B short.
+- **The rule:** W5 also holds with only quiescent alefs between the vowel and the dagesh letter: after a vowel sound a
+  dagesh is forte (no lene), so the shewa under it is vocal.
+- **Binary question:** does the original skip any quiescent letter (a mater yod or vav too) before testing W5, or only an
+  alef? The data has no vowel + mater + dagesh letter with a shewa that is not already W5's or W8's.
+
+## E35. Deu 27:9-27:10 (Ki Tavo year 1's Sh'vi'i and Maftir): the verse before a ketiv/qere last verse closes with END_OF_ALIYAH
+- **Status:** narrow rule, R-EOA-KQ-BACK (core/speak/sections.ts eoaKqBack, reference b101 2). Layout vs style SETTLED by reference
+  b106a (2026-12-11): the layout (below). Reach (every Torah option of the catalogue with its Maftir, every tab played):
+  Ki Tavo "Shabbat Triennial year 1" Sh'vi'i DEU27:5-27:10 and Maftir DEU27:7-27:10, nothing else; captured in
+  Avery/Binder (b101-2) and Binder Mod 2 (b106a-1); the other styles follow the layout, UNVERIFIED. A call that ENDS on another tab
+  whose last verse has a ketiv/qere (that tab played alone, or Play to end of Aliyah) also takes it, UNVERIFIED: Gen 24:14,
+  24:33, 34:12, Exo 16:7, 22:26, Num 1:16, Deu 22:29, 27:10 as tab ends.
+- **Golden:** b101-2-kitavo-tri1-avery (Ki Tavo 29-Aug-2026 "Shabbat Triennial year 1", Deu 26:1-27:10, 8 tabs,
+  Avery/Binder), marks 1964-1972 (Sh'vi'i) and 2166-2173 (Maftir).
+- **What the original does:** Deut 27:9 LA/YHWF73H ):ELOHE75Y/KF sings TIPCHA END_OF_ALIYAH `^d10 C8 a8` and SILLUQ
+  END_OF_ALIYAH `^a10 g8 d3` (155 155 277 233 | 233 233 207 155 Hz), as 27:10 does, in both parts. The other 31 verses
+  close on their part ends only.
+- **What we did:** 27:9 plain (TIPCHA DEFAULT `^g8 a10 C12 g8`, SILLUQ DEFAULT ending on c), two marks and 68 B more.
+- **The rule:** a Torah part whose last verse has a ketiv/qere, and after which the call does not go on to the next verse
+  (the next part jumps back, or the call ends), closes its verse before the last with END_OF_ALIYAH too.
+- **Why this shape:** a text-only rule is red on b101-4 (Binder Mod 2, the same 27:9 and 27:10 ending Chamishi
+  DEU27:6-27:10, then Shishi from 27:11: 27:9 plain) and on b91 4 (Mishpatim year 2, R'vi'i ending on the ketiv/qere
+  verse Exo 22:26, then 22:27: 22:25 plain). The call going on is what tells b101-2 from those two. A rule without the
+  ketiv/qere is red on every gated Sh'vi'i before a Maftir and every gated end of a call (penultimate verses plain).
+- **Settled (reference b106a, the melodies swapped):** b106a-1, year 1 in Binder Mod 2 (0..2200, 85,651 B), closes 27:9 with
+  END_OF_ALIYAH in Sh'vi'i and the Maftir (marks 1928-1931: `N 'AH<489,277> | 'AH<652,233>Y`, as 27:10); b106a-2, year 2
+  in Avery/Binder (0..2424, 94,105 B), closes 27:9 in Chamishi plain (marks 1351-1354, then Shishi from 27:11). Same as
+  b101 with the styles exchanged: it is the LAYOUT, not the melody. The rule as written makes all four byte for byte
+  (speak-b106a: rule off, b106a-1 goes red at mark 1928; without the layout condition, b106a-2 goes red at 1351).
+- **Binary question (still open):** is the trigger the ketiv/qere itself, or something else that 27:10 alone has among
+  the gated part ends? And does a call ending on another ketiv/qere tab (the list above) take it?
+
+## E36. Deu 25:17 B.:/C"35)T/:KE71M ("when you came out"): the shewa after a tsere and a quiescent alef is silent
+- **Status:** CONFIRMED (reference b108a): R-SHEWA-ALEF-CLOSED (syllabify.ts shewa W7a, reference b104 2). Reach (every word of
+  the readings, rule on vs off, scripts/shewa-study.ts): 4 words, all the infinitive C")T + a suffix: Deu 25:17 (b104-2),
+  1Ki 2:37 and Mic 7:15 C")T/:KF (b108a-1, b108a-2: custom one-verse Haftarah ranges), captured in Common Melody, all
+  three silent as the rule predicts; 1Ki 2:42 UNVERIFIED (the same word, C")T/:KF); every other style UNVERIFIED.
+- **b108a (2026-12-12):** 1Ki 2:37 marks 10-11 and Mic 7:15 marks 3-4 sing `T S EY JH<10,>T | CZ 'AH`, the shewa under
+  T silent, both calls byte for byte with the rule on; the rule off breaks each at the word, one mark more
+  (tests/corpus/speak-b108a.test.ts). The binary question below stays open (the data has no other unhinted word), but
+  every word of the reach but one is now captured.
+- **Golden:** b104-2-kiteitzei-tri3 (Ki Teitzei 22-Aug-2026 "Shabbat Triennial year 3", Deu 24:14-25:19 and Maftir
+  25:17-19, Common Melody), marks 1415-1417 (Sh'vi'i) and 1627-1629 (Maftir).
+- **What the original does:** `B AX<122> | T S EY JH<10,>T | CZ 'EH M`: the shewa under T is silent, T closes the
+  syllable after the alef; the prefix's shewa then gets the longer `AX<122>`.
+- **What we did:** `B AX<82> | T S EY JH<10,> | T AX<82> | CZ 'EH M` (W7: the vowel before is a tsere, long: vocal),
+  one mark and 37 B more each time, 2 marks and 74 B over the call.
+- **The rule:** with a quiescent alef between the vowel and the shewa'd letter, the shewa is silent, except after a
+  holam (WA/Y.O)M:RW., 168 captured words, vocal: the holam + alef is a holam male).
+- **Why this shape:** a tsere right before the shewa'd letter stays vocal (captured: 1Ki 8:66 WA/Y."L:K74W., 2Ki 7:12
+  WA/Y."C:)70W., 1Ki 18:37 W:/Y"75D:(W.). The data's own hints agree with a silent default after vowel + alef: every
+  other tsere or qamats + alef + shewa word of the text writes `]+` (vocal), 11 words (Deu 16:3, 16:6, 23:5, 24:9, Jos
+  2:10, Jud 5:4, Ps 68:8, 121:8 C")T:]+; Gen 32:7 LI/Q:RF75)T:]+; Lev 9:7, Isa 6:7 XA+.F)T:]+), a hint needed only if
+  the unhinted word reads silent. A patach + alef is already silent (W7 short: Deu 1:44 LI/Q:RA)T/:KE80M, captured).
+- **Binary question:** is it the alef (any quiescent letter after a vowel other than holam closing the syllable), or
+  the tsere's length test failing when the next letter is not the shewa'd one? And is the holam an exception because
+  the original reads O + alef as a holam male, like O + W? The data cannot tell: the only unhinted words are these four.
+  Settling capture: any of 1Ki 2:37, 2:42, Mic 7:15 (bead tt-d80a): 1Ki 2:37 and Mic 7:15 captured in b108a, silent.
+
+## E37. Song 7:3 $FR:R/"K:03 ("your navel"): the qamats before a shewa between two identical letters is qatan
+- **Status:** narrow rule, R-QAMATS-SHEWA-W8 (syllabify.ts qamats Q1w, reference b105 2), widening R-QAMATS-SHEWA's Q1q and
+  Q1u to W8's vocal shewa. Reach (every word of the readings, rule on vs off): Song 7:3, captured in Spiro, and Isa 10:31
+  NFD:DF73H (UNVERIFIED: not captured); every other such qamats carries a meteg (gadol) or ends the word in -u (Q1u, gadol:
+  Eze 28:19, Isa 52:14 $FM:M..W., Jos 6:15 SFB:B71W.).
+- **Golden:** b105-2-shirhashirim (Pesach 2-Apr-2026 > 9-Apr-2026 "Shir HaShirim", Song 1:1-8:14, Spiro), mark 4395.
+- **What the original does:** `SH O | R AX | R 'EY CZ`: the qamats is qatan, the shewa under the first resh vocal.
+- **What we did:** `SH AH | R AX | R 'EY CZ`: Q1q leaves W8's shape out (the shewa is vocal by W8, not by
+  R-QAMATS-SHEWA), so the qamats fell through to "open syllable before a vocal shewa", gadol. One vowel, same length.
+- **The rule:** as Q1q/Q1u: an unhinted, unstressed qamats with no meteg right before W8's vocal shewa is qatan, gadol
+  when the word ends in the shureq after the shewa'd letter.
+- **Binary question:** is Isa 10:31 NFD:DF73H (nad'dah, a verb's -ah ending) qatan too, or does the original keep -ah
+  with -u (gadol)? A capture of Isa 10:31 (a custom range) would tell.
+
+## E38. Num 11:26 HF/)O92H:EL/FH ("to the tent"): an EXTRA note sounds on the earlier post-tonic syllable too
+- **Status:** narrow rule, R-EXTRA-A11 (allocate.ts EXTRA_A11, reference b109 1), widening A11 (two or more post-tonic
+  syllables) to R-EXTRA's notes. Reach (every distinct Torah option of the catalogue, 830, in both styles with EXTRA
+  notes, rule on vs off: tests/debug reach run, 2026-12-12): ONE word, Num 11:26 HF/)O92H:EL/FH (ETNACHTA, mil'el, two
+  post-tonic syllables), in the annual and the triennial B'ha'alotcha lines. Captured in "Sephardic - Moroccan -
+  (Idelsohn)" (b109-1); "Sephardic - Moroccan - Casablanca" UNVERIFIED (the same word, ETNACHTA `^d ^c e-4 7-20 EXTRA`:
+  ours now `H E1<245,196>-] [E1<61,116>`). The corpus's EXTRA notes are all Torah: Idelsohn ETNACHTA, MUNACH_LEGARMEH and
+  YETIV, Casablanca ETNACHTA; no MUNACH_LEGARMEH or YETIV word has two post-tonic syllables.
+- **Golden:** b109-1-bhaalotcha-shabbat (B'ha'alotcha 6-Jun-2026 "Shabbat", Idelsohn), marks 5387-5391.
+- **What the original does:** `'O a 652 | H E1 a 245, E1 c 61 | L AH a 652, AH c 122`: the chataf HE passes the copied
+  `a` on short (A11: 4 → 5 × 3 = 15, s.) and then the EXTRA `c` short too (20 → 25 × 3 = 75, f.).
+- **What we did:** `H E1<245,220> ]`, the EXTRA on LAH only: one mark and 32 B fewer over the call (the plan's 266,614).
+- **The rule:** with two or more post-tonic syllables, each one before the last sings the EXTRA notes after the passed-on
+  note, timed as A11's: Round(d × 5/4) × 3 (× 3 again on a vocal shewa: UNVERIFIED, no such word).
+- **Binary question:** does a non-last post-tonic syllable pass on EVERY note the last one sings (the moved/copied note
+  and the EXTRA notes alike), or only the EXTRA ones after a copied (A3) note? The one word copies (ETNACHTA's single main
+  note); a word whose last note MOVES and carries an EXTRA would tell, and the data has none.
+
+## E39. 2Ki 5:17 )IM-LA/YHWF75H ("but to the LORD"): a prefixed divine name after a maqaf keeps its prefix's vowel
+- **Status:** narrow rule, R-NAME-PREFIX-MAQAF (syllabify.ts nameOfHashem, switch NAME_PREFIX_MAQAF, reference b106 3),
+  narrowing N1's "a vowelled prefix makes the yod silent" to a prefix in the word's first sub-word. Reach (every word of
+  readings.jsonl, every prefix spelling before YHWH, and the prayer texts): ONE word, 2Ki 5:17, captured in Common
+  Melody (the Tazria haftarah). The 391 other LA/YHWFH (and every WA/, B.A/, K.A/ name) open their word; the prayer
+  texts have 152 files with LA/YHWH and none after a maqaf.
+- **Golden:** b106-3-tazria-haf (Tazria 10-Apr-2027 "Haftarah", 2Ki 4:42-5:19, Common Melody), marks 1447-1451.
+- **What the original does:** `IY M | L AH | AL A1 | D O | N 'AH`: the prefix sings its own patach, and the yod its A1
+  with the AL onset, as a name with no prefix after a vowel (b11 Lam 3:18 M"/Y:HWF75H `M EY | AL A1`).
+- **What we did:** `IY M | L A1 | D O | N 'AH`, the prefix carrying the name's A1 as in Gen 4:3 LA75/YHWF75H: one mark
+  fewer, and the SILLUQ's upbeats 326 instead of 245.
+- **The rule:** a vowelled prefix right before YHWH (read Adonai) in a sub-word after a maqaf keeps its own vowel; the
+  yod is sung A1 with its AL onset.
+- **Binary question:** is it the maqaf (the prefix not opening the word) or the word before (a closed )IM, the name's
+  "word" beginning mid-phrase)? The data has no other prefixed name after a maqaf to tell; a prayer text or a custom
+  passage cannot supply one either.
+
 ## Psalms differences settled by fix-psalms-melody
 Each was in the m5 ratchet (tests/fixtures/golden/m5-gates-known-diffs.json), Sephardic - Syrian, whole-book goldens.
 All are fixed now; only Ps 16:5 (E1) stays in the ratchet.

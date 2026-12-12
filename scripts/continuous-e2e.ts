@@ -123,10 +123,12 @@ const check = (what: string, ok: boolean, value: unknown) => { if (!ok) fails++;
 /** Stage 3: a long reading is measured for the fit once on its first load. A font face that finished loading after
  *  the text was drawn made the fit measure the whole reading again (Tehillim Book 5: +1.3-2.5 s); index.html preloads
  *  the fonts and main.tsx loads them at once. */
-/** A resize's main-thread CPU over the yardstick's (both medians of five; see stage3). New code 1.73-2.48 from the box's
- *  usual load ~3 to 8 nice-19 burners (load 11-15), no trend with load. Red: --slow-resize=300 (fixed work) 4.14 idle,
- *  3.61-4.14 loaded; --slow-resize=150 3.54 idle but 2.59 under 4 burners (not caught loaded). docs/OBSERVED.md
- *  2026-12-07 tt-kdb. */
+/** A resize's main-thread CPU over the yardstick's, taken per resize and then the median of five (see stage3). New code
+ *  1.73-2.48 from the box's usual load ~3 to 8 nice-19 burners (load 11-15), no trend with load. Red: --slow-resize=300
+ *  (fixed work) 4.14 idle, 3.61-4.14 loaded; --slow-resize=150 3.54 idle but 2.59 under 4 burners (not caught loaded).
+ *  docs/OBSERVED.md 2026-12-07 tt-kdb. tt-2puj: the old ratio of medians (median resize over median yardstick) fired
+ *  falsely at 3.15 and 3.04 under parallel gates, the load bursts hitting resizes and yardsticks that did not pair up;
+ *  over 83 logged sweeps the per-resize median read at most 2.95 where the old math read 3.15. */
 const RESIZE_RATIO = 3;
 
 async function stage3(browser: Browser) {
@@ -144,8 +146,12 @@ async function stage3(browser: Browser) {
   // time to the painted text was 281-889 ms for the same code (tt-n60). Nor by CPU time alone: on this box a thread's
   // CPU time grows with the load too (no paravirt steal accounting; cache and memory contention), and a sweep at load
   // ~10 read a median of 463 ms against the old 450 bound (tt-kdb). So it is judged against a yardstick
-  // (lib/cpu-reference.ts: fixed text layout + a JS loop, run in this page after each resize's window): the median
-  // resize over the median yardstick (RESIZE_RATIO). Measured (tt-kdb): raw medians 328-411 ms as the load went from
+  // (lib/cpu-reference.ts: fixed text layout + a JS loop, run in this page before the first resize and after each
+  // resize's window). Each resize is paired with the yardsticks on either side of it, its ratio = its CPU over their
+  // mean, and the gate is the median of the five ratios under RESIZE_RATIO (tt-2puj: the median resize over the median
+  // yardstick fired falsely at 3.04 and 3.15 under parallel gates, the bursts landing on samples that did not pair up).
+  // A breach runs the five again (the other way round in width) and fails only if that median breaches too: a real
+  // regression is in every resize, a burst is not. Measured (tt-kdb): raw medians 328-411 ms as the load went from
   // the box's usual ~3 to 8 nice-19 burners, while the ratio stayed 1.73-2.48 with no trend. The wall time and the raw
   // CPU are logged, each with only a gross bound (a hang, a lost solve); each resize must solve the text exactly once.
   // --slow-resize=<ms>: a deliberate regression, that much main-thread CPU work on every resize (the gate must go red).
@@ -162,28 +168,36 @@ async function stage3(browser: Browser) {
       (window as unknown as { __slowSink: number }).__slowSink = x;
     }), n);
   }
-  const ms: number[] = [], cpu: number[] = [], paintCpu: number[] = [], ref: number[] = [];
   await yardstickMs(p, threadMs, 1); // warm
-  const solves: number[] = [];
-  for (const w of [1300, 1600, 1300, 1600, 1300]) {
-    const n = await p.evaluate(() => window.__hebrewSolves ?? 0);
-    const c0 = await threadMs();
-    const t0 = Date.now();
-    await p.setViewportSize({ width: w, height: 1200 });
-    await p.waitForFunction((k) => (window.__hebrewSolves ?? 0) > k, n, { timeout: 10000 }).catch(() => null);
-    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-    ms.push(Date.now() - t0);
-    paintCpu.push(Math.round((await threadMs()) - c0));
-    await p.waitForTimeout(1200);
-    cpu.push(Math.round((await threadMs()) - c0));
-    solves.push(await p.evaluate((k) => (window.__hebrewSolves ?? 0) - k, n));
-    ref.push(...await yardstickMs(p, threadMs, 1));
-  }
   const med = (a: number[]) => [...a].sort((x, y) => x - y)[a.length >> 1];
-  const ratio = +(med(cpu) / med(ref)).toFixed(2);
-  check(`Stage 3: Tehillim Book 5 resize (the text solved and the staff laid out) under ${RESIZE_RATIO}x the yardstick's main-thread CPU, median of five`,
-    ratio < RESIZE_RATIO, { ratio, cpuMs: cpu, refMs: ref, toPaintCpuMs: paintCpu, wallMs: ms });
-  check('Stage 3: each resize solved the text once', solves.every((x) => x === 1), solves);
+  /** Five resizes, each between two yardsticks (ref[i] before resize i, ref[i + 1] after it). */
+  const fiveResizes = async (widths: number[]) => {
+    const ms: number[] = [], cpu: number[] = [], paintCpu: number[] = [], solves: number[] = [];
+    const ref = await yardstickMs(p, threadMs, 1);
+    for (const w of widths) {
+      const n = await p.evaluate(() => window.__hebrewSolves ?? 0);
+      const c0 = await threadMs();
+      const t0 = Date.now();
+      await p.setViewportSize({ width: w, height: 1200 });
+      await p.waitForFunction((k) => (window.__hebrewSolves ?? 0) > k, n, { timeout: 10000 }).catch(() => null);
+      await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      ms.push(Date.now() - t0);
+      paintCpu.push(Math.round((await threadMs()) - c0));
+      await p.waitForTimeout(1200);
+      cpu.push(Math.round((await threadMs()) - c0));
+      solves.push(await p.evaluate((k) => (window.__hebrewSolves ?? 0) - k, n));
+      ref.push(...await yardstickMs(p, threadMs, 1));
+    }
+    const pairs = cpu.map((c, i) => +(c / Math.max(1, (ref[i] + ref[i + 1]) / 2)).toFixed(2));
+    // oldRatio: the pre-tt-2puj math (median resize over the median yardstick after it), logged for comparison only
+    return { ratio: med(pairs), pairs, oldRatio: +(med(cpu) / med(ref.slice(1))).toFixed(2), cpuMs: cpu, refMs: ref, toPaintCpuMs: paintCpu, wallMs: ms, solves };
+  };
+  const tries = [await fiveResizes([1300, 1600, 1300, 1600, 1300])];
+  if (tries[0].ratio >= RESIZE_RATIO) tries.push(await fiveResizes([1600, 1300, 1600, 1300, 1600]));
+  const { cpuMs: cpu, wallMs: ms } = tries[0];
+  check(`Stage 3: Tehillim Book 5 resize (the text solved and the staff laid out) under ${RESIZE_RATIO}x the yardstick's main-thread CPU, median of five per-resize ratios (a breach retried once)`,
+    tries.some((t) => t.ratio < RESIZE_RATIO), tries.map(({ solves: _s, ...t }) => t));
+  check('Stage 3: each resize solved the text once', tries.every((t) => t.solves.every((x) => x === 1)), tries.map((t) => t.solves));
   check('Stage 3: Tehillim Book 5 resize: under 1,500 ms of main-thread CPU, median of five (gross, whatever the load)', med(cpu) < 1500, cpu);
   check('Stage 3: Tehillim Book 5 resize: the text solved and painted within 3 s of wall time (gross: a hang or a lost solve)', med(ms) < 3000, ms);
   const sw = await p.evaluate(() => ({ pane: document.querySelector('.staff-view')?.clientWidth ?? 0,

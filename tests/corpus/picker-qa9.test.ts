@@ -44,7 +44,7 @@ const press = (row: PickerRow, delta = -1) => {
 };
 const lines = (r: PickerRow) => rowOptions(r, byName.get(r.reading)!, 'diaspora').groups.flatMap((g) => g.items.map((i) => i.label));
 const listed = (from: string, to: string) =>
-  pickerRows(absFromIso(from), absFromIso(to), 'diaspora', 'all').map((x) => `${x.label} ${x.dates}`);
+  pickerRows(absFromIso(from), absFromIso(to) + 1, 'diaspora', 'all').map((x) => `${x.label} ${x.dates}`); // through `to`
 /** R-YEAR-AWE-AFTER-YK (picker-qa10, which replaced the weekday branch this file fitted) without Yom Kippur. */
 const withoutWeekday = <T>(f: () => T): T => {
   const has = AWE_ROWS.has;

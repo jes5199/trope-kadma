@@ -58,7 +58,7 @@ const launch = (n: number, loc: Locale = 'diaspora') => {
 const groups = (r: PickerRow, loc: Locale = 'diaspora') =>
   rowOptions(r, byName.get(r.reading)!, loc).groups.map((g) => [g.title, g.items.map((i) => i.label)]);
 const lines = (r: PickerRow, loc: Locale = 'diaspora') => groups(r, loc).flatMap((g) => g[1] as string[]);
-const listed = (from: string, to: string, loc: Locale = 'diaspora') => pickerRows(absFromIso(from), absFromIso(to), loc, 'all').map(show);
+const listed = (from: string, to: string, loc: Locale = 'diaspora') => pickerRows(absFromIso(from), absFromIso(to) + 1, loc, 'all').map(show); // a window through `to` (R-RANGE-END-FIRST-DAY)
 const swapped = <T>(has: (r: PickerRow) => boolean, f: () => T): T => {
   const old = AWE_ROWS.has;
   AWE_ROWS.has = has;

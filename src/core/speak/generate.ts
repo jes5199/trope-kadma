@@ -64,6 +64,8 @@ export function speakHeader(o: Pick<SpeakOpts, 'voiceBlock' | 'rate' | 'att' | '
 /** One part of a speak() call: its verses, melodised as one unit (END_OF_ALIYAH on its last phrase when set). */
 export type SpeakPart = {
   rows: ReadingRow[]; endOfAliyah?: boolean; endOfChapter?: boolean;
+  /** with endOfAliyah: the verse before the last closes with END_OF_ALIYAH too (R-EOA-KQ-BACK, core/speak/sections.ts) */
+  endOfAliyahPrev?: boolean;
   /** the part ends its book (B1); the next part of the call then opens with END_OF_BOOK carried over (B2) */ endOfBook?: boolean;
   /** passage attributes per word (B3, IN_CREATION_DAY on the Chatan Bereishit section) */ attribs?: MelodyOpts['attribs'];
   /** the part ends the book of Psalms: its last word again as a verse of its own (P8) */ coda?: boolean;
@@ -92,7 +94,7 @@ export function speakReading(parts: SpeakPart[], style: Style, opts: SpeakOpts):
     const vs = prepareVerses(p.rows, { coda: p.coda, phraseEnds: opts.phraseEnds, callStart: k === 0 });
     verses.push(...vs);
     const t: MelodyTrace = { units: [], selections: [], diag: [] };
-    events.push(...melodyForVerses(vs, style, { ...opts, endOfAliyah: p.endOfAliyah, endOfChapter: p.endOfChapter,
+    events.push(...melodyForVerses(vs, style, { ...opts, endOfAliyah: p.endOfAliyah, endOfAliyahPrev: p.endOfAliyahPrev, endOfChapter: p.endOfChapter,
       endOfBook: p.endOfBook, carryEndOfBook: !!parts[k - 1]?.endOfBook, attribs: p.attribs, prevAssimilates,
       ...(opts.passageVerse ? { passageWordsBefore: words } : {}) }, t));
     const last = t.units[t.units.length - 1];
@@ -271,7 +273,17 @@ function letter(chars: HebChar[], i: number, nuc: number, role: 'onset' | 'coda'
     // M2 holam male OW, and the ketiv HIW) (read hi): a bare vav right after O / IY is silent; also with a bare
     // (quiescent) alef between (M4: Isa 54:3 &:MO)WL, golden m5-1 haftarah mark 128 `M 'O JH<10,>L`)
     const afterAlef = i === nuc + 2 && chars[nuc + 1].ch === ')' && !chars[nuc + 1].vowel ? chars[nuc].sound : '';
-    if (c.ch === 'W' && !c.vowel && !c.dagesh && (after === 'O' || after === 'IY' || afterAlef === 'O')) return '';
+    // R-HIRIQ-VAV (reference b96 5): after a hiriq the bare vav is silent only before an alef, the perpetual qere hi' written
+    // HIW) (200 words, every one before its alef). Elsewhere it is the consonant: the month name Ziv, 1Ki 6:1 ZI81W
+    // (golden b96-5 T'rumah haftarah, Common Melody, mark 459 `'IY<652,165>V <0,165>`; ours had no V) and 1Ki 6:37
+    // ZI75W00, the data's only two such words (docs/EXCEPTIONS.md E29).
+    const hiw = after === 'IY' && (!HIRIQ_VAV.on || chars[i + 1]?.ch === ')');
+    // R-MATER-VAV-BEFORE-VAV (reference b99 2): …but a vav mater right before another vav is the consonant: Deut 18:10
+    // B.:N/O75W-W./BIT./O73W, the holam male closing a maqaf sub-word before the conjunction W. (golden b99-2 Shoftim,
+    // Moroccan (Idelsohn), mark 1910 `N <0,233>O <245,233>V <0,233>`; ours had no V). The data's only such word
+    // (docs/EXCEPTIONS.md E33).
+    const vv = VAV_BEFORE_VAV.on && chars[i + 1]?.ch === 'W';
+    if (c.ch === 'W' && !c.vowel && !c.dagesh && !vv && (after === 'O' || hiw || afterAlef === 'O')) return '';
     if (c.ch === 'Y' && !c.vowel && after) {
       // M3 the suffix -FYW (read -av) drops the yod; M1 a yod mater after IY EY EH is silent, except before vav
       // (-IYW, read -iyv: `IY Y V`)
@@ -321,6 +333,10 @@ function intervocalic(chars: HebChar[], i: number, mode: GlottalMode): boolean {
   return kp !== '' && kp === kc;
 }
 const HATAF: ReadonlySet<string> = new Set([':A', ':E', ':F']);
+/** R-HIRIQ-VAV's switch (letter); a test turns it off for its red. */
+export const HIRIQ_VAV = { on: true };
+/** R-MATER-VAV-BEFORE-VAV's switch (letter); a test turns it off for its red. */
+export const VAV_BEFORE_VAV = { on: true };
 /** R-G2-SHUREQ-ONSET's switch (intervocalic); a test turns it off for its red. */
 export const G2_SHUREQ_ONSET = { on: true };
 const SOUND_CLASS = (c: HebChar): string => ({ AH: 'a', A1: 'a', EH: 'e', E1: 'e', AX: 'e', EY: 'ey', IY: 'i', O: 'o', O1: 'o', U: 'u' } as Record<string, string>)[c.sound] ?? '';

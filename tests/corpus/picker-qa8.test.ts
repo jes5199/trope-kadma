@@ -78,7 +78,7 @@ describe('qa8 item 1: "− year" from Yom Kippur 25-Sep-2023, a Monday', () => {
       'Weekday - Sephardim', 'Haftarah']);
   });
   it('the feature: Yom Kippur 5784\'s week opens on Shabbat Ha\'azinu 23-Sep-2023, in the same Hebrew year', () => {
-    const r = pickerRows(absFromIso('2023-09-16'), absFromIso('2023-09-25'), 'diaspora', 'all').map((x) => `${x.label} ${x.dates}`);
+    const r = pickerRows(absFromIso('2023-09-16'), absFromIso('2023-09-26'), 'diaspora', 'all').map((x) => `${x.label} ${x.dates}`);
     expect(r).toEqual(['Rosh Hashanah 16-Sep-2023/17-Sep-2023', 'Fast of Gedalia 18-Sep-2023', "Ha'azinu 23-Sep-2023", 'Yom Kippur 25-Sep-2023']);
   });
   it('red (R-YEAR-AWE-AFTER-YK without Yom Kippur; was the weekday branch): the same-label row, Yom Kippur 5-Oct-2022, as ours gave', () => {
@@ -110,7 +110,7 @@ describe('qa8 item 2: "− year" from Pesach 16-Apr-2022, a Shabbat', () => {
       'Haftarah: Pesach Day 1', 'Haftarah: Pesach Day 2', 'Haftarah: Pesach Day 7 - Diaspora', 'Haftarah: Pesach Day 8']);
   });
   it('the feature: Pesach 5782\'s next Shabbat, 23-Apr-2022, is its own eighth day (no parsha row), though its list names the coming parsha', () => {
-    expect(pickerRows(absFromIso('2022-04-23'), absFromIso('2022-04-23'), 'diaspora', 'all').filter((r) => r.kind === 'parsha')).toEqual([]);
+    expect(pickerRows(absFromIso('2022-04-23'), absFromIso('2022-04-24'), 'diaspora', 'all').filter((r) => r.kind === 'parsha')).toEqual([]);
     expect(lines(pesach)).toContain('Shabbat afternoon (Acharei)');
   });
   it('red: R-YEAR-SHABBAT-HOLIDAY as it stood (the first parsha row after the holiday) (Acharei 30-Apr-2022) gives Acharei+K\'doshim 24-Apr-2021, ours before qa8', () => {

@@ -4,7 +4,7 @@
  * "In Israel" was clicked before any row was picked. Every expectation below is transcribed from the shot it names.
  *
  * Rules the shots brought (src/core/calendar/picker.ts, month.ts): R-RC-FIRST-DAY-OPTION, R-DAY-N-SPAN,
- * R-RKS-NOT-LISTED, R-HOLIDAYS-ONLY-FIRST-DAY, R-YEAR-NO-MATCH-TISHREI, R-CAL-ONE-DAY-NUMBER, R-CAL-ISRU-CHAG-ISRAEL,
+ * R-RKS-NOT-LISTED, R-HOLIDAYS-ONLY-FIRST-DAY (now R-RANGE-END-OVERHANG, QA16), R-YEAR-NO-MATCH-TISHREI, R-CAL-ONE-DAY-NUMBER, R-CAL-ISRU-CHAG-ISRAEL,
  * R-CAL-CHAZON-NACHAMU and the black Pesach Sheni / Lag B"Omer / Tu B'Av; tt-hq3y (Sh'mini Atzeret's Details carry no
  * Maftir in the original) settled by R-MAFTIR-CYCLE4 (reference b65 6). Reference asks: tt-9ar1 (Holidays only past the range end), tt-j1d0 (the row on
  * 8-Dec-2026, israel-opened.png).
@@ -255,7 +255,7 @@ describe('b60 item 8: "Holidays only" in Israel, the whole default range (8-holi
   it('the range is 18-Nov.-2025 .. 28-Dec.-2027 (clock 8-Dec-2026)', () => {
     expect([rangeLabel(r.from), rangeLabel(r.to)]).toEqual(['18-Nov.-2025', '28-Dec.-2027']);
   });
-  it('every row, top to bottom; the last runs past the range end (R-HOLIDAYS-ONLY-FIRST-DAY, tt-9ar1)', () => {
+  it('every row, top to bottom; the last runs past the range end (R-RANGE-END-OVERHANG: last day to+4; tt-9ar1)', () => {
     expect(hol).toEqual([
       'Rosh Chodesh Kislev | 21-Nov-2025', 'Chanukah | 15-Dec-2025 > 22-Dec-2025', 'Fast of Tevet | 30-Dec-2025',
       'Rosh Chodesh Shevat | 19-Jan-2026', 'Rosh Chodesh Adar | 17-Feb-2026/18-Feb-2026', 'Fast of Esther | 2-Mar-2026', 'Purim | 3-Mar-2026',

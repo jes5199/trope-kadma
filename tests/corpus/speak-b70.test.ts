@@ -128,7 +128,7 @@ describe('b70: six whole readings, one melody each (batch 2 of the verify plan)'
     expect(tabParts(o).map((t) => `${t.key}=${t.raw}`)).toEqual(caseOf('4-kdoshim-tri2').tabs);
   });
   // The two picker shots (b70-4-picker.png year 2, b70-4-cycle-year1-same-tabs.png year 1): the same lines but the year,
-  // and the same Details (Kohen LEV19:1-19:4 .. Maftir LEV19:35-19:37). The fourth haftarah line is a known diff (tt-zybq).
+  // and the same Details (Kohen LEV19:1-19:4 .. Maftir LEV19:35-19:37). The fourth haftarah line has no "Haftarah: " prefix (R-HAFTARAH-WORD).
   const KDOSHIM_HAFT = ['Haftarah: Ashkenazim (EZE22:1-16)', 'Haftarah: Some Ashkenazim (EZE22:1-19)', 'Haftarah: Sephardim,Chabad,Italian(EZE20:2-20:20)'];
   for (const y of [1, 2] as const) {
     it(`K'doshim 11-May-2024, cycle year ${y}: the Torah lines and the first three haftarah lines the shot shows`, () => {
@@ -136,11 +136,8 @@ describe('b70: six whole readings, one melody each (batch 2 of the verify plan)'
       expect(labels.slice(0, 6)).toEqual([`Shabbat Triennial year ${y}`, 'Shabbat afternoon (Emor)', 'Weekday', ...KDOSHIM_HAFT]);
     });
   }
-  it.fails('picker (fails, tt-zybq): the fourth K\'doshim haftarah line reads "Ashkenazim (when Special Haftarah read for Acharei: AMO9:7-15)" with no prefix', () => {
+  it('picker (R-HAFTARAH-WORD, tt-zybq): the fourth K\'doshim haftarah line reads "Ashkenazim (when Special Haftarah read for Acharei: AMO9:7-15)" with no prefix', () => {
     expect(lines('2024-05-11', "K'doshim", 2).items.map((i) => i.label)[6]).toBe('Ashkenazim (when Special Haftarah read for Acharei: AMO9:7-15)');
-  });
-  it('known diff tt-zybq: ours prefixes that line "Haftarah: " (haftarahLabel: no prefix only when the name starts with Haftarah)', () => {
-    expect(lines('2024-05-11', "K'doshim", 2).items.map((i) => i.label)[6]).toBe('Haftarah: Ashkenazim (when Special Haftarah read for Acharei: AMO9:7-15)');
   });
   it('red: a golden against a neighbour style or a neighbour line is not byte-identical', () => {
     for (const [k, other] of [['1-pesach-d1-shabbat', GASTER], ['4-kdoshim-tri2', GASTER], ['6-gedalia-minchah', 'Ashkenazic - Binder']] as const) {

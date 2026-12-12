@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-11T03:29:24Z",
-  "phrase": "\"mil'vo\" (\"from the entrance of\") now rises and falls back on its accented syllable before the pause that follows it, as the original does (1 Kings 8:65, N.Schwartz haftarah melody)",
-  "batch": "b85",
-  "rule": "R-BEFORE-LEGARMEH-BASE"
+  "at": "2026-12-12T03:48:10Z",
+  "phrase": "\"im la-Adonai\" (\"but to the LORD\") now sings \"la\" and \"a\" as two syllables, as the original does (2 Kings 5:17, the Tazria haftarah)",
+  "batch": "b106",
+  "rule": "R-NAME-PREFIX-MAQAF"
 }

@@ -72,6 +72,32 @@ export const endsPsalms = (rows: readonly ReadingRow[]): boolean => {
 };
 
 const CLOSING = ['endOfAliyah', 'endOfChapter', 'endOfBook'] as const;
+const TORAH_TYPE = (t: string) => !MEGILLOT.has(t) && t !== 'Haftarah' && t !== 'Tehillim';
+
+/**
+ * R-EOA-KQ-BACK (reference b101 2, Ki Tavo "Shabbat Triennial year 1" in Avery/Binder; docs/EXCEPTIONS.md): a Torah part
+ * whose last verse has a ketiv/qere and after which the call does NOT go on to the next verse (it jumps back, as Sh'vi'i
+ * DEU27:5-27:10 to the Maftir DEU27:7-27:10, or the call ends there, as that Maftir) closes its verse before the last
+ * with END_OF_ALIYAH too. Golden b101-2 sings Deut 27:9 LA/YHWF73H ):ELOHE75Y/KF with TIPCHA END_OF_ALIYAH `^d10 C8 a8`
+ * and SILLUQ END_OF_ALIYAH `^a10 g8 d3` (marks 1964-1972 and 2166-2173: 155 155 277 233 | 233 233 207 155 Hz) in both
+ * parts, as it does 27:10. Not when the call goes on to the next verse: golden b101-4 (Binder Mod 2, Chamishi
+ * DEU27:6-27:10 then Shishi from 27:11) sings 27:9 plain, and b91 4 (Mishpatim year 2, R'vi'i ending on the ketiv/qere
+ * verse Exo 22:26, then 22:27) plain too. Reference b106a swapped the melodies (year 1 in Binder Mod 2: 27:9 END_OF_ALIYAH;
+ * year 2 in Avery/Binder: plain), so it is the layout, not the style. The ketiv/qere as the trigger is UNVERIFIED: it
+ * is the one feature of 27:10 we found that no other gated part end shares (every gated Sh'vi'i before a Maftir, and every end of a call, closes on
+ * its last verse only). Reach, whole readings: Ki Tavo year 1's Sh'vi'i and Maftir only; a call ending on another tab
+ * with a ketiv/qere last verse (played alone, Play to end of Aliyah) takes it too, UNVERIFIED (EXCEPTIONS E35).
+ */
+/** `on`: the rule; `layout`: its condition that the call does not go on (off: every ketiv/qere part end, the red of b101 4) */
+export const EOA_KQ_BACK = { on: true, layout: true };
+export function eoaKqBack(rows: readonly ReadingRow[], next: Part | undefined): boolean {
+  const r = rows[rows.length - 1];
+  if (!EOA_KQ_BACK.on || !r || rows.length < 2 || !r.text.includes('*')) return false;
+  if (!next || !EOA_KQ_BACK.layout) return true;
+  // the next verse: the same chapter's next, or the next chapter's first (Torah chapter lengths are not in CHAPTER_VERSES)
+  const n = next.range;
+  return !(n.book === r.book && ((n.from.ch === r.chapter && n.from.v === r.verse + 1) || (n.from.ch === r.chapter + 1 && n.from.v === 1)));
+}
 const closingOf = (f: ReturnType<PartFlags>) => Object.fromEntries(CLOSING.map((k) => [k, f[k] ?? false]));
 
 /**
@@ -101,6 +127,8 @@ export function readingFlags(optionType: string, tabs: readonly Part[], style?: 
     if (optionType === 'Haftarah' && i !== last) f = { ...f, endOfAliyah: false };
     // P8 (units.ts codaVerse): the part that ends the book of Psalms sings its last word again
     if (optionType === 'Tehillim' && endsPsalms(rows)) f = { ...f, coda: true };
+    // R-EOA-KQ-BACK (reference b101 2): see eoaKqBack
+    if (TORAH_TYPE(optionType) && f.endOfAliyah && !f.endOfBook && eoaKqBack(rows, tabs[i + 1])) f = { ...f, endOfAliyahPrev: true };
     return f;
   };
 }

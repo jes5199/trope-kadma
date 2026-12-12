@@ -85,6 +85,11 @@ export type AllocUnit = {
    * `^g10 ^C8|6 C8` on three syllables) sings no such note (marks of all three words as ours).
    */
   dpMain?: number;
+  /**
+   * R-LENT-SPLIT (reference b96 3): the syllables a ketiv's read prefix lent the qere (K2) when an EARLIER unit of the word
+   * sings them and this is the word's last unit: they count in this unit's compression too. See LENT_SPLIT.
+   */
+  lentBefore?: number;
   /** A8: the style has TRUNCATE_EXTRA_UPBEATS="TRUE" (upbeats beyond the pre-tonic syllables are dropped) */
   truncate?: boolean;
   /** A9: the style has ADJUST_HIGH_MILEIL_LAST_NOTE="FALSE" (a rising last note moves to the post-tonic syllable) */
@@ -96,6 +101,30 @@ export type AllocUnit = {
    */
   pastStress?: boolean;
 };
+
+/**
+ * R-LENT-SPLIT (reference b96 3; widens K2 / R-LENT-UNIT): a qere with a read prefix lent by its ketiv (K1/K2) and two units.
+ * (1) The first unit, not the word's last, compresses its upbeats as k = 0 when every pre-tonic syllable it owns is lent,
+ * whatever the number of lent syllables (it was one lent syllable only: 1Sa 20:38 )ET-). (2) The word's last unit, which
+ * does not own the lent syllables, counts them in its compression as well (k + lent, then A6). Golden b96-3 (T'tzaveh
+ * haftarah, Common Melody) Eze 43:11 W:/KFL-*CW.RFTOW **C63W.ROTF70/YW, KADMA on CU then MAHPAKH on TF: the KADMA's
+ * upbeats on the lent W:/KFL- sing `V AX<163>`, `CZ O<489>L` (k 0; ours k 2: 122, 326), and the MAHPAKH's one upbeat on
+ * RO sings `R O<245>` (k 1 + 2 lent + A6 = 4, s.; ours k 1 + A6, e 326), marks 143-147. Ex 21:8 )A$ER-*LO) **L/OW
+ * (two lent syllables, ONE unit, the word's last) keeps the normal count, as before: (1) is for a unit that is not last.
+ * docs/EXCEPTIONS.md E31.
+ */
+export const LENT_SPLIT = { on: true };
+
+/**
+ * R-EXTRA-A11 (reference b109 1): with two or more post-tonic syllables, a post-tonic syllable before the last (A11: it
+ * passes the moved or copied last note on, short) sings the EXTRA notes (R-EXTRA) after it as well, each timed the A11
+ * way, Round(d × 5/4) × 3 (× 3 on a vocal shewa: UNVERIFIED, as A11). The last post-tonic syllable sings them as before.
+ * Golden b109-1 B'ha'alotcha in "Sephardic - Moroccan - (Idelsohn)", Num 11:26 HF/)O92H:EL/FH, ETNACHTA
+ * `^a8 a4 c20 EXTRA`: 'O `a` 652, the chataf HE `E1<245,220>` (a: 5 × 3 = 15, s.) then `E1<61,131>` (c: 25 × 3 = 75, f.),
+ * LAH `a` 652 then `c` 122 (marks 5387-5391). Without it the HE sang the `a` alone: one mark fewer, 32 characters. The
+ * corpus's EXTRA notes: Idelsohn ETNACHTA, MUNACH_LEGARMEH, YETIV and Casablanca ETNACHTA (Torah). docs/EXCEPTIONS.md E38.
+ */
+export const EXTRA_A11 = { on: true };
 
 /** The DURATION integer (Val). A non-numeric code ("", "False") is not guessed silently: allocate() substitutes 8 and
  * marks the note with a diagnostic. */
@@ -175,8 +204,9 @@ export function allocate(notes: Note[], u: AllocUnit): SylNote[][] {
   // A1 upbeats → pre-tonic syllables; none when there is no pre-tonic syllable.
   const k = pre.length;
   const kt = u.tonic !== undefined && u.tonic < s ? Math.max(0, u.tonic - a) : k; // B-S3
-  const kc = Math.max(0, (u.lent === 1 && k <= u.lent && !u.last ? 0 : kt) + (u.assimilate ? 1 : 0) + (u.last ? u.postShewa ?? 0 : 0)
-    - (u.paseqTk ? 1 : 0)); // A6, A11b: the compression count (K2); R-PASEQ-TK: one less
+  const lentAll = LENT_SPLIT.on ? (u.lent ?? 0) >= 1 : u.lent === 1;
+  const kc = Math.max(0, (lentAll && k <= u.lent! && !u.last ? 0 : kt) + (u.assimilate ? 1 : 0) + (u.last ? u.postShewa ?? 0 : 0)
+    + (LENT_SPLIT.on ? u.lentBefore ?? 0 : 0) - (u.paseqTk ? 1 : 0)); // A6, A11b: the compression count (K2, R-LENT-SPLIT); R-PASEQ-TK: one less
   if (k && up.length) {
     // u ≤ k: the upbeats aligned right, the first repeated on the extra syllables (UNVERIFIED R-UPB for u > 1).
     // A7 u > k: the LAST pre-tonic syllable sings the last u − k + 1 upbeats as a melisma, the ones before it one
@@ -234,8 +264,10 @@ export function allocate(notes: Note[], u: AllocUnit): SylNote[][] {
     // golden b2-3-bhaalotcha-shishi Num 11:26 HF/)O92H:EL/FH (code 6, e. on 'O; the chataf HE sings 122 ms t., i.e.
     // 8 × 3 = 24, where 6 × 3 = 18 would give s 163). The four captures above fit both.
     if (j < post.length - 1) {
-      const d = posttonicDur(c(lastN)) * 3 * (u.syllables[si].kind === 'shewa' ? 3 : 1);
-      out[si].push(mk(lastN, d, 'posttonic', 'A11', true));
+      const sh = u.syllables[si].kind === 'shewa' ? 3 : 1;
+      out[si].push(mk(lastN, posttonicDur(c(lastN)) * 3 * sh, 'posttonic', 'A11', true));
+      // R-EXTRA-A11 (EXTRA_A11 above): the EXTRA notes pass on short too, after the main note
+      if (EXTRA_A11.on) for (const n of extras) out[si].push(mk(n, posttonicDur(c(n)) * 3 * sh, 'posttonic', 'EXTRA-A11', true));
       return;
     }
     const copy = !moves;

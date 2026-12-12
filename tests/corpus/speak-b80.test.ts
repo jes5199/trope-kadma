@@ -89,8 +89,7 @@ const CASES: Case[] = [
     sha: '529d0bcb886e8d6c33fadeccd9012dc90415bd748eafc1f93adf86ee7647dd9f',
     tabs: ['KOHEN=LEV19:23-19:25', 'LEVI=LEV19:26-19:28', 'SHLISHI=LEV19:29-19:32', 'REVII=LEV19:33-19:37', 'CHAMISHI=LEV20:1-20:7',
       'SHISHI=LEV20:8-20:22', 'SHVII=LEV20:23-20:27', 'MAFTIR=LEV20:25-20:27'],
-    // the seventh line is "Ashkenazim (when Special Haftarah read for Acharei: AMO9:7-15)" in the shot, ours with a
-    // "Haftarah: " prefix: tt-zybq (a picker-text known diff, b70), compared by its tail
+    // the seventh line is "Ashkenazim (when Special Haftarah read for Acharei: AMO9:7-15)" in the shot, unprefixed (R-HAFTARAH-WORD)
     pick: { iso: '2024-05-11', label: "K'doshim", text: 'Shabbat Triennial year 3', cycle: 3,
       rowLines: ['Shabbat Triennial year 3', 'Shabbat afternoon (Emor)', 'Weekday', 'Haftarah: Ashkenazim (EZE22:1-16)',
         'Haftarah: Some Ashkenazim (EZE22:1-19)', 'Haftarah: Sephardim,Chabad,Italian(EZE20:2-20:20)',
@@ -121,9 +120,9 @@ const run = (c: Case, o: SedrotOption = optOf(c), style: Style = styleOf(o, c.st
 const markNo = (m: string) => Number(/^\[:index mark (\d+)\]/.exec(m)![1]);
 const report = (o: string, g: string) => firstDiff(o, g)?.report ?? 'byte-identical';
 const verseEnds = (s: string) => (s.match(/\.\]/g) ?? []).length;
-/** A shown line is the label, its start (cut at the list's edge), or (tt-zybq) the label without our "Haftarah: " prefix. */
+/** A shown line is the label or its start (cut at the list's edge). */
 const shownAs = (ours: string[], shot: string[]) => ours.length === shot.length
-  && ours.every((l, i) => l === shot[i] || l.startsWith(shot[i]) || l === `Haftarah: ${shot[i]}`);
+  && ours.every((l, i) => l === shot[i] || l.startsWith(shot[i]));
 
 describe('b80: eight whole readings, each in its melody (batch 2 of the verify plan)', () => {
   for (const c of CASES) {
