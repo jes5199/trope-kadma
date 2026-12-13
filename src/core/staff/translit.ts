@@ -5,9 +5,9 @@
 // they are the syllabifier's (analyzeWord + syllablesOf, the same call prepareVerses makes for the melody engine).
 // Screenshot reference (Gen 1:1, caps = bold): B' rei SHIT | ba RA | e lo HIM | EIT | ha sha MA yim | v' EIT | ha a(retz)
 import type { ReadingRow } from '../readings';
-import { tokenizeVerse, type Token } from '../notation/tokenize';
+import type { Token } from '../notation/tokenize';
 import { analyzeWord, bookSylCtx, nameReadingAt, syllablesOf, type BookSylCtx, type Syllable } from '../syllables/syllabify';
-import { joinKetivPrefixes } from '../melody/units';
+import { ketivLeadShift, sungWords } from '../melody/units';
 import type { HebChar } from '../syllables/vowelSound';
 import type { LyricFn } from './model';
 
@@ -145,9 +145,11 @@ export function withPunct(tokens: Token[], text: string[]): string[] {
  */
 export function translitLyrics(rows: ReadingRow[]): LyricFn {
   const verses = rows.map((row) => {
-    const toks = joinKetivPrefixes(tokenizeVerse(row.text)); // the words the melody engine sings (units.ts K1)
+    const { words: toks, ketivLead: lead } = sungWords(row.text); // the words the melody engine sings (units.ts K1, R-MAQAF-SPACE)
     const lastWord = toks.map((w) => w.some((t) => t.t === 'letter')).lastIndexOf(true);
-    const words = toks.map((tokens, i) => withPunct(tokens, translitWord(tokens, i === lastWord, bookSylCtx(row.book)).text));
+    // R-KETIV-MAQAF-LEAD (`lead`): "" for the ketiv's note, then the word without its last syllable
+    const words = toks.map((tokens, i) => withPunct(tokens, translitWord(tokens, i === lastWord, bookSylCtx(row.book)).text))
+      .map((w, i) => (lead.has(i) ? ketivLeadShift(w, '') : w));
     const first = words.findIndex((w) => w.length > 0);
     if (first >= 0) words[first][0] = words[first][0].charAt(0).toUpperCase() + words[first][0].slice(1);
     return words;

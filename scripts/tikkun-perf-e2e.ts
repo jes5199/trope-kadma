@@ -16,7 +16,8 @@
 // Gates (the two B'reisheet scenarios): only the lines near the view laid out (load-independent; red before tt-vvg at
 // any load); the longest main-thread task's thread CPU time over a yardstick's (lib/cpu-reference.ts) under a bound (not
 // wall time: under sweep load the same task's wall time stretched 1,043 -> 7,875 ms, tt-kdb; nor CPU time alone, which
-// grew 1,068 -> 1,684 with the load); gross bounds on its CPU and wall time; and the trace seeing that task.
+// grew 1,068 -> 1,684 with the load), taken per open (OPENS opens, each in a fresh page) and then the median, a breach
+// retried once (tt-z5mu); gross bounds on its CPU and wall time; and the trace seeing that task in every open.
 // Exits non-zero on any failure.
 import { chromium, type Browser } from 'playwright-core';
 import { acknowledgeStyleNotices } from './lib/e2e-prefs';
@@ -61,6 +62,13 @@ const check = (ok: boolean, what: string, detail: unknown) => {
  *  1,068-1,684 (CPU time grows with load here too), ratio 5.9-8.6 with no trend. Red: the pre-tt-vvg code 13.6
  *  (unloaded; its 2,110 ms wall passed the old bound); --slow=1500 13.9-18.9 at every load. */
 const LONGEST_RATIO = 11;
+/** The opens per gated scenario (tt-z5mu). Each open's ratio is its longest task's CPU over the mean of the yardstick
+ *  medians just before and just after it; the gate is the median of the OPENS ratios, and a breach runs OPENS more and
+ *  fails only if their median breaches too: a real regression is in every open, a load burst in one. The single-open
+ *  ratio (over the median of all six yardsticks) fired falsely at 11.43 on 08ee27f (one 1,762 ms task, 1,542 ms of CPU,
+ *  under a parallel corpus run; the same run's other scenario 6.62, the 11 sweeps before 5.5-8.6), the burst landing on
+ *  the task and not the yardsticks around it. The old ratio is still logged (oldRatio). */
+const OPENS = 3;
 /** Gross: the longest task's CPU time, whatever the yardstick says. */
 const LONGEST_CPU_MS = 5000;
 /** Gross: the longest task's wall time (a hang, not a slowdown; 5,898 ms at load 11, tt-kdb). */
@@ -82,7 +90,9 @@ const START = '#Tehillim%20by%20Chapter/149/R1';
 
 type Pairs = { title: string; px: string; lines: [number, number]; pairs: [string, string][] };
 
-async function run(browser: Browser, sc: (typeof SCENARIOS)[number]) {
+/** One open of the scenario's reading in a fresh page: its measurements, and (first only) the pairs file, the profile
+ *  and the checks that do not depend on the timing. */
+async function openOnce(browser: Browser, sc: (typeof SCENARIOS)[number], first: boolean) {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 1200 } });
   const page = await ctx.newPage();
   await page.addInitScript(() => {
@@ -116,7 +126,7 @@ async function run(browser: Browser, sc: (typeof SCENARIOS)[number]) {
       mo.observe(document.body, { childList: true, subtree: true });
     }, n);
   }
-  if (profile) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 200 }); await cdp.send('Profiler.start'); }
+  if (profile && first) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 200 }); await cdp.send('Profiler.start'); }
   const title0 = await page.evaluate(() => document.querySelector('.reading .title')?.textContent ?? '');
   await yardstickMs(page, threadMs, 1); // warm
   const ref0 = await yardstickMs(page, threadMs);
@@ -140,10 +150,11 @@ async function run(browser: Browser, sc: (typeof SCENARIOS)[number]) {
   }
   const cpu = Math.round((await threadMs()) - c0);
   const traced = mainTasks(await browser.stopTracing());
-  const ref = [...ref0, ...await yardstickMs(page, threadMs)];
+  const ref1 = await yardstickMs(page, threadMs);
+  const ref = [...ref0, ...ref1];
   const refMs = median(ref);
   const wall = Date.now() - wall0 - 2500;
-  if (profile) {
+  if (profile && first) {
     const { profile: p } = await cdp.send('Profiler.stop') as { profile: CpuProfile };
     fs.writeFileSync(path.join(out, `${label}-${sc.name}.profile.txt`), summarise(p));
   }
@@ -162,7 +173,7 @@ async function run(browser: Browser, sc: (typeof SCENARIOS)[number]) {
       pairs: a.map((l, i) => [keys(l), b[i] ? keys(b[i]) : '']),
     };
   });
-  fs.writeFileSync(path.join(out, `${label}-${sc.name}.pairs.json`), JSON.stringify(pairs));
+  if (first) fs.writeFileSync(path.join(out, `${label}-${sc.name}.pairs.json`), JSON.stringify(pairs));
   // the lines far off screen are not laid out (content-visibility: auto; before tt-vvg the Tikkun laid out every one, to
   // measure the pairs' heights): a load-independent check of what the timing gate below measures
   const drawn = await page.evaluate(() => {
@@ -171,25 +182,49 @@ async function run(browser: Browser, sc: (typeof SCENARIOS)[number]) {
   });
   const words = pairs.pairs.reduce((n, [x]) => n + (x ? x.split(' ').length : 0), 0);
   const longest = Math.max(0, ...m.tasks);
+  // the trace's longest task is the longtask observer's (checked in run: a trace that missed the main thread reads 0 CPU)
+  const top = traced.reduce((a, t) => (t.wall > a.wall ? t : a), { wall: 0, cpu: NaN });
+  const seen = longest >= 50 && Math.abs(top.wall - longest) <= Math.max(5, longest * 0.02) && top.cpu > 0 && top.cpu <= top.wall + 5;
+  // this open's ratio: over the mean of the yardstick medians either side of it (tt-z5mu); oldRatio: the pre-tt-z5mu
+  // math (over the median of all six), logged for comparison only
+  const ratio = +(top.cpu / Math.max(1, (median(ref0) + median(ref1)) / 2)).toFixed(2);
+  const oldRatio = +(top.cpu / refMs).toFixed(2);
   console.log(JSON.stringify({ label, scenario: sc.name, title: pairs.title, px: pairs.px, lines: pairs.lines, words, cpuMs: cpu, wallMs: wall,
     longestMs: longest, longTasks: m.tasks.length > 12 ? [...m.tasks.slice(0, 12), `+${m.tasks.length - 12}`] : m.tasks,
     flows: m.flows, hebrewFits: m.hebrewFits, solves: m.solves,
-    ref, refMs, tracedTop: [...traced].sort((x, y) => y.wall - x.wall).slice(0, 4).map((t) => [Math.round(t.wall), Math.round(t.cpu)]) }));
-  check(pairs.lines[0] === pairs.lines[1] && pairs.lines[0] > 30 && pairs.pairs.every(([x, y]) => x === y),
+    ref, refMs, ratio, oldRatio, tracedTop: [...traced].sort((x, y) => y.wall - x.wall).slice(0, 4).map((t) => [Math.round(t.wall), Math.round(t.cpu)]) }));
+  if (first) check(pairs.lines[0] === pairs.lines[1] && pairs.lines[0] > 30 && pairs.pairs.every(([x, y]) => x === y),
     `${sc.name}: the Tikkun drawn, every pair of lines the same words`, { lines: pairs.lines, words });
-  if (sc.gate) check(drawn.lines > 200 && drawn.laidOut > 0 && drawn.laidOut < drawn.lines / 4,
+  if (sc.gate && first) check(drawn.lines > 200 && drawn.laidOut > 0 && drawn.laidOut < drawn.lines / 4,
     `${sc.name}: only the lines near the view are laid out (the others skipped, content-visibility: auto)`, drawn);
-  // the trace's longest task is the longtask observer's (the control: a trace that missed the main thread reads 0 CPU)
-  const top = traced.reduce((a, t) => (t.wall > a.wall ? t : a), { wall: 0, cpu: NaN });
-  const seen = longest >= 50 && Math.abs(top.wall - longest) <= Math.max(5, longest * 0.02) && top.cpu > 0 && top.cpu <= top.wall + 5;
-  if (sc.gate) check(seen, `${sc.name}: the trace saw the longest task (wall as the longtask observer's, with its thread CPU time)`,
-    { longtaskMs: longest, traced: [Math.round(top.wall), Math.round(top.cpu)], tasks: traced.length });
-  const ratio = +(top.cpu / refMs).toFixed(2);
-  if (sc.gate) check(seen && ratio < LONGEST_RATIO, `${sc.name}: opening ${pairs.title} (${words} words) in the Tikkun, longest main-thread task under ${LONGEST_RATIO}x the yardstick's CPU`,
-    { ratio, longestCpuMs: Math.round(top.cpu), refMs, longestMs: longest, cpuMs: cpu, wallMs: wall });
-  if (sc.gate) check(top.cpu < LONGEST_CPU_MS, `${sc.name}: and under ${LONGEST_CPU_MS} ms of CPU (gross)`, Math.round(top.cpu));
-  if (sc.gate) check(longest < LONGEST_WALL_MS, `${sc.name}: and under ${LONGEST_WALL_MS} ms of wall time (gross: a hang)`, longest);
   await ctx.close();
+  return { title: pairs.title, words, seen, ratio, oldRatio, longestCpuMs: Math.round(top.cpu), longestMs: longest, traced: [Math.round(top.wall), Math.round(top.cpu)],
+    tasks: traced.length, ref, cpuMs: cpu, wallMs: wall };
+}
+
+async function run(browser: Browser, sc: (typeof SCENARIOS)[number]) {
+  if (!sc.gate) { await openOnce(browser, sc, true); return; }
+  let first = true;
+  const opens = async () => {
+    const o: Awaited<ReturnType<typeof openOnce>>[] = [];
+    for (let i = 0; i < OPENS; i++) { o.push(await openOnce(browser, sc, first)); first = false; }
+    return { ratio: median(o.map((x) => x.ratio)), ratios: o.map((x) => x.ratio), oldRatios: o.map((x) => x.oldRatio), opens: o };
+  };
+  const tries = [await opens()];
+  if (tries[0].ratio >= LONGEST_RATIO) tries.push(await opens());
+  const all = tries.flatMap((t) => t.opens);
+  const { title, words } = all[0];
+  // the trace's longest task is the longtask observer's (the control: a trace that missed the main thread reads 0 CPU)
+  const seen = all.every((o) => o.seen);
+  check(seen, `${sc.name}: the trace saw the longest task in every open (wall as the longtask observer's, with its thread CPU time)`,
+    all.map((o) => ({ longtaskMs: o.longestMs, traced: o.traced, tasks: o.tasks })));
+  check(seen && tries.some((t) => t.ratio < LONGEST_RATIO),
+    `${sc.name}: opening ${title} (${words} words) in the Tikkun, longest main-thread task under ${LONGEST_RATIO}x the yardstick's CPU, median of ${OPENS} per-open ratios (a breach retried once)`,
+    tries.map((t) => ({ ratio: t.ratio, ratios: t.ratios, oldRatios: t.oldRatios, longestCpuMs: t.opens.map((o) => o.longestCpuMs),
+      refMs: t.opens.map((o) => o.ref), longestMs: t.opens.map((o) => o.longestMs) })));
+  const cpuMed = median(tries[0].opens.map((o) => o.longestCpuMs)), wallMed = median(tries[0].opens.map((o) => o.longestMs));
+  check(cpuMed < LONGEST_CPU_MS, `${sc.name}: and under ${LONGEST_CPU_MS} ms of CPU, median of ${OPENS} (gross)`, tries[0].opens.map((o) => o.longestCpuMs));
+  check(wallMed < LONGEST_WALL_MS, `${sc.name}: and under ${LONGEST_WALL_MS} ms of wall time, median of ${OPENS} (gross: a hang)`, tries[0].opens.map((o) => o.longestMs));
 }
 
 /** The renderer main thread's tasks in a 'toplevel' trace: each one's wall time and its thread CPU time (ms). */

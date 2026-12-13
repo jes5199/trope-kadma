@@ -20,6 +20,7 @@ import { pickerRows, pickerRange, rangeLabel, rowOptions, openTarget } from '../
 import { firstDiff, splitMarks } from '../../src/core/speak/golden';
 import { DEFAULT_PREFS, resolveSelection } from '../../src/ui/store';
 import { NAME_PREFIX_MAQAF } from '../../src/core/syllables/syllabify';
+import { KETIV_MAQAF_LEAD } from '../../src/core/melody/units';
 import { playSpan, readerChant } from '../../src/ui/readerPlay';
 import { readData, evidenceDir } from '../helpers/data';
 
@@ -78,12 +79,12 @@ const run = (c: Case, o: SedrotOption = optOf(c), style: Style = styleOf(o, c.st
 /** Mark contents without their numbers (a span of the string can then be compared across a shift). */
 const bodies = (s: string) => splitMarks(s).marks.map((m) => m.replace(/^\[:index mark \d+\]/, ''));
 /**
- * KNOWN DIFF (bead in docs/OBSERVED.md "reference batch 106"): 2Ki 5:18 YIS:LAX- *NF)- Y:HWF71H, the data's only ketiv with
- * no qere that ends in a maqaf. We sing none of the three words; the reference sings four marks: a stressed syllable with no
- * phonemes, then the name cut short, `AL A1 | D O- | O` (no `N 'AH Y`), the MERCHA's two notes on DO. The next word's
- * first full vowel then sings 245, not 326 (the reference's A6 off the name). Everything else in the reading is byte-equal.
+ * 2Ki 5:18 YIS:LAX- *NF)- Y:HWF71H, the data's only ketiv with no qere that ends in a maqaf (was the reading's known
+ * diff, tt-1t1x): R-KETIV-MAQAF-LEAD (units.ts joinMaqafWords, docs/EXCEPTIONS.md E40; the verse alone in two melodies
+ * is speak-b111c). The golden's four marks, then the next word's upbeats after the MERCHA (A6: 82 245); with the rule
+ * off we sing none of the three words and the upbeats 82 326.
  */
-const KD = { k: '3-tazria-haf', at: 1542, ours: ['[L <0,196>AX<82,196> ]', '[AH<326,196>V <0,196> ]'],
+const KL = { k: '3-tazria-haf', at: 1542, off: ['[L <0,196>AX<82,196> ]', '[AH<326,196>V <0,196> ]'],
   golden: ["[<0,165>'<326,165><0,165> ]", '[AL<0,165>A1<326,165> ]', '[D <0,196>O <326,196>-] ', '[O <489,165> ]', '[L <0,196>AX<82,196> ]', '[AH<245,196>V <0,196> ]'] };
 const markNo = (m: string) => Number(/^\[:index mark (\d+)\]/.exec(m)![1]);
 const report = (o: string, g: string) => firstDiff(o, g)?.report ?? 'byte-identical';
@@ -103,23 +104,30 @@ describe('b106: four whole readings, each in its melody (the greedy verify plan)
       expect(tabParts(o).map((t) => `${t.key}=${t.raw}`)).toEqual(c.tabs);
       expect(styleOf(o, c.style).name.trim()).toBe(c.style.trim());
     });
-    if (c.k !== KD.k) it(`BYTE GATE: ${c.k}`, () => {
+    it(`BYTE GATE: ${c.k}`, () => {
       const o = run(c), g = golden(c.f);
       expect(report(o, g)).toBe('byte-identical');
       expect(o).toBe(g);
     });
   }
-  it(`RATCHET ${KD.k} (known diff, tt-1t1x): byte-equal but for 2Ki 5:18's ketiv with no qere (marks ${KD.at}-${KD.at + KD.golden.length - 1} of the golden)`, () => {
-    const c = caseOf(KD.k), o = bodies(run(c)), g = bodies(golden(c.f));
-    expect(report(run(c), golden(c.f))).toMatch(new RegExp(`^first differing mark: ${KD.at} `));
-    expect(o.slice(KD.at, KD.at + KD.ours.length)).toEqual(KD.ours);
-    expect(g.slice(KD.at, KD.at + KD.golden.length)).toEqual(KD.golden);
-    expect(o.slice(0, KD.at)).toEqual(g.slice(0, KD.at));
-    expect(o.slice(KD.at + KD.ours.length)).toEqual(g.slice(KD.at + KD.golden.length));
-    expect(splitMarks(golden(c.f)).head).toBe(splitMarks(run(c)).head);
+  it(`R-KETIV-MAQAF-LEAD: 2Ki 5:18 *NF)- Y:HWF71H sings a stressed empty note, \`AL A1\`, the MERCHA's two notes on \`D O\` and no NAI (marks ${KL.at}-${KL.at + 3}); red with the rule off`, () => {
+    const c = caseOf(KL.k), g = golden(c.f);
+    expect(bodies(g).slice(KL.at, KL.at + KL.golden.length)).toEqual(KL.golden);
+    expect(bodies(run(c)).slice(KL.at, KL.at + KL.golden.length)).toEqual(KL.golden);
+    KETIV_MAQAF_LEAD.on = false;
+    try {
+      const off = run(c), o = bodies(off), gb = bodies(g);
+      expect(report(off, g)).toMatch(new RegExp(`^first differing mark: ${KL.at} `));
+      expect(o.slice(KL.at, KL.at + KL.off.length)).toEqual(KL.off);
+      // …and nothing else: equal before the word, and after the next word's two upbeats
+      expect(o.slice(0, KL.at)).toEqual(gb.slice(0, KL.at));
+      expect(o.slice(KL.at + KL.off.length)).toEqual(gb.slice(KL.at + KL.golden.length));
+      expect(o.length).toBe(gb.length - 4);
+    } finally { KETIV_MAQAF_LEAD.on = true; }
+    expect(KETIV_MAQAF_LEAD).toEqual({ on: true });
   });
   it('R-NAME-PREFIX-MAQAF: 2Ki 5:17 )IM-LA/YHWF75H sings `L AH | AL A1 | D O | N \'AH` as the golden (marks 1447-1451); red with the rule off', () => {
-    const c = caseOf(KD.k), g = golden(c.f);
+    const c = caseOf(KL.k), g = golden(c.f);
     expect(bodies(g).slice(1448, 1452)).toEqual(['[L <0,247>AH<245,247> ]', '[AL<0,247>A1<245,247> ]', '[D <0,247>O <245,247> ]', "[N <0,196>'AH<326,196>-] "]);
     expect(bodies(run(c)).slice(1447, 1452)).toEqual(bodies(g).slice(1447, 1452));
     NAME_PREFIX_MAQAF.on = false;

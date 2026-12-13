@@ -1,7 +1,7 @@
 # Notation inventory (LOCAL ONLY: quotes Kinnor verse text, never commit)
 
 Source: $TT_SIBLING_DIR/data/readings.jsonl
-Verses: 12144 (placeholders skipped: 31). Words: 137359.
+Verses: 12143 (placeholders skipped: 32). Words: 137358.
 
 ## (a) Non-digit characters
 
@@ -33,7 +33,7 @@ Verses: 12144 (placeholders skipped: 31). Words: 137359.
 | `?` | 21512 | `L/O75W00?` (1ki 1:1 w10), `W:/(F75M:DFH03?` (1ki 1:2 w9), `HA/M.E75LEK:00?` (1ki 1:2 w18), `)ET-):ABIY$AG03?` (1ki 1:3 w8), `LA/M.E70LEK:?` (1ki 1:4 w5) |
 | `D` | 15148 | `D.FWID03` (1ki 1:1 w2), `B.A/B.:GFDI80YM` (1ki 1:1 w7), `(:ABFDF81Y/W` (1ki 1:2 w3), `LA/)DON/I70Y` (1ki 1:2 w5), `W:/(F75M:DFH03?` (1ki 1:2 w9) |
 | `X` | 13835 | `YIXA73M` (1ki 1:1 w9), `B:/X"YQ/E80KF` (1ki 1:2 w15), `W:/XA73M` (1ki 1:2 w16), `BEN-XAG.I91YT?` (1ki 1:5 w2), `WA/X:AMI$.I71YM` (1ki 1:5 w11) |
-| `P` | 10131 | `LI/P:N"74Y` (1ki 1:2 w10), `YFPF80H` (1ki 1:3 w3), `YFPF74H` (1ki 1:4 w2), `W./PF74RF$I80YM` (1ki 1:5 w10), `L:/PFNF75Y/W00` (1ki 1:5 w14) |
+| `P` | 10128 | `LI/P:N"74Y` (1ki 1:2 w10), `YFPF80H` (1ki 1:3 w3), `YFPF74H` (1ki 1:4 w2), `W./PF74RF$I80YM` (1ki 1:5 w10), `L:/PFNF75Y/W00` (1ki 1:5 w14) |
 | `Q` | 8794 | `ZFQ"80N` (1ki 1:1 w3), `Y:BAQ:$62W.` (1ki 1:2 w4), `B:/X"YQ/E80KF` (1ki 1:2 w15), `WA/Y:BAQ:$W.03` (1ki 1:3 w1), `W:/CFDO74WQ` (1ki 1:8 w1) |
 | `C` | 7847 | `WA75/Y.IM:C:)81W.` (1ki 1:3 w7), `RFCI71YM` (1ki 1:5 w13), `W:/LO75)-(:ACFB/O63W` (1ki 1:6 w1), `B.EN-C:RW.YF80H` (1ki 1:7 w5), `W:/CFDO74WQ` (1ki 1:8 w1) |
 | `&` | 6126 | `YI&:RF)"92L` (1ki 1:3 w6), `MIT:NA&."71)` (1ki 1:5 w3), `WA/Y.A74(A&` (1ki 1:5 w7), `(F&I92YTF?` (1ki 1:6 w7), `&A74R` (1ki 1:19 w11) |

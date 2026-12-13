@@ -14,7 +14,8 @@ export type WordIn = { raw: string; tokens: Token[]; syllables: Syllable[];
   /** a prayer text's word (SylCtx.prayer, M9): the speak generator must analyse it the same way */ prayer?: true;
   /** a word of Psalms (SylCtx.psalm): likewise */ psalm?: true;
   /** a word of Eichah (SylCtx.eichah): likewise */ eichah?: true;
-  /** R-PSALM-EMPTY-SYL: the word's first syllable is the bare `=` before it (joinEmptyStich), lent as K2's are */ leadEmpty?: true };
+  /** R-PSALM-EMPTY-SYL: the word's first syllable is the bare `=` before it (joinEmptyStich), lent as K2's are */ leadEmpty?: true;
+  /** R-KETIV-MAQAF-LEAD: the word's first syllable is the unread ketiv before it, and its own last syllable is not sung */ ketivLead?: true };
 export type VerseIn = { ref: VerseRef; words: WordIn[] };
 
 /**
@@ -56,7 +57,7 @@ function prepareRows(rows: ReadingRow[], pe: PhraseEnds | undefined, prayer = fa
   return rows.map((row, ri) => {
     const phraseEnds = phraseEndAt(pe, { book: row.book, chapter: row.chapter, verse: row.verse });
     const own = tokenizeVerse(row.text);
-    const { words: tk0, joined } = joinMaqafWords(joinKetivPrefixes(own));
+    const { words: tk0, joined, ketivLead } = joinMaqafWords(joinKetivPrefixes(own));
     const toks = callStart && ri === 0 && row.book === 'psa' ? joinEmptyStich(tk0) : tk0;
     const leadEmpty = toks !== tk0 ? 2 : -1;
     const raw = row.text.split(' ').filter(Boolean);
@@ -75,6 +76,12 @@ function prepareRows(rows: ReadingRow[], pe: PhraseEnds | undefined, prayer = fa
         if (i === leadEmpty) {
           syllables = syllables.map((x, k) => (k === 0 ? { ...x, stressed: true } : x));
           return { raw: raw[i] ?? '', tokens, syllables, leadEmpty: true as const, ...pr };
+        }
+        // R-KETIV-MAQAF-LEAD: the unread ketiv's empty syllable takes the word's first slot, stressed as a word of its own;
+        // the word keeps its own number of syllables, so its last one is not sung
+        if (ketivLead.has(i) && syllables.length > 1) {
+          syllables = ketivLeadShift(syllables.slice(1), syllables[0]).map((x, k) => (k === 0 ? { ...x, stressed: true } : x));
+          return { raw: raw[i] ?? '', tokens, syllables, leadEmpty: true as const, ketivLead: true as const, ...pr };
         }
         if (tokens.length === own[i].length) return { raw: raw[i] ?? '', tokens, syllables, ...pr };
         const lent = syllables.length - syllabifyWord(own[i], { lastWordOfVerse: i === lastWord, ...pr }).length;
@@ -130,24 +137,72 @@ export function joinEmptyStich(words: Token[][]): Token[][] {
 
 /**
  * R-MAQAF-SPACE (reference b36): a word written with a maqaf and then a space (Ps 68:13 W./N:WAT- 11=B.A81YIT; in the
- * readings only this one and 2Ki 5:18 YIS:LAX-, which a ketiv follows) is sung as the next word's first sub-word, its
- * syllables that word's upbeats, but stressed as a word of its own on its last syllable: golden b36-3 Ps 68:13
- * `U<326,174> N | V 'AH<326,174> T | B 'AH<652,165>` (marks 414–416; we sang nothing for it, two marks short). Word
- * indices are unchanged (the joined word keeps none of its tokens), as in K1. One case.
+ * readings only this one and 2Ki 5:18 YIS:LAX-, which a ketiv follows and no golden sings) is sung as the next word's
+ * first sub-word, its syllables that word's upbeats, but stressed as a word of its own on its last syllable: golden
+ * b36-3 Ps 68:13 `U<326,174> N | V 'AH<326,174> T | B 'AH<652,165>` (marks 414–416; we sang nothing for it, two marks
+ * short). Word indices are unchanged (the joined word keeps none of its tokens), as in K1. One case.
  */
-export function joinMaqafWords(words: Token[][]): { words: Token[][]; joined: Set<number> } {
+/**
+ * R-KETIV-MAQAF-LEAD (references b106 3, b111c; tt-1t1x): a ketiv with no qere, written with a maqaf and then a space (2Ki
+ * 5:18 YIS:LAX- *NF)- Y:HWF71H, the data's only one; the text pane draws it small, red and raised), is joined to the
+ * next word as R-MAQAF-SPACE joins a read word: it is that word's first syllable, stressed as a word of its own. It is
+ * not read, so the syllable has no phonemes (`[<0,hz>'<ms,hz><0,hz> ]`, the note R-PSALM-EMPTY-SYL's bare `=` sings),
+ * and it brings no syllable of its own to the count: the joined word keeps the next word's OWN number of syllables, the
+ * empty syllable takes the first place, the word's syllables move one place on and its last one is not sung. The
+ * word's accent then sings on the last syllable left. Goldens (the same word in four calls): b106-3 (Tazria haftarah,
+ * Common Melody, marks 1542-1545) `'<326,165> | AL A1<326,165> | D O<326,196>- | O<489,165>`, the MERCHA's two notes on
+ * DO and no `N 'AH Y`; b111c-1 and -3 (the verse alone and after 5:17, the reading's last verse, Common Melody)
+ * `'<326,220> | AL A1 | D O<326,293>`; b111c-2 (Spiro) `'<326,185> | AL A1 | D O<652,247>`. The next word's upbeats are
+ * then compressed after the MERCHA as after any conjunctive (A6: `L AX<82> | AH<245>V | DD AX<82>`; we sang no MERCHA
+ * and 326). The word before the ketiv, YIS:LAX- (a maqaf, a space, no accent), is sung by no golden: it is followed by a
+ * ketiv, so R-MAQAF-SPACE does not join it, and it has no unit of its own. Ruth 3:12 *)IM, the data's other ketiv with
+ * no qere, has no maqaf and sings nothing (golden m5-6-ruth). Word indices are unchanged (the ketiv word keeps its
+ * tokens and no syllables). UNVERIFIED (one word): a ketiv of more than one syllable, a next word that is not the
+ * divine name, and a Play from the word (the empty note is lent as R-PSALM-EMPTY-SYL's is). docs/EXCEPTIONS.md E40.
+ */
+export const KETIV_MAQAF_LEAD = { on: true };
+/** R-KETIV-MAQAF-LEAD: is words[i] such a ketiv (a `*` word with no accent that ends in a maqaf, no qere after it)? */
+const ketivLeadAt = (words: Token[][], i: number): boolean => {
+  const w = words[i], next = words[i + 1];
+  if (!KETIV_MAQAF_LEAD.on || !next || !(w[0]?.t === 'kq' && w[0].kind === 'ketiv')) return false;
+  if (w[w.length - 1]?.t !== 'maqaf' || w[w.length - 2]?.t !== 'letter') return false;
+  if (!next.some((t) => t.t === 'letter') || next[0]?.t === 'kq') return false;
+  return !w.some((t) => t.t === 'letter' && t.marks.some((m) => m.kind === 'accent'));
+};
+/**
+ * A verse's words as the melody engine sings them (prepareVerses' joins, without the call-start R-PSALM-EMPTY-SYL that
+ * only speak() applies), for the staff's lyric functions (translit, Hebrew under music, tropes on the transliteration):
+ * K1's read prefix, R-MAQAF-SPACE's word joined to the next (the joined-away word keeps no tokens, the next one has its
+ * syllables first: tt-nsl4, Ps 68:13 threw "translit: no syllable 2 of word 6"), and the words R-KETIV-MAQAF-LEAD
+ * leads with an empty syllable (`ketivLead`; their tokens here are their own, without the engine's lead delim, so the
+ * caller shifts the word's own syllables with ketivLeadShift).
+ */
+export function sungWords(text: string): { words: Token[][]; ketivLead: Set<number> } {
+  const own = joinKetivPrefixes(tokenizeVerse(text));
+  const { words, ketivLead } = joinMaqafWords(own);
+  return { words: words.map((w, i) => (ketivLead.has(i) ? own[i] : w)), ketivLead };
+}
+/** A word's own per-syllable values as R-KETIV-MAQAF-LEAD sings them: `empty` first, the word's own moved one place
+ *  on, its last left out (the count stays the word's own). */
+export const ketivLeadShift = <T,>(own: T[], empty: T): T[] => (own.length ? [empty, ...own.slice(0, -1)] : own);
+export function joinMaqafWords(words: Token[][]): { words: Token[][]; joined: Set<number>; ketivLead: Set<number> } {
   const out = words.map((w) => [...w]);
-  const joined = new Set<number>();
+  const joined = new Set<number>(), ketivLead = new Set<number>();
   for (let i = 0; i + 1 < out.length; i++) {
     const w = out[i];
     if (w[w.length - 1]?.t !== 'maqaf' || w[w.length - 2]?.t !== 'letter') continue;
     if (!out[i + 1].some((t) => t.t === 'letter') || out[i + 1][0]?.t === 'kq') continue;
     if (w.some((t) => t.t === 'letter' && t.marks.some((m) => m.kind === 'accent'))) continue;
+    if (ketivLeadAt(out, i)) {
+      out[i + 1] = [{ t: 'delim', lead: true } as Token, ...out[i + 1]];
+      ketivLead.add(i + 1);
+      continue;
+    }
     out[i + 1] = [...w, ...out[i + 1]];
     out[i] = [];
     joined.add(i + 1);
   }
-  return { words: out, joined };
+  return { words: out, joined, ketivLead };
 }
 
 export type UnitFlags ={ endOfAliyah: boolean; endOfBook: boolean; endOfChapter: boolean; attribs: string[];
@@ -205,6 +260,34 @@ const RANK: Readonly<Record<string, number>> = {
   REVIA: 3, ZARKA: 3, PASHTA: 3, YETIV: 3, TEVIR: 3, DECHI: 3, OLEH: 2, ILLUY: 3,
   GERESH: 4, AZLA: 4, GERSHAYIM: 4, PAZER: 4, KARNEI_FARAH: 4, TELISHA_GEDOLA: 4,
 };
+
+/**
+ * R-GROUP-NEXT-HEAD (reference b111 4): a head's outer head (TROPE_GROUP's second chance, E1) is a later head of a higher
+ * rank only if no head of its OWN rank comes first: a second rank-3 head in between closes the search, with no outer
+ * head. Golden b111-4 (Rosh Hashanah Day 1 haftarah, "Ashkenazic - Schubert") 1Sa 1:22 (A74D YIG.FM"70L HA/N.A33(AR03
+ * WA/H:ABI)OTI81Y/W W:/NIR:)FH03 ... Y:HWF80H: the MUNACH on (AD, in the PASHTA clause of HA/N.A(AR, sings MUNACH DEFAULT
+ * `^g8 g8 f10 g10 a8 g4` (`'AH<326,220> <326,196> <326,220> <326,247> <652,220>D`, marks 1333-1337), not MUNACH
+ * TROPE_GROUP="ZAKEF_KATON" `^g8 g12 f12 g12 a12 g12` (ours `<245>` x 5): a REVIA and a PASHTA stand between that PASHTA
+ * and the ZAKEF_KATON. E1's evidence (Esther: a PASHTA right before its ZAKEF_KATON) keeps its outer head. Lower-rank
+ * heads in between (rank 4) do not close the search (UNVERIFIED: no capture has one there). Reach (every verse, every
+ * style, single-verse calls, rule on vs off: 2026-12-12): 651 verses change an outer head, 16 change a sung note (1Sa 1:22,
+ * Gen 11:6, 20:6, Exo 11:1, Num 22:5, Deu 12:11, Jdg 4:14, 2Ki 4:13, 7:13, Jer 9:11, 31:14, 31:31, Eze 28:2, 36:7, Qoh
+ * 3:22, 9:11), most of them in about 15 styles.
+ */
+export const OUTER_NEXT_HEAD = { on: true };
+/**
+ * R-GROUP-NEXT-SAME (reference b118 2): R-GROUP-NEXT-HEAD's closing head must be a DIFFERENT accent of the same rank. The same
+ * accent repeated (a PASHTA clause, then another PASHTA, then the ZAKEF_KATON) does not close the search: the first
+ * PASHTA's outer head is still the ZAKEF_KATON. Golden b118-2 (Vayeira "Shabbat Triennial year 2", "Ashkenazic -
+ * Rosowsky") Gen 20:6 G.A74M )FNOKI70Y YFDA33(:T.IY03 K.I70Y B:/TFM-L:BF35B/:KF03 ... Z.O80)T: the MUNACH on G.A74M sings
+ * MUNACH TROPE_GROUP="ZAKEF_KATON" `^C8 C10 a10 C10` (`GG 'AH<326,277> | 'AH<326,233> | 'AH<326,277>M`, marks 2487-2489),
+ * not MUNACH DEFAULT `^f8 a8 g8` (ours `<326,233> | <326,207>`, one mark short). 1Sa 1:22 (b111 4), where the head in
+ * between is a REVIA, keeps R-GROUP-NEXT-HEAD. Reach (a units scan of every verse outside Psalms): exactly the 15
+ * PASHTA-PASHTA verses of R-GROUP-NEXT-HEAD's sung reach (Gen 11:6, 20:6, Exo 11:1, Num 22:5, Deu 12:11, Jdg 4:14, 2Ki
+ * 4:13, 7:13, Jer 9:11, 31:14, 31:31, Eze 28:2, 36:7, Qoh 3:22, 9:11) go back to the outer head; a "two heads close"
+ * variant would also move 26 verses with one YETIV, ZARKA or TEVIR in between (not taken: no capture asks for it).
+ */
+export const OUTER_NEXT_SAME = { on: true };
 
 /** R-PESIK-CONJ-ALL-BOOKS on/off (a test turns it off for its red). */
 export const PESIK_CONJ_ALL_BOOKS = { on: true };
@@ -467,7 +550,10 @@ export function tropeUnits(verses: VerseIn[], opts: UnitOpts): TropeUnit[] {
       if (!disj(p.base ?? '') || r <= 1 || (r === 2 && p.base !== 'TIPCHA') || r >= 4 || p.base === 'REVIA' || opts.tehillim) return '';
       for (let j = h + 1; j < pre.length; j++) {
         const b = pre[j].base;
-        if (b !== null && disj(b) && (RANK[b] ?? 9) < r) return b;
+        if (b === null || !disj(b)) continue;
+        const rb = RANK[b] ?? 9;
+        if (rb < r) return b;
+        if (OUTER_NEXT_HEAD.on && rb === r && !(OUTER_NEXT_SAME.on && b === p.base)) return ''; // R-GROUP-NEXT-HEAD, R-GROUP-NEXT-SAME
       }
       return '';
     });

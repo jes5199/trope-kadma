@@ -5,12 +5,14 @@ const db = parseReadings(readData('readings.jsonl'));
 
 it('has the expected row counts', () => {
   expect(db.rows).toHaveLength(12175);
-  expect(db.verses).toHaveLength(12144);
-  expect(db.placeholders).toHaveLength(31);
+  // R-PPP-ROW: Isa 66:25, whose text is only the "PPP" marker, is a placeholder (kind 'marker'), not a verse.
+  expect(db.verses).toHaveLength(12143);
+  expect(db.placeholders).toHaveLength(32);
   const kinds = db.placeholders.map((r) => classifyRow(r).kind);
   expect(kinds.filter((k) => k === 'empty')).toHaveLength(26);
   expect(kinds.filter((k) => k === 'blank')).toHaveLength(1);
   expect(kinds.filter((k) => k === 'repeat')).toHaveLength(4);
+  expect(kinds.filter((k) => k === 'marker')).toHaveLength(1);
 });
 it('has 31 books including cls', () => {
   expect(db.books()).toHaveLength(31);

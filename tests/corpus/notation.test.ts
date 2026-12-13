@@ -58,9 +58,10 @@ for (const v of db.verses) {
   });
 }
 
-it('positive control: the corpus is the full 12,144 verses / 137,359 words', () => {
-  expect(db.verses).toHaveLength(12144);
-  expect(words).toBe(137359);
+// R-PPP-ROW: Isa 66:25 ("PPP ", the data's placeholder marker) is not a verse, so it is not counted here.
+it('positive control: the corpus is the full 12,143 verses / 137,358 words', () => {
+  expect(db.verses).toHaveLength(12143);
+  expect(words).toBe(137358);
 });
 
 it('every word of every verse tokenizes without throwing', () => {

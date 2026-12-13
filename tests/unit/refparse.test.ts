@@ -240,8 +240,8 @@ describe('versification data (Copenhagen Alliance org.json / eng.json)', () => {
         chapters++;
         const last = db.lastVerse(b, c)!;
         const mt = MT_VERSES[b][c - 1];
-        // Isaiah 66:25 is the text's repeat of 66:23 at the end of the haftarah (a "PPP" row), not a verse of BHS.
-        if (b === 'isa' && c === 66) { expect(last).toBe(25); continue; }
+        // Isaiah 66:25 (a "PPP" row) is a placeholder, not a verse (R-PPP-ROW, tt-qmqe): Isa 66 ends at 24, as in BHS.
+        if (b === 'isa' && c === 66) expect(last).toBe(24);
         expect(last, `${b} ${c}`).toBeLessThanOrEqual(mt);
         if (db.chapterVerses(b, c).length === last && last < mt && ['gen', 'exo', 'lev', 'num', 'deu'].includes(b)) differ.push(`${b} ${c}`);
       }

@@ -41,7 +41,9 @@ Update the status when a capture settles it.
 ---
 
 ## E1. Ps 16:5 M:NFT- ("my portion"): the qamats read "ah"
-- **Status:** kept per-word (bead tt-6xne); tav hypothesis refuted by qa1 item 2.
+- **Status:** narrow rule, R-QAMATS-NUN-MAQAF (syllabify.ts Q1n, 2026-12-12; bead tt-6xne): a qamats under a nun,
+  closed by a bare letter before a maqaf, is gadol. Reach over the whole data: 16:5 alone. Tav hypothesis refuted by qa1
+  item 2. Was kept per-word; under the HIGH bar (CLAUDE.md) a letter feature that no captured word contradicts is a rule.
 - **Setting:** Sephardic - Syrian (Tehillim), default accent.
 - **Golden:** ps-book1 (Book 1 whole), marks 5086-5113.
 - **What the original does:** `N AH T` (qamats gadol).
@@ -58,8 +60,12 @@ Update the status when a capture settles it.
   as our rule. The whole capture is byte for byte with our engine, with no change (tests/corpus/speak-qa1.test.ts). So a
   closing tav does not make the qamats gadol; (a) stands, or a feature not yet named (the nun before the qamats, the word
   being a construct noun). No capture asked for now.
+- **Why the nun:** of the captured qamats-closed-before-maqaf words, the gadol ones are M:NFT- (nun) and Q:ARFB- (after a
+  chatef: E4); every qatan one has another letter under its qamats (Z:KFR- kaf, G:DFL- dalet, $:MFR- mem, $:KFN- kaf,
+  K.:RFT- resh). The data has no other qamats under a nun closed by a non-quiescent letter before a maqaf (T.:NFH-, NF)-
+  … end in a quiescent he or alef, gadol by Q2 anyway), so the rule changes no other word.
 - **Binary question:** does the original read the qamats of M:NFT- by looking the word up, or by a test, and if a test,
-  on which letters?
+  on which letters (the nun, or something else such as the word being a construct noun)?
 
 ## E2. Ps 141:6 W:/$FM:(71W. ("and they heard"): the qamats before a spoken shewa in a word ending in -u
 - **Status:** resolved, hypothesis (b), by qa1 item 1. The rule is now R-QAMATS-SHEWA-U (it replaces
@@ -603,26 +609,30 @@ Update the status when a capture settles it.
 ## E37. Song 7:3 $FR:R/"K:03 ("your navel"): the qamats before a shewa between two identical letters is qatan
 - **Status:** narrow rule, R-QAMATS-SHEWA-W8 (syllabify.ts qamats Q1w, reference b105 2), widening R-QAMATS-SHEWA's Q1q and
   Q1u to W8's vocal shewa. Reach (every word of the readings, rule on vs off): Song 7:3, captured in Spiro, and Isa 10:31
-  NFD:DF73H (UNVERIFIED: not captured); every other such qamats carries a meteg (gadol) or ends the word in -u (Q1u, gadol:
-  Eze 28:19, Isa 52:14 $FM:M..W., Jos 6:15 SFB:B71W.).
+  NFD:DF73H, CONFIRMED (b111a-1, custom ISA10:31-10:31, type Haftarah, Common Melody: `N O | D AX | D 'AH`, marks 0-2,
+  byte for byte; rule off: `N AH`, first difference at mark 0; speak-b111.test.ts); every other such qamats carries a
+  meteg (gadol) or ends the word in -u (Q1u, gadol: Eze 28:19, Isa 52:14 $FM:M..W., Jos 6:15 SFB:B71W.).
 - **Golden:** b105-2-shirhashirim (Pesach 2-Apr-2026 > 9-Apr-2026 "Shir HaShirim", Song 1:1-8:14, Spiro), mark 4395.
+  b111a-1-custom-isa10 (custom ISA10:31-10:31, type Haftarah, Common Melody), marks 0-2.
 - **What the original does:** `SH O | R AX | R 'EY CZ`: the qamats is qatan, the shewa under the first resh vocal.
 - **What we did:** `SH AH | R AX | R 'EY CZ`: Q1q leaves W8's shape out (the shewa is vocal by W8, not by
   R-QAMATS-SHEWA), so the qamats fell through to "open syllable before a vocal shewa", gadol. One vowel, same length.
 - **The rule:** as Q1q/Q1u: an unhinted, unstressed qamats with no meteg right before W8's vocal shewa is qatan, gadol
   when the word ends in the shureq after the shewa'd letter.
 - **Binary question:** is Isa 10:31 NFD:DF73H (nad'dah, a verb's -ah ending) qatan too, or does the original keep -ah
-  with -u (gadol)? A capture of Isa 10:31 (a custom range) would tell.
+  with -u (gadol)? SETTLED by b111a-1: qatan (`N O`); only the -u ending keeps the qamats gadol.
 
 ## E38. Num 11:26 HF/)O92H:EL/FH ("to the tent"): an EXTRA note sounds on the earlier post-tonic syllable too
 - **Status:** narrow rule, R-EXTRA-A11 (allocate.ts EXTRA_A11, reference b109 1), widening A11 (two or more post-tonic
   syllables) to R-EXTRA's notes. Reach (every distinct Torah option of the catalogue, 830, in both styles with EXTRA
   notes, rule on vs off: tests/debug reach run, 2026-12-12): ONE word, Num 11:26 HF/)O92H:EL/FH (ETNACHTA, mil'el, two
   post-tonic syllables), in the annual and the triennial B'ha'alotcha lines. Captured in "Sephardic - Moroccan -
-  (Idelsohn)" (b109-1); "Sephardic - Moroccan - Casablanca" UNVERIFIED (the same word, ETNACHTA `^d ^c e-4 7-20 EXTRA`:
-  ours now `H E1<245,196>-] [E1<61,116>`). The corpus's EXTRA notes are all Torah: Idelsohn ETNACHTA, MUNACH_LEGARMEH and
+  (Idelsohn)" (b109-1) and CONFIRMED in "Sephardic - Moroccan - Casablanca" (b111b-1, custom NUM11:26-11:26, ETNACHTA
+  `^d ^c e-4 7-20 EXTRA`: `H E1<245,196>-] [E1<61,116>`, marks 98-102, byte for byte; rule off: one mark and 31 B
+  short; speak-b112.test.ts). Not Idelsohn-only. The corpus's EXTRA notes are all Torah: Idelsohn ETNACHTA, MUNACH_LEGARMEH and
   YETIV, Casablanca ETNACHTA; no MUNACH_LEGARMEH or YETIV word has two post-tonic syllables.
 - **Golden:** b109-1-bhaalotcha-shabbat (B'ha'alotcha 6-Jun-2026 "Shabbat", Idelsohn), marks 5387-5391.
+  b111b-1-custom-num11 (custom NUM11:26-11:26, type Torah, Casablanca), marks 98-102.
 - **What the original does:** `'O a 652 | H E1 a 245, E1 c 61 | L AH a 652, AH c 122`: the chataf HE passes the copied
   `a` on short (A11: 4 → 5 × 3 = 15, s.) and then the EXTRA `c` short too (20 → 25 × 3 = 75, f.).
 - **What we did:** `H E1<245,220> ]`, the EXTRA on LAH only: one mark and 32 B fewer over the call (the plan's 266,614).
@@ -649,9 +659,63 @@ Update the status when a capture settles it.
   "word" beginning mid-phrase)? The data has no other prefixed name after a maqaf to tell; a prayer text or a custom
   passage cannot supply one either.
 
+## E40. 2Ki 5:18 YIS:LAX- *NF)- Y:HWF71H ("the LORD pardon"): an unread ketiv before a maqaf is the next word's empty first note, and the name loses its last syllable
+- **Status:** narrow rule, R-KETIV-MAQAF-LEAD (units.ts joinMaqafWords, switch KETIV_MAQAF_LEAD; references b106 3 and
+  b111c; tt-1t1x). Reach (every row of readings.jsonl, rule on against off, speak-b111c's reach test): ONE word, this
+  one. The data has two ketivs with no qere: this and Ruth 3:12 *)IM, which has no maqaf and sings nothing (golden
+  m5-6-ruth, unchanged).
+- **Goldens:** the same word in four calls and two melodies. b106-3-tazria-haf (Tazria 10-Apr-2027 "Haftarah", Common
+  Melody, marks 1542-1547); b111c-1 (custom 2KI5:18-5:18, Common Melody, marks 88-93); b111c-2 (the same range in
+  Spiro, marks 99-104); b111c-3 (custom 2KI5:17-5:18, Common Melody, marks 185-190). All four byte for byte.
+- **What the original shows:** the unread NA inline between YISLACH- and the name, small, red and raised, with its
+  vowel, a red maqaf and a red accent; the maqaf after YISLACH light grey (b111c/text-na-zoom-x3.png).
+- **What the original sings:** after RIM.O80N's rest, `[<0,hz>'<326,hz><0,hz> ]` (a stressed note with no phonemes),
+  `AL A1`, then the MERCHA on `D O`, and no `N 'AH Y`. The MERCHA's notes are the melody's own for the place: Common
+  Melody mid-reading `D O<326,196>-` `O<489,165>` (b106-3), in the reading's last verse `D O<326,293>` (b111c-1, -3),
+  Spiro `D O<652,247>` (b111c-2); the two notes before it are plain upbeats (165, 220, 185). YIS:LAX- sings nothing in
+  any of the four, though the verse's first half sings a plain YIS:LA71X Y:HWF73H whole. The next word's upbeats are
+  compressed after the MERCHA as after any conjunctive (A6): `L AX<82> | AH<245>V | DD AX<82>`.
+- **What we did:** none of the three words (the ketiv's tokens, joined to the name by R-MAQAF-SPACE, silenced the whole
+  word, so the MERCHA had no unit): three or four marks short, and the next word's AH 326.
+- **The rule:** a ketiv with no qere written with a maqaf and then a space is joined to the next word as its first
+  syllable, stressed as a word of its own (R-MAQAF-SPACE), with no phonemes (it is not read: the note of
+  R-PSALM-EMPTY-SYL). It adds nothing to the syllable count: the joined word keeps the next word's own number of
+  syllables, so its syllables move one place on and the last is not sung; the accent sings on the last one left. The
+  timing (245) is no rule of its own: the MERCHA is now a unit, and A6 follows.
+- **Why this reading:** the count is the name's own three in both melodies and both places (an added syllable would
+  sing `N 'AH Y`; a dropped ketiv would not sing the empty note), the empty note carries the `'` that R-MAQAF-SPACE
+  gives a joined word's last syllable (Ps 68:13 `V 'AH T`), and the MERCHA's notes land on the last sung syllable in
+  every melody and context captured. Spiro and Common Melody differ only in the MERCHA's own notes.
+- **Binary questions (UNVERIFIED, the data cannot ask them):** a ketiv of two syllables (two empty notes and two
+  syllables lost, or one?); a next word that is not the divine name (is the loss the name's or any word's?). The data
+  has no other such ketiv, and a custom passage cannot add one. Also unasked: a Play that starts on the name (we lend
+  the empty note as R-PSALM-EMPTY-SYL's is lent).
+
+## E41. Gen 20:17 W:/)AM:HOTF73Y/W ("and his maidservants"): the shewa after a patach, before a He with a holam haser, is vocal
+- **Status:** narrow rule, R-SHEWA-PATACH-HE-HOLAM (syllabify.ts shewa W7h, switch SHEWA_PATACH_HE_HOLAM; references b118 2
+  and b118a; tt-nhk9). Reach (every word of readings.jsonl, rule on against off, speak-b118a's reach test): two words,
+  both the plural of )FMFH: Gen 20:17 (captured) and Neh 7:67 W:/)AM:HO75T"Y/HEM03 (in no catalogue reading; UNVERIFIED).
+- **Goldens:** b118-2-vayeira-tri2 (Vayeira 31-Oct-2026 "Shabbat Triennial year 2", Rosowsky), marks 3211-3213 (Sh'vi'i)
+  and 3405-3407 (the Maftir): `V AX | JH AH<245> | M AX<82> | H O<245>`.
+- **What we did:** W7, a shewa after a short vowel is silent: `JH AH<326> M | H O<326>`, one mark short each time.
+- **The rule:** a bare shewa right after an unstressed patach, on the letter before a He with a holam haser (no vav
+  after it), is vocal.
+- **The counter-case in the same word family:** golden b113-3 (Sh'mini haftarah, Rosowsky) 2Sa 6:20 )AM:HO74WT, a holam
+  male, sings `JH AH<326> M | H 'O<245>` (mark 1377): silent. Without the holam haser condition the rule broke that gate
+  at mark 1377. 2Sa 6:20 also differs by its stress (the munach on the He's holam) and by having no W:/ prefix; any of
+  the three separates the pair, and on the catalogue they agree (only Neh 7:67, with a 75 on its holam, could tell the
+  stress reading apart).
+- **Why this reading:** the counter-cases are captured silent. Before a He with holam after a hiriq: b118a-1 Deu 28:28
+  W./B:/TIM:HOWN `T IYM | H 'O`, b118a-2 Jer 46:9 W:/HIT:HOL:LW. `H IYT | H O` (custom ranges, Common Melody, asked to
+  tell this rule from a wider "He with holam" one, which they rule out). After a patach before a He with another vowel:
+  Exo 35:1 WA/Y.AQ:H"L `YY AH K | H 'EY L`. The grammars call the shewa of )AM:HOT medium (the singular )FMFH has a vowel
+  there).
+- **Binary questions (UNVERIFIED):** the holam haser, the unstressed He or the prefix (above); the patach or the alef
+  before it (the same words either way); Neh 7:67 itself.
+
 ## Psalms differences settled by fix-psalms-melody
 Each was in the m5 ratchet (tests/fixtures/golden/m5-gates-known-diffs.json), Sephardic - Syrian, whole-book goldens.
-All are fixed now; only Ps 16:5 (E1) stays in the ratchet.
+All are fixed now; Ps 16:5 (E1), the last, left the ratchet with R-QAMATS-NUN-MAQAF.
 
 | Verse | Word | Original | Was | Rule |
 |---|---|---|---|---|

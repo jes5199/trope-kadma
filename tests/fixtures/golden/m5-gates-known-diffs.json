@@ -45,18 +45,7 @@
   },
   "ps-book1.txt": {
     "offset": null,
-    "verses": [
-      {
-        "ref": "psa 16:5",
-        "marks": "golden 5086–5113 (28), ours 28",
-        "at": 9,
-        "ours": "[N <0,147>O <326,147>T <0,147> ]",
-        "golden": "[N <0,147>AH<326,147>T <0,147> ]",
-        "differing": 1,
-        "reason": "M:NFT-XEL:Q/I71Y: the qamats of M:NFT- (unstressed, closed, before a maqaf) golden `N AH` (gadol), ours `N O` (qatan by Q-rules).",
-        "hypothesis": "R-QAMATS-MAQAF: contradicted (tt-6xne). The same shape (word-initial vocal shewa, the qamats closed by a plain letter, a maqaf; the same Syrian Tehillim melody) reads qatan in 89:48 Z:KFR-):ANI71Y, 25:7 and 74:18 Z:KFR-, 37:37 $:MFR-, 37:3 $:KFN-)E1181REC and 145:8 W./G:DFL-XF75SED: only the letters differ (m'nat a construct noun, z'chor an imperative: a word list). 55:19 and 55:22 Q:ARFB- are R-QAMATS-CHATEF-MAQAF's (the chatef under Q), 51:12 R-QAMATS-ALEF-MAQAF's. Settled by door qa1 item 2: 1Sa 11:1 K.:RFT-LF71/NW. (the tav-closed twin, Common Melody) is sung `R O`, as ours, so the closing tav is not the feature: kept per-word (docs/EXCEPTIONS.md E1)."
-      }
-    ]
+    "verses": []
   },
   "ps-book3.txt": {
     "offset": null,

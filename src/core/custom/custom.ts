@@ -98,8 +98,33 @@ export function chapterList(db: ReadingsDb, code: string, limit?: ChapterLimit):
  * readings reach Genesis 01 02 21 22 50 only, not 03 04 18. The verse lists stay whole chapters (Gen 18: 01–33).
  */
 export const HH_CHAPTERS: ChapterLimit = { GEN: [1, 2, 3, 4, 18, 21, 22, 50], NUM: [29], LEV: [16, 19], DEU: [29, 30] };
-/** The chapter limit of a type's lists (High Holidays Torah only). */
-export const chapterLimit = (type: CustomTypeId): ChapterLimit | undefined => (type === 'hh-torah' ? HH_CHAPTERS : undefined);
+/** R-CUSTOM-READ-CHAPTER's switch (tests turn it off for their reds). */
+export const READ_CHAPTER = { on: true };
+/**
+ * R-CUSTOM-READ-CHAPTER (tt-l1x3): the chapters any reading in sedrot.xml reads, per book code. A chapter with text
+ * that no reading reads is not offered. The original's Haftarah lists (reference b112: 2 Kings, Isaiah; b118a: Jeremiah
+ * 01 02 03 04 07 08 09 16 17 31 32 33 34 46) leave out Jeremiah 48, whose only rows are a stray two-word fragment
+ * (idx 6359, Jer 48:8 = the last two words of Eze 45:23) and the book block's empty end row. Its reach: Jeremiah 48,
+ * Ezekiel 47 (idx 3735, the tail of Isa 55:3 and more) and Judges 15 (idx 6640), the same shape; every Torah, megillah
+ * and Tehillim chapter is read, so no other list changes. The reference confirmed Ezekiel (01 … 46, no 47) and Judges
+ * (04 05 11 13) after (tt-l1x3). Hosea 01 (listed by the original, no text here) stays the
+ * known difference R-CUSTOM-HOS1.
+ */
+export function readChapters(catalog: readonly SedrotReading[]): ChapterLimit {
+  const codeOf = new Map(Object.entries(BOOK_CODES).map(([c, id]) => [id, c]));
+  const out: Record<string, Set<number>> = {};
+  for (const r of catalog) for (const o of r.options) for (const p of o.parts) {
+    const code = codeOf.get(p.range.book);
+    if (!code) continue;
+    const set = (out[code] ??= new Set());
+    for (let c = p.range.from.ch; c <= p.range.to.ch; c++) set.add(c);
+  }
+  return Object.fromEntries(Object.entries(out).map(([c, s]) => [c, [...s].sort((a, b) => a - b)]));
+}
+/** The chapter limit of a type's lists: High Holidays Torah's observed table, else the chapters some reading reads
+ *  (`read`, from readChapters; R-CUSTOM-READ-CHAPTER). */
+export const chapterLimit = (type: CustomTypeId, read?: ChapterLimit): ChapterLimit | undefined =>
+  type === 'hh-torah' ? HH_CHAPTERS : READ_CHAPTER.on ? read : undefined;
 /** The verses of a chapter that have text. */
 export function verseList(db: ReadingsDb, code: string, ch: number): number[] {
   const id = idOf(code);

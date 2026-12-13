@@ -155,7 +155,7 @@ describe('the media files (tt-34f)', () => {
     tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tt-media-'));
     out = path.join(tmp, 'dist');
     copyStaticAssets(dataDir, path.resolve(__dirname, '../..'), out);
-  });
+  }, 120_000); // copying the whole static tree took over vitest's 10 s default under load (verify of 6db12e7)
   afterAll(() => fs.rmSync(tmp, { recursive: true, force: true }));
 
   it('every media URL the app asks for is in dist, byte for byte the original', () => {

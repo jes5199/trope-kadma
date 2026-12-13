@@ -5,6 +5,11 @@ it('classifies verse/empty/blank/repeat', () => {
   expect(classifyRow({ text: '' } as any)).toEqual({ kind: 'empty' });
   expect(classifyRow({ text: '  ' } as any)).toEqual({ kind: 'blank' });
   expect(classifyRow({ text: '~y4' } as any)).toEqual({ kind: 'repeat', verse: 4 });
+  // R-PPP-ROW (tt-qmqe): the data's placeholder marker as a text (Isa 66:25 "PPP ") is no verse; a P inside a word is
+  expect(classifyRow({ text: 'PPP ' } as any)).toEqual({ kind: 'marker' });
+  expect(classifyRow({ text: 'P' } as any)).toEqual({ kind: 'marker' });
+  expect(classifyRow({ text: 'PPP W:/' } as any)).toEqual({ kind: 'verse' });
+  expect(classifyRow({ text: 'P.FR' } as any)).toEqual({ kind: 'verse' });
 });
 it('indexes verses by book/chapter/verse, keeping placeholders separate', () => {
   const db = parseReadings([line({}), line({ idx: 2, verse: 2, text: '~y1', length: 0 })].join('\n') + '\n');

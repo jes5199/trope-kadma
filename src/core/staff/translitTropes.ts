@@ -5,8 +5,7 @@
 // (pashta over 'to' and over 'hu' of tohu: both of the word's drawn pashtas; zaqef over 'vo'); and the sof pasuq as a
 // colon after the verse's last syllable ('retz:', 'yim:', 'or:').
 import type { ReadingRow } from '../readings';
-import { tokenizeVerse } from '../notation/tokenize';
-import { joinKetivPrefixes } from '../melody/units';
+import { ketivLeadShift, sungWords } from '../melody/units';
 import { syllableSegments } from './hebrewLyrics';
 import { bookSylCtx } from '../syllables/syllabify';
 import type { LyricFn, MarkFn, SylMarks } from './model';
@@ -31,10 +30,13 @@ type Word = { marks: (SylMarks | null)[]; colonAt: number };
 
 function wordsOf(rows: ReadingRow[]): Word[][] {
   return rows.map((row) => {
-    const toks = joinKetivPrefixes(tokenizeVerse(row.text)); // the words the melody engine sings (as translitLyrics)
+    // the words the melody engine sings, R-KETIV-MAQAF-LEAD's included (as translitLyrics; UNVERIFIED for that rule: no
+    // shot with tropes on the transliteration)
+    const { words: toks, ketivLead: lead } = sungWords(row.text);
     const lastWord = toks.map((w) => w.some((t) => t.t === 'letter')).lastIndexOf(true);
     return toks.map((tokens, i) => {
-      const { syl, sofPasuq } = syllableSegments(tokens, i === lastWord, bookSylCtx(row.book));
+      const { syl: own, sofPasuq } = syllableSegments(tokens, i === lastWord, bookSylCtx(row.book));
+      const syl = lead.has(i) ? ketivLeadShift(own, '') : own;
       return { marks: syl.map(sylMarks), colonAt: sofPasuq ? syl.map((x) => x !== '').lastIndexOf(true) : -1 };
     });
   });

@@ -7,7 +7,7 @@ splitting the verse on spaces) plus short notation fragments.
 ## Method
 
 1. **Inventory.** `npx tsx scripts/inventory-notation.ts > local/NOTATION-INVENTORY.md` lists every
-   symbol, digit run, `]x` bigram, `*`/`**` context and special character in the 12,144 real verses
+   symbol, digit run, `]x` bigram, `*`/`**` context and special character in the 12,143 real verses
    of `readings.jsonl`, with examples. The inventory quotes Kinnor verses, so it stays in gitignored
    `local/`.
 2. **WLC alignment.** `scripts/fetch-wlc.sh all` fetches the public-domain OSHB morphhb WLC XML into

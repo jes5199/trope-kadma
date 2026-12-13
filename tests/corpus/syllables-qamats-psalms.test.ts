@@ -2,14 +2,15 @@
 // book since reference qa1 item 1, Isa 29:18 in Common Melody: speak-qa1.test.ts),
 // R-QAMATS-ALEF-MAQAF (51:12) and R-QAMATS-CHATEF-MAQAF (55:19, 55:22). Every verse of Psalms is captured (ps-book1..5,
 // m506-book4), so the evidence is the whole book; scripts/qamats-study.ts lists every qamats of every captured verse with
-// the rule that reads it. Ps 16:5 M:NFT- stays a known diff (tt-6xne: contradicts 89:48 Z:KFR-, 145:8 G:DFL-).
+// the rule that reads it. Ps 16:5 M:NFT- is read by R-QAMATS-NUN-MAQAF (tt-6xne; was a pinned known diff: the same shape
+// under other letters, 89:48 Z:KFR-, 145:8 G:DFL-, reads qatan, so the rule is the letter's, docs/EXCEPTIONS.md E1).
 // docs/OBSERVED.md "qamats in the Syrian Psalms".
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parseReadings } from '../../src/core/readings';
 import { tokenizeVerse, tokenizeWord } from '../../src/core/notation/tokenize';
-import { analyzeWord, bookSylCtx, syllabifyWord } from '../../src/core/syllables/syllabify';
+import { analyzeWord, bookSylCtx, syllabifyWord, QAMATS_NUN_MAQAF } from '../../src/core/syllables/syllabify';
 import { splitMarks } from '../../src/core/speak/golden';
 import { readData, evidenceDir } from '../helpers/data';
 
@@ -25,7 +26,7 @@ describe('positive control: the goldens read these qamats so', () => {
     ['ps-book2.txt', 4878, '[:index mark 4878][R <0,174>O <326,174>JH<10,> ]'], // 51:12 B.:RF)- `R O`
     ['ps-book2.txt', 6468, '[:index mark 6468][R <0,174>AH<326,174>V <0,174> ]'], // 55:19 MI/Q.:ARFB- `R AH V`
     ['ps-book2.txt', 6571, '[:index mark 6571][R <0,165>AH<326,165>V <0,165> ]'], // 55:22 W.95/Q:ARFB- `R AH V`
-    ['ps-book1.txt', 5095, '[:index mark 5095][N <0,147>AH<326,147>T <0,147> ]'], // 16:5 M:NFT- `N AH T` (pinned)
+    ['ps-book1.txt', 5095, '[:index mark 5095][N <0,147>AH<326,147>T <0,147> ]'], // 16:5 M:NFT- `N AH T` (Q1n)
     ['b71-1-ps141.txt', 206, '[:index mark 206][SH<0,147>AH<326,147> ]'], // 141:6 in Tehillim Chapter 141 (Syrian)
     ['b66-6-ttzaveh-zachor-seph.txt', 811, '[:index mark 811][JH<10,>O <326,165> ]'], // 1Sa 15:14 B.:/)FZ:NF92Y `JH O`
     ['qa1-1-isa29_18.txt', 1, '[:index mark 1][SH<0,220>AH<326,220> ]'], // Isa 29:18 W:/$FM:(94W. `SH AH` (Common Melody)
@@ -68,13 +69,23 @@ describe('R-QAMATS-CHATEF-MAQAF (syllabify.ts Q1c): a qamats after a chatef pata
   });
 });
 
-describe('the pinned case: 16:5 M:NFT- (tt-6xne)', () => {
-  it('ours reads it qatan `N O T` (golden `N AH T`): the same shape reads qatan in 89:48 Z:KFR-):ANI71Y and 145:8 W./G:DFL-XF75SED', () => {
-    expect(vowels('M:NFT-XEL:Q/I71Y', PS)).toEqual(['AX', 'O', 'EH', 'IY']);
+describe('R-QAMATS-NUN-MAQAF (syllabify.ts Q1n, tt-6xne): a qamats under a nun, closed by a bare letter before a maqaf, is gadol', () => {
+  it('RED (rule off): 16:5 M:NFT-XEL:Q/I71Y reads qatan `N O T` by Q1 (golden `N AH T`)', () => {
+    QAMATS_NUN_MAQAF.on = false;
+    try { expect(vowels('M:NFT-XEL:Q/I71Y', PS)).toEqual(['AX', 'O', 'EH', 'IY']); } finally { QAMATS_NUN_MAQAF.on = true; }
+  });
+  it('GREEN: 16:5 M:NFT-XEL:Q/I71Y `M AX | N AH T` (golden ps-book1 5095)', () => {
+    expect(vowels('M:NFT-XEL:Q/I71Y', PS)).toEqual(['AX', 'AH', 'EH', 'IY']);
+  });
+  it('controls: the same shape under other letters stays qatan (89:48 Z:KFR-, 145:8 W./G:DFL-, 37:37 $:MFR-; 1Sa 11:1 K.:RFT-, golden qa1-2)', () => {
+    expect(vowels('Z:KFR-):ANI71Y', PS)[1]).toBe('O');
+    expect(vowels('W./G:DFL-XF75SED', PS)[1]).toBe('O');
+    expect(vowels('$:MFR-T.F13M', PS)[1]).toBe('O');
+    expect(vowels('K.:RFT-L/F71NW.')[1]).toBe('O');
   });
 });
 
-// The reach of the three rules over the whole data (every book): exactly the verses they were written for. A rule that
+// The reach of the four rules over the whole data (every book): exactly the verses they were written for. A rule that
 // starts to decide a word anywhere else (uncaptured, so unverified) turns this red.
 describe('reach over the whole data', () => {
   const db = parseReadings(readData('readings.jsonl'));
@@ -83,13 +94,13 @@ describe('reach over the whole data', () => {
     const words = tokenizeVerse(v.text);
     const lastWord = words.map((w) => w.some((x) => x.t === 'letter')).lastIndexOf(true);
     words.forEach((w, wi) => analyzeWord(w, { lastWordOfVerse: wi === lastWord, ...bookSylCtx(v.book) }, {
-      trace: (r) => { const id = r.split(' ')[0]; if (['Q1u', 'Q2m', 'Q1c'].includes(id)) hits.set(id, [...(hits.get(id) ?? []), `${v.book} ${v.chapter}:${v.verse}`]); },
+      trace: (r) => { const id = r.split(' ')[0]; if (['Q1u', 'Q2m', 'Q1c', 'Q1n'].includes(id)) hits.set(id, [...(hits.get(id) ?? []), `${v.book} ${v.chapter}:${v.verse}`]); },
     }));
   }
   // Q1u: 64 words, 63 outside Psalms (58 written forms; captured: 141:6 and Isa 29:18 only)
   const Q1U = '1sa 2:12;1sa 2:20;2ki 4:40;2ki 23:11;amo 2:4;amo 3:10;amo 3:12;amo 3:14;amo 3:15;amo 9:5;eze 3:25;eze 20:21;eze 22:26;eze 22:29;eze 22:29;eze 28:22;eze 28:23;eze 38:8;eze 39:17;eze 39:17;eze 39:23;eze 39:28;eze 44:10;eze 44:12;eze 44:12;hos 11:2;hos 11:2;hos 11:3;isa 9:2;isa 9:8;isa 29:18;isa 29:19;isa 29:24;isa 41:21;isa 52:15;isa 56:11;isa 61:5;isa 63:18;jer 2:31;jer 4:5;jer 4:28;jer 8:7;jer 8:12;jer 16:10;jer 16:11;jer 16:18;jer 17:21;jer 31:23;jer 31:36;jer 46:6;jer 46:12;jer 46:12;jos 6:8;jos 6:8;jos 6:13;jos 6:16;jos 6:24;jos 6:24;mic 6:12;neh 7:61;neh 7:69;neh 7:71;psa 141:6;zec 4:10'.split(';');
-  it('Q1u: 64 words (141:6 and 63 outside Psalms); Q2m: 51:12 only; Q1c: 55:19 and 55:22 only', () => {
-    expect(Object.fromEntries([...hits].sort())).toEqual({ Q1c: ['psa 55:19', 'psa 55:22'], Q1u: Q1U, Q2m: ['psa 51:12'] });
+  it('Q1u: 64 words (141:6 and 63 outside Psalms); Q2m: 51:12 only; Q1c: 55:19 and 55:22 only; Q1n: 16:5 only', () => {
+    expect(Object.fromEntries([...hits].sort())).toEqual({ Q1c: ['psa 55:19', 'psa 55:22'], Q1n: ['psa 16:5'], Q1u: Q1U, Q2m: ['psa 51:12'] });
     expect([Q1U.length, Q1U.filter((x) => !x.startsWith('psa')).length]).toEqual([64, 63]);
   });
 });

@@ -14,12 +14,25 @@ export type RowClass =
   | { kind: 'verse' }
   | { kind: 'empty' }
   | { kind: 'blank' }
+  | { kind: 'marker' }
   | { kind: 'repeat'; verse: number };
+
+/** The data's placeholder marker: a run of `P`s and nothing else. Four Torah book ends carry it as their translation
+ *  (Exo 40:39, Lev 27:35, Num 36:14, Deu 34:13: empty text, xlat "PPP"); Isa 66:25 carries it as its text ("PPP ").
+ *  No real verse is all P (pe is `P`, but every word of the text carries vowels or accents). */
+export const isPlaceholderMarker = (s: string): boolean => /^P+$/.test(s.trim());
+
+/** R-PPP-ROW's switch (tests turn it off for their reds). */
+export const PPP_ROW = { on: true };
 
 export function classifyRow(row: Pick<ReadingRow, 'text'>): RowClass {
   const t = row.text;
   if (t === '') return { kind: 'empty' };
   if (t.trim() === '') return { kind: 'blank' };
+  // R-PPP-ROW (tt-qmqe): a text that is only the marker is a placeholder, not a verse. The original's custom dialog lists
+  // Isaiah 66 as 01..24 and End selects 24 (reference, shots/b111c/isaiah66); its only such row is Isa 66:25, which no
+  // reading in sedrot.xml reaches (the RC haftarah is ISA66:1-66:24, then 66:23 again).
+  if (PPP_ROW.on && isPlaceholderMarker(t)) return { kind: 'marker' };
   const m = /^~y(\d+)$/.exec(t);
   if (m) return { kind: 'repeat', verse: Number(m[1]) };
   return { kind: 'verse' };

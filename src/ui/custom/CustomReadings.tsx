@@ -11,7 +11,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import {
   CUSTOM_TYPES, MAX_READINGS, totalProblem, chapterList, customType, nameProblem, optionType, pad2, rangeProblem, removeNamed, slotText,
-  sortedNames, toChapterList, toVerseList, upsert, verseList, chapterLimit, type CustomReading, type CustomTypeId,
+  sortedNames, toChapterList, toVerseList, upsert, verseList, chapterLimit, type ChapterLimit, type CustomReading, type CustomTypeId,
 } from '../../core/custom/custom';
 import { buildExchange, exchangeFileName, EXTENSION, type ExportOptions, NO_OPTIONS } from '../../core/custom/exchange';
 import { parseRange, BOOK_CODES } from '../../core/catalog/range';
@@ -27,6 +27,7 @@ const PLACEHOLDER = '- Select reading or enter new name -';
 
 type Props = {
   db: ReadingsDb; list: readonly CustomReading[]; prefs: Prefs; styles: readonly Style[] | null;
+  /** the chapters some sedrot.xml reading reads (readChapters; R-CUSTOM-READ-CHAPTER) */ read?: ChapterLimit;
   /** store the list (and, after an import, the prefs); false when storage refused it */
   onStore(list: CustomReading[], prefs?: Prefs): boolean;
   onOpen(r: CustomReading): void; onClose(): void;
@@ -37,7 +38,7 @@ type Msg = { text: string; yes?: () => void };
 
 const CODE_OF: Record<string, string> = Object.fromEntries(Object.entries(BOOK_CODES).map(([c, id]) => [id, c]));
 
-export function CustomReadings({ db, list, prefs, styles, onStore, onOpen, onClose, initial }: Props) {
+export function CustomReadings({ db, list, prefs, styles, read, onStore, onOpen, onClose, initial }: Props) {
   const start = list.find((r) => r.name === initial) ?? null;
   const [name, setName] = useState(start?.name ?? '');
   const [type, setType] = useState<CustomTypeId>(start?.type ?? 'torah');
@@ -46,7 +47,7 @@ export function CustomReadings({ db, list, prefs, styles, onStore, onOpen, onClo
   const [exporting, setExporting] = useState<ExportOptions | null>(null);
   const [msg, setMsg] = useState<Msg | null>(null);
   const t = customType(type);
-  const limit = chapterLimit(type);
+  const limit = chapterLimit(type, read);
   const names = useMemo(() => sortedNames(list), [list]);
   const saved = list.some((r) => r.name === name);
   const anySlot = t.slots.some((s) => slots[s.key]);

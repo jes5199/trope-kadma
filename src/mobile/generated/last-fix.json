@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-12T03:48:10Z",
-  "phrase": "\"im la-Adonai\" (\"but to the LORD\") now sings \"la\" and \"a\" as two syllables, as the original does (2 Kings 5:17, the Tazria haftarah)",
-  "batch": "b106",
-  "rule": "R-NAME-PREFIX-MAQAF"
+  "at": "2026-12-12T23:00:00Z",
+  "phrase": "\"m'nat\" (\"my portion\") now sings its \"a\" as the original does, \"m'nat chelki\" (Psalm 16:5)",
+  "batch": "ps-book1",
+  "rule": "R-QAMATS-NUN-MAQAF"
 }

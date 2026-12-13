@@ -39,6 +39,8 @@ const GUTTURAL = new Set([')', 'H', 'X', '(']);
 const BGDKPT = new Set(['B', 'G', 'D', 'K', 'P', 'T']);
 /** R-QAMATS-BATIM (Q3t, reference b81 3): the switch the red test turns off. */
 export const QAMATS_BATIM = { on: true };
+/** R-QAMATS-NUN-MAQAF (Q1n, Ps 16:5 M:NFT-): the switch the red test turns off. */
+export const QAMATS_NUN_MAQAF = { on: true };
 
 /** `gap`: the token index of a word-initial `=` that is a syllable of its own (R-GAP-SYLLABLE) */
 export type Analysis = { chars: HebChar[]; stress: Map<number, string>; gap?: number };
@@ -244,6 +246,12 @@ const W6_OFF_PSALM: ReadonlySet<string> = new Set(['64', '74', '71', '70', '93']
  */
 const W6_OFF_EICHAH: ReadonlySet<string> = new Set(['74']);
 
+/** A holam on chars[j] written full: a vav after it with no vowel of its own (the mater). */
+const holamMale = (chars: HebChar[], j: number): boolean => {
+  const w = chars[j + 1];
+  return !!w && w.ch === 'W' && w.subword === chars[j].subword && !w.vowel && !w.dagesh;
+};
+
 export function shewa(chars: HebChar[], i: number, stress: Map<number, string>, plain = false, psalm = false, eichah = false): [boolean, string] {
   const c = chars[i], p = prevIn(chars, i), n = nextIn(chars, i);
   if (c.hint) return [c.hint === '+', `H1 hint ]${c.hint}`];
@@ -375,6 +383,19 @@ export function shewa(chars: HebChar[], i: number, stress: Map<number, string>, 
   // the unhinted 1Ki 2:37, 2:42, Mic 7:15 C")T/:KF (UNVERIFIED). docs/EXCEPTIONS.md E36.
   if (SHEWA_ALEF_CLOSED.on && pi < i - 1 && chars[pi].vowel !== 'O' && chars.slice(pi + 1, i).every((x) => x.ch === ')' && !x.kind))
     return [false, `W7a after ${lengthKey(chars, pi)} and a quiescent alef → silent (R-SHEWA-ALEF-CLOSED)`];
+  // W7h (R-SHEWA-PATACH-HE-HOLAM, reference b118 2 and b118a): a bare shewa right after an unstressed patach, on the letter
+  // before a He with a holam haser (no vav after it), is vocal. Golden b118-2 (Vayeira "Shabbat Triennial year 2", Rosowsky) Gen 20:17
+  // W:/)AM:HOTF73Y/W `V AX | JH AH<245> | M AX<82> | H O<245>` (marks 3211-3213 and 3405-3407, Sh'vi'i and the Maftir;
+  // ours was `JH AH M | H O`, W7's short patach, one mark short each). Only the patach: after a hiriq it stays silent before
+  // a He with holam (golden b118a-1 Deu 28:28 W./B:/TIM:HOWN `T IYM | H 'O`, b118a-2 Jer 46:9 W:/HIT:HOL:LW. `H IYT | H O`),
+  // and after a patach before a He with another vowel (Exo 35:1 WA/Y.AQ:H"L `YY AH K | H 'EY L`, captured). Reach (every
+  // word, rule on vs off): Gen 20:17 and Neh 7:67 W:/)AM:HO75T"Y/HEM03 (in no catalogue reading), the plural of )FMFH.
+  // The holam haser: golden b113-3 (Sh'mini haftarah, Rosowsky) 2Sa 6:20 )AM:HO74WT, a holam male, is silent, `JH AH M |
+  // H 'O` (mark 1377). That word also differs by its stress (the munach on the He's holam) and by having no W:/ prefix;
+  // every reading that keeps 2Sa 6:20 silent and Gen 20:17 vocal agrees on the catalogue (Neh 7:67 alone could tell the
+  // stress reading apart). docs/EXCEPTIONS.md E41.
+  if (SHEWA_PATACH_HE_HOLAM.on && pi === i - 1 && chars[pi].vowel === 'A' && !stress.has(pi) && n && n.ch === 'H' && n.vowel === 'O'
+    && n.subword === c.subword && (SHEWA_PATACH_HE_HOLAM.male || !holamMale(chars, chars.indexOf(n)))) return [true, 'W7h after a patach, before a He with holam → vocal (R-SHEWA-PATACH-HE-HOLAM)'];
   return isLong(chars, pi, plain) ? [true, `W7 after long ${lengthKey(chars, pi)} → vocal`] : [false, `W7 after short ${lengthKey(chars, pi)} → silent`];
 }
 
@@ -455,6 +476,9 @@ export const SHEWA_DAGESH_ALEF = { on: true };
 export const PREPOS_75 = { on: true, anyWord: false };
 /** R-SHEWA-ALEF-CLOSED's switch (shewa W7a); a test turns it off for its red. */
 export const SHEWA_ALEF_CLOSED = { on: true };
+/** R-SHEWA-PATACH-HE-HOLAM's switch (shewa W7h); a test turns it off for its red, or `male` on (the holam male too:
+ *  2Sa 6:20 )AM:HO74WT, golden silent) for the red of its holam haser condition. */
+export const SHEWA_PATACH_HE_HOLAM = { on: true, male: false };
 
 /**
  * R-BARE-ALEF-SHUREQ (reference b77 2): a letter with no vowel sign at all (not even a shewa) that is not a mater or guttural
@@ -560,6 +584,14 @@ export function qamats(chars: HebChar[], i: number, stress: Map<number, string>,
   // kaf carries a shewa sign. In the data Q1c reads 55:19 and 55:22 alone.
   if (n.vowel === '' && beforeMaqaf && p?.vowel === ':A' && !GUTTURAL.has(p.ch))
     return [false, 'Q1c after a non-guttural chatef patach, closed by a bare letter before a maqaf → gadol'];
+  // Q1n (R-QAMATS-NUN-MAQAF, tt-6xne): a qamats under a NUN, closed by a bare letter that ends the sub-word before a
+  // maqaf, is gadol: golden ps-book1 16:5 M:NFT-XEL:Q/I71Y `N AH T` (mark 5095; ours `N O T` by Q1). The same shape
+  // under other letters stays qatan, captured: 25:7, 74:18, 89:48 Z:KFR-, 145:8 W./G:DFL-, 37:37 $:MFR-, 37:3 $:KFN-,
+  // and 1Sa 11:1 K.:RFT- (qa1-2: so not the closing tav). In the whole data the only qamats under a nun closed by a
+  // non-quiescent letter before a maqaf is 16:5's (the others, T.:NFH- NF)- …, end in a quiescent H or alef: Q2).
+  // A letter rule written for its one word (docs/EXCEPTIONS.md E1); its reach is pinned in syllables-qamats-psalms.
+  if (QAMATS_NUN_MAQAF.on && n.vowel === '' && beforeMaqaf && c.ch === 'N')
+    return [false, 'Q1n under a nun, closed by a bare letter before a maqaf → gadol (R-QAMATS-NUN-MAQAF)'];
   // Q2h (golden b31-3a Num 10:23 B.EN-P.:DFHC75W.R `D AH H`): a vowelless H without mappiq inside a word is quiescent
   // too (the fused name פְּדָהצוּר is the only such word in the readings: Num 1:10, 2:20, 7:54, 7:59, 10:23)
   if (n.vowel === '' && n.ch === 'H' && !n.dagesh && nextIn(chars, i + 1)?.kind !== 'shureq')

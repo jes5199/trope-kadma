@@ -7,9 +7,9 @@
 // Reference shot shots/6nr/7-hebrew-under-music.png (bead tt-6nr): the verse's last syllable keeps its sof pasuq (רֶץ׃), and
 // continuation notes show "-->" (ui/staffGeometry.ts DrawOpts.extender) in place of the transliteration's "__".
 import type { ReadingRow } from '../readings';
-import { tokenizeVerse, type Token } from '../notation/tokenize';
+import type { Token } from '../notation/tokenize';
 import { renderTokens } from '../notation/render';
-import { joinKetivPrefixes } from '../melody/units';
+import { ketivLeadShift, sungWords } from '../melody/units';
 import { translitWord, withPunct } from './translit';
 import { bookSylCtx, type BookSylCtx } from '../syllables/syllabify';
 import type { LyricFn } from './model';
@@ -58,11 +58,12 @@ export function hebrewSyllables(tokens: Token[], lastWordOfVerse: boolean, book:
  *  carried hiriq of a Jerusalem yod) gives its transliteration's place an empty string. */
 export function hebrewLyrics(rows: ReadingRow[]): LyricFn {
   const verses = rows.map((row) => {
-    const toks = joinKetivPrefixes(tokenizeVerse(row.text));
+    const { words: toks, ketivLead: lead } = sungWords(row.text); // the engine's words, as translitLyrics
     const lastWord = toks.map((w) => w.some((t) => t.t === 'letter')).lastIndexOf(true);
     // the tutorials' `],` / `].` (b8 4): "," / "." after the word's last syllable, as under the transliteration (the
     // SVG lyric runs left to right, so the mark lands at the syllable's right, as in 4-byameinu-sb-top-vs-p-bottom-4x)
-    return toks.map((tokens, i) => withPunct(tokens, hebrewSyllables(tokens, i === lastWord, bookSylCtx(row.book))));
+    return toks.map((tokens, i) => withPunct(tokens, hebrewSyllables(tokens, i === lastWord, bookSylCtx(row.book))))
+      .map((w, i) => (lead.has(i) ? ketivLeadShift(w, '') : w));
   });
   return (r, w, s) => {
     const t = verses[r]?.[w]?.[s];

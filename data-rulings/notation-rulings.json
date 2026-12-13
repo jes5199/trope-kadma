@@ -139,7 +139,7 @@
   },
   "P": {
    "ruling": "consonant",
-   "count": 10131,
+   "count": 10128,
    "unicode": "U+05E4",
    "strength": "strong",
    "evidence": "MC consonant; consonant skeletons match WLC in 130,610 of 132,917 aligned word pairs (scripts/align-wlc.ts)",

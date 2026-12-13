@@ -175,9 +175,13 @@ export function staffItems(events: MelodyEvent[], rows: ReadingRow[], lyric: Lyr
     const k = `${vOf(e, i)}|${e.word}`;
     lastSyl.set(k, Math.max(lastSyl.get(k) ?? -1, e.syl));
   });
-  const lyricOf = (verse: number, word: number, syl: number, bold: boolean): Lyric => {
+  // R-KETIV-MAQAF-LEAD (reference b111c-1-opened.png, 2Ki 5:18: a note with no lyric, then "a - do - l' - av - d' - cha"): the
+  // ketiv's empty note has no hyphen, and every syllable of the word after it has one, the last sung one too (the word is
+  // cut before its own last syllable).
+  const lyricOf = (verse: number, word: number, syl: number, bold: boolean, cut = false): Lyric => {
     const m = marks?.(verse, word, syl);
-    return { text: lyric(verse, word, syl), bold, hyphenAfter: (lastSyl.get(`${verse}|${word}`) ?? -1) > syl, ...(m ? { marks: m } : {}) };
+    const hyphenAfter = cut ? syl > 0 : (lastSyl.get(`${verse}|${word}`) ?? -1) > syl;
+    return { text: lyric(verse, word, syl), bold, hyphenAfter, ...(m ? { marks: m } : {}) };
   };
   const out: StaffItem[] = [];
   events.forEach((e, i) => {
@@ -198,7 +202,7 @@ export function staffItems(events: MelodyEvent[], rows: ReadingRow[], lyric: Lyr
     out.push({
       kind: 'note', ev: i, verse, word: e.word, syl: e.syl, step, acc, quarter, ...(unknown ? { unknown: true as const } : {}), ...(e.lent ? { lent: true as const } : {}),
       glyph: glyphOf(e.letter), slurToNext: e.continues,
-      lyric: cont ? null : lyricOf(verse, e.word, e.syl, e.stressed),
+      lyric: cont ? null : lyricOf(verse, e.word, e.syl, e.stressed, !!e.ketivLead),
       extender: cont,
     });
   });

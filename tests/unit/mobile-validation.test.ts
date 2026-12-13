@@ -131,15 +131,15 @@ describe('the committed index on the b71 readings', () => {
 });
 
 // the qamats rules from the Syrian Tehillim captures (syllables-qamats-psalms): Ps 51 and 55 now match ps-book2 whole;
-// Ps 16 keeps its pinned 16:5 (tt-6xne)
+// Ps 16 since R-QAMATS-NUN-MAQAF read 16:5 (tt-6xne, was pinned)
 describe('the committed index on the Psalms the qamats rules fixed', () => {
   const SYRIAN = 'sephardic-syrian';
   it('Tehillim Chapters 51 (R-QAMATS-ALEF-MAQAF) and 55 (R-QAMATS-CHATEF-MAQAF): every verse counts in Syrian, 21 of 21 and 24 of 24', () => {
     expect(badgeOf('Tehillim', 'PSA51:1-51:21', SYRIAN)).toMatchObject({ n: 21, m: 21 });
     expect(badgeOf('Tehillim', 'PSA55:1-55:24', SYRIAN)).toMatchObject({ n: 24, m: 24 });
   });
-  it('Tehillim Chapter 16 (16:5 pinned, tt-6xne): 10 of 11', () => {
-    expect(badgeOf('Tehillim', 'PSA16:1-16:11', SYRIAN)).toMatchObject({ level: 'partial', n: 10, m: 11 });
+  it('Tehillim Chapter 16 (16:5 by R-QAMATS-NUN-MAQAF, tt-6xne): Verified by capture in Syrian, 11 of 11', () => {
+    expect(badgeOf('Tehillim', 'PSA16:1-16:11', SYRIAN)).toMatchObject({ level: 'verified', n: 11, m: 11 });
   });
 });
 
@@ -460,13 +460,13 @@ describe('rangeBadge: the rule', () => {
 describe('the committed index on custom ranges (Common Melody)', () => {
   // reference b64: the five ranges the original was recorded playing as custom readings (was: GEN.1.1-1.1 Not verified, 0/1,
   // since Gen 1:1 alone closes with END_OF_ALIYAH and no capture sang it so; the other four Verified verse by verse)
-  it('the five b64 ranges, the three b67 ranges, the fifteen b68 ranges, the b69 one, the two qa1 ones, the qa2 one, the qa3 one and the three qa4 ones and the b83, b84, b88, b106b and b108a ones are Verified by a capture of the range itself', () => {
+  it('the five b64 ranges, the three b67 ranges, the fifteen b68 ranges, the b69 one, the two qa1 ones, the qa2 one, the qa3 one and the three qa4 ones and the b83, b84, b88, b106b, b108a, b111a and b118a ones are Verified by a capture of the range itself', () => {
     expect(index.ranges?.[`Torah|${CM}`]).toEqual({ 'DEU34:10-34:12': 'all', 'GEN1:1-1:1': 'all', 'GEN1:1-1:5': 'all', 'GEN1:29-2:3': 'all', 'GEN1:5-1:5': 'all',
       'GEN43:29-43:29': 'all', 'NUM8:4-8:4': 'all',
       'GEN41:24-41:24': 'all', 'GEN41:43-41:43': 'all', 'GEN41:57-41:57': 'all', 'GEN42:5-42:5': 'all', 'GEN42:28-42:28': 'all', 'GEN42:38-42:38': 'all',
       'GEN43:7-43:7': 'all', 'GEN43:18-43:18': 'all', 'GEN43:25-43:25': 'all', 'GEN43:34-43:34': 'all', 'GEN44:6-44:6': 'all', 'GEN44:10-44:10': 'all', 'GEN45:14-45:14': 'all',
       'NUM15:21-15:21': 'all', 'NUM7:26-7:26': 'all', 'NUM7:38-7:38': 'all', 'EXO23:25-23:26': 'all', 'EXO23:24-23:26': 'all', 'EXO20:12-20:14': 'all',
-      'GEN37:25-37:25': 'all', 'DEU31:25-31:25': 'all' });
+      'GEN37:25-37:25': 'all', 'DEU31:25-31:25': 'all', 'DEU28:28-28:28': 'all' });
     // reference b106b: custom Torah, Rishon GEN37:25-37:25 and DEU31:25-31:25 (speak-b106b, R-PREPOS-75's telisha question)
     for (const r of ['GEN37:25-37:25', 'DEU31:25-31:25'])
       expect(rangeBadge(index, customCatalog([{ name: 'r', type: 'torah', slots: { KOHEN: r } }])[0].options[0], CM), r).toMatchObject({ level: 'verified', n: 1, m: 1, checked: true, by: 'capture' });
@@ -474,14 +474,23 @@ describe('the committed index on custom ranges (Common Melody)', () => {
     expect(rangeBadge(index, customCatalog([{ name: 'r', type: 'torah', slots: { KOHEN: 'EXO20:12-20:14' } }])[0].options[0], CM)).toMatchObject({ level: 'verified', n: 3, m: 3, checked: true, by: 'capture' });
     // reference b83 6: custom Torah, Rishon EXO23:25-23:26 (speak-b83)
     expect(rangeBadge(index, customCatalog([{ name: 'r', type: 'torah', slots: { KOHEN: 'EXO23:25-23:26' } }])[0].options[0], CM)).toMatchObject({ level: 'verified', n: 2, m: 2, checked: true, by: 'capture' });
-    expect(index.ranges?.[`Haftarah|${CM}`]).toEqual({ '1KI2:37-2:37': 'all', 'MIC7:15-7:15': 'all', '1KI8:50-8:50': 'all', '1SA11:1-11:1': 'all', 'ISA29:18-29:18': 'all', 'ISA42:5-42:5': 'all', 'ISA55:1-55:13': 'all', 'ZEC4:7-4:7': 'all', 'ZEC4:7-4:8': 'all' });
+    expect(index.ranges?.[`Haftarah|${CM}`]).toEqual({ '1KI2:37-2:37': 'all', 'MIC7:15-7:15': 'all', '1KI8:50-8:50': 'all', '1SA11:1-11:1': 'all', 'ISA10:31-10:31': 'all', 'ISA29:18-29:18': 'all', 'ISA42:5-42:5': 'all', 'ISA55:1-55:13': 'all', 'ZEC4:7-4:7': 'all', 'ZEC4:7-4:8': 'all',
+      '2KI5:18-5:18': 'all', '2KI5:17-5:18': 'all', 'JER46:9-46:9': 'all' });
+    // reference b118a: custom Torah, Rishon DEU28:28-28:28, and custom Haftarah, Reading 1 JER46:9-46:9 (speak-b118a, R-SHEWA-PATACH-HE-HOLAM)
+    expect(rangeBadge(index, customCatalog([{ name: 'r', type: 'torah', slots: { KOHEN: 'DEU28:28-28:28' } }])[0].options[0], CM)).toMatchObject({ level: 'verified', n: 1, m: 1, checked: true, by: 'capture' });
+    expect(rangeBadge(index, customCatalog([{ name: 'r', type: 'haftarah', slots: { R1: 'JER46:9-46:9' } }])[0].options[0], CM)).toMatchObject({ level: 'verified', n: 1, m: 1, checked: true, by: 'capture' });
+    // reference b111c: custom Haftarah, Reading 1 2KI5:18-5:18 and 2KI5:17-5:18 (speak-b111c, R-KETIV-MAQAF-LEAD)
+    expect(rangeBadge(index, customCatalog([{ name: 'r', type: 'haftarah', slots: { R1: '2KI5:18-5:18' } }])[0].options[0], CM)).toMatchObject({ level: 'verified', n: 1, m: 1, checked: true, by: 'capture' });
+    expect(rangeBadge(index, customCatalog([{ name: 'r', type: 'haftarah', slots: { R1: '2KI5:17-5:18' } }])[0].options[0], CM)).toMatchObject({ level: 'verified', n: 2, m: 2, checked: true, by: 'capture' });
+    expect(index.ranges?.['Haftarah|ashkenazic-spiro']?.['2KI5:18-5:18']).toBe('all');
     expect(index.ranges?.[`Torah|${SCHUBERT_QA4}`]).toEqual({ 'GEN28:9-28:9': 'all' });
     // reference qa1: the two one-verse settling captures (speak-qa1); reference qa2: the maqaf boundary (speak-qa2)
     // reference qa4: the paseq hints and the tipcha before its silluq (speak-qa4)
     expect(rangeBadge(index, customCatalog([{ name: 'r', type: 'torah', slots: { KOHEN: 'GEN28:9-28:9' } }])[0].options[0], SCHUBERT_QA4)).toMatchObject({ level: 'verified', n: 1, m: 1, checked: true, by: 'capture' });
     expect(rangeBadge(index, customCatalog([{ name: 'r', type: 'torah', slots: { KOHEN: 'NUM15:21-15:21' } }])[0].options[0], CM)).toMatchObject({ level: 'verified', n: 1, m: 1, checked: true, by: 'capture' });
     // reference b108a: custom Haftarah, Reading 1 1KI2:37-2:37 and MIC7:15-7:15 (speak-b108a, R-SHEWA-ALEF-CLOSED)
-    for (const r of ['ISA29:18-29:18', '1SA11:1-11:1', '1KI8:50-8:50', 'ISA42:5-42:5', '1KI2:37-2:37', 'MIC7:15-7:15'])
+    // reference b111a: custom Haftarah, Reading 1 ISA10:31-10:31 (speak-b111, R-QAMATS-SHEWA-W8)
+    for (const r of ['ISA29:18-29:18', '1SA11:1-11:1', '1KI8:50-8:50', 'ISA42:5-42:5', '1KI2:37-2:37', 'MIC7:15-7:15', 'ISA10:31-10:31'])
       expect(rangeBadge(index, customCatalog([{ name: 'r', type: 'haftarah', slots: { R1: r } }])[0].options[0], CM)).toMatchObject({ level: 'verified', n: 1, m: 1, checked: true, by: 'capture' });
     // reference qa3: the one-verse Torah settling capture for R-SHEWA-OPEN's alef (speak-qa3)
     expect(rangeBadge(index, customCatalog([{ name: 'r', type: 'torah', slots: { KOHEN: 'GEN45:14-45:14' } }])[0].options[0], CM)).toMatchObject({ level: 'verified', n: 1, m: 1, checked: true, by: 'capture' });
@@ -1366,9 +1375,10 @@ describe('the committed index on the b102 readings', () => {
     expect(at("Va'etchanan", 'Shabbat Triennial year 2', CM)).toMatchObject({ id: "Va'etchanan~4", n: 55, m: 55, level: 'verified' });
     expect(at("Va'etchanan", 'Shabbat Triennial year 3', CM)).toMatchObject({ id: "Va'etchanan~6", n: 66, m: 66, level: 'verified' });
   });
-  it('red: a capture credits its own melody only (Bo "Shabbat" in Common Melody, Va\'etchanan year 2 in Idelsohn)', () => {
+  // Va'etchanan year 2 in Idelsohn became whole with reference b121 3 (Va'etchanan "Shabbat" in Idelsohn); Casablanca stays the red
+  it('red: a capture credits its own melody only (Bo "Shabbat" in Common Melody, Va\'etchanan year 2 in Casablanca)', () => {
     expect(at('Bo', 'Shabbat', CM).level).not.toBe('verified');
-    expect(at("Va'etchanan", 'Shabbat Triennial year 2', IDEL).level).not.toBe('verified');
+    expect(at("Va'etchanan", 'Shabbat Triennial year 2', 'sephardic-moroccan-casablanca').level).not.toBe('verified');
     expect(at("Va'etchanan", 'Shabbat', CM).level).not.toBe('verified');
   });
   // a floor, not an equality: main's index before b102 (after b99/b100) had 964, 548, 8668
@@ -1727,7 +1737,8 @@ describe('the committed index on the b110 readings', () => {
 });
 
 // reference b106: the greedy verify plan, four whole readings (speak-b106); items 1, 2 and 4 byte for byte, item 3 (Tazria
-// haftarah) byte-equal but for 2Ki 5:18's ketiv with no qere (tt-1t1x), after R-NAME-PREFIX-MAQAF (2Ki 5:17)
+// haftarah) after R-NAME-PREFIX-MAQAF (2Ki 5:17) and, since reference b111c, R-KETIV-MAQAF-LEAD (2Ki 5:18's ketiv with no
+// qere, tt-1t1x: was the reading's known diff)
 describe('the committed index on the b106 readings', () => {
   const IDEL = 'sephardic-moroccan-idelsohn', SPIRO = 'ashkenazic-spiro';
   /** the option of reading `row` named `key`, its id and badge in `style` */
@@ -1744,8 +1755,15 @@ describe('the committed index on the b106 readings', () => {
   it('b106-2: the Chukkat haftarah in Spiro: every verse (33; main had none)', () => {
     expect(at('Chukkat', 'Haftarah', SPIRO)).toMatchObject({ n: 33, m: 33, level: 'verified' });
   });
-  it('b106-3: the Tazria haftarah in Common Melody: 20 of 22 (2Ki 5:18-19 lie past the known diff, tt-1t1x)', () => {
-    expect(at('Tazria', 'Haftarah', CM)).toMatchObject({ id: 'Tazria~20', n: 20, m: 22, level: 'partial' });
+  it('b106-3: the Tazria haftarah in Common Melody: every verse (22; 20 while 2Ki 5:18 was a known diff, tt-1t1x)', () => {
+    expect(at('Tazria', 'Haftarah', CM)).toMatchObject({ id: 'Tazria~20', n: 22, m: 22, level: 'verified' });
+  });
+  // a floor, not an equality: main's index before R-KETIV-MAQAF-LEAD (after b111) had 1039, 600, 10325
+  it('the front page count: at least 1040 of 1075 readings verified, 601 by a capture of the reading itself, 10327 verses (after b111c)', () => {
+    const st = (committed as { stats: { verified: number; total: number; byCapture: number; verses: number } }).stats;
+    expect(st.verified).toBeGreaterThanOrEqual(1040);
+    expect(st.byCapture).toBeGreaterThanOrEqual(601);
+    expect(st.verses).toBeGreaterThanOrEqual(10327);
   });
   it('b106-4: Sh\'mot "Shabbat" in Idelsohn: every verse (124; main had none), Triennial years 1, 2 and 3 (47, 39, 38)', () => {
     expect(at("Sh'mot", 'Shabbat', IDEL)).toMatchObject({ id: "Sh'mot", n: 124, m: 124, level: 'verified' });
@@ -1762,5 +1780,634 @@ describe('the committed index on the b106 readings', () => {
     expect(st.verified).toBeGreaterThanOrEqual(1032);
     expect(st.byCapture).toBeGreaterThanOrEqual(595);
     expect(st.verses).toBeGreaterThanOrEqual(10197);
+  });
+});
+
+// reference b112 + b111b: Nasso "Shabbat" whole in Idelsohn; Num 11:26 alone in Casablanca (speak-b112), both byte for byte
+describe('the committed index on the b112 and b111b readings', () => {
+  const IDEL = 'sephardic-moroccan-idelsohn', CASA = 'sephardic-moroccan-casablanca';
+  /** the option of reading `row` named `key`, its id and badge in `style` */
+  const at = (row: string, key: string, style: string) => {
+    const r = sedrot.find((x) => x.name === row)!;
+    const i = r.options.findIndex((o) => o.name === key);
+    expect(i, `${row} ${key}`).toBeGreaterThanOrEqual(0);
+    const id = encodeReadingId({ kind: 'catalog', reading: row, optionIdx: i });
+    return { id, ...badgeFor(index, id, optionRows(r.options[i]), style) };
+  };
+  it('b112-1: Nasso "Shabbat" in Idelsohn: every verse (176; main had 17), Triennial years 1, 2 and 3 (39, 48, 89)', () => {
+    expect(at('Nasso', 'Shabbat', IDEL)).toMatchObject({ id: 'Nasso', n: 176, m: 176, level: 'verified' });
+    for (const [id, n] of [['Nasso~2', 39], ['Nasso~4', 48], ['Nasso~6', 89]] as const) expect(index.readings[id].s[IDEL], id).toBe(n);
+  });
+  it('b111b-1: Num 11:26 in Casablanca counts for the B\'ha\'alotcha lines that read it (one verse; main had none)', () => {
+    expect(index.readings["B'ha'alotcha"].s[CASA]).toBe(1);
+    expect(index.readings["B'ha'alotcha~6"].s[CASA]).toBe(1);
+  });
+  it('red: a capture credits its own melody only (Nasso Shabbat in Common Melody: not whole)', () => {
+    expect(at('Nasso', 'Shabbat', CM).level).not.toBe('verified');
+  });
+  // a floor, not an equality: main's index before b112 (after b106) had 1032, 595, 10197
+  it('the front page count: at least 1036 of 1075 readings verified, 597 by a capture of the reading itself, 10267 verses (after b112)', () => {
+    const st = (committed as { stats: { verified: number; total: number; byCapture: number; verses: number } }).stats;
+    expect(st.total).toBe(1075);
+    expect(st.verified).toBeGreaterThanOrEqual(1036);
+    expect(st.byCapture).toBeGreaterThanOrEqual(597);
+    expect(st.verses).toBeGreaterThanOrEqual(10267);
+  });
+});
+
+// reference b111 2-4 + b111a: Vayeira triennial 1 in Common Melody, Vayeitzei triennial 3 in Kreinces, the Rosh Hashanah Day 1
+// haftarah in Schubert (after R-GROUP-NEXT-HEAD), and Isa 10:31 alone in Common Melody (speak-b111), all byte for byte
+describe('the committed index on the b111 readings', () => {
+  it('b111-2: Vayeira "Shabbat Triennial year 1" in Common Melody: every verse (33; main had 14)', () => {
+    expect(index.readings['Vayeira~2'].s['ashkenazic-common-melody']).toBe(33);
+    expect(index.readings['Vayeira~2'].m).toBe(33);
+  });
+  it('b111-3: Vayeitzei "Shabbat Triennial year 3" in Kreinces: every verse (41; main had none)', () => {
+    expect(index.readings['Vayeitzei~6'].s['ashkenazic-kreinces']).toBe(41);
+    expect(index.readings['Vayeitzei~6'].m).toBe(41);
+  });
+  it('b111-4: "Haftarah Rosh Hashanah Day 1" in Schubert: every verse (38; main had none)', () => {
+    expect(index.readings['Rosh Hashanah~12'].s['ashkenazic-schubert']).toBe(38);
+    expect(index.readings['Rosh Hashanah~12'].m).toBe(38);
+  });
+  it('red: a capture credits its own melody only (the Rosh Hashanah Day 1 haftarah in Common Melody: not whole)', () => {
+    expect(index.readings['Rosh Hashanah~12'].s['ashkenazic-common-melody'] ?? 0).toBeLessThan(38);
+  });
+  // a floor, not an equality: main's index before b111 (after b112) had 1036, 597, 10267
+  it('the front page count: at least 1039 of 1075 readings verified, 600 by a capture of the reading itself, 10325 verses (after b111)', () => {
+    const st = (committed as { stats: { verified: number; total: number; byCapture: number; verses: number } }).stats;
+    expect(st.total).toBe(1075);
+    expect(st.verified).toBeGreaterThanOrEqual(1039);
+    expect(st.byCapture).toBeGreaterThanOrEqual(600);
+    expect(st.verses).toBeGreaterThanOrEqual(10325);
+  });
+});
+
+// reference b115: the greedy verify plan, two whole readings (speak-b115), both byte for byte at the first run
+describe('the committed index on the b115 readings', () => {
+  const BMOD = 'ashkenazic-binder-hi-holiday-mod';
+  /** the option of reading `row` named `key`, its id and badge in `style` */
+  const at = (row: string, key: string, style: string) => {
+    const r = sedrot.find((x) => x.name === row)!;
+    const i = r.options.findIndex((o) => o.name === key);
+    expect(i, `${row} ${key}`).toBeGreaterThanOrEqual(0);
+    const id = encodeReadingId({ kind: 'catalog', reading: row, optionIdx: i });
+    return { id, ...badgeFor(index, id, optionRows(r.options[i]), style) };
+  };
+  it('b115-1: "Shabbat Yom Kippur-Shacharit-Holiday Melody" in Binder Hi Holiday (Mod): every verse (39; main had 4), by capture', () => {
+    expect(at('Yom Kippur', 'Shabbat Yom Kippur-Shacharit-Holiday Melody', BMOD)).toMatchObject({ id: 'Yom Kippur~2', n: 39, m: 39, level: 'verified', by: 'capture' });
+    // the weekday "Shacharit-Holiday Melody" (the same Lev 16 and Num 29:7-11 in six) counts every verse too (main had 5)
+    expect(index.readings['Yom Kippur'].s[BMOD]).toBe(39);
+  });
+  it('b115-2: Vayeitzei "Shabbat Triennial year 2" in Common Melody: every verse (46; main had 41), by capture', () => {
+    expect(at('Vayeitzei', 'Shabbat Triennial year 2', CM)).toMatchObject({ id: 'Vayeitzei~4', n: 46, m: 46, level: 'verified', by: 'capture' });
+  });
+  it('red: a capture credits its own melody only (the YK line in Binder High Holiday, Vayeitzei year 2 in Kreinces: not whole)', () => {
+    expect(at('Yom Kippur', 'Shabbat Yom Kippur-Shacharit-Holiday Melody', 'ashkenazic-binder-high-holiday').level).not.toBe('verified');
+    expect(at('Vayeitzei', 'Shabbat Triennial year 2', 'ashkenazic-kreinces').level).not.toBe('verified');
+  });
+  // a floor, not an equality: main's index before b115 (after R-KETIV-MAQAF-LEAD) had 1040, 601, 10327
+  it('the front page count: at least 1042 of 1075 readings verified, 603 by a capture of the reading itself, 10327 verses (after b115)', () => {
+    const st = (committed as { stats: { verified: number; total: number; byCapture: number; verses: number } }).stats;
+    expect(st.total).toBe(1075);
+    expect(st.verified).toBeGreaterThanOrEqual(1042);
+    expect(st.byCapture).toBeGreaterThanOrEqual(603);
+    expect(st.verses).toBeGreaterThanOrEqual(10327);
+  });
+});
+
+// reference b113: Rosh Hashanah 2028 Day 1 (HiHoliday) in Binder Hi Holiday (Mod); the Yom Kippur Minchah haftarah (Jonah) in
+// Binder; the Sh'mini haftarah (most Ashkenazim) in Rosowsky (speak-b113), all three byte for byte
+describe('the committed index on the b113 readings', () => {
+  const MOD = 'ashkenazic-binder-hi-holiday-mod', BINDER = 'ashkenazic-binder', ROSOWSKY = 'ashkenazic-rosowsky';
+  /** the option of reading `row` named `key` (of `type`), its id and badge in `style` */
+  const at = (row: string, key: string, style: string, type?: string) => {
+    const r = sedrot.find((x) => x.name === row)!;
+    const i = r.options.findIndex((o) => o.name === key && (!type || o.type === type));
+    expect(i, `${row} ${key}`).toBeGreaterThanOrEqual(0);
+    const id = encodeReadingId({ kind: 'catalog', reading: row, optionIdx: i });
+    return { id, ...badgeFor(index, id, optionRows(r.options[i]), style) };
+  };
+  it('b113-1: Rosh Hashanah "Day 1-Holiday Melody" in Binder Hi Holiday (Mod): every verse (40; main had 10)', () => {
+    expect(at('Rosh Hashanah', 'Rosh Hashanah Day 1-Holiday Melody', MOD)).toMatchObject({ id: 'Rosh Hashanah', n: 40, m: 40, level: 'verified' });
+  });
+  it('b113-2: the Yom Kippur Minchah haftarah (Jonah, Mic 7:18-20) in Binder: every verse (51; main had none)', () => {
+    expect(at('Yom Kippur', 'Minchah (Jonah)', BINDER, 'Haftarah')).toMatchObject({ id: 'Yom Kippur~21', n: 51, m: 51, level: 'verified' });
+  });
+  it('b113-3: the Sh\'mini haftarah "Most Ashkenazim" (2 Sam 6:1-7:17) in Rosowsky: every verse (40; main had none)', () => {
+    expect(at("Sh'mini", 'Most Ashkenazim', ROSOWSKY, 'Haftarah')).toMatchObject({ id: "Sh'mini~10", n: 40, m: 40, level: 'verified' });
+  });
+  it('red: a capture credits its own melody only (the Jonah haftarah in Common Melody, the Sh\'mini haftarah in Binder: not whole)', () => {
+    expect(at('Yom Kippur', 'Minchah (Jonah)', CM, 'Haftarah').level).not.toBe('verified');
+    expect(at("Sh'mini", 'Most Ashkenazim', BINDER, 'Haftarah').level).not.toBe('verified');
+  });
+  // a floor, not an equality: main's index before b113 (after b115) had 1042, 603, 10327
+  it('the front page count: at least 1045 of 1075 readings verified, 606 by a capture of the reading itself, 10395 verses (after b113)', () => {
+    const st = (committed as { stats: { verified: number; total: number; byCapture: number; verses: number } }).stats;
+    expect(st.total).toBe(1075);
+    expect(st.verified).toBeGreaterThanOrEqual(1045);
+    expect(st.byCapture).toBeGreaterThanOrEqual(606);
+    expect(st.verses).toBeGreaterThanOrEqual(10395);
+  });
+});
+
+// reference b114: Ki Tissa triennial years 1 and 2 in Spiro and Hungarian, Ki Teitzei triennial year 1 in Chabad (speak-b114),
+// all three byte for byte
+describe('the committed index on the b114 readings', () => {
+  const SPIRO = 'ashkenazic-spiro', HUNGARIAN = 'ashkenazic-hungarian', CHABAD = 'ashkenazic-chabad';
+  /** the reading `id`'s verse count and its verses counted in `style` */
+  const got = (id: string, style: string) => [index.readings[id].m, index.readings[id].s[style] ?? 0];
+  it('b114-1: Ki Tissa "Shabbat Triennial year 1" (Ki Tissa~2) in Spiro: every verse (45; main had none)', () => {
+    expect(got('Ki Tissa~2', SPIRO)).toEqual([45, 45]);
+  });
+  it('b114-2: Ki Tissa "Shabbat Triennial year 2" (Ki Tissa~4) in Hungarian: every verse (47; main had none)', () => {
+    expect(got('Ki Tissa~4', HUNGARIAN)).toEqual([47, 47]);
+  });
+  it('b114-3: Ki Teitzei "Shabbat Triennial year 1" (Ki Teitzei~2) in Chabad: every verse (50; main had none)', () => {
+    expect(got('Ki Teitzei~2', CHABAD)).toEqual([50, 50]);
+  });
+  it('red: a capture credits its own melody only (Ki Tissa year 2 in Spiro, Ki Teitzei year 1 in Hungarian: not whole)', () => {
+    expect(got('Ki Tissa~4', SPIRO)[1]).toBeLessThan(47);
+    expect(got('Ki Teitzei~2', HUNGARIAN)[1]).toBeLessThan(50);
+  });
+  // a floor, not an equality: main's index before b114 (after b113) had 1045, 606, 10395
+  it('the front page count: at least 1048 of 1075 readings verified, 609 by a capture of the reading itself, 10422 verses (after b114)', () => {
+    const st = (committed as { stats: { verified: number; total: number; byCapture: number; verses: number } }).stats;
+    expect(st.total).toBe(1075);
+    expect(st.verified).toBeGreaterThanOrEqual(1048);
+    expect(st.byCapture).toBeGreaterThanOrEqual(609);
+    expect(st.verses).toBeGreaterThanOrEqual(10422);
+  });
+});
+
+// reference b116: the greedy verify plan, Pinchas "Shabbat" whole in Idelsohn (speak-b116), byte for byte at the first run
+describe('the committed index on the b116 reading', () => {
+  const IDEL = 'sephardic-moroccan-idelsohn';
+  /** the option of reading `row` named `key`, its id and badge in `style` */
+  const at = (row: string, key: string, style: string) => {
+    const r = sedrot.find((x) => x.name === row)!;
+    const i = r.options.findIndex((o) => o.name === key);
+    expect(i, `${row} ${key}`).toBeGreaterThanOrEqual(0);
+    const id = encodeReadingId({ kind: 'catalog', reading: row, optionIdx: i });
+    return { id, ...badgeFor(index, id, optionRows(r.options[i]), style) };
+  };
+  it('b116-1: Pinchas "Shabbat" in Idelsohn: every verse (168; main had 72), by capture', () => {
+    expect(at('Pinchas', 'Shabbat', IDEL)).toMatchObject({ id: 'Pinchas', n: 168, m: 168, level: 'verified', by: 'capture' });
+  });
+  it('b116-1 also makes whole: Triennial year 1 (60; main had 1), year 2 (52; main had 15), Weekday (13; main had 1)', () => {
+    expect(at('Pinchas', 'Shabbat Triennial year 1', IDEL)).toMatchObject({ id: 'Pinchas~2', n: 60, m: 60, level: 'verified' });
+    expect(at('Pinchas', 'Shabbat Triennial year 2', IDEL)).toMatchObject({ id: 'Pinchas~4', n: 52, m: 52, level: 'verified' });
+    expect(at('Pinchas', 'Weekday', IDEL)).toMatchObject({ id: 'Pinchas~9', n: 13, m: 13, level: 'verified' });
+  });
+  it('red: a capture credits its own melody only (Pinchas Shabbat in Common Melody: not whole)', () => {
+    expect(at('Pinchas', 'Shabbat', CM).level).not.toBe('verified');
+  });
+  // a floor, not an equality: main's index before b116 (after b114) had 1048, 609, 10422
+  it('the front page count: at least 1051 of 1075 readings verified, 611 by a capture of the reading itself, 10507 verses (after b116)', () => {
+    const st = (committed as { stats: { verified: number; total: number; byCapture: number; verses: number } }).stats;
+    expect(st.total).toBe(1075);
+    expect(st.verified).toBeGreaterThanOrEqual(1051);
+    expect(st.byCapture).toBeGreaterThanOrEqual(611);
+    expect(st.verses).toBeGreaterThanOrEqual(10507);
+  });
+});
+
+// reference b116a: the YK "Shacharit-Some Sephardim-Standard Melody" line, every tab but its book-less Shishi (speak-b116a-yk)
+describe('the committed index on the b116a line', () => {
+  const at = (row: string, key: string, style: string) => {
+    const r = sedrot.find((x) => x.name === row)!;
+    const i = r.options.findIndex((o) => o.name === key);
+    expect(i, `${row} ${key}`).toBeGreaterThanOrEqual(0);
+    const id = encodeReadingId({ kind: 'catalog', reading: row, optionIdx: i });
+    return { id, ...badgeFor(index, id, optionRows(r.options[i]), style) };
+  };
+  it('b116a-1: Lev 16:1-18 counts in Common Melody (18 of 39; main had none); still Partly verified: ours plays Shishi (Lev 16:19-34), the original does not', () => {
+    const b = at('Yom Kippur', 'Shacharit-Some Sephardim-Standard Melody', CM);
+    expect(b).toMatchObject({ n: 18, m: 39, level: 'partial' });
+    expect(index.readings[b.id].s[CM]).toBe(18);
+  });
+  it('red: the capture credits its own melody only (the same line in Binder: no Lev 16 count from it)', () => {
+    expect(at('Yom Kippur', 'Shacharit-Some Sephardim-Standard Melody', 'ashkenazic-binder').n ?? 0).toBeLessThan(18);
+  });
+});
+
+// reference b117: the greedy verify plan, two whole readings (speak-b117), both byte for byte at the first run
+describe('the committed index on the b117 readings', () => {
+  const SCHWARTZ = 'ashkenazic-n-schwartz';
+  /** the option of reading `row` named `key`, its id and badge in `style` */
+  const at = (row: string, key: string, style: string) => {
+    const r = sedrot.find((x) => x.name === row)!;
+    const i = r.options.findIndex((o) => o.name === key);
+    expect(i, `${row} ${key}`).toBeGreaterThanOrEqual(0);
+    const id = encodeReadingId({ kind: 'catalog', reading: row, optionIdx: i });
+    return { id, ...badgeFor(index, id, optionRows(r.options[i]), style) };
+  };
+  it('b117-1: Simchat Torah "Some Sephardim" in N.Schwartz: every verse (81; main had none), by capture', () => {
+    expect(at('Simchat Torah', 'Some Sephardim', SCHWARTZ)).toMatchObject({ id: 'Simchat Torah~1', n: 81, m: 81, level: 'verified', by: 'capture' });
+  });
+  it('b117-2: Ki Tissa "Shabbat Triennial year 3" in Common Melody: every verse (47; main had 45), by capture', () => {
+    expect(at('Ki Tissa', 'Shabbat Triennial year 3', CM)).toMatchObject({ id: 'Ki Tissa~6', n: 47, m: 47, level: 'verified', by: 'capture' });
+  });
+  it('red: a capture credits its own melody only (Some Sephardim in Kreinces, Ki Tissa year 3 in Binder: not whole)', () => {
+    expect(at('Simchat Torah', 'Some Sephardim', 'ashkenazic-kreinces').level).not.toBe('verified');
+    expect(at('Ki Tissa', 'Shabbat Triennial year 3', 'ashkenazic-binder').level).not.toBe('verified');
+  });
+  // a floor, not an equality: main's index before b117 (after b116) had 1051, 611, 10507
+  it('the front page count: at least 1053 of 1075 readings verified, 613 by a capture of the reading itself, 10507 verses (after b117)', () => {
+    const st = (committed as { stats: { verified: number; total: number; byCapture: number; verses: number } }).stats;
+    expect(st.total).toBe(1075);
+    expect(st.verified).toBeGreaterThanOrEqual(1053);
+    expect(st.byCapture).toBeGreaterThanOrEqual(613);
+    expect(st.verses).toBeGreaterThanOrEqual(10507);
+  });
+});
+
+// reference b118 1: the greedy verify plan, R'eh triennial year 2 whole in Halab (speak-b118), byte for byte at the first run
+describe('the committed index on the b118 reading', () => {
+  const HALAB = 'sephardic-syrian-halab-aleppo';
+  /** the option of reading `row` named `key`, its id and badge in `style` */
+  const at = (row: string, key: string, style: string) => {
+    const r = sedrot.find((x) => x.name === row)!;
+    const i = r.options.findIndex((o) => o.name === key);
+    expect(i, `${row} ${key}`).toBeGreaterThanOrEqual(0);
+    const id = encodeReadingId({ kind: 'catalog', reading: row, optionIdx: i });
+    return { id, ...badgeFor(index, id, optionRows(r.options[i]), style) };
+  };
+  it('b118-1: R\'eh "Shabbat Triennial year 2" in Halab: every verse (51; main had none), by capture', () => {
+    expect(at("R'eh", 'Shabbat Triennial year 2', HALAB)).toMatchObject({ id: "R'eh~4", n: 51, m: 51, level: 'verified', by: 'capture' });
+  });
+  it('red: the capture credits its own melody only (R\'eh year 2 in Common Melody: not whole)', () => {
+    expect(at("R'eh", 'Shabbat Triennial year 2', CM).level).not.toBe('verified');
+  });
+  // a floor, not an equality: main's index before b118 (after b117) had 1053, 613, 10507
+  it('the front page count: at least 1054 of 1075 readings verified, 614 by a capture of the reading itself, 10550 verses (after b118)', () => {
+    const st = (committed as { stats: { verified: number; total: number; byCapture: number; verses: number } }).stats;
+    expect(st.total).toBe(1075);
+    expect(st.verified).toBeGreaterThanOrEqual(1054);
+    expect(st.byCapture).toBeGreaterThanOrEqual(614);
+    expect(st.verses).toBeGreaterThanOrEqual(10550);
+  });
+});
+
+// reference b118 2 with R-GROUP-NEXT-SAME: the Vayeira golden agrees with ours to mark 3210 (Gen 20:17 still open, tt-nhk9)
+describe('the committed index on the b118 item 2 reading (R-GROUP-NEXT-SAME)', () => {
+  const at = (row: string, key: string, style: string) => {
+    const r = sedrot.find((x) => x.name === row)!;
+    const i = r.options.findIndex((o) => o.name === key);
+    expect(i, `${row} ${key}`).toBeGreaterThanOrEqual(0);
+    const id = encodeReadingId({ kind: 'catalog', reading: row, optionIdx: i });
+    return { id, ...badgeFor(index, id, optionRows(r.options[i]), style) };
+  };
+  it('b118-2: Vayeira "Shabbat Triennial year 2" in Rosowsky: at least 54 of 56 verses by capture (whole after b118a)', () => {
+    const b = at('Vayeira', 'Shabbat Triennial year 2', 'ashkenazic-rosowsky');
+    expect(b).toMatchObject({ id: 'Vayeira~4', m: 56 });
+    expect(b.n).toBeGreaterThanOrEqual(54);
+  });
+  // a floor: main's index before this change (after b118 1) had 10550 verses
+  it('the front page count: at least 1054 of 1075 verified, 614 by capture, 10604 verses (after R-GROUP-NEXT-SAME)', () => {
+    const st = (committed as { stats: { verified: number; total: number; byCapture: number; verses: number } }).stats;
+    expect(st.verified).toBeGreaterThanOrEqual(1054);
+    expect(st.byCapture).toBeGreaterThanOrEqual(614);
+    expect(st.verses).toBeGreaterThanOrEqual(10604);
+  });
+});
+
+// reference b118a (R-SHEWA-PATACH-HE-HOLAM) and b120: b118 item 2 and b120 byte for byte
+describe('the committed index after b118a and b120', () => {
+  const at = (row: string, key: string, style: string) => {
+    const r = sedrot.find((x) => x.name === row)!;
+    const i = r.options.findIndex((o) => o.name === key);
+    expect(i, `${row} ${key}`).toBeGreaterThanOrEqual(0);
+    const id = encodeReadingId({ kind: 'catalog', reading: row, optionIdx: i });
+    return { id, ...badgeFor(index, id, optionRows(r.options[i]), style) };
+  };
+  it('b118-2: Vayeira "Shabbat Triennial year 2" in Rosowsky: every verse (56; main had 54), by capture', () => {
+    expect(at('Vayeira', 'Shabbat Triennial year 2', 'ashkenazic-rosowsky')).toMatchObject({ id: 'Vayeira~4', n: 56, m: 56, level: 'verified', by: 'capture' });
+  });
+  it('b120-1: Vayeira "Shabbat Triennial year 2" in Binder Mod 2: every verse (56; main had none), by capture', () => {
+    expect(at('Vayeira', 'Shabbat Triennial year 2', 'ashkenazic-binder-mod-2')).toMatchObject({ id: 'Vayeira~4', n: 56, m: 56, level: 'verified', by: 'capture' });
+  });
+  it('b120-2: Ki Tavo "Shabbat" in Yerushalmi: every verse (122; main had none), by capture', () => {
+    expect(at('Ki Tavo', 'Shabbat', 'sephardic-yerushalmi')).toMatchObject({ n: 122, m: 122, level: 'verified', by: 'capture' });
+  });
+  it('red: a capture credits its own melody only (Vayeira year 2 in Common Melody, Ki Tavo in Halab: not whole)', () => {
+    expect(at('Vayeira', 'Shabbat Triennial year 2', CM).level).not.toBe('verified');
+    expect(at('Ki Tavo', 'Shabbat', 'sephardic-syrian-halab-aleppo').level).not.toBe('verified');
+  });
+  // a floor, not an equality: main's index before (after R-GROUP-NEXT-SAME) had 1054, 614, 10604
+  it('the front page count: at least 1057 of 1075 readings verified, 616 by a capture of the reading itself, 10678 verses (after b118a and b120)', () => {
+    const st = (committed as { stats: { verified: number; total: number; byCapture: number; verses: number } }).stats;
+    expect(st.total).toBe(1075);
+    expect(st.verified).toBeGreaterThanOrEqual(1057);
+    expect(st.byCapture).toBeGreaterThanOrEqual(616);
+    expect(st.verses).toBeGreaterThanOrEqual(10678);
+  });
+});
+
+// reference b119: the greedy verify plan, two whole readings (speak-b119), both byte for byte at the first run
+describe('the committed index on the b119 readings', () => {
+  const BHM = 'ashkenazic-binder-hi-holiday-mod', SPIRO = 'ashkenazic-spiro';
+  /** the option of reading `row` named `key`, its id and badge in `style` */
+  const at = (row: string, key: string, style: string) => {
+    const r = sedrot.find((x) => x.name === row)!;
+    const i = r.options.findIndex((o) => o.name === key);
+    expect(i, `${row} ${key}`).toBeGreaterThanOrEqual(0);
+    const id = encodeReadingId({ kind: 'catalog', reading: row, optionIdx: i });
+    return { id, ...badgeFor(index, id, optionRows(r.options[i]), style) };
+  };
+  it('b119-1: Yom Kippur "Shacharit Reform Alt.-Holiday Melody" in Binder Hi Holiday (Mod): every verse (26; main had 9), by capture', () => {
+    expect(at('Yom Kippur', 'Shacharit Reform Alt.-Holiday Melody', BHM)).toMatchObject({ id: 'Yom Kippur~6', n: 26, m: 26, level: 'verified', by: 'capture' });
+  });
+  it('b119-1 spillover: b111 1\'s "Shabbat Shacharit Reform-Holiday Melody" gains Deu 30:5-20 (26 of 26; main had 10, tabs 1-3)', () => {
+    expect(at('Yom Kippur', 'Shabbat Shacharit Reform-Holiday Melody', BHM)).toMatchObject({ id: 'Yom Kippur~8', n: 26, m: 26, level: 'verified' });
+  });
+  it('b119-2: Kohelet in Spiro: every verse (222; main had 38) on each of the three Kohelet lines, by capture', () => {
+    for (const [row, key] of [['Sukkot', 'Kohelet/Ecclesiastes'], ['Megillot', 'Kohelet (Ecclesiastes)'],
+      ['Megillat Kohelet (Ecclesiastes)', 'Kohelet/Ecclesiastes']] as const)
+      expect(at(row, key, SPIRO), row).toMatchObject({ n: 222, m: 222, level: 'verified', by: 'capture' });
+  });
+  it('red: a capture credits its own melody only (the Reform Alt. line in Binder High Holiday, Kohelet in Rosowsky/JTS: not whole)', () => {
+    expect(at('Yom Kippur', 'Shacharit Reform Alt.-Holiday Melody', 'ashkenazic-binder-high-holiday').level).not.toBe('verified');
+    expect(at('Sukkot', 'Kohelet/Ecclesiastes', 'ashkenazic-rosowsky-jts').level).not.toBe('verified');
+  });
+  // a floor, not an equality: main's index before b119 (after R-GROUP-NEXT-SAME) had 1054, 614, 10604
+  it('the front page count: at least 1058 of 1075 readings verified, 617 by a capture of the reading itself, 10762 verses (after b119)', () => {
+    const st = (committed as { stats: { verified: number; total: number; byCapture: number; verses: number } }).stats;
+    expect(st.total).toBe(1075);
+    expect(st.verified).toBeGreaterThanOrEqual(1058);
+    expect(st.byCapture).toBeGreaterThanOrEqual(617);
+    expect(st.verses).toBeGreaterThanOrEqual(10762);
+  });
+});
+
+// reference b121: the greedy verify plan, three whole readings (speak-b121), all byte for byte at the first run
+describe('the committed index on the b121 readings', () => {
+  const KREINCES = 'ashkenazic-kreinces', GASTER = 'sephardic-moses-gaster-spanish-portuguese', IDELSOHN = 'sephardic-moroccan-idelsohn';
+  /** the option of reading `row` named `key`, its id and badge in `style` */
+  const at = (row: string, key: string, style: string) => {
+    const r = sedrot.find((x) => x.name === row)!;
+    const i = r.options.findIndex((o) => o.name === key);
+    expect(i, `${row} ${key}`).toBeGreaterThanOrEqual(0);
+    const id = encodeReadingId({ kind: 'catalog', reading: row, optionIdx: i });
+    return { id, ...badgeFor(index, id, optionRows(r.options[i]), style) };
+  };
+  it('b121-1: Vayeitzei "Shabbat Triennial year 1" in Kreinces: every verse (61; main had none), by capture', () => {
+    expect(at('Vayeitzei', 'Shabbat Triennial year 1', KREINCES)).toMatchObject({ id: 'Vayeitzei~2', n: 61, m: 61, level: 'verified', by: 'capture' });
+  });
+  it('b121-1 spillover: Vayeitzei Weekday and Tol\'dot "Shabbat afternoon (Vayeitzei)" whole (13 each); Vayeitzei "Shabbat" 93 of 148 (main had 36)', () => {
+    expect(at('Vayeitzei', 'Weekday', KREINCES)).toMatchObject({ n: 13, m: 13, level: 'verified' });
+    expect(at("Tol'dot", 'Shabbat afternoon (Vayeitzei)', KREINCES)).toMatchObject({ n: 13, m: 13, level: 'verified' });
+    expect(at('Vayeitzei', 'Shabbat', KREINCES)).toMatchObject({ n: 93, m: 148 });
+  });
+  it('b121-2: Nitzavim "Shabbat afternoon (Vayeilech)" in Gaster: every verse (13; main had none), by capture; Vayeilech Weekday too', () => {
+    expect(at('Nitzavim', 'Shabbat afternoon (Vayeilech)', GASTER)).toMatchObject({ id: 'Nitzavim~6', n: 13, m: 13, level: 'verified', by: 'capture' });
+    expect(at('Vayeilech', 'Weekday', GASTER)).toMatchObject({ n: 13, m: 13, level: 'verified' });
+    expect(at('Vayeilech', 'Shabbat', GASTER)).toMatchObject({ n: 12, m: 30 });
+  });
+  it('b121-3: Va\'etchanan "Shabbat" in Idelsohn: every verse (122; main had none), by capture; its triennial years, Weekday, D\'varim\'s afternoon line and Tisha B\'Av Shacharit too', () => {
+    expect(at("Va'etchanan", 'Shabbat', IDELSOHN)).toMatchObject({ id: "Va'etchanan", n: 122, m: 122, level: 'verified', by: 'capture' });
+    for (const [row, key, m] of [["Va'etchanan", 'Shabbat Triennial year 1', 74], ["Va'etchanan", 'Shabbat Triennial year 2', 55],
+      ["Va'etchanan", 'Shabbat Triennial year 3', 66], ["Va'etchanan", 'Weekday', 15], ["D'varim", "Shabbat afternoon (Va'etchanan)", 15],
+      ["Tisha B'Av", "Tisha B'Av - Shacharit", 16]] as const)
+      expect(at(row, key, IDELSOHN), `${row} ${key}`).toMatchObject({ n: m, m, level: 'verified' });
+  });
+  it('red: a capture credits its own melody only (each line in Common Melody\'s neighbours: not whole)', () => {
+    expect(at('Vayeitzei', 'Shabbat Triennial year 1', 'ashkenazic-rosowsky').level).not.toBe('verified');
+    expect(at('Nitzavim', 'Shabbat afternoon (Vayeilech)', 'sephardic-yerushalmi').level).not.toBe('verified');
+    expect(at("Va'etchanan", 'Shabbat', 'sephardic-moroccan-casablanca').level).not.toBe('verified');
+  });
+  // a floor, not an equality: main's index before b121 (after b118a, b119 and b120) had 1061, 619, 10836
+  it('the front page count: at least 1064 of 1075 readings verified, 624 by a capture of the reading itself, 10862 verses (after b121)', () => {
+    const st = (committed as { stats: { verified: number; total: number; byCapture: number; verses: number } }).stats;
+    expect(st.total).toBe(1075);
+    expect(st.verified).toBeGreaterThanOrEqual(1064);
+    expect(st.byCapture).toBeGreaterThanOrEqual(624);
+    expect(st.verses).toBeGreaterThanOrEqual(10862);
+  });
+});
+
+// reference b122: the greedy verify plan, five whole readings (speak-b122), all byte for byte at the first run
+describe('the committed index on the b122 readings', () => {
+  const SCHUBERT = 'ashkenazic-schubert', WEISBERG = 'ashkenazic-weisberg', KREINCES = 'ashkenazic-kreinces', SPIRO = 'ashkenazic-spiro';
+  /** the option of reading `row` named `key`, its id and badge in `style` */
+  const at = (row: string, key: string, style: string) => {
+    const r = sedrot.find((x) => x.name === row)!;
+    const i = r.options.findIndex((o) => o.name === key);
+    expect(i, `${row} ${key}`).toBeGreaterThanOrEqual(0);
+    const id = encodeReadingId({ kind: 'catalog', reading: row, optionIdx: i });
+    return { id, ...badgeFor(index, id, optionRows(r.options[i]), style) };
+  };
+  it('b122-1: Mattot+Masei "Shabbat afternoon (D\'varim)" in Schubert: every verse (11; main had none in Schubert), by capture; Masei and D\'varim\'s afternoon line too', () => {
+    expect(at('Mattot+Masei', "Shabbat afternoon (D'varim)", SCHUBERT)).toMatchObject({ id: 'Mattot+Masei~14', n: 11, m: 11, level: 'verified', by: 'capture' });
+    expect(at('Masei', "Shabbat afternoon (D'varim)", SCHUBERT)).toMatchObject({ n: 11, m: 11, level: 'verified' });
+  });
+  // the catalog names the Haftarah lines without the picker's "Haftarah: " prefix
+  it('b122-2: B\'har "Haftarah: Chabad" in Weisberg: every verse (17; main had none), by capture; the longer Ashkenazim and Sephardim line 16 of 22', () => {
+    expect(at("B'har", 'Chabad', WEISBERG)).toMatchObject({ id: "B'har~15", n: 17, m: 17, level: 'verified', by: 'capture' });
+    expect(at("B'har", 'Most Ashkenazim and Sephardim', WEISBERG)).toMatchObject({ n: 16, m: 22 });
+  });
+  it('b122-3: Ki Teitzei "Shabbat" in Kreinces: every verse (110; main had none), by capture', () => {
+    expect(at('Ki Teitzei', 'Shabbat', KREINCES)).toMatchObject({ id: 'Ki Teitzei', n: 110, m: 110, level: 'verified', by: 'capture' });
+  });
+  it('b122-4 and 5: Vayeilech "Weekday" in Spiro and in Weisberg: every verse (13; main had none in either), by capture; Nitzavim\'s afternoon line too', () => {
+    for (const s of [SPIRO, WEISBERG]) {
+      expect(at('Vayeilech', 'Weekday', s), s).toMatchObject({ id: 'Vayeilech~14', n: 13, m: 13, level: 'verified', by: 'capture' });
+      expect(at('Nitzavim', 'Shabbat afternoon (Vayeilech)', s), s).toMatchObject({ n: 13, m: 13, level: 'verified' });
+    }
+  });
+  it('red: a capture credits its own melody only', () => {
+    expect(at('Mattot+Masei', "Shabbat afternoon (D'varim)", 'ashkenazic-kreinces').level).not.toBe('verified');
+    expect(at("B'har", 'Chabad', 'ashkenazic-spiro').level).not.toBe('verified');
+    expect(at('Ki Teitzei', 'Shabbat', SCHUBERT).level).not.toBe('verified');
+    // b126-5 (Nitzavim's afternoon line, the same Deu 31:1-13, in Chabad) made this whole in Chabad; Hungarian has none of it
+    expect(at('Vayeilech', 'Weekday', 'ashkenazic-hungarian').level).not.toBe('verified');
+  });
+  // a floor, not an equality: main's index before b122 (after b121) had 1064, 624, 10862
+  it('the front page count: at least 1065 of 1075 readings verified, 625 by a capture of the reading itself, 10862 verses (after b122)', () => {
+    const st = (committed as { stats: { verified: number; total: number; byCapture: number; verses: number } }).stats;
+    expect(st.total).toBe(1075);
+    expect(st.verified).toBeGreaterThanOrEqual(1065);
+    expect(st.byCapture).toBeGreaterThanOrEqual(625);
+    expect(st.verses).toBeGreaterThanOrEqual(10862);
+  });
+});
+
+// reference b123: the greedy verify plan, seven whole readings (speak-b123), all byte for byte at the first run
+describe('the committed index on the b123 readings', () => {
+  const PROPIS = 'ashkenazic-propis', JACOBSON = 'ashkenazic-j-jacobson', VOGEL = 'ashkenazic-eliot-vogel', CHABAD = 'ashkenazic-chabad';
+  const SCHWARTZ = 'ashkenazic-n-schwartz', ROSOWSKY = 'ashkenazic-rosowsky';
+  /** the option of reading `row` named `key`, its id and badge in `style` */
+  const at = (row: string, key: string, style: string) => {
+    const r = sedrot.find((x) => x.name === row)!;
+    const i = r.options.findIndex((o) => o.name === key);
+    expect(i, `${row} ${key}`).toBeGreaterThanOrEqual(0);
+    const id = encodeReadingId({ kind: 'catalog', reading: row, optionIdx: i });
+    return { id, ...badgeFor(index, id, optionRows(r.options[i]), style) };
+  };
+  it('b123-1 and 5: Nitzavim "Shabbat afternoon (Vayeilech)" in Propis and in J.Jacobson: every verse (13; main had none in either), by capture; Vayeilech Weekday too', () => {
+    for (const s of [PROPIS, JACOBSON]) {
+      expect(at('Nitzavim', 'Shabbat afternoon (Vayeilech)', s), s).toMatchObject({ id: 'Nitzavim~6', n: 13, m: 13, level: 'verified', by: 'capture' });
+      expect(at('Vayeilech', 'Weekday', s), s).toMatchObject({ n: 13, m: 13, level: 'verified' });
+    }
+  });
+  // the catalog names the Haftarah lines without the picker's "Haftarah: " prefix
+  it('b123-2, 3 and 6: B\'har "Haftarah: Chabad" in Eliot Vogel, Chabad and Propis: every verse (17; main had none in any), by capture; the longer line 16 of 22', () => {
+    for (const s of [VOGEL, CHABAD, PROPIS]) {
+      expect(at("B'har", 'Chabad', s), s).toMatchObject({ id: "B'har~15", n: 17, m: 17, level: 'verified', by: 'capture' });
+      expect(at("B'har", 'Most Ashkenazim and Sephardim', s), s).toMatchObject({ n: 16, m: 22 });
+    }
+  });
+  it('b123-4: Nasso "Haftarah" in N.Schwartz: every verse (24; main had none), by capture', () => {
+    expect(at('Nasso', 'Haftarah', SCHWARTZ)).toMatchObject({ id: 'Nasso~11', n: 24, m: 24, level: 'verified', by: 'capture' });
+  });
+  it('b123-7: Mattot+Masei "Shabbat afternoon (D\'varim)" in Rosowsky: every verse (11; main had none), by capture; Masei\'s afternoon line too', () => {
+    expect(at('Mattot+Masei', "Shabbat afternoon (D'varim)", ROSOWSKY)).toMatchObject({ id: 'Mattot+Masei~14', n: 11, m: 11, level: 'verified', by: 'capture' });
+    expect(at('Masei', "Shabbat afternoon (D'varim)", ROSOWSKY)).toMatchObject({ n: 11, m: 11, level: 'verified' });
+  });
+  it('red: a capture credits its own melody only', () => {
+    expect(at('Mattot+Masei', "Shabbat afternoon (D'varim)", PROPIS).level).not.toBe('verified');
+    expect(at("B'har", 'Chabad', 'ashkenazic-spiro').level).not.toBe('verified');
+    expect(at('Nasso', 'Haftarah', 'ashkenazic-common-melody').level).not.toBe('verified');
+  });
+  // a floor, not an equality: main's index before b123 (after R-QAMATS-NUN-MAQAF) had 1070, 628, 10863; b123 adds no new reading
+  it('the front page count: at least 1070 of 1075 readings verified, 628 by a capture of the reading itself, 10863 verses (after b123)', () => {
+    const st = (committed as { stats: { verified: number; total: number; byCapture: number; verses: number } }).stats;
+    expect(st.total).toBe(1075);
+    expect(st.verified).toBeGreaterThanOrEqual(1070);
+    expect(st.byCapture).toBeGreaterThanOrEqual(628);
+    expect(st.verses).toBeGreaterThanOrEqual(10863);
+  });
+});
+
+// reference b124: the greedy verify plan, five whole readings (speak-b124), all byte for byte at the first run
+describe('the committed index on the b124 readings', () => {
+  const KREINCES = 'ashkenazic-kreinces', BINDER = 'ashkenazic-binder', BINDER_MOD1 = 'ashkenazic-binder-mod-1';
+  const LANDAU = 'ashkenazic-landau', HUNGARIAN = 'ashkenazic-hungarian';
+  /** the option of reading `row` named `key`, its id and badge in `style` */
+  const at = (row: string, key: string, style: string) => {
+    const r = sedrot.find((x) => x.name === row)!;
+    const i = r.options.findIndex((o) => o.name === key);
+    expect(i, `${row} ${key}`).toBeGreaterThanOrEqual(0);
+    const id = encodeReadingId({ kind: 'catalog', reading: row, optionIdx: i });
+    return { id, ...badgeFor(index, id, optionRows(r.options[i]), style) };
+  };
+  it('b124-1: Vayeira "Shabbat" in Kreinces: every verse (147; main had none in Kreinces, and no melody whole), by capture; the triennial years and Weekday partly', () => {
+    expect(at('Vayeira', 'Shabbat', KREINCES)).toMatchObject({ id: 'Vayeira', n: 147, m: 147, level: 'verified', by: 'capture' });
+    expect(at('Vayeira', 'Weekday', KREINCES)).toMatchObject({ n: 12, m: 14, level: 'partial' });
+    expect(at('Vayeira', 'Shabbat Triennial year 3', KREINCES)).toMatchObject({ n: 55, m: 58, level: 'partial' });
+  });
+  it('b124-2 and 3: Mattot+Masei "Shabbat afternoon (D\'varim)" in Binder and in Binder/Mod 1: every verse (11; main had none in either), by capture; Masei\'s line and D\'varim Weekday too', () => {
+    for (const s of [BINDER, BINDER_MOD1]) {
+      expect(at('Mattot+Masei', "Shabbat afternoon (D'varim)", s), s).toMatchObject({ id: 'Mattot+Masei~14', n: 11, m: 11, level: 'verified', by: 'capture' });
+      expect(at('Masei', "Shabbat afternoon (D'varim)", s), s).toMatchObject({ n: 11, m: 11, level: 'verified' });
+      expect(at("D'varim", 'Weekday', s), s).toMatchObject({ n: 11, m: 11, level: 'verified' });
+    }
+  });
+  it('b124-4 and 5: Sh\'mot "Shabbat afternoon (Va\'eira)" in Landau and in Hungarian: every verse (12; main had none in either), by capture; Va\'eira Weekday too', () => {
+    for (const s of [LANDAU, HUNGARIAN]) {
+      expect(at("Sh'mot", "Shabbat afternoon (Va'eira)", s), s).toMatchObject({ id: "Sh'mot~8", n: 12, m: 12, level: 'verified', by: 'capture' });
+      expect(at("Va'eira", 'Weekday', s), s).toMatchObject({ n: 12, m: 12, level: 'verified' });
+    }
+  });
+  it('red: a capture credits its own melody only', () => {
+    expect(at('Vayeira', 'Shabbat', 'ashkenazic-common-melody').level).not.toBe('verified');
+    expect(at('Mattot+Masei', "Shabbat afternoon (D'varim)", 'ashkenazic-binder-mod-2').n).toBe(11); // b122/b123 neighbours: other captures
+    expect(at("Sh'mot", "Shabbat afternoon (Va'eira)", 'ashkenazic-spiro').level).not.toBe('verified');
+  });
+  // a floor, not an equality: main's index before b124 had 1070, 628, 10863; b124 adds Vayeira "Shabbat" (no melody whole before)
+  it('the front page count: at least 1071 of 1075 readings verified, 629 by a capture of the reading itself, 10863 verses (after b124)', () => {
+    const st = (committed as { stats: { verified: number; total: number; byCapture: number; verses: number } }).stats;
+    expect(st.total).toBe(1075);
+    expect(st.verified).toBeGreaterThanOrEqual(1071);
+    expect(st.byCapture).toBeGreaterThanOrEqual(629);
+    expect(st.verses).toBeGreaterThanOrEqual(10863);
+  });
+});
+
+// reference b125: the greedy verify plan, four whole readings (speak-b125), all byte for byte at the first run
+describe('the committed index on the b125 readings', () => {
+  const LANDAU = 'ashkenazic-landau', HUNGARIAN = 'ashkenazic-hungarian', SCHUBERT = 'ashkenazic-schubert', ROSOWSKY = 'ashkenazic-rosowsky';
+  /** the option of reading `row` named `key`, its id and badge in `style` */
+  const at = (row: string, key: string, style: string) => {
+    const r = sedrot.find((x) => x.name === row)!;
+    const i = r.options.findIndex((o) => o.name === key);
+    expect(i, `${row} ${key}`).toBeGreaterThanOrEqual(0);
+    const id = encodeReadingId({ kind: 'catalog', reading: row, optionIdx: i });
+    return { id, ...badgeFor(index, id, optionRows(r.options[i]), style) };
+  };
+  it('b125-4: R\'eh "Shabbat" in Rosowsky: every verse (126; no melody had it whole), by capture', () => {
+    expect(at("R'eh", 'Shabbat', ROSOWSKY)).toMatchObject({ id: "R'eh", n: 126, m: 126, level: 'verified', by: 'capture' });
+  });
+  it('b125-1 and 2: Mattot+Masei "Shabbat afternoon (D\'varim)" in Landau and in Hungarian: every verse (11), by capture; Masei\'s line and D\'varim Weekday too', () => {
+    for (const s of [LANDAU, HUNGARIAN]) {
+      expect(at('Mattot+Masei', "Shabbat afternoon (D'varim)", s), s).toMatchObject({ id: 'Mattot+Masei~14', n: 11, m: 11, level: 'verified', by: 'capture' });
+      expect(at('Masei', "Shabbat afternoon (D'varim)", s), s).toMatchObject({ n: 11, m: 11, level: 'verified' });
+      expect(at("D'varim", 'Weekday', s), s).toMatchObject({ n: 11, m: 11, level: 'verified' });
+    }
+  });
+  it('b125-3: Sh\'mot "Shabbat afternoon (Va\'eira)" in Schubert: every verse (12), by capture; Va\'eira Weekday too', () => {
+    expect(at("Sh'mot", "Shabbat afternoon (Va'eira)", SCHUBERT)).toMatchObject({ id: "Sh'mot~8", n: 12, m: 12, level: 'verified', by: 'capture' });
+    expect(at("Va'eira", 'Weekday', SCHUBERT)).toMatchObject({ n: 12, m: 12, level: 'verified' });
+  });
+  it('red: a capture credits its own melody only', () => {
+    expect(at("R'eh", 'Shabbat', 'ashkenazic-common-melody').level).not.toBe('verified');
+    expect(at("Sh'mot", "Shabbat afternoon (Va'eira)", 'ashkenazic-spiro').level).not.toBe('verified');
+  });
+  // a floor, not an equality: main's index before b125 had 1071, 629, 10863; b125 adds R'eh "Shabbat" (no melody whole before)
+  it('the front page count: at least 1072 of 1075 readings verified, 630 by a capture of the reading itself, 10863 verses (after b125)', () => {
+    const st = (committed as { stats: { verified: number; total: number; byCapture: number; verses: number } }).stats;
+    expect(st.total).toBe(1075);
+    expect(st.verified).toBeGreaterThanOrEqual(1072);
+    expect(st.byCapture).toBeGreaterThanOrEqual(630);
+    expect(st.verses).toBeGreaterThanOrEqual(10863);
+  });
+});
+
+// reference b126: the greedy verify plan, six whole readings (speak-b126), all byte for byte at the first run
+describe('the committed index on the b126 readings', () => {
+  const PROPIS = 'ashkenazic-propis', CASABLANCA = 'sephardic-moroccan-casablanca', WEISBERG = 'ashkenazic-weisberg';
+  const SPIRO = 'ashkenazic-spiro', CHABAD = 'ashkenazic-chabad', BINDER = 'ashkenazic-binder';
+  const REEH_ERC = "Haftarah R'eh with first & last Shabbat Erev Rosh Chodesh verses";
+  const HACHODESH_ERC = 'Shabbat HaChodesh+Erev Rosh Chodesh: Some Sephardim and Chabad (Ezekial 45:18-46:15)';
+  /** the option of reading `row` named `key`, its id and badge in `style` */
+  const at = (row: string, key: string, style: string) => {
+    const r = sedrot.find((x) => x.name === row)!;
+    const i = r.options.findIndex((o) => o.name === key);
+    expect(i, `${row} ${key}`).toBeGreaterThanOrEqual(0);
+    const id = encodeReadingId({ kind: 'catalog', reading: row, optionIdx: i });
+    return { id, ...badgeFor(index, id, optionRows(r.options[i]), style) };
+  };
+  it('b126-3: R\'eh "Haftarah R\'eh with first & last Shabbat Erev Rosh Chodesh verses" in Weisberg: every verse (14), by capture; its Chabad line (the same tabs) too', () => {
+    expect(at("R'eh", REEH_ERC, WEISBERG)).toMatchObject({ id: "R'eh~15", n: 14, m: 14, level: 'verified', by: 'capture' });
+    expect(at("R'eh", `${REEH_ERC}-Chabad`, WEISBERG)).toMatchObject({ id: "R'eh~18", n: 14, m: 14, level: 'verified', by: 'capture' });
+  });
+  it('b126-4: "Shabbat HaChodesh+Erev Rosh Chodesh: Some Sephardim and Chabad" in Spiro: every verse (25), by capture, in Vayakhel+P\'kudei, P\'kudei and Tazria', () => {
+    expect(at("Vayakhel+P'kudei", HACHODESH_ERC, SPIRO)).toMatchObject({ id: "Vayakhel+P'kudei~23", n: 25, m: 25, level: 'verified', by: 'capture' });
+    for (const row of ["P'kudei", 'Tazria']) expect(at(row, HACHODESH_ERC, SPIRO), row).toMatchObject({ n: 25, m: 25, level: 'verified', by: 'capture' });
+  });
+  it('b126-6: Chayei Sarah "Haftarah" in Binder: every verse (31), by capture', () => {
+    expect(at('Chayei Sarah', 'Haftarah', BINDER)).toMatchObject({ id: 'Chayei Sarah~10', n: 31, m: 31, level: 'verified', by: 'capture' });
+  });
+  it('b126-1, 2 and 5: the three afternoon readings, every verse, by capture; the lines that read the same verses too', () => {
+    expect(at("Sh'mot", "Shabbat afternoon (Va'eira)", PROPIS)).toMatchObject({ id: "Sh'mot~8", n: 12, m: 12, level: 'verified', by: 'capture' });
+    expect(at("Va'eira", 'Weekday', PROPIS)).toMatchObject({ n: 12, m: 12, level: 'verified' });
+    expect(at('Mattot+Masei', "Shabbat afternoon (D'varim)", CASABLANCA)).toMatchObject({ id: 'Mattot+Masei~14', n: 11, m: 11, level: 'verified', by: 'capture' });
+    expect(at('Masei', "Shabbat afternoon (D'varim)", CASABLANCA)).toMatchObject({ n: 11, m: 11, level: 'verified' });
+    expect(at("D'varim", 'Weekday', CASABLANCA)).toMatchObject({ n: 11, m: 11, level: 'verified' });
+    expect(at('Nitzavim', 'Shabbat afternoon (Vayeilech)', CHABAD)).toMatchObject({ id: 'Nitzavim~6', n: 13, m: 13, level: 'verified', by: 'capture' });
+  });
+  it('red: a capture credits its own melody only', () => {
+    expect(at("R'eh", REEH_ERC, 'ashkenazic-common-melody').by).toBe('verses');
+    expect(at('Chayei Sarah', 'Haftarah', SPIRO).level).not.toBe('verified');
+    expect(at("Vayakhel+P'kudei", HACHODESH_ERC, WEISBERG).level).not.toBe('verified');
+  });
+  // a floor, not an equality: main's index before b126 had 1072, 630, 10863; b126 makes five readings whole by a capture
+  // of their own (R'eh's two Erev Rosh Chodesh Haftarah lines, the HaChodesh+Erev Rosh Chodesh Haftarah in three rows)
+  it('the front page count: at least 1072 of 1075 readings verified, 635 by a capture of the reading itself, 10863 verses (after b126)', () => {
+    const st = (committed as { stats: { verified: number; total: number; byCapture: number; verses: number } }).stats;
+    expect(st.total).toBe(1075);
+    expect(st.verified).toBeGreaterThanOrEqual(1072);
+    expect(st.byCapture).toBeGreaterThanOrEqual(635);
+    expect(st.verses).toBeGreaterThanOrEqual(10863);
   });
 });

@@ -5,7 +5,7 @@
 //   1  ISA29:18-29:18  0..48   W:/$FM:(94W. sung `SH AH` (mark 1): decides docs/EXCEPTIONS.md E2 for the -u ending,
 //      R-QAMATS-SHEWA-U (syllabify.ts Q1u): red on the old book rule (R-QAMATS-SHEWA-PSALM read `SH O` outside Psalms).
 //   2  1SA11:1-11:1    0..67   K.:RFT-LF71/NW. sung `R O` (marks 51-52): decides E1, the tav closure is not the feature
-//      (our Q1 already reads `R O`; Ps 16:5 M:NFT- stays a per-word known diff, tt-6xne).
+//      (our Q1 already reads `R O`; Ps 16:5 M:NFT- is now read by R-QAMATS-NUN-MAQAF, tt-6xne).
 // Results: docs/OBSERVED.md "reference batch qa1".
 import fs from 'node:fs';
 import path from 'node:path';

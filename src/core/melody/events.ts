@@ -44,6 +44,9 @@ export type NoteEvent = {
   /** R-PSALM-EMPTY-SYL (units.ts joinEmptyStich): the empty note of the bare `=` before the word, lent to it (`lent` set
    *  too). A Play from the `=` word itself starts with it (golden b53-5c 146:1 / 72:1 from the empty unit). */
   leadEmpty?: true;
+  /** R-KETIV-MAQAF-LEAD (units.ts): a note of a word whose first syllable is the unread ketiv before it and whose own
+   *  last syllable is not sung: the staff hyphenates it as the cut word it is (staff/model.ts) */
+  ketivLead?: true;
   /** STAFF-AUX-BEND (reference b32 4): the PITCHBEND the note was melodised with, when it differs from the reading style's
    *  (auxRuns: 0 from the first aux verse on). The staff draws the note at this bend (core/staff/model.ts staffItems). */
   bend?: number;
@@ -407,6 +410,7 @@ export function melodyForVerses(verses: VerseIn[], style: Style, opts: MelodyOpt
             stressed: s.stressed, continues: j < ns.length - 1,
             unit: n.unit, trope: n.trope, context: n.context, rule: n.rule, ...(si < (w.lent ?? 0) ? { lent: true as const } : {}),
             ...(w.leadEmpty && si === 0 ? { lent: true as const, leadEmpty: true as const } : {}),
+            ...(w.ketivLead ? { ketivLead: true as const } : {}),
           });
         });
       });

@@ -2,7 +2,7 @@
 // resolves (`#custom%3A<name>/0/<slot>`), the form, and a .ttreading file dropped anywhere on the window (OURS).
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { JSX } from 'preact';
-import { CUSTOM_PREFIX, customCatalog, openedName, upsert, type CustomReading } from '../../core/custom/custom';
+import { CUSTOM_PREFIX, customCatalog, openedName, readChapters, upsert, type CustomReading } from '../../core/custom/custom';
 import { EXTENSION } from '../../core/custom/exchange';
 import { tabParts, type SedrotReading } from '../../core/catalog/sedrot';
 import type { Style } from '../../core/melody/tropedef';
@@ -29,6 +29,8 @@ export function useCustom({ data, prefs, setPrefs, styles, choose, notify }: Arg
   const [showing, setShowing] = useState(false);
   const [last, setLast] = useState<string | null>(null);
   const catalog = useMemo(() => (data ? [...data.catalog, ...customCatalog(draft ? upsert(list, draft) : list, data.db)] : null), [data, list, draft]);
+  /** sedrot.xml's own readings only (R-CUSTOM-READ-CHAPTER): a custom reading never widens the lists */
+  const read = useMemo(() => (data ? readChapters(data.catalog) : undefined), [data]);
 
   const store = (l: CustomReading[], p?: Prefs) => {
     if (loaded.readOnly || !saveCustom(l)) return false;
@@ -85,7 +87,7 @@ export function useCustom({ data, prefs, setPrefs, styles, choose, notify }: Arg
   }, []);
 
   const dialog = showing && data
-    ? <CustomReadings db={data.db} list={list} prefs={prefs} styles={styles} initial={last}
+    ? <CustomReadings db={data.db} list={list} prefs={prefs} styles={styles} read={read} initial={last}
       onStore={(l, p) => {
         const ok = store(l, p);
         // a saved or deleted name: the stored reading (or none) replaces the one last opened under that name

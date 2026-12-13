@@ -92,10 +92,10 @@ it('smoke: every read word in the whole corpus syllabifies, with a stressed syll
     });
   }
   expect(words).toBeGreaterThan(130000);
-  // Known oddities in the source text (not syllabifier rules): an unpointed `PPP`, and two words whose
+  // Known oddities in the source text (not syllabifier rules): two words whose
   // only accent is a meteg (they are joined to the next word without a maqaf). And one rule's word: the divine name sung
   // on its first syllable alone (R-NAME-PREPOS-FIRST, syllabify.ts N5): one chatef syllable, unstressed, as the golden
   // sings it (b65-8 `E1`, no `'`).
-  expect(empty).toEqual(['isa 66:25 PPP']);
+  expect(empty).toEqual([]); // Isa 66:25's unpointed `PPP` is a placeholder row, not a verse (R-PPP-ROW, tt-qmqe)
   expect(unstressed.sort()).toEqual(['2ki 5:27 W.75/B:/ZAR:(/:AKF', 'eze 36:4 14Y:HWIH?', 'hab 2:8 K.I75Y']);
 }, 30_000); // whole-corpus sweep: 7.1 s at nice 19, load 13 (bead tt-mlb)

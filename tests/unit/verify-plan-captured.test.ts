@@ -1,11 +1,14 @@
 // scripts/lib/verify-plan-captured.ts: verify-plan never re-proposes a reading the reference already captured (tt-2lup).
 import { describe, expect, it } from 'vitest';
 import {
-  blockedOn, capturedWhole, consonants, coverageOf, creditPending, fixQueue, goldenPrefix, NOT_OFFERED, notPending, offeredCands, offeredPaths, overlay,
-  parseGoldenCalls, pendingItems, proposable, reachableCands, type Coverage,
+  blockedOn, capturedWhole, consonants, coverageOf, creditPending, fixQueue, goldenPrefix, madeIn, NOT_OFFERED, notPending, offeredCands, offeredPaths, overlay,
+  parseGoldenCalls, pendingItems, proposable, reachableCands, STEP_RULE, type Coverage,
 } from '../../scripts/lib/verify-plan-captured';
+import fs from 'node:fs';
+import path from 'node:path';
 import { parseSedrot, type SedrotOption } from '../../src/core/catalog/sedrot';
 import { absFromIso } from '../../src/core/calendar/hebrew';
+import { pickerRange } from '../../src/core/calendar/picker';
 import { encodeReadingId } from '../../src/mobile/profile';
 import { readData } from '../helpers/data';
 
@@ -33,6 +36,19 @@ describe('a golden laid over our call', () => {
     const g = parseGoldenCalls(callText(['a', 'b', 'c', 'x', 'e', 'f']))[0];
     expect(overlay(g, ours, occ, 2, id, text)).toEqual({ same: ['PSA 77:1\ta\nb', 'PSA 77:3\te\nf'], differs: [] });
   });
+  // tt-7n9n: the golden one mark ahead (a vowel-only note 'u' opens 77:2): 77:2's consonants agree, its sof pasuq doesn't
+  // ('w' a vowel-only note, 'r' a rest: no consonants, as in the calls)
+  const shifted = parseGoldenCalls(callText(['a', 'b', 'u', 'c', 'w.', 'e']))[0];
+  const ours2 = parseGoldenCalls(callText(['a', 'b', 'c', 'w.', 'r', 'e']))[0];
+  const occ2 = [{ id: 'PSA 77:1', marks: [0, 1] }, { id: 'PSA 77:2', marks: [2, 3, 4] }];
+  const vowelless = (_n: number, b: string) => (['u', 'w.', 'r'].includes(b) ? '' : b);
+  it('RED (step rule off): a verse shifted by a vowel-only mark reads as a known diff', () => {
+    STEP_RULE.on = false;
+    try { expect(overlay(shifted, ours2, occ2, 2, id, vowelless).differs).toEqual(['PSA 77:2\tc\nw.\nr']); } finally { STEP_RULE.on = true; }
+  });
+  it('GREEN (tt-7n9n): a verse whose sof pasuq is on another mark in the golden is out of step: not covered', () => {
+    expect(overlay(shifted, ours2, occ2, 2, id, vowelless)).toEqual({ same: ['PSA 77:1\ta\nb'], differs: [] });
+  });
   it('the default text is the marks\' consonants: a pitch or duration diff keeps them, another word does not', () => {
     expect(consonants(3, 'L <0,174>A1<326,174> ')).toBe(consonants(3, 'L <0,180>A1<300,180> '));
     expect(consonants(3, 'L <0,174>A1<326,174> ')).not.toBe(consonants(3, 'D <0,174>A1<326,174> '));
@@ -41,6 +57,26 @@ describe('a golden laid over our call', () => {
     const g = parseGoldenCalls(callText(['a', 'b', 'c', 'D']))[0];
     expect(overlay({ ...g, head: 'other' }, ours, occ, 2, id, text)).toEqual({ same: [], differs: [] });
     expect(overlay(g, ours, occ, 4, id, text)).toEqual({ same: [], differs: [] });
+  });
+  // tt-titt: the Ki Tissa Shabbat golden sings 30:13 mid-aliyah, exactly our call of Ki Tissa Shabbat; laid over Ki
+  // Tissa Weekday, where 30:13 ends the Kohen aliyah (END_OF_ALIYAH), our call sings it otherwise. The golden says
+  // nothing about that position: neither covered nor a known diff. A verse the golden sings like none of our calls stays one.
+  const posOvs = [
+    { sk: 'T', golden: 'kt-shabbat.txt', same: ['exo 30:13\tmid'], differs: ['exo 30:20\tx'] }, // over Ki Tissa Shabbat
+    { sk: 'T', golden: 'kt-shabbat.txt', same: [], differs: ['exo 30:13\tend', 'exo 30:20\tx'] }, // over Ki Tissa Weekday
+  ];
+  it('RED (position rule off): a verse sung otherwise at another reading\'s aliyah end counts as a known diff', () => {
+    expect([...coverageOf(posOvs, { position: false }).knownDiff.get('T')!].sort()).toEqual(['exo 30:13\tend', 'exo 30:20\tx']);
+  });
+  it('GREEN (tt-titt): a golden that sings the verse as our call of another reading says nothing about this position', () => {
+    const cov = coverageOf(posOvs);
+    expect([...cov.knownDiff.get('T')!]).toEqual(['exo 30:20\tx']);
+    expect(cov.covered.get('T')!.has('exo 30:13\tend')).toBe(false);
+    expect(cov.covered.get('T')!.has('exo 30:13\tmid')).toBe(true);
+  });
+  it('control (tt-titt): the rule is per golden: another golden\'s same verse does not excuse this golden\'s diff', () => {
+    const cov = coverageOf([{ sk: 'T', golden: 'a.txt', same: ['v\tp'], differs: [] }, { sk: 'T', golden: 'b.txt', same: [], differs: ['v\tq'] }]);
+    expect([...cov.knownDiff.get('T')!]).toEqual(['v\tq']);
   });
   it('a pair the same in one golden and different in another is not a known diff', () => {
     const cov = coverageOf([{ sk: 'S', same: ['v\th'], differs: [] }, { sk: 'S', same: [], differs: ['v\th', 'w\th'] }]);
@@ -150,6 +186,45 @@ describe('a reading no picker row offers is never proposed (door b81 item 3: pla
   });
 });
 
+describe('a reading offered only years away is reached by pressing ±year on (tt-last3: the front page\'s last three)', () => {
+  // Tzav "Haftarah", Pinchas "Before 17th of Tammuz" and Vayakhel "Sephardim and Chabad" are plain haftarot that fall on
+  // a plain Shabbat in no range within two years of 13-Dec-2026, so the planner never proposed them. The original's ±year
+  // buttons step on (M7: +9 observed): -4 holds Tzav 19-Mar-2022 and, in Israel, Pinchas 16-Jul-2022; +8 Vayakhel 2035.
+  const sedrot = parseSedrot(readData('encodings/sedrot.xml'));
+  const today = absFromIso('2026-12-13');
+  const near = offeredPaths(sedrot, today, { far: false });
+  const wide = offeredPaths(sedrot, today);
+  const LAST3 = ['Tzav~10', 'Pinchas~11', 'Vayakhel~24'];
+  it('the three are the haftarot named (positive control on the ids)', () => {
+    const opt = (k: string) => { const [rd, i] = k.split('~'); return sedrot.find((x) => x.name === rd)!.options[+i]; };
+    expect(LAST3.map((k) => `${opt(k).type} ${opt(k).name} ${opt(k).parts.map((p) => p.raw).join(' ')}`)).toEqual([
+      'Haftarah Haftarah JER7:21-8:3 JER9:22-9:23', 'Haftarah Before 17th of Tammuz 1KI18:46-19:21', 'Haftarah Sephardim and Chabad 1KI7:13-7:26']);
+  });
+  it('RED: the near span alone (0, ±1, ±2) offers none of them', () => {
+    expect(near.size).toBeGreaterThan(300);
+    expect(LAST3.filter((k) => near.has(k))).toEqual([]);
+  });
+  it('GREEN: the far span offers each, from the nearest row', () => {
+    expect(wide.get('Tzav~10')).toMatchObject({ locale: 'diaspora', off: -4, filter: 'all', row: 'Tzav', dates: '19-Mar-2022', list: 'Haftarah readings (Tzav)', line: 'Haftarah' });
+    expect(wide.get('Pinchas~11')).toMatchObject({ locale: 'israel', off: -4, row: 'Pinchas', dates: '16-Jul-2022', line: 'Haftarah: Before 17th of Tammuz' });
+    expect(wide.get('Vayakhel~24')).toMatchObject({ locale: 'diaspora', off: 8, row: 'Vayakhel', dates: '3-Mar-2035', line: 'Haftarah: Sephardim and Chabad' });
+  });
+  it('the far walk lands where pickerRange does (the row lies in pickerRange(today, -4) and (today, +8))', () => {
+    const inside = (iso: string, off: number, l: 'diaspora' | 'israel') => { const r = pickerRange(today, off, l), a = absFromIso(iso); return a >= r.from && a <= r.to; };
+    expect([inside('2022-03-19', -4, 'diaspora'), inside('2022-07-16', -4, 'israel'), inside('2035-03-03', 8, 'diaspora')]).toEqual([true, true, true]);
+    expect([inside('2022-03-19', -2, 'diaspora'), inside('2035-03-03', 2, 'diaspora')]).toEqual([false, false]);
+  });
+  it('every reading the near span offers keeps its path; plain V+P "Shabbat" and the Rosh Chodesh Tazria stay unoffered', () => {
+    const moved = [...near].filter(([k, p]) => JSON.stringify(wide.get(k)) !== JSON.stringify(p)).map(([k]) => k);
+    expect(moved).toEqual([]);
+    expect(wide.size).toBeGreaterThan(near.size);
+    const r = sedrot.find((x) => x.name === "Vayakhel+P'kudei")!, t = sedrot.find((x) => x.name === 'Tazria')!;
+    const vp = encodeReadingId({ kind: 'catalog', reading: r.name, optionIdx: r.options.findIndex((o) => o.name === 'Shabbat' && o.cycle === '0') });
+    const trc = encodeReadingId({ kind: 'catalog', reading: t.name, optionIdx: t.options.findIndex((o) => o.name === 'Shabbat' && o.cycle === '0' && o.type === 'Torah' && o.attr('SPECIAL') === 'ThreeTorahs') });
+    expect([wide.has(vp), wide.has(trc)]).toEqual([false, false]);
+  });
+});
+
 describe('a reading already requested from the door, not yet gated, is never proposed again (tt-qj5p)', () => {
   // The request file as the reference has it: b81 gated (its goldens are in), then the planner's b83 relabelled by hand as
   // "# Batch 82" (in flight), and a qa batch of picker observations (no planner items).
@@ -218,5 +293,57 @@ describe('a reading already requested from the door, not yet gated, is never pro
       expect(pendingItems(REQ, gated)).toEqual([]);
       expect(notPending(cands, pendingItems(REQ, gated))).toEqual(cands);
     } finally { gatedSet.delete('b82'); }
+  });
+});
+
+describe('a capture the door has made is never proposed again, whatever its verdict (tt-h9u2)', () => {
+  // Current main data: the reference's request file, the golden files and the test-matrix manifest, read as verify-plan.ts
+  // reads them. b106 item 3 (Tazria haftarah, Common Melody) was gated with a known diff and re-proposed as b112 item 1;
+  // b111 item 1 (YK 2028 Reform-Holiday, Binder Hi Holiday (Mod)) is gated on tabs 1-3, the original's whole Play, and
+  // was re-proposed in b116, b117 and b118: the coverage rule cannot see either (verses not covered, or another text).
+  const ROOT = path.resolve(__dirname, '../..');
+  const REQ_FILE = process.env.TT_PENDING_REQUESTS ?? '$TT_HANDOFF/requests/js-verification-batch-6.md';
+  const text = fs.readFileSync(REQ_FILE, 'utf8');
+  const goldens = fs.readdirSync(path.join(ROOT, 'tests/fixtures/golden'));
+  const manifest = fs.readFileSync(path.join(ROOT, 'scripts/lib/test-matrix-manifest.ts'), 'utf8');
+  // verify-plan.ts's `gated` and the made test, inline (as the planner writes them)
+  const gated = (label: string) => { const p = goldenPrefix(label); return goldens.some((f) => f.startsWith(`${p}-`)) && manifest.includes(`'${p}-`); };
+  const made = (label: string, n: number) => { const p = `${goldenPrefix(label)}-${n}-`; return goldens.some((f) => f.startsWith(p)) && manifest.includes(`'${p}`); };
+  // every catalogue reading in three melodies, labelled as the planner labels it (nameOf)
+  const sedrot = parseSedrot(readData('encodings/sedrot.xml'));
+  const CM = 'Ashkenazic - Common Melody', BHH = 'Ashkenazic - Binder Hi Holiday (Mod)', SPIRO = 'Ashkenazic - Spiro';
+  const cands = sedrot.flatMap((rd) => rd.options.flatMap((op) => [CM, BHH, SPIRO].map((m) => {
+    const label = `${rd.name} / ${op.name}${op.type === 'Haftarah' ? ' (haftarah)' : ''}`;
+    return { key: `${label}|${m}`, label, sk: `T|${m}` };
+  })));
+  const TAZRIA = 'Tazria / Haftarah (haftarah)|' + CM, YK = 'Yom Kippur / Shabbat Shacharit Reform-Holiday Melody|' + BHH;
+
+  it('positive control: both repeats are candidates, and their goldens are in and gated', () => {
+    const keys = cands.map((c) => c.key);
+    expect(keys).toContain(TAZRIA);
+    expect(keys).toContain(YK);
+    expect([gated('106'), gated('111'), made('106', 3), made('111', 1)]).toEqual([true, true, true, true]);
+    expect(madeIn(goldens, manifest)('111', 1)).toBe(true);
+  });
+  it('RED before the fix: neither repeat is proposed (b106 item 3, b111 item 1)', () => {
+    const kept = notPending(cands, pendingItems(text, gated, made)).map((c) => c.key);
+    expect(kept).not.toContain(TAZRIA);
+    expect(kept).not.toContain(YK);
+  });
+  it('GREEN: the same readings in another melody, and readings never requested, are still proposed', () => {
+    const kept = notPending(cands, pendingItems(text, gated, made)).map((c) => c.key);
+    expect(kept).toContain('Tazria / Haftarah (haftarah)|' + BHH);
+    expect(kept).toContain('Yom Kippur / Shabbat Shacharit Reform-Holiday Melody|' + CM);
+    expect(kept.length).toBeGreaterThan(cands.length * 0.8);
+  });
+  it('made items come flagged (never credited); an item of a gated batch with no golden of its own is not listed', () => {
+    const REQ = ['# Batch 81 (2026-12-10)', '1. A / Shabbat, melody "M" (~5 min).', '2. B / Shabbat, melody "M" (~5 min).', '# Batch 82 (2026-12-10)', '1. C / Shabbat, melody "M" (~5 min).'].join('\n');
+    const fake = madeIn(['b81-1-a.txt'], "captures: ['b81-1-a.txt']");
+    expect(pendingItems(REQ, (l) => l === '81', fake)).toEqual([
+      { batch: '81', label: 'A / Shabbat', melody: 'M', made: true },
+      { batch: '82', label: 'C / Shabbat', melody: 'M' },
+    ]);
+    // a golden the manifest does not name is not made (not gated yet)
+    expect(madeIn(['b81-1-a.txt'], '')('81', 1)).toBe(false);
   });
 });

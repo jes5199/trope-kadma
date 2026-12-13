@@ -4,7 +4,7 @@
 //
 // Usage: nice -n 19 npx tsx scripts/verify-plan.ts [--all-styles] [--no-ranges] [--out docs/verify-plan.md]
 //          [--first-batch 71] [--request bNN | --request PATH] [--request-batch K] [--names-weight W | --no-names]
-//          [--pending PATH | --no-pending]
+//          [--pending PATH | --no-pending] [--today YYYY-MM-DD]
 //   --pending PATH: the reference's request file (default $TT_HANDOFF/requests/js-verification-batch-6.md, or
 //   $TT_PENDING_REQUESTS). Every item of a batch there with no gate yet (no tests/fixtures/golden/bNN-* named in the
 //   test-matrix manifest) is IN FLIGHT and never proposed again (tt-qj5p: plan the next batch while the last is gated).
@@ -44,13 +44,16 @@
 // misses it; such a reading counts for no candidate. A verse whose text differs at its mark numbers (the golden is
 // another arrangement past some point) is not covered: it says nothing about that verse. The report lists them as "Blocked on our fix", ranked by the
 // (reading, style) pairs each known-diff verse's fix would unlock: our fix queue.
+// MADE (tt-h9u2): the coverage rule misses a capture whose reading stays partial: a verse it holds in another text, or
+// verses it never reached (b111 1: the original plays tabs 1-3 of 7). So the request file is read for made items too:
+// an item of a gated batch whose golden (bNN-n-*) the manifest names is dropped by its (label, melody), never credited.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { buildValidationIndex, inputHash, MIN_RUN, type Opt } from './validation-index';
 import { parseGoldenCalls, overlay, coverageOf, capturedWhole, blockedOn, fixQueue, offeredCands, offeredPaths, reachableCands, type Blocked,
-  goldenPrefix, pendingItems, notPending, candPendingKey, pendingKey, type PendingItem } from './lib/verify-plan-captured';
+  goldenPrefix, pendingItems, madeIn, notPending, candPendingKey, pendingKey, type PendingItem } from './lib/verify-plan-captured';
 import { stylesOfType, defaultStyle, styleType } from '../src/core/melody/styles';
 import type { Style } from '../src/core/melody/tropedef';
 import { parseGroup } from '../src/core/speak/parse';
@@ -82,7 +85,11 @@ const REQUEST_LABEL = reqArgs.find((a) => /^b\d+$/.test(a));
 const REQUEST = reqArgs.find((a) => !/^b\d+$/.test(a)) ?? path.join(ROOT, 'docs/b66-request.md');
 const NAME_WEIGHT = argv.includes('--no-names') ? 0 : argv.includes('--names-weight') ? Number(argv[argv.indexOf('--names-weight') + 1]) : NAME_WEIGHT_DEFAULT;
 if (!(NAME_WEIGHT >= 0)) throw new Error('--names-weight: a number >= 0');
-const TODAY = absFromIso('2026-12-09');
+// the reference's clock: the picker's ranges follow the capture date, so the rows are searched around today (--today ISO to
+// plan for another day). It was pinned at 2026-12-09: by 12-13 the -2 range no longer held Chanukah 2023 (tt-last3).
+const TODAY_ISO = argv.includes('--today') ? argv[argv.indexOf('--today') + 1] : new Date().toISOString().slice(0, 10);
+if (!/^\d{4}-\d{2}-\d{2}$/.test(TODAY_ISO)) throw new Error(`--today: a date YYYY-MM-DD, not ${TODAY_ISO}`);
+const TODAY = absFromIso(TODAY_ISO);
 const PENDING = argv.includes('--no-pending') ? null : argv.includes('--pending') ? argv[argv.indexOf('--pending') + 1]
   : process.env.TT_PENDING_REQUESTS ?? '$TT_HANDOFF/requests/js-verification-batch-6.md';
 if (PENDING && !fs.existsSync(PENDING)) throw new Error(`--pending: no request file at ${PENDING} (--no-pending to plan without it)`);
@@ -242,7 +249,7 @@ const coverage = (() => {
     const k = `${o.id}\u0001${o.type}\u0001${c.style}`;
     const s = byPair.get(k) ?? new Set<string>(); s.add(c.golden); byPair.set(k, s);
   }
-  const ovs: { sk: string; same: string[]; differs: string[] }[] = [];
+  const ovs: { sk: string; golden: string; same: string[]; differs: string[] }[] = [];
   for (const [k, gs] of byPair) {
     const [id, type, sname] = k.split('\u0001');
     const st = styleOf(type, sname);
@@ -252,7 +259,7 @@ const coverage = (() => {
     if (!ours) continue;
     for (const g of gs) {
       if (!gCalls.has(g)) gCalls.set(g, parseGoldenCalls(fs.readFileSync(path.join(GOLDEN_DIR, g), 'latin1')));
-      for (const gc of gCalls.get(g)!) ovs.push({ sk: `${type}|${sname}`, ...overlay(gc, ours.call, ours.occ, MIN_RUN, (x) => h12(x)) });
+      for (const gc of gCalls.get(g)!) ovs.push({ sk: `${type}|${sname}`, golden: g, ...overlay(gc, ours.call, ours.occ, MIN_RUN, (x) => h12(x)) });
     }
   }
   return coverageOf(ovs);
@@ -482,6 +489,7 @@ function addRangeCands(sks: Iterable<string>) {
         candKeys.add(c.key);
         if (capturedWhole(coverage, c.sk, c.pairs)) continue; // a range already captured (tt-2lup)
         if (pendingKeys.has(candPendingKey(c))) { pendingRanges++; continue; } // a range requested, in flight (tt-qj5p)
+        if (madeKeys.has(candPendingKey(c))) continue; // a range the reference has made (tt-h9u2)
         cands.push(c); scores.set(c.key, score(gainOf(c), c));
       }
     }
@@ -494,6 +502,8 @@ const negControl = already ? { label: `${already.label} in ${already.sk}`, ...ga
 log(`CONTROL (b): ${negControl ? `${negControl.label}: N gain ${negControl.n.length}, by-capture gain ${negControl.cap}, name cells ${negControl.names.length}` : 'no captured reading found'}`);
 if (negControl && (negControl.n.length || negControl.cap || negControl.names.length)) throw new Error(`negative control failed: an already captured reading gains${negControl.names.length ? ` (name cells ${negControl.names.slice(0, 3).join(', ')})` : ''}`);
 
+/** every candidate's (label, style) before control (c): control (g)'s instrument */
+const allCandKeys = new Set(cands.map(candPendingKey));
 // ── (c) already captured (tt-2lup): drop every candidate whose pairs a golden already covers. Its control: the
 // captured reading of (b) must be among them (else the coverage instrument is blind); and not every candidate may be.
 const capturedCands = cands.filter((c) => capturedWhole(coverage, c.sk, c.pairs));
@@ -509,17 +519,33 @@ log(`CONTROL (c): ${capturedCands.length} (reading, style) candidates already ca
 // test-matrix manifest names too. Its controls: if items are pending, at least one must match a candidate (else the
 // matcher is blind: the planner's item format changed); an applied item must gain nothing more (as control (b)); and
 // after the plan, no pick of any batch may be a pending item (checked below the batches).
-let pendingList: PendingItem[] = [], pendingRanges = 0, pendingDropped = 0;
+// MADE (tt-h9u2): an item of a gated batch whose golden is in (bNN-n-*, named by the manifest) is a capture the reference
+// has made. It is never proposed again, whatever its gate's verdict (a pinned known diff, or the original playing less
+// than ours: b106 3, b111 1, re-proposed in b112 and b116-b118), and it is not credited (the index already holds what
+// it recorded). Its control: the made items in the planner's format must match some candidate (else the matcher is blind).
+let pendingList: PendingItem[] = [], madeList: PendingItem[] = [], pendingRanges = 0, pendingDropped = 0, madeDropped = 0;
 const N_TODAY = vAny.size, C_TODAY = cAny.size;
-const pendingKeys = new Set<string>();
+const pendingKeys = new Set<string>(), madeKeys = new Set<string>();
 {
   if (PENDING) {
     const GOLDEN_DIR = path.join(ROOT, 'tests/fixtures/golden');
     const goldens = fs.readdirSync(GOLDEN_DIR);
     const manifest = fs.readFileSync(path.join(ROOT, 'scripts/lib/test-matrix-manifest.ts'), 'utf8');
     const gated = (label: string) => { const p = goldenPrefix(label); return goldens.some((f) => f.startsWith(`${p}-`)) && manifest.includes(`'${p}-`); };
-    pendingList = pendingItems(fs.readFileSync(PENDING, 'utf8'), gated);
+    const listed = pendingItems(fs.readFileSync(PENDING, 'utf8'), gated, madeIn(goldens, manifest));
+    pendingList = listed.filter((p) => !p.made);
+    madeList = listed.filter((p) => p.made);
     for (const p of pendingList) pendingKeys.add(pendingKey(p.label, p.melody));
+    for (const p of madeList) madeKeys.add(pendingKey(p.label, p.melody));
+    const shaped = madeList.filter((p) => p.label.includes(' / '));
+    if (shaped.length && !shaped.some((p) => allCandKeys.has(pendingKey(p.label, p.melody))))
+      throw new Error(`control (g) failed: ${shaped.length} made items in the planner's format, yet none matches a candidate (the item matcher is blind)`);
+  }
+  {
+    const kept = notPending(cands, madeList);
+    madeDropped = cands.length - kept.length;
+    cands.splice(0, cands.length, ...kept);
+    log(`CONTROL (g): ${madeList.length} items the door has made (gated batches, golden in); ${madeDropped} more (reading, style) candidates dropped as made (control (c) did not see them: a known diff, or the original plays less); ${cands.length} left`);
   }
   const kept = notPending(cands, pendingList), dropped = cands.length - kept.length;
   pendingDropped = dropped;
@@ -527,7 +553,7 @@ const pendingKeys = new Set<string>();
   // planner-shaped items (a catalogue reading "R / option", or a custom range) that match no candidate at all
   const keysAll = new Set(cands.map(candPendingKey));
   const unmatched = pendingList.filter((p) => !keysAll.has(pendingKey(p.label, p.melody)) && (p.label.includes(' / ') || p.label.startsWith('Custom ')));
-  if (pendingList.some((p) => p.label.includes(' / ')) && !dropped)
+  if (pendingList.some((p) => p.label.includes(' / ')) && !pendingList.some((p) => allCandKeys.has(pendingKey(p.label, p.melody))))
     throw new Error(`control (f) failed: ${pendingList.length} items pending (batch ${batchesIn.join(', ')}), yet none matches a candidate (the item matcher is blind)`);
   // count each pending capture as made (applyCand: hoisted; it reads only the model's state, built above)
   const pendingCands = cands.filter((c) => !kept.includes(c));
@@ -624,8 +650,8 @@ for (const p of plan) {
 }
 // control (f), the gate: no batch of the plan proposes an item already requested (incl. a range added mid-greedy)
 {
-  const bad = batches.flatMap((b) => b.picks.filter((p) => pendingKeys.has(candPendingKey(p.c))).map((p) => `${b.name}: ${p.c.label} in ${p.c.sk}`));
-  if (bad.length) throw new Error(`control (f) failed: a pending (requested, not yet gated) item is proposed again: ${bad.join('; ')}`);
+  const bad = batches.flatMap((b) => b.picks.filter((p) => pendingKeys.has(candPendingKey(p.c)) || madeKeys.has(candPendingKey(p.c))).map((p) => `${b.name}: ${p.c.label} in ${p.c.sk}`));
+  if (bad.length) throw new Error(`control (f) failed: a pending or made item is proposed again: ${bad.join('; ')}`);
   log(`CONTROL (f): no batch proposes a pending item (${pendingKeys.size} pending; ${pendingRanges} custom-range candidates dropped as requested)`);
 }
 const nGain = (b: Batch) => b.picks.reduce((a, p) => a + p.n.length, 0);
@@ -751,6 +777,7 @@ L.push('');
 L.push(`Readings the door has already captured in a style (a golden covers every verse: scripts/lib/verify-plan-captured.ts) are not proposed again: ${capturedCands.length} (reading, style) candidates dropped. Where a covered verse differs from our call (a known diff, ours to fix), the reading counts for no capture. ${blocked.length} (reading, style) pairs wait on such a fix; ${blocked.filter((b) => !b.otherMissing && !b.rowsMissing).length} of them need nothing else.`);
 L.push('');
 L.push(`Readings already requested from the door and not yet gated (tt-qj5p: a batch in the request file with no goldens yet) are not proposed again: ${pendingList.length} items pending${pendingList.length ? ` (batch ${[...new Set(pendingList.map((p) => p.batch))].join(', ')})` : ''}, ${pendingDropped} (reading, style) candidates and ${pendingRanges} custom ranges dropped. They count as captured byte-exact: the plan starts from N ${N0} (today ${N_TODAY}), by capture ${C0} (today ${C_TODAY}).`);
+L.push(`Captures the door has already made (tt-h9u2: an item of a gated batch whose golden is in) are not proposed again either, whatever their gate's verdict: ${madeList.length} items made, ${madeDropped} (reading, style) candidates dropped that the coverage rule did not (a pinned known diff, or the original playing less than ours).`);
 L.push('');
 L.push('The fix queue, by (reading, style) pairs unlocked: "unlocks" = pairs that the fix of every known-diff verse they list makes Verified (nothing else missing), "alone" = of those, the ones this verse alone blocks; "needs" = every blocked pair that lists it.');
 L.push('');
@@ -817,7 +844,8 @@ function pickerPath(o: Opt): string | null {
   const p = offered.get(o.id);
   if (!p) return null;
   const where = [p.locale === 'diaspora' ? 'Diaspora' : 'In Israel', p.filter === 'all' ? 'All Readings' : p.filter === 'megillot' ? 'Megillot only' : 'Tehillim only',
-    p.off === 0 ? 'the default range' : `the range ${p.off > 0 ? '+' : ''}${p.off} year`].join(', ');
+    p.off === 0 ? 'the default range' : Math.abs(p.off) === 1 ? `the range ${p.off > 0 ? '+' : ''}${p.off} year`
+      : `the range ${p.off > 0 ? '+' : ''}${p.off} years (press ${p.off > 0 ? '+year' : '-year'} ${Math.abs(p.off)} times from the default range)`].join(', ');
   const cycle = p.cycle ? `, cycle dropdown "${CYCLE_LABELS.find(([c]) => c === p.cycle)![1]}"` : '';
   return `Select reading (${where}${cycle}): row "${p.row}${p.dates ? ` | ${p.dates}` : ''}", list "${p.list}", option "${p.line}"`;
 }
