@@ -179,7 +179,7 @@ try {
     open: await page.getAttribute('#info .m-info-open', 'href'), legacy: await page.getAttribute('#info a[href="/legacy/"]', 'href') };
   check(info.h1 === 'Trope Kadma' && info.title === 'Trope Kadma' && info.app === 0 && info.open === READ_HOME && info.legacy === '/legacy/'
     && /A reconstruction of Thomas Buchler's Trope Trainer/.test((await page.textContent('#info')) ?? ''), 'the info page shows its text and links (no reader)', info);
-  const count = (await page.textContent('#info .n-test'))?.match(/[\d,]+ of [\d,]+ verses, and [\d,]+ of [\d,]+ whole readings/)?.[0] ?? null;
+  const count = (await page.textContent('#info .n-test'))?.match(/[\d,]+ of [\d,]+ verses, and [\d,]+ of the [\d,]+ whole readings the original offers/)?.[0] ?? null;
   check(!!count && !/\{\{/.test((await page.textContent('#info')) ?? ''), 'the info page shows the generated count', count);
   // the most recent fix (src/mobile/fixWhen.ts): under a day after last-fix.json's timestamp the page says its Pacific
   // time of day, later the build's date. A context of its own, its clock fixed, so the rest of the run keeps real time.

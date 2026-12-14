@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   blockedOn, capturedWhole, consonants, coverageOf, creditPending, fixQueue, goldenPrefix, madeIn, NOT_OFFERED, notPending, offeredCands, offeredPaths, overlay,
-  parseGoldenCalls, pendingItems, proposable, reachableCands, STEP_RULE, type Coverage,
+  isRangeLabel, parseGoldenCalls, parseRangeLabel, pendingCredit, pendingItems, PENDING_RANGES, proposable, rangeLabel, reachableCands, STEP_RULE, type Coverage,
 } from '../../scripts/lib/verify-plan-captured';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -345,5 +345,94 @@ describe('a capture the door has made is never proposed again, whatever its verd
     ]);
     // a golden the manifest does not name is not made (not gated yet)
     expect(madeIn(['b81-1-a.txt'], '')('81', 1)).toBe(false);
+  });
+});
+
+describe('a pending custom range is credited as made too (tt-fy5f: b129 "from 339" after b128\'s 352; NUM29:25-26 -> 24-26)', () => {
+  // b130 in flight: a catalogue reading and the custom range NUM29:25-26, both Common Melody. Sukkot Day 3 (two readings)
+  // misses only NUM 29:25-26; Mattot+Masei pm misses only what its own capture records.
+  const REQ = [
+    '# Batch 130 (2026-12-13), verification captures: readings Verified in Common Melody per door-hour (plan phase 2)', '',
+    '1. Custom NUM29:25-29:26, melody "Ashkenazic - Common Melody" (~6 min). Custom reading, TYPE TORAH, Reading 1 exactly NUM29:25-29:26 (as b64); speak capture.',
+    '2. Mattot+Masei / Shabbat afternoon (D\'varim), melody "Ashkenazic - Common Melody" (~9 min). Select reading ...',
+    '8. Custom Haftarah EZE ch. 46, melody "Ashkenazic - Common Melody" (~16 min). Custom reading, TYPE HAFTARAH, book EZE ...',
+  ].join('\n');
+  const CM = 'Ashkenazic - Common Melody', T = 'Torah|' + CM, H = 'Haftarah|' + CM;
+  const lastVerse = (code: string, ch: number) => (code === 'EZE' && ch === 46 ? 24 : code === 'NUM' && ch === 29 ? 39 : undefined);
+  type C = { key: string; label: string; sk: string; pairs: Set<string>; min: number };
+  // the range builder (verify-plan's rangeCand in miniature): every verse of the range, content "cm"
+  const range = (label: string): C | null => {
+    const rg = parseRangeLabel(label, lastVerse);
+    if (!rg) return null;
+    const pairs = new Set<string>();
+    for (let ch = rg.from.ch; ch <= rg.to.ch; ch++)
+      for (let v = ch === rg.from.ch ? rg.from.v : 1; v <= (ch === rg.to.ch ? rg.to.v : lastVerse(rg.code, ch)!); v++) pairs.add(`${rg.code.toLowerCase()} ${ch}:${v}\tcm`);
+    return { key: label, label: rangeLabel(rg), sk: rg.type === 'haftarah' ? H : T, pairs, min: 5 + pairs.size / 10 };
+  };
+  const mattot: C = { key: 'mattot-pm', label: "Mattot+Masei / Shabbat afternoon (D'varim)", sk: T, pairs: new Set(['deu 1:1\tcm']), min: 9 };
+  const cands: C[] = [mattot];
+  const missing = new Map([
+    ['sukkot-d3-wk', { sk: T, pairs: ['num 29:25\tcm', 'num 29:26\tcm'] }],
+    ['sukkot-d3-sh', { sk: T, pairs: ['num 29:25\tcm', 'num 29:26\tcm'] }],
+    ['mattot-pm', { sk: T, pairs: ['deu 1:1\tcm'] }],
+    ['hachodesh-ash', { sk: H, pairs: ['eze 46:1\tcm', 'eze 46:2\tcm'] }],
+  ]);
+  const pend = pendingItems(REQ, () => false);
+  // b130's own plan said: these three captures verify all four readings (its "to Y")
+  const Y = 4;
+  // the windows the next plan's range search builds around the still-missing NUM 29:25-26 (rangeCandsFor's four places)
+  const windows = ['Custom NUM29:25-29:25', 'Custom NUM29:26-29:26', 'Custom NUM29:25-29:26', 'Custom NUM29:24-29:26', 'Custom NUM29:25-29:27', 'Custom NUM29:24-29:25']
+    .map((l) => range(l)!);
+  const next = (credit: C[]) => {
+    const left = creditPending(missing, credit);
+    return { X: missing.size - left.size, proposed: proposable(notPending(windows, pend), left, coverageOf([])).map((g) => g.cand.label) };
+  };
+
+  it('the labels round-trip: Torah chapter:verse, Haftarah whole chapters', () => {
+    expect(parseRangeLabel('Custom NUM29:25-29:26', lastVerse)).toEqual({ code: 'NUM', from: { ch: 29, v: 25 }, to: { ch: 29, v: 26 }, type: 'torah' });
+    expect(parseRangeLabel('Custom Haftarah EZE ch. 46', lastVerse)).toEqual({ code: 'EZE', from: { ch: 46, v: 1 }, to: { ch: 46, v: 24 }, type: 'haftarah' });
+    expect(parseRangeLabel('Custom 1KI18:46-19:21', lastVerse)?.code).toBe('1KI');
+    for (const l of ['Custom NUM29:24-29:26', 'Custom Haftarah EZE ch. 46', 'Custom EXO33:19-33:19']) expect(rangeLabel(parseRangeLabel(l, lastVerse)!)).toBe(l);
+    expect(parseRangeLabel("Mattot+Masei / Shabbat afternoon (D'varim)", lastVerse)).toBeNull();
+  });
+  it('RED (pending ranges off, the old planner): the ranges are not credited, X falls short of Y, and the next window creeps one verse wider', () => {
+    PENDING_RANGES.on = false;
+    try {
+      const { credit, unbuilt } = pendingCredit(cands, pend, range);
+      expect(credit.map((c) => c.key)).toEqual(['mattot-pm']);
+      expect(unbuilt).toEqual([]);
+      const { X, proposed } = next(credit);
+      expect(X).toBe(1);
+      expect(X).toBeLessThan(Y);
+      expect(proposed).toContain('Custom NUM29:24-29:26'); // b131 item 1
+      expect(proposed).not.toContain('Custom NUM29:25-29:26'); // its own window: dropped as pending
+    } finally { PENDING_RANGES.on = true; }
+  });
+  it('GREEN: both pending ranges are credited, X = Y, and no window around NUM 29:25-26 is proposed again', () => {
+    const { credit, unbuilt } = pendingCredit(cands, pend, range);
+    expect(credit.map((c) => c.label)).toEqual(["Mattot+Masei / Shabbat afternoon (D'varim)", 'Custom NUM29:25-29:26', 'Custom Haftarah EZE ch. 46']);
+    expect(unbuilt).toEqual([]);
+    expect(next(credit)).toEqual({ X: Y, proposed: [] });
+  });
+  it('GREEN: a verse the pending range does not hold is still missing, and its window (only) is proposed', () => {
+    const miss24 = new Map([...missing, ['sukkot-d4', { sk: T, pairs: ['num 29:24\tcm', 'num 29:25\tcm'] }]]);
+    const left = creditPending(miss24, pendingCredit(cands, pend, range).credit);
+    expect(left.get('sukkot-d4')?.pairs).toEqual(['num 29:24\tcm']);
+    expect(proposable(notPending(windows, pend), left, coverageOf([]))[0].cand.label).toBe('Custom NUM29:24-29:25');
+  });
+  it('a custom item that builds no candidate is reported (the planner fails on it), never silently skipped', () => {
+    const { unbuilt } = pendingCredit(cands, pend, (l) => (l.includes('Haftarah') ? null : range(l)));
+    expect(unbuilt.map((p) => p.label)).toEqual(['Custom Haftarah EZE ch. 46']);
+  });
+  it('control: the real request file\'s planner-shaped custom items parse; hand-written ones are not taken for ranges', () => {
+    const real = '$TT_HANDOFF/requests/js-verification-batch-6.md';
+    if (!fs.existsSync(real)) return;
+    const items = pendingItems(fs.readFileSync(real, 'utf8'), () => false).filter((p) => p.label.startsWith('Custom '));
+    const shaped = items.filter((p) => isRangeLabel(p.label));
+    expect(shaped.length).toBeGreaterThan(5);
+    expect(shaped.filter((p) => !parseRangeLabel(p.label, () => 30)).map((p) => p.label)).toEqual([]);
+    expect(isRangeLabel('Custom range Gen 43:29 (one verse)')).toBe(false);
+    expect(isRangeLabel('Custom 2KI5:17-5:18 (two verses)')).toBe(false);
+    expect(pendingCredit([], [{ batch: '54b', label: 'Custom range Gen 43:29 (one verse)', melody: CM }], () => null)).toEqual({ credit: [], unbuilt: [] });
   });
 });

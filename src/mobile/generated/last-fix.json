@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-12T23:00:00Z",
-  "phrase": "\"m'nat\" (\"my portion\") now sings its \"a\" as the original does, \"m'nat chelki\" (Psalm 16:5)",
-  "batch": "ps-book1",
-  "rule": "R-QAMATS-NUN-MAQAF"
+  "at": "2026-12-13T23:00:00Z",
+  "phrase": "\"he'anan\" (\"the cloud\") at the start of the Maftir now sings the plain tipcha as the original does, not the End of Book melisma (Exodus 40:34)",
+  "batch": "b135",
+  "rule": "R-EOB-CARRY-FIRST"
 }

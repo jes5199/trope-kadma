@@ -46,4 +46,9 @@ describe('fillInfoStats', () => {
     applyFixWhen(root, new Date('2026-12-12T08:30:00Z'));
     expect(root.textContent).toBe(`The most recent: ${FIX.phrase}, fixed on 9 December 2026.`);
   });
+  it('{{REST}}: "the rest" while some reading is unverified; "the remaining verses" once every reading is (N = M)', () => {
+    const st = { byCapture: 0, verses: 5, verseTotal: 9 };
+    expect(fillInfoStats('{{N}} of {{M}}; {{REST}} have not', { ...st, verified: 3, total: 4 })).toBe('3 of 4; the rest have not');
+    expect(fillInfoStats('{{N}} of {{M}}; {{REST}} have not', { ...st, verified: 4, total: 4 })).toBe('4 of 4; the remaining verses have not');
+  });
 });

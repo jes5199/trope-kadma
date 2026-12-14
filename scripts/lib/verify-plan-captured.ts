@@ -333,3 +333,52 @@ export function creditPending<M extends { sk: string; pairs: readonly string[] }
   }
   return out;
 }
+
+/**
+ * A custom range candidate (b64 Custom reading). Its request label is what the reference's file holds, so a pending range is
+ * found again by parsing the label back: Torah "Custom EXO33:19-33:19" (chapter:verse), Haftarah "Custom Haftarah EZE
+ * ch. 46" or "ch. 45-46" (whole chapters: the last verse is the chapter's own, `lastVerse(code, ch)`).
+ */
+export type RangeSpec = { code: string; from: { ch: number; v: number }; to: { ch: number; v: number }; type: 'torah' | 'haftarah' };
+export const rangeLabel = (r: RangeSpec): string => r.type === 'haftarah'
+  ? `Custom Haftarah ${r.code} ch. ${r.from.ch}${r.to.ch !== r.from.ch ? `-${r.to.ch}` : ''}`
+  : `Custom ${r.code}${r.from.ch}:${r.from.v}-${r.to.ch}:${r.to.v}`;
+/** a label in the planner's own custom-range shape (a hand-written item, "Custom range Gen 43:29 (one verse)", is not) */
+export const isRangeLabel = (label: string): boolean => /^Custom (Haftarah [A-Z0-9]+ ch\. \d+(-\d+)?|[A-Z0-9]+?\d+:\d+-\d+:\d+)$/.test(label);
+export function parseRangeLabel(label: string, lastVerse: (code: string, ch: number) => number | undefined): RangeSpec | null {
+  let m = /^Custom Haftarah ([A-Z0-9]+) ch\. (\d+)(?:-(\d+))?$/.exec(label);
+  if (m) {
+    const from = +m[2], to = m[3] ? +m[3] : from, v = lastVerse(m[1], to);
+    return v ? { code: m[1], from: { ch: from, v: 1 }, to: { ch: to, v }, type: 'haftarah' } : null;
+  }
+  m = /^Custom ([A-Z0-9]+?)(\d+):(\d+)-(\d+):(\d+)$/.exec(label);
+  return m ? { code: m[1], from: { ch: +m[2], v: +m[3] }, to: { ch: +m[4], v: +m[5] }, type: 'torah' } : null;
+}
+
+/** tt-fy5f: pending custom ranges are credited too (off: the old planner, the RED tests' switch) */
+export const PENDING_RANGES = { on: true };
+/**
+ * The pending captures to count as made (tt-qj5p) before the greedy starts: every candidate a pending item names, AND
+ * every pending custom range, built from its label (`buildRange`: the range's candidate in that melody, or null). The
+ * range candidates are not in `cands` yet (the planner builds them around the missing verses, after this), so before
+ * tt-fy5f a pending range matched nothing and was never credited: the plan's start (b129 "from 339", the gate measured
+ * 352; b131 "from 402", b130 said 409) fell short of the batch before's end, and with the range's own window dropped
+ * as pending, the next one around the same uncredited verses was proposed instead, one verse wider (EXO33:19 ->
+ * EXO33:18-19, DEU32:3 -> DEU32:2-3, NUM29:25-26 -> NUM29:24-26). Only items in the planner's range shape (isRangeLabel)
+ * are built; `unbuilt`: those that built nothing (the planner fails on them).
+ */
+export function pendingCredit<C extends { label: string; sk: string }>(cands: readonly C[], pending: readonly PendingItem[],
+  buildRange: (label: string, melody: string) => C | null): { credit: C[]; unbuilt: PendingItem[] } {
+  const keys = new Set(pending.map((p) => pendingKey(p.label, p.melody)));
+  const credit = cands.filter((c) => keys.has(candPendingKey(c)));
+  const unbuilt: PendingItem[] = [];
+  if (PENDING_RANGES.on) {
+    const have = new Set(credit.map(candPendingKey));
+    for (const p of pending) {
+      if (!isRangeLabel(p.label) || have.has(pendingKey(p.label, p.melody))) continue;
+      const c = buildRange(p.label, p.melody);
+      if (c && candPendingKey(c) === pendingKey(p.label, p.melody)) { credit.push(c); have.add(candPendingKey(c)); } else unbuilt.push(p);
+    }
+  }
+  return { credit, unbuilt };
+}

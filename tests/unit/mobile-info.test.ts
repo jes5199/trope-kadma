@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { LEGACY_HOME, READINGS_PATH, READ_HOME } from '../../src/mobile/base';
 import { fixedOn } from '../../src/mobile/fixWhen';
+import { UNOFFERED } from '../../src/core/catalog/unoffered';
 import { fillInfoStats, formatCount, parseFixAt, readInfoStats, readLastFix } from '../../tools/mobile-route-plugin';
 
 // mobile.html as the build serves it: {{N}} of {{M}} filled from the generated validation index (never literals here)
@@ -26,7 +27,7 @@ const TEXT = [
   'Browse all readings',
   "Trope Kadma brings Thomas Buchler's Trope Trainer to the web. It chants with the program's original voices, and it reads the original readings, melodies and lessons.",
   "Read about Thomas Buchler and Trope Trainer in Input: \"His software sang the words of God. Then it went silent.\"",
-  `Early test version. Trope Kadma can chant every verse of every reading. We are still checking it, line by line, against recordings of the original program, and fixing every difference we find. The most recent: ${FIX.phrase}, ${FIX_ON}. So far we have confirmed that ${formatCount(STATS.verses!)} of ${formatCount(STATS.verseTotal!)} verses, and ${formatCount(STATS.verified)} of ${formatCount(STATS.total)} whole readings, match the original exactly; the rest have not been confirmed yet. A badge on each reading shows how far it has been checked.`,
+  `Early test version. Trope Kadma can chant every verse of every reading. We are still checking it, line by line, against recordings of the original program, and fixing every difference we find. The most recent: ${FIX.phrase}, ${FIX_ON}. So far we have confirmed that ${formatCount(STATS.verses!)} of ${formatCount(STATS.verseTotal!)} verses, and ${formatCount(STATS.verified)} of the ${formatCount(STATS.total)} whole readings the original offers, match the original exactly; ${STATS.verified < STATS.total ? 'the rest' : 'the remaining verses'} have not been confirmed yet. That count takes each reading the original lists once. It leaves out the original's demo readings and the lines its calendar never lists, and counts the five Megillot once each, in the single "Megillot" reading the original lists them under. A badge on each reading shows how far it has been checked.`,
   'Not affiliated. This is a non-commercial software preservation and research project. Trope Kadma is not affiliated with Kinnor Software or with Hazzan Solutions. Kinnor Software ceased operations in 2019. Hazzan Solutions makes its own TropeTrainer, at tropetrainer.com.',
   "The original program. Copies of Trope Trainer's installers and manuals are preserved at the Internet Archive. We use data from these disc images to power this web app.",
   // the DECtalk card (its closing sentence rests on tests/dectalk/audio-m499-prefix.test.ts)
@@ -85,14 +86,26 @@ describe('the info page (mobile.html #info)', () => {
       if (/^https?:/.test(a.getAttribute('href')!)) expect(a.getAttribute('rel')).toBe('noopener');
     }
   });
+  it('the closing clause: "the rest" while some reading is unverified, "the remaining verses" once every reading is', () => {
+    const line = (st: typeof STATS) => norm(new DOMParser().parseFromString(fillInfoStats(SOURCE, st, FIX), 'text/html').querySelector('.n-test')!.textContent);
+    const some = line({ ...STATS, verified: STATS.total - 1 });
+    expect(some).toContain(`${formatCount(STATS.total - 1)} of the ${formatCount(STATS.total)} whole readings the original offers, match the original exactly; the rest have not been confirmed yet.`);
+    const all = line({ ...STATS, verified: STATS.total });
+    expect(all).toContain(`${formatCount(STATS.total)} of the ${formatCount(STATS.total)} whole readings the original offers, match the original exactly; the remaining verses have not been confirmed yet.`);
+    expect(all).not.toContain('the rest');
+  });
   it('the count comes from the generated index, thousands separated; a missing count fails the build', () => {
-    expect(SOURCE).toContain('The most recent: {{FIX_PHRASE}}, {{FIX_WHEN}}. So far we have confirmed that {{V}} of {{VT}} verses, and {{N}} of {{M}} whole readings');
+    expect(SOURCE).toContain('The most recent: {{FIX_PHRASE}}, {{FIX_WHEN}}. So far we have confirmed that {{V}} of {{VT}} verses, and {{N}} of the {{M}} whole readings the original offers');
+    expect(SOURCE).toContain('match the original exactly; {{REST}} have not been confirmed yet.');
     expect(info.querySelector('.n-test .m-info-fix')?.getAttribute('data-at')).toBe(FIX.at);
     expect(STATS.verses).toBeGreaterThan(0);
     expect(STATS.verseTotal).toBeGreaterThan(STATS.verses!);
     expect(STATS.verified).toBeGreaterThanOrEqual(STATS.byCapture);
     expect(STATS.byCapture).toBeGreaterThan(0);
-    expect(STATS.total).toBeGreaterThan(STATS.verified);
+    // b127 made every reading verified (equal is the whole front page, not a fault); the total is the readings the
+    // original offers (tt-sfbi), the catalogue less src/core/catalog/unoffered.ts
+    expect(STATS.catalogue!.total - STATS.total).toBe(UNOFFERED.length);
+    expect(STATS.total).toBeGreaterThanOrEqual(STATS.verified);
     expect(STATS.verified).toBeGreaterThan(0);
     expect(HTML).not.toMatch(/\{\{/);
     expect(formatCount(1075)).toBe('1,075');

@@ -1,8 +1,8 @@
 /**
  * PORT-ONLY: the whole catalogue by category, for the "Browse all readings…" view of the Select reading dialog. The
- * original's controls as we have built them (calendar lists at any year offset, every cycle) still leave 37 options
- * unopened: the Demo readings, haftarot no date selects, the five separate Megillat readings and two more (bead
- * tt-6xb; docs/OBSERVED.md "2026-12-07 reference batch 21"; pinned in tests/corpus/m7-picker.test.ts). This
+ * original's controls as we have built them (calendar lists at any year offset, every cycle) still leave 38 options
+ * unopened: the Demo readings, haftarot no date selects, the five separate Megillat readings and three more (bead
+ * tt-6xb; listed with reasons in ./unoffered.ts; pinned in tests/corpus/m7-picker.test.ts). This
  * keeps every option openable; it goes away only when nothing is left unreachable.
  */
 import { CATEGORY_ORDER, type Category } from './categories';

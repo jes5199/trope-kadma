@@ -61,6 +61,7 @@ import { createHash } from 'node:crypto';
 import { DOMParser } from '@xmldom/xmldom';
 import { setDomParser } from '../src/core/xml';
 import { parseSedrot, specialMaftirPart, tabParts, type SedrotOption } from '../src/core/catalog/sedrot';
+import { optionKey, UNOFFERED_KEYS } from '../src/core/catalog/unoffered';
 import { parseReadings, type ReadingRow, type ReadingsDb } from '../src/core/readings';
 import { parseTropedefs, type Style } from '../src/core/melody/tropedef';
 import { TROPEDEF_FILES, chosenStyle, melodyOptsFor, styleType, stylesOfType } from '../src/core/melody/styles';
@@ -125,6 +126,7 @@ function occurrences(marks: Map<number, { part?: number; verse: number }>, rowsO
 }
 
 export type Opt = { id: string; option: SedrotOption; type: string; rows: string[]; verses: Set<string>;
+  /** the catalogue option's key (`Reading #idx`, unoffered.ts optionKey); a variant has its base option's */ key: string;
   /** the verses that put it on a shortlist or in step 4 (a variant: its Maftir's) */ keyVerses: Set<string>; variant?: true };
 
 export type BuildResult = {
@@ -136,6 +138,8 @@ export type BuildResult = {
   readings: { total: number; verifiedInSomeMelody: number;
     /** of those, Verified in some melody by a capture of that very reading (else only verse by verse, from captures of
      *  other readings: badge `by`) */ byCaptureInSomeMelody: number };
+  /** the same, over the readings the original offers (the catalogue less src/core/catalog/unoffered.ts): the front page */
+  offered: { total: number; verifiedInSomeMelody: number; byCaptureInSomeMelody: number };
   /** the verses of readings in step 4 that did not count: never captured in that style, or captured but our call for
    *  this reading sings them differently (a position effect: END_OF_ALIYAH, a run-on, a repeat …) */
   gaps: { never: number; differs: number };
@@ -183,14 +187,15 @@ export async function buildValidationIndex(log: (s: string) => void = () => {}):
   sedrot.forEach((r) => r.options.forEach((option, optionIdx) => {
     if (option.type === 'Maftir') return;
     const verses = versesOf(option);
-    opts.push({ id: encodeReadingId({ kind: 'catalog', reading: r.name, optionIdx }), option, type: styleType(option.type), rows: optionRows(option), verses, keyVerses: verses });
+    const key = optionKey(r.name, optionIdx);
+    opts.push({ id: encodeReadingId({ kind: 'catalog', reading: r.name, optionIdx }), key, option, type: styleType(option.type), rows: optionRows(option), verses, keyVerses: verses });
     if (!option.maftir) return;
     r.options.forEach((_m, maftirIdx) => {
       if (!specialMaftirPart(r.options[maftirIdx])) return;
       const first = tabParts(option)[0]?.key ?? '';
       const sel = resolveSelection(sedrot, { reading: r.name, optionIdx, partKey: first, maftirIdx });
       if (!sel.ok || !sel.option.maftir) return;
-      opts.push({ id: encodeReadingId({ kind: 'catalog', reading: r.name, optionIdx, maftirIdx }), option: sel.option, type: styleType(option.type),
+      opts.push({ id: encodeReadingId({ kind: 'catalog', reading: r.name, optionIdx, maftirIdx }), key, option: sel.option, type: styleType(option.type),
         rows: optionRows(sel.option), verses: versesOf(sel.option), keyVerses: versesOf(sel.option, [sel.option.maftir.part]), variant: true });
     });
   }));
@@ -438,7 +443,11 @@ export async function buildValidationIndex(log: (s: string) => void = () => {}):
     ranges: sortObj(Object.fromEntries(Object.entries(capturedRanges).map(([k, rs]) => [k, sortObj(rs)]))) };
 
   const counts: Record<BadgeLevel, number> = { verified: 0, partial: 0, none: 0 };
+  // `readingsCount`: the readings the original offers (the front page's {{N}} of {{M}}: tt-sfbi), every catalogue option
+  // less the PROVEN unoffered ones (src/core/catalog/unoffered.ts: Demo, the five separate Megillat READINGs, lines no
+  // date of the original's calendar lists); `catalogueCount`: every catalogue option, as the page counted until then.
   const readingsCount = { total: 0, verifiedInSomeMelody: 0, byCaptureInSomeMelody: 0 };
+  const catalogueCount = { total: 0, verifiedInSomeMelody: 0, byCaptureInSomeMelody: 0 };
   for (const o of opts) {
     if (o.variant) continue;
     let any = false, byCapture = false;
@@ -447,10 +456,14 @@ export async function buildValidationIndex(log: (s: string) => void = () => {}):
       counts[b.level]++;
       if (b.level === 'verified') { any = true; if (b.by === 'capture') byCapture = true; }
     }
-    readingsCount.total++;
-    if (any) readingsCount.verifiedInSomeMelody++;
-    if (byCapture) readingsCount.byCaptureInSomeMelody++;
+    for (const c of UNOFFERED_KEYS.has(o.key) ? [catalogueCount] : [catalogueCount, readingsCount]) {
+      c.total++;
+      if (any) c.verifiedInSomeMelody++;
+      if (byCapture) c.byCaptureInSomeMelody++;
+    }
   }
+  const missing = [...UNOFFERED_KEYS].filter((k) => !opts.some((o) => !o.variant && o.key === k));
+  if (missing.length) throw new Error(`unoffered.ts names options the catalogue does not have: ${missing.join(', ')}`);
   // one line per reading: diffs of the committed file stay readable. The first line carries the inputs' hash and the
   // rest's own hash (the cheap stale check: checkIndex).
   // the info page's count (mobile.html {{N}} of {{M}}: tools/mobile-route-plugin.ts fillInfoStats)
@@ -467,12 +480,13 @@ export async function buildValidationIndex(log: (s: string) => void = () => {}):
   const matchedVerses = matchedVerseIds(index.verses, unranged);
   const verseTotal = db.verses.filter((r) => bibleBooks.has(r.book)).length;
   const stats = { verified: readingsCount.verifiedInSomeMelody, total: readingsCount.total, byCapture: readingsCount.byCaptureInSomeMelody,
-    verses: matchedVerses.size, verseTotal };
+    verses: matchedVerses.size, verseTotal,
+    catalogue: { verified: catalogueCount.verifiedInSomeMelody, total: catalogueCount.total, byCapture: catalogueCount.byCaptureInSomeMelody } };
   const body = `"stats":${JSON.stringify(stats)},\n"checked":${JSON.stringify(index.checked)},\n"text":${JSON.stringify(index.text)},\n"readings":{\n${
     Object.entries(index.readings).map(([k, e]) => `${JSON.stringify(k)}:${JSON.stringify(e)}`).join(',\n')}\n},\n"verses":{\n${
     Object.entries(index.verses ?? {}).map(([k, chs]) => `${JSON.stringify(k)}:${JSON.stringify(chs)}`).join(',\n')}\n},\n"ranges":${JSON.stringify(index.ranges ?? {})}}\n`;
   const json = `{"v":1,"inputs":"${inputHash()}","output":"${sha(body)}",\n${body}`;
-  return { index, counts, readings: readingsCount, gaps, credited, json, ctx: { db, sedrot, styles, opts, styleOf, build, rec, captured, unranged } };
+  return { index, counts, readings: catalogueCount, offered: readingsCount, gaps, credited, json, ctx: { db, sedrot, styles, opts, styleOf, build, rec, captured, unranged } };
 }
 
 /** The front page's matched verses ({{V}}): every verse the `verses` map places at some range position, and the
@@ -551,6 +565,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   console.log(`credited: ${r.credited.length} (golden, reading, style) overlays from ${new Set(r.credited.map((c) => c.golden)).size} captures`);
   console.log(`reading × style pairs: verified ${r.counts.verified}, partly verified ${r.counts.partial}, not verified ${r.counts.none} (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
   console.log(`readings verified in at least one melody: ${r.readings.verifiedInSomeMelody} of ${r.readings.total} (${r.readings.byCaptureInSomeMelody} of them by a capture of the reading itself in some melody)`);
+  console.log(`front page: ${r.offered.verifiedInSomeMelody} of the ${r.offered.total} readings the original offers (${r.offered.byCaptureInSomeMelody} by capture; ${r.readings.total - r.offered.total} unoffered: src/core/catalog/unoffered.ts)`);
   console.log(`verses of indexed readings not counted: never captured in that style ${r.gaps.never}, captured but sung differently here ${r.gaps.differs}`);
   const vk = Object.values(r.index.verses ?? {}).flatMap((chs) => Object.values(chs).flatMap((l) => l.split(',').filter(Boolean)));
   console.log(`captured ranges: ${Object.entries(r.index.ranges ?? {}).map(([k, rs]) => `${k} ${Object.entries(rs).map(([x, n]) => `${x}=${n}`).join(' ')}`).join('; ') || 'none'}`);

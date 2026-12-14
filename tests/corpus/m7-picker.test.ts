@@ -12,6 +12,7 @@ import {
   detailsText, FILTERS, pickerRange, pickerRows, rowOptions, tehillimDayName, type PickerRow,
 } from '../../src/core/calendar/picker';
 import { browseCatalogue } from '../../src/core/catalog/browse';
+import { UNOFFERED_KEYS } from '../../src/core/catalog/unoffered';
 import type { Locale } from '../../src/core/calendar/parsha';
 import { readData } from '../helpers/data';
 
@@ -281,34 +282,12 @@ describe('door batch 21: the lists that reach the rest (shots/b21)', () => {
 
 /**
  * tt-6xb: the options the original's controls do not open in our dialog, so "Browse all readings…" stays. 65 on
- * 2026-12-05; 37 after reference batch 21 (2026-12-07: Chanukah's triennial Shabbat lines, Hoshana Rabbah's Tehillim books,
- * R'eh #12/#16 on Shabbat Rosh Chodesh and Erev Rosh Chodesh are now listed). This list may only shrink.
- * docs/OBSERVED.md "2026-12-07 reference batch 21" says why each group is left.
+ * 2026-12-05; 37 after reference batch 21; 38 after reference batch 60 (the list grew by evidence: our lists had shown lines the
+ * original does not). Now one shared list with the reason for each entry, the front page's denominator's too (tt-sfbi):
+ * src/core/catalog/unoffered.ts UNOFFERED. docs/OBSERVED.md "2026-12-07 reference batch 21" and "2026-12-13 the offered
+ * denominator" say why each is left.
  */
-const UNREACHABLE = [
-  // Demo 8: not offered anywhere in the original's activated install (b21 item 1); our port has no demo mode.
-  "Demo - Haftarah #0", "Demo - Megillat Eichah #0", "Demo - Megillat Esther #0", "Demo - Megillat Kohelet #0", "Demo - Megillat Ruth #0", "Demo - Megillat Shir HaShirim #0", "Demo - Tehillim #0", "Demo - Torah #0",
-  // Haftarah 22: no date the original was seen to list them on (Mikeitz/Vayeishev's Shabbat Chanukah haftarot: the
-  // observed lists show only "Haftarah"; their ranges are Chanukah #43-#45). The other 17 (Acharei+K'doshim #12-#15,
-  // M'tzora #15, P'kudei #30/#31, Tazria #21, Tazria+M'tzora #14/#15, Vayakhel #32-#34, Vayakhel+P'kudei #9/#10/#12/#13):
-  // VERIFIED AT NEAR MISSES (reference batch 53 item 3, tests/corpus/m7-b53-haftarot.test.ts): the original offers none of
-  // them at the nearest dates either, in either locale. Data the app defines and never offers there; not proven
-  // unreachable on every date.
-  "Acharei+K'doshim #12", "Acharei+K'doshim #13", "Acharei+K'doshim #14", "Acharei+K'doshim #15", "M'tzora #15", "Mikeitz #21", "Mikeitz #22", "Mikeitz #23", "Mikeitz #24", "P'kudei #30", "P'kudei #31", "Tazria #21", "Tazria+M'tzora #14", "Tazria+M'tzora #15", "Vayakhel #32", "Vayakhel #33", "Vayakhel #34", "Vayakhel+P'kudei #9", "Vayakhel+P'kudei #10", "Vayakhel+P'kudei #12", "Vayakhel+P'kudei #13", "Vayeishev #13",
-  // Megillot 5: the original's "Megillot only" opens the "Megillot" reading (Details "Megillot: Megillat Esther",
-  // b21 meg-esther.png), whose five options have these readings' ranges; the separate READINGs are not listed.
-  "Megillat Eichah (Lamentations) #0", "Megillat Esther #0", "Megillat Kohelet (Ecclesiastes) #0", "Megillat Ruth #0", "Megillat Shir HaShirim (Song of Songs) #0",
-  // Torah 2: Sukkot #3 "Diaspora - Shabbat Day 2" (Sukkot day 1 is never a Friday); Vayakhel #22 "Maftir Parashas
-  // Shekalim" (Vayakhel 6-Mar-2027, Shabbat Shekalim, lists "Shabbat Shekalim" with that Maftir instead, b21 item 4).
-  "Sukkot #3", "Vayakhel #22",
-  // Reference batch 60 (2026-12-08): the original's holiday lists, re-read, offer these nowhere (the list grew by evidence,
-  // not by a lost control: our lists had shown lines the original does not). Shavuot's "Megillat Ruth" (#8), left here
-  // by R-RKS-NOT-LISTED (b60 4-shavuot-*.png and m7 r5 pg04-r04, Friday Shavuot), is listed again on a Wednesday Shavuot
-  // (reference qa10 3-a, qa9 2-a: R-RKS-SHAVUOT-RUTH) and left the list. Sukkot's "Kohelet/Ecclesiastes" and Pesach's "Shir HaShirim" are listed in a year with a Shabbat among the
-  // intermediate days or a later Yom Tov (R-RKS-LATER-SHABBAT, reference b76 b76-1-picker.png: Pesach 2026; qa6 item 2). Rosh Chodesh 1, R-RC-FIRST-DAY-OPTION: "Chanukah Day 7" (Rosh Chodesh Tevet always starts on Chanukah's
-  // sixth day; m7 pg07-r12, b60 israel-opened.png show "Chanukah Day 6" alone).
-  "Rosh Chodesh #2",
-];
+const UNREACHABLE = [...UNOFFERED_KEYS];
 
 describe('reachability: every option the old picker could open, the dialog can open', () => {
   const key = (reading: string, i: number) => `${reading} #${i}`;

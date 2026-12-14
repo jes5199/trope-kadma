@@ -198,6 +198,13 @@ The END_OF_ALIYAH flag does NOT carry like this: the Maftir Num 29:35 BA/Y.O74WM
 Gen 2:3's END_OF_ALIYAH and is plain. UNVERIFIED (R-EOB-CARRY): there is one case. A rule that only Simchat Torah opens
 Genesis festively would fit it as well.
 
+R-EOB-CARRY-FIRST (reference b135-4, `units.ts EOB_CARRY_FIRST`): the carry reaches the part's FIRST unit only. P'kudei "Shabbat
+Triennial year 2" (Common Melody, 10-Mar-2046) ends Sh'vi'i at Exo 40:38 and opens the Maftir at 40:34 WA/Y:KA71S
+HE/(FNF73N: the MERCHA sings END_OF_BOOK (golden marks 2898-2899, `V AH 174 | CZ 'AH 207`, where Sh'vi'i's plain 40:34 sings
+138 | 207 174) and the TIPCHA after it is plain (2902-2903), not the END_OF_BOOK TIPCHA that the extent above gave it (5
+marks and 170 bytes more). Gen 1:1's TIPCHA is a first unit, so m16-c is unchanged. A verse that ends its book itself keeps
+its whole extent (the tutor's ]B phrases, m591-torah-16B-endofbook). UNVERIFIED: a part opening with two conjunctives.
+
 ## B3: IN_CREATION_DAY in the Chatan Bereishit section (`melody/passages.ts`, `playFrom.ts torahFlags`)
 
 In the `CHATANBEREISHEETBARA` section, the closing phrase of each creation day ("va-yehi erev va-yehi voker yom …") takes

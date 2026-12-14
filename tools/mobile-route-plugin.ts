@@ -38,7 +38,8 @@ export const VALIDATION_JSON = path.resolve(HERE, '../src/mobile/generated/valid
 /** The most recent engine fix, written by hand (tests/unit/last-fix.test.ts fails when docs/OBSERVED.md has a newer
  *  rule-making reference batch than its `batch`). */
 export const LAST_FIX_JSON = path.resolve(HERE, '../src/mobile/generated/last-fix.json');
-export type InfoStats = { verified: number; total: number; byCapture: number; verses?: number; verseTotal?: number };
+export type InfoStats = { verified: number; total: number; byCapture: number; verses?: number; verseTotal?: number;
+  /** every catalogue reading (the page counts `total`, the readings the original offers) */ catalogue?: { verified: number; total: number; byCapture: number } };
 export type LastFix = { at: string; phrase: string; batch: string; rule: string };
 export const formatCount = (n: number): string => n.toLocaleString('en-US');
 // text content keeps its quotes as typed (the card's "b'oznai"); an attribute value also escapes the double quote
@@ -53,7 +54,7 @@ export function parseFixAt(at: string): Date {
 }
 
 /** mobile.html with the info page's numbers filled in, never typed by hand: from the validation index {{R}}, {{N}} of
- *  {{M}} (readings) and {{V}} of {{VT}} (verses); from last-fix.json {{FIX_PHRASE}} and {{FIX_WHEN}} (a span whose build
+ *  {{M}} (readings), {{V}} of {{VT}} (verses) and {{REST}} ("the rest", or "the remaining verses" once N = M); from last-fix.json {{FIX_PHRASE}} and {{FIX_WHEN}} (a span whose build
  *  text is "fixed on <date>" and whose data-at is the timestamp, for main.tsx: src/mobile/fixWhen.ts). Throws when the
  *  index has no stats, when a placeholder the html uses has no data, or when a placeholder is left, so a build cannot ship
  *  the braces. A placeholder the html does not use needs no data. */
@@ -74,6 +75,8 @@ export function fillInfoStats(html: string, stats: InfoStats | undefined, lastFi
   const fills: Record<string, () => string> = {
     R: () => formatCount(stats.byCapture), N: () => formatCount(stats.verified), M: () => formatCount(stats.total),
     V: () => count('V', stats.verses), VT: () => count('VT', stats.verseTotal),
+    // {{REST}}: what is left to confirm. Every reading verified (N = M), "the rest" could only mean verses, so say so.
+    REST: () => (stats.verified < stats.total ? 'the rest' : 'the remaining verses'),
     FIX_PHRASE: () => escapeText(fix('FIX_PHRASE', 'phrase')),
     FIX_WHEN: () => { const at = fix('FIX_WHEN', 'at'); return `<span class="m-info-fix" data-at="${escapeAttr(at)}">${escapeText(fixedOn(parseFixAt(at)))}</span>`; },
   };

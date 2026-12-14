@@ -12,11 +12,14 @@ export type MatrixCode = 'EX' | 'IG' | 'PA' | 'IN' | 'KD' | 'TD' | 'NC';
 export type ValidationIndex = {
   v: 1;
   /** the generator's input and output hashes (scripts/validation-index.ts checkIndex) */ inputs?: string; output?: string;
-  /** catalogue readings (not date variants): `verified` of `total` are Verified in at least one melody (the info page) */
+  /** the readings the original offers (catalogue readings, not date variants, less src/core/catalog/unoffered.ts):
+   *  `verified` of `total` are Verified in at least one melody (the info page); `catalogue`, the same over every
+   *  catalogue reading */
   stats?: { verified: number; total: number; /** of `verified`, Verified in some melody by a capture of that very reading */ byCapture?: number;
     /** distinct verses (book, chapter, verse) matched mark for mark in some style at some position (the `verses` map;
      *  for a verse no custom range opens, i.e. Psalms, a reading that counts it: scripts/validation-index.ts matchedVerseIds) */ verses?: number;
-    /** the readings data's Bible verses (real verse rows of the catalogue's books: not the 'cls' trope drills) */ verseTotal?: number };
+    /** the readings data's Bible verses (real verse rows of the catalogue's books: not the 'cls' trope drills) */ verseTotal?: number;
+    catalogue?: { verified: number; total: number; byCapture: number } };
   /** matrix row → the style slugs whose speech the matrix has a capture of the original for (EX, PA or KD) */
   checked: Record<string, string[]>;
   /** matrix row → the text table's "Trope and mark colours" status */

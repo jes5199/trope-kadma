@@ -291,6 +291,17 @@ export const OUTER_NEXT_SAME = { on: true };
 
 /** R-PESIK-CONJ-ALL-BOOKS on/off (a test turns it off for its red). */
 export const PESIK_CONJ_ALL_BOOKS = { on: true };
+/**
+ * R-EOB-CARRY-FIRST (reference b135-4, golden b135-4-pkudei-2046-triennial-2): B2's carried END_OF_BOOK reaches only the first
+ * unit of the part after a book's end. P'kudei "Shabbat Triennial year 2" (Common Melody) ends Sh'vi'i at Exo 40:38 and
+ * opens the Maftir at 40:34 WA/Y:KA71S HE/(FNF73N: the MERCHA sings END_OF_BOOK (V AH 174 | CZ 'AH 207, one note; Sh'vi'i's
+ * plain 40:34 sings 138 | 207 174), the TIPCHA after it sings plain (N 'AH 233 | 'AH 207, marks 2902-2903), not the
+ * END_OF_BOOK TIPCHA 207 233 207 174 185 174 138 that B2's old extent (up to the first disjunctive other than TIPCHA/
+ * SILLUQ) gave it: 5 marks and 170 bytes more. m16-c's Gen 1:1 B.:]5/R")$I73YT, B2's evidence, is a first unit (a TIPCHA),
+ * so it keeps the carry. UNVERIFIED: a part opening with two conjunctives before its first disjunctive (only the first
+ * would carry; the same reading of the original, the carry spent on the first word, fits both captures).
+ */
+export const EOB_CARRY_FIRST = { on: true };
 
 export type UnitOpts = {
   styleTropes: ReadonlySet<string>;
@@ -303,7 +314,8 @@ export type UnitOpts = {
   /**
    * the part before this one ended its book: END_OF_BOOK stays on for this part's first verse up to (not including)
    * its first disjunctive other than TIPCHA/SILLUQ (B2, golden m16-c Gen 1:1 B'reisheet after Deut 34:12).
-   * UNVERIFIED (R-EOB-CARRY): one case; a Simchat-Torah-only "festive opening" rule would fit it as well.
+   * UNVERIFIED (R-EOB-CARRY): a Simchat-Torah-only "festive opening" rule would fit m16-c as well; b135-4 (a Maftir after
+   * the end of Exodus) is the second case. R-EOB-CARRY-FIRST (reference b135-4): the carry reaches the part's FIRST unit only.
    */ carryEndOfBook?: boolean;
   /** indices (into verses) of verses that end their chapter: END_OF_CHAPTER on the same extent as END_OF_ALIYAH
    *  (E2, golden m5-2 Esther, docs/M5-HAFTARAH.md) */ endOfChapterVerses?: ReadonlySet<number>;
@@ -585,6 +597,9 @@ export function tropeUnits(verses: VerseIn[], opts: UnitOpts): TropeUnit[] {
       eobFrom = 0;
       eobTo = pre.findIndex((p) => p.base !== null && disj(p.base) && p.base !== 'TIPCHA' && p.base !== 'SILLUQ');
       if (eobTo < 0) eobTo = pre.length;
+      // R-EOB-CARRY-FIRST: the carry alone reaches the first unit; a verse that also ends its book itself (the tutor's ]B
+      // phrases after a ]B phrase, golden m591-torah-16B-endofbook) keeps the whole extent
+      if (EOB_CARRY_FIRST.on && opts.endOfBookVerse !== v) eobTo = Math.min(eobTo, 1);
     }
     pre.forEach((p, i) => {
       const name = p.base === null ? `?${p.code}` : legarmehName(p.base, { beforePesik: p.beforePesik, legarmehHint: p.legarmehHint, groupHead: heads[i], styleTropes: opts.styleTropes });
