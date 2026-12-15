@@ -3,7 +3,6 @@ import { isInfoPath, READ_HOME } from './base';
 import { loadPickerPrefs } from '../ui/pickerPrefs';
 import { onQuery, thisWeekRow, todayAbs, todayStep } from './week';
 import { formatPickerDate } from '../core/calendar/hebrew';
-import { applyFixWhen } from './fixWhen';
 import { setupInfoPlay } from './infoPlay';
 import { setPhrased } from './phrases';
 import './mobile.css';
@@ -12,7 +11,7 @@ import './mobile.css';
 // on the reader's, which loads the reader alone.
 const info = document.getElementById('info');
 if (isInfoPath(location.pathname)) {
-  if (info) { info.hidden = false; weekLine(info); try { applyFixWhen(info); } catch { /* the build's date stands */ } setupInfoPlay(info); }
+  if (info) { info.hidden = false; weekLine(info); setupInfoPlay(info); }
 } else {
   info?.remove();
   document.fonts?.load?.('20px "Ezra SIL"').catch(() => {});

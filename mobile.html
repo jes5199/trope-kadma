@@ -6,7 +6,7 @@
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#f2f4f7" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#12161d" media="(prefers-color-scheme: dark)" />
-    <meta name="description" content="A reconstruction of Thomas Buchler's Trope Trainer, using the original voices and data." />
+    <meta name="description" content="Thomas Buchler’s Trope Trainer, reconstructed for the web with its original voices and data." />
     <title>Trope Kadma</title>
     <!-- the app's scroll icon as the favicon (jes) -->
     <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -24,8 +24,7 @@
   <body>
     <!-- The info page (src/mobile/base.ts INFO_PATHS), static so a plain fetch of / shows its text; main.tsx shows it on
          its addresses and removes it on the reader's. Its words are jes's (owner request), pinned by tests/unit/mobile-info.test.ts;
-         its double-brace placeholders are filled at build from the validation index and last-fix.json (tools/mobile-route-plugin.ts fillInfoStats;
-         main.tsx then says the fix's time of day while it is under a day old: src/mobile/fixWhen.ts);
+         its double-brace placeholders are filled at build from the validation index (tools/mobile-route-plugin.ts fillInfoStats);
          its design owner request (the word kadma is decorative: aria-hidden, not part of the text; Genesis 1:1 under it is a
          button that chants the verse, src/mobile/infoPlay.ts, named by its aria-label). -->
     <main id="info" class="m-info" hidden>
@@ -36,35 +35,36 @@
         </div>
         <div class="m-info-hero-text">
           <h1>Trope Kadma</h1>
-          <p class="m-info-sub">A reconstruction of Thomas Buchler's Trope Trainer, using the original voices and data.</p>
-          <a class="m-info-open" href="/read">Open this week's reading</a>
+          <p class="m-info-sub">Thomas Buchler’s Trope Trainer, reconstructed for the web with its original voices and data.</p>
+          <a class="m-info-open" href="/read">Open this week’s reading</a>
           <a class="m-info-browse" href="/readings">Browse all readings</a>
         </div>
       </header>
       <section class="m-info-intro">
-        <p>Trope Kadma brings Thomas Buchler's Trope Trainer to the web. It chants with the program's original voices, and it reads the original readings, melodies and lessons.</p>
-        <p>Read about Thomas Buchler and Trope Trainer in <a href="https://www.inverse.com/input/features/tropetrainer-thomas-buchler-torah-software" rel="noopener">Input: "His software sang the words of God. Then it went silent."</a></p>
+        <p>You can listen to Trope Trainer’s readings, try its melodies and work through its lessons here in your browser.</p>
+        <p>For the story of Thomas Buchler and Trope Trainer, read <a href="https://www.inverse.com/input/features/tropetrainer-thomas-buchler-torah-software" rel="noopener">Input: “His software sang the words of God. Then it went silent.”</a></p>
       </section>
       <div class="m-info-notes">
         <section class="m-info-note n-test">
-          <p><b>Early test version.</b> Trope Kadma can chant every verse of every reading. We are still checking it, line by line, against recordings of the original program, and fixing every difference we find. The most recent: {{FIX_PHRASE}}, {{FIX_WHEN}}. So far we have confirmed that {{V}} of {{VT}} verses, and {{N}} of the {{M}} whole readings the original offers, match the original exactly; {{REST}} have not been confirmed yet. That count takes each reading the original lists once. It leaves out the original's demo readings and the lines its calendar never lists, and counts the five Megillot once each, in the single "Megillot" reading the original lists them under. A badge on each reading shows how far it has been checked.</p>
+          <p><b>Early test version.</b> We’re checking the sound against recordings of the original program and fixing differences as we find them. So far, {{V}} of {{VT}} verses and {{READINGS}} whole readings have been confirmed to match exactly in at least one melody. Each reading has a badge showing how far it’s been checked.</p>
         </section>
         <section class="m-info-note n-aff">
-          <p><b>Not affiliated.</b> This is a non-commercial software preservation and research project.<br> Trope Kadma is not affiliated with Kinnor Software or with Hazzan Solutions. Kinnor Software ceased operations in 2019. Hazzan Solutions makes its own TropeTrainer, at <a href="https://www.tropetrainer.com" rel="noopener">tropetrainer.com</a>.</p>
+          <p><b>Not affiliated.</b> This is a non-commercial software preservation and research project.<br> Trope Kadma is not affiliated with Kinnor Software or Hazzan Solutions. Kinnor Software ceased operations in 2019. Hazzan Solutions makes its own TropeTrainer, available at <a href="https://www.tropetrainer.com" rel="noopener">tropetrainer.com</a>.</p>
         </section>
         <section class="m-info-note n-orig">
-          <p><b>The original program.</b> Copies of Trope Trainer's installers and manuals are preserved at the <a href="https://archive.org/search?query=%22trope+trainer%22" rel="noopener">Internet Archive</a>. We use data from these disc images to power this web app.</p>
+          <p><b>The original program.</b> The <a href="https://archive.org/search?query=%22trope+trainer%22" rel="noopener">Internet Archive</a> preserves copies of Trope Trainer’s installers and manuals. The data used here comes from those disc images.</p>
         </section>
         <section class="m-info-note n-voice">
-          <p><b>The original voice.</b> Trope Trainer sings with DECtalk, a speech synthesizer from the 1990s. We didn't imitate it: Trope Kadma runs the original DECtalk program file that came with Trope Trainer 6, unchanged, on a small emulator of a Windows PC's processor, written in TypeScript, that runs inside your browser. In our tests, this technique produces byte-for-byte identical sound.</p>
+          <p><b>The original voice.</b> Trope Trainer sings with DECtalk, a speech synthesizer from the 1990s. We run the same DECtalk program file that came with Trope Trainer 6, unchanged. To get it working in a browser, we use a small emulator of a Windows PC’s processor, written in TypeScript. In our tests, it produces byte-for-byte identical sound.</p>
         </section>
         <section class="m-info-note n-oss">
-          <p><b>Open Source.</b> <a href="https://github.com/jes5199/trope-kadma" rel="noopener">Trope Kadma's source code</a> is on GitHub.</p>
-          <p>See also <a href="https://pockettorah.com" rel="noopener">PocketTorah</a>, a free Torah and Haftarah trainer by Russel Neiss and Charlie Schwartz, with its <a href="https://github.com/rneiss/PocketTorah" rel="noopener">source code on GitHub</a>.</p>
-          <p>Commercial software companies come and go, but open source code could survive for millennia.</p>
+          <p><b>Open Source.</b> You’ll find <a href="https://github.com/jes5199/trope-kadma" rel="noopener">Trope Kadma’s source code</a> on GitHub.</p>
+          <p>You might also like <a href="https://pockettorah.com" rel="noopener">PocketTorah</a>, a free Torah and Haftarah trainer by Russel Neiss and Charlie Schwartz. Its <a href="https://github.com/rneiss/PocketTorah" rel="noopener">source code</a> is on GitHub too.</p>
+          <p>With the source code available, someone else has a chance to keep the software running, even after its makers are gone.</p>
         </section>
         <section class="m-info-note n-name">
-          <p><b>Why "Kadma"?</b> Kadma is one of the trope marks that tell a reader how to chant the Hebrew Bible. Its name means "ahead". You can see it on the first word of Genesis 1:5, <span lang="he" dir="rtl">וַיִּקְרָ֨א</span> "and He called": the small forward-leaning stroke over the <span lang="he" dir="rtl">ר</span>. Its root, QDM (<span lang="he" dir="rtl">ק־ד־ם</span>), also gives kidma (<span lang="he" dir="rtl">קִדְמָה</span>), "progress"; kadima (<span lang="he" dir="rtl">קָדִימָה</span>), "forward"; and kadmon (<span lang="he" dir="rtl">קַדְמוֹן</span>), "ancient, original". Kadma looks back to the original and forward at once.</p>
+          <p><b>Why “Kadma”?</b> Kadma is one of the trope marks that tell a reader how to chant the Hebrew Bible. The name means “ahead”. Look at the first word of Genesis 1:5, <span lang="he" dir="rtl">וַיִּקְרָ֨א</span>, “and He called”. The small forward-leaning stroke over the <span lang="he" dir="rtl">ר</span> is a kadma.</p>
+          <p>The same root, QDM (<span lang="he" dir="rtl">ק־ד־ם</span>), gives us kidma (<span lang="he" dir="rtl">קִדְמָה</span>), “progress”; kadima (<span lang="he" dir="rtl">קָדִימָה</span>), “forward”; and kadmon (<span lang="he" dir="rtl">קַדְמוֹן</span>), “ancient, original”. Those meanings suit a project that brings an old program to the web.</p>
         </section>
       </div>
       <p class="m-info-classic">Prefer the original desktop layout?<br> <a href="/legacy/">Open the classic view</a>.</p>

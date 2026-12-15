@@ -153,10 +153,14 @@ describe('the download', () => {
     expect(w.sampleRate).toBe(11025);
     expect(w.pcm.length).toBe(300);
     expect([w.pcm[0], w.pcm[100], w.pcm[299]]).toEqual([20, 21, 22]);
-    const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'ttzip-')), 'x.zip');
-    fs.writeFileSync(f, bytes);
-    const py = execFileSync('python3', ['-I', '-c',
-      'import sys,zipfile; z=zipfile.ZipFile(sys.argv[1]); assert z.testzip() is None; print("|".join(f"{i.filename}:{i.file_size}" for i in z.infolist()))', f], { encoding: 'utf8' });
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ttzip-'));
+    let py: string;
+    try {
+      const f = path.join(dir, 'x.zip');
+      fs.writeFileSync(f, bytes);
+      py = execFileSync('python3', ['-I', '-c',
+        'import sys,zipfile; z=zipfile.ZipFile(sys.argv[1]); assert z.testzip() is None; print("|".join(f"{i.filename}:{i.file_size}" for i in z.infolist()))', f], { encoding: 'utf8' });
+    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
     expect(py.trim()).toBe('01 Bʼreisheet GEN1.1.wav:244|02 Bʼreisheet GEN1.2.wav:444|03 Bʼreisheet GEN1.3.wav:644');
   });
 

@@ -8,6 +8,10 @@ LOG=${1:-/tmp/full-suite.log}
 [ $# -gt 0 ] && shift
 mkdir -p "$(dirname "$LOG")"
 cd "$(dirname "$0")/.."
+. scripts/lib/offroot-tmp.sh   # temp files off root unless the caller set TMPDIR
+tt_offroot_tmp "suite-$$"
+trap 'tt_tmp_cleanup' EXIT
+trap 'exit 143' TERM INT
 TIMEF=$(mktemp)
 /usr/bin/time -o "$TIMEF" -f '%M' nice -n 19 npx vitest run --testTimeout=60000 "$@" > "$LOG" 2>&1
 code=$?

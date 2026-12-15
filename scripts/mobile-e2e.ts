@@ -30,10 +30,6 @@ import { VOICE_BLOCK } from '../src/core/speak/hearOpts';
 import { pageScrollChecks } from './lib/page-scroll-checks';
 import { readingsDateChecks } from './lib/readings-date-checks';
 import { labelWrapChecks } from './lib/label-wrap-checks';
-import { fixWhen, fixedOn } from '../src/mobile/fixWhen';
-import { readLastFix } from '../tools/mobile-route-plugin';
-
-const LAST_FIX = readLastFix()!;
 
 function findChromium(): string {
   const root = path.join(os.homedir(), '.cache/ms-playwright');
@@ -178,22 +174,9 @@ try {
   const info = { h1: await page.textContent('#info h1'), title: await page.title(), app: await page.locator('#app *').count(),
     open: await page.getAttribute('#info .m-info-open', 'href'), legacy: await page.getAttribute('#info a[href="/legacy/"]', 'href') };
   check(info.h1 === 'Trope Kadma' && info.title === 'Trope Kadma' && info.app === 0 && info.open === READ_HOME && info.legacy === '/legacy/'
-    && /A reconstruction of Thomas Buchler's Trope Trainer/.test((await page.textContent('#info')) ?? ''), 'the info page shows its text and links (no reader)', info);
-  const count = (await page.textContent('#info .n-test'))?.match(/[\d,]+ of [\d,]+ verses, and [\d,]+ of the [\d,]+ whole readings the original offers/)?.[0] ?? null;
+    && /Thomas Buchler’s Trope Trainer, reconstructed for the web/.test((await page.textContent('#info')) ?? ''), 'the info page shows its text and links (no reader)', info);
+  const count = (await page.textContent('#info .n-test'))?.match(/[\d,]+ of [\d,]+ verses and [\d,]+(?: of [\d,]+)? whole readings have been confirmed to match exactly in at least one melody/)?.[0] ?? null;
   check(!!count && !/\{\{/.test((await page.textContent('#info')) ?? ''), 'the info page shows the generated count', count);
-  // the most recent fix (src/mobile/fixWhen.ts): under a day after last-fix.json's timestamp the page says its Pacific
-  // time of day, later the build's date. A context of its own, its clock fixed, so the rest of the run keeps real time.
-  for (const [after, want] of [[13 * 60e3, fixWhen(new Date(LAST_FIX.at), new Date(Date.parse(LAST_FIX.at) + 13 * 60e3))], [3 * 864e5, fixedOn(new Date(LAST_FIX.at))]] as const) {
-    const cctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
-    await cctx.clock.setFixedTime(new Date(Date.parse(LAST_FIX.at) + after));
-    const cp = await cctx.newPage();
-    await cp.goto(`${base}/info`);
-    await cp.waitForSelector('#info:not([hidden])', { timeout: 30000 });
-    const fix = { text: (await cp.textContent('#info .m-info-fix'))?.trim(), at: await cp.getAttribute('#info .m-info-fix', 'data-at'),
-      card: (await cp.textContent('#info .n-test'))?.includes(`The most recent: ${LAST_FIX.phrase}, `) };
-    check(fix.text === want && fix.at === LAST_FIX.at && fix.card === true, `${after < 864e5 ? 'under' : 'over'} a day after the fix, the card says "${want}"`, fix);
-    await cctx.close();
-  }
   const week = { text: (await page.textContent('#info .m-info-week'))?.trim(), aria: await page.getAttribute('#info .m-info-week', 'aria-label') };
   check(week.text === 'Vayeishev · 5-Dec-2026' && week.aria === "This week's reading: Vayeishev, 5-Dec-2026", "the info page names this week's reading under the button", week);
   await shot(page, 'm0-info');

@@ -53,6 +53,7 @@ function unzip(b: Buffer): { name: string; data: Buffer }[] {
 }
 
 const browser = acknowledgeStyleNotices(await chromium.launch({ executablePath: findChromium(), args: ['--autoplay-policy=no-user-gesture-required'] }));
+let dlDir = '';   // the download's temp dir, removed in the finally
 try {
   const errors: string[] = [];
   const page = await browser.newPage({ viewport: { width: 1400, height: 1000 }, acceptDownloads: true });
@@ -106,7 +107,8 @@ try {
   await page.click('.ex-add');
   check(await page.textContent('.ex-status') === 'Exporting 4 tracks', 'Maftir alone: 4 tracks', await page.textContent('.ex-status'));
   const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 300000 }), page.click('.ex-go')]);
-  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'ttexport-')), dl.suggestedFilename());
+  dlDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ttexport-'));
+  const file = path.join(dlDir, dl.suggestedFilename());
   await dl.saveAs(file);
   check(dl.suggestedFilename() === "B'reisheet - Shabbat.zip", 'download name', dl.suggestedFilename());
   const e = unzip(fs.readFileSync(file));
@@ -120,6 +122,7 @@ try {
   check(errors.length === 0, 'no page errors', errors);
 } finally {
   await browser.close();
+  if (dlDir) fs.rmSync(dlDir, { recursive: true, force: true });
 }
 if (failures.length) { console.log(`${failures.length} FAILED`); process.exit(1); }
 console.log('ALL PASS');

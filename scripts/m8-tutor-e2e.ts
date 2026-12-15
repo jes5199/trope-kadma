@@ -173,16 +173,24 @@ try {
     await page.waitForFunction(() => !document.querySelector('.tt-ctl.play')?.hasAttribute('disabled'), null, { timeout: 15000 });
     check(true, 'Stop ends the chant (Play enabled again)', null);
 
+    // What the app guarantees (core/tutor/exercises.ts nextExercise): each Next picks uniformly among the OTHER lines,
+    // never the one shown; repeats two steps apart are legal (A,B,A,B,A). So: every Next changes the line, and over the
+    // presses more than one other line shows up. (It used to demand 3 distinct, which a legal draw failed: tt-gp73.)
     const seen = new Set<string>([line]);
     const ids = new Set<string>([await page.getAttribute('.tt-line', 'data-exercise') ?? '']);
+    const steps: { from: string | null; to: string | null }[] = [];
     for (let k = 0; k < 4; k++) {
       const before = await page.getAttribute('.tt-line', 'data-exercise');
       await page.click('.tt-ctl.nextex');
-      await page.waitForFunction((b) => document.querySelector('.tt-line')?.getAttribute('data-exercise') !== b, before);
-      ids.add(await page.getAttribute('.tt-line', 'data-exercise') ?? '');
+      await page.waitForFunction((b) => document.querySelector('.tt-line')?.getAttribute('data-exercise') !== b, before, { timeout: 5000 })
+        .catch(() => undefined);
+      const after = await page.getAttribute('.tt-line', 'data-exercise');
+      steps.push({ from: before, to: after });
+      ids.add(after ?? '');
       seen.add(letters(await page.textContent('.tt-line') ?? ''));
     }
-    check(ids.size >= 3 && seen.size >= 2, 'Next exercise changes the line (a random other line each time)', [...seen]);
+    check(steps.every((x) => x.to !== null && x.to !== x.from), 'each Next exercise shows a line other than the one before', steps);
+    check(ids.size >= 2 && seen.size >= 2, 'Next exercise changes the line (more than one line over the presses)', [...seen]);
     await shot(page, 'etnachta-next-exercise', 'tutor/torah-2b-etnachta-example-next-exercise.png');
   });
 
