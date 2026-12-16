@@ -83,11 +83,12 @@ describe('Maftir tabs across all of sedrot.xml', () => {
     // 10 of the 308 are holiday options (CYCLE 5) taking their reading's CYCLE 0 Maftir (bead tt-kmn); before that, 298.
     // R-MAFTIR-CYCLE4 (reference b65 6, tt-hq3y) took it from 3 (311 → 308): Sh'mini Atzeret "Shabbat - Diaspora" and "Israel
     // (Simchat Torah)", Rosh Hashanah "Standard Melody (Reform Svc 2-B'reisheet)": no Maftir before them, a CYCLE 4 after.
-    expect({ got, own, none: torah.length - got - own }).toEqual({ got: 308, own: 67, none: 212 });
-    expect(torah.filter((o) => o.maftir && o.cycle === '5').length).toBe(10);
+    // R-MAFTIR-SPECIAL-DAY (reference b152 1, tt-w0e0) gave the Rosh Hashanah one back (SPECIAL="Day 1"; 308 → 309).
+    expect({ got, own, none: torah.length - got - own }).toEqual({ got: 309, own: 67, none: 211 });
+    expect(torah.filter((o) => o.maftir && o.cycle === '5').length).toBe(11);
     const withC0 = new Set(readings.filter((r) => r.options.some((m) => m.type === 'Maftir' && m.cycle === '0')).flatMap((r) => r.options));
     expect(torah.filter((o) => withC0.has(o) && !o.maftir && o.cycle === '5' && !o.parts.some((p) => p.key === 'MAFTIR')).map((o) => o.name).sort())
-      .toEqual(['Israel (Simchat Torah)', "Rosh Hashanah-Standard Melody (Reform Svc 2-B'reisheet)", 'Shabbat - Diaspora']);
+      .toEqual(['Israel (Simchat Torah)', 'Shabbat - Diaspora']);
     // the attached part is the Maftir option's, from the same reading and cycle (a holiday CYCLE 5 option: CYCLE 0)
     for (const r of readings) for (const o of r.options) if (o.maftir) {
       const m = r.options[o.maftir.from];

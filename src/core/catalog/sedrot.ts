@@ -121,16 +121,25 @@ const MAFTIR_TAKERS: ReadonlySet<string> = new Set(['Torah', 'HiHoliday']);
  * Maftir tab, no Details line), each followed by a CYCLE 4 option, the Maftir at the end; "Weekday - Diaspora (RA opt 1)"
  * and "… (RA opt 2)" (b65-6c, followed by CYCLE 5) show NUM29:35-30:1; Shavuot "Day 2 (Shabbat)" (b65-6d), followed by
  * CYCLE 4 but after the "Both Days" Maftir, shows NUM28:26-28:31; Rosh Hashanah Day 2 Holiday/Standard/Sephardim (b65-6e)
- * and Day 1 (b60), Simchat Torah (m16) show theirs. "Before or first after" changes no other option of the data; the
- * CYCLE 4 clause also takes Rosh Hashanah's "Standard Melody (Reform Svc 2-B'reisheet)" Maftir (UNVERIFIED, not shot).
+ * and Day 1 (b60), Simchat Torah (m16) show theirs. "Before or first after" changes no other option of the data.
+ *
+ * R-MAFTIR-SPECIAL-DAY (reference b152 1, tt-w0e0): the CYCLE 4 clause skips an option tied to a day of its holiday (a
+ * SPECIAL attribute, "Day 1"): it takes the first Maftir after it as any other. Rosh Hashanah "Rosh Hashanah-Standard
+ * Melody (Reform Svc 2-B'reisheet)" (SPECIAL="Day 1", followed by the CYCLE 4 "Mincha on Shabbat" options) opens with
+ * six tabs, Maftir NUM29:1-29:6 last, and its Details list it (b152-1-picker.png, -top.png; the call is 0..2132, 83,025
+ * characters; without the rule it stopped at mark 1827). The two Sh'mini Atzeret options the clause was written for
+ * have no SPECIAL. Over the whole data it changes this one option: the clause took three, and the other two are those.
+ * (A test on the CYCLE 4 option's name, "Mincha on Shabbat" against "Shabbat afternoon", splits the data the same way.)
  */
+export const MAFTIR_SPECIAL_DAY = { on: true };
 export function attachMaftirs(reading: SedrotReading): void {
   reading.options.forEach((o, i) => {
     if (!MAFTIR_TAKERS.has(o.type) || o.cycle === null || o.parts.some((p) => p.key === 'MAFTIR')) return;
     const want = o.cycle === HOLIDAY_CYCLE ? '0' : o.cycle;
     const isM = (m: SedrotOption) => isMaftirOption(m) && m.cycle === want;
     const before = o.cycle === HOLIDAY_CYCLE ? reading.options.slice(0, i).map((m, j) => (isM(m) ? j : -1)).filter((j) => j >= 0).pop() : undefined;
-    const from = before ?? (o.cycle === HOLIDAY_CYCLE && reading.options[i + 1]?.cycle === '4' ? -1 : reading.options.findIndex(isM));
+    const dayOwn = MAFTIR_SPECIAL_DAY.on && !!o.attr('SPECIAL');
+    const from = before ?? (o.cycle === HOLIDAY_CYCLE && reading.options[i + 1]?.cycle === '4' && !dayOwn ? -1 : reading.options.findIndex(isM));
     const part = from >= 0 ? reading.options[from].parts.find((p) => p.key === 'MAFTIR') : undefined;
     if (part) o.maftir = { part, from };
   });

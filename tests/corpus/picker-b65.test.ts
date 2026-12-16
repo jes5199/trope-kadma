@@ -1,7 +1,8 @@
 /**
  * Reference b65 item 6 (2026-12-09, tt-handoff/shots/b65/README.txt; screenshots only): which holiday options get the CYCLE 0
  * Maftir (tt-hq3y). R-MAFTIR-CYCLE4 (src/core/catalog/sedrot.ts attachMaftirs): a CYCLE 5 option takes the last CYCLE 0
- * Maftir before it; with none before, the first after it, unless the option right after it is CYCLE 4: then none.
+ * Maftir before it; with none before, the first after it, unless the option right after it is CYCLE 4: then none
+ * (R-MAFTIR-SPECIAL-DAY, reference b152 1: an option with a SPECIAL day is not stopped by the CYCLE 4).
  *   a  Sh'mini Atzeret 3-Oct-2026, Israel, "Israel (Simchat Torah)": no Maftir line, no Maftir tab (b65-6a-picker/-tabs.png)
  *   b  the same date, Diaspora, "Shabbat - Diaspora": Kohen..Shvii, no Maftir, the tabs end at Sh'vi'i (b65-6b-*.png)
  *   c  Sh'mini Atzeret 12-Oct-2028, Diaspora, "Weekday - … (RA opt 2)" and "(RA opt 1)": Maftir NUM29:35-30:1 (b65-6c-*.png)
@@ -70,10 +71,10 @@ describe("b65 6: which holiday options get the CYCLE 0 Maftir (R-MAFTIR-CYCLE4, 
       expect(details(r, l, 'diaspora').at(-1), l).toBe('Maftir: NUM29:1-29:6');
     }
   });
-  it('the rule over the whole data: of the readings with a CYCLE 0 Maftir, the CYCLE 5 options with none are exactly a, b and Rosh Hashanah "Standard Melody (Reform Svc 2-B\'reisheet)"', () => {
+  // Rosh Hashanah "Standard Melody (Reform Svc 2-B'reisheet)" was a third until reference b152 1 showed its Maftir (R-MAFTIR-SPECIAL-DAY)
+  it('the rule over the whole data: of the readings with a CYCLE 0 Maftir, the CYCLE 5 options with none are exactly a and b', () => {
     const none = sedrot.filter((r) => r.options.some((m) => m.type === 'Maftir' && m.cycle === '0')).flatMap((r) => r.options.filter((o) => (o.type === 'Torah' || o.type === 'HiHoliday') && o.cycle === '5' && !o.maftir
       && !o.parts.some((p) => p.key === 'MAFTIR')).map((o) => `${r.name}: ${o.name}`));
-    expect(none.sort()).toEqual(["Rosh Hashanah: Rosh Hashanah-Standard Melody (Reform Svc 2-B'reisheet)", "Sh'mini Atzeret: Israel (Simchat Torah)",
-      "Sh'mini Atzeret: Shabbat - Diaspora"]);
+    expect(none.sort()).toEqual(["Sh'mini Atzeret: Israel (Simchat Torah)", "Sh'mini Atzeret: Shabbat - Diaspora"]);
   });
 });
