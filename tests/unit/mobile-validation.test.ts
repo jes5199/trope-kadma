@@ -78,9 +78,10 @@ describe('the committed index on known readings (Common Melody)', () => {
   // reference b130 6: + 9 verses of Num 4:22-33 (B'midbar's afternoon line, Num 4:21-33 whole), those whose content in Nasso's
   // call is the one b130-6 sang (the other three differ in context inside Nasso's Rishon)
   // reference b132 1: + 5 more of Num 4:22-37 (B'midbar's afternoon line, Num 4:21-37 whole), where Nasso's call is the same
-  it("Nasso (Shabbat): Partly verified, 96 verses: Num 7 as captured in Chanukah's readings (gv2, b61, b68), where Nasso's call is the same; Num 4:21, 9 of 4:22-33 (b130) and 5 more of 4:22-37 (b132)", () => {
+  // reference b161 3: + 21 more of Num 4:21-5:10 (Nasso's Triennial year 1 line whole), where Nasso's call is the same
+  it("Nasso (Shabbat): Partly verified, 117 verses: Num 7 as captured in Chanukah's readings (gv2, b61, b68), where Nasso's call is the same; Num 4:21, 9 of 4:22-33 (b130), 5 more of 4:22-37 (b132) and 21 more of 4:21-5:10 (b161)", () => {
     expect(badgeOf('Torah', 'NUM4:21-4:37 NUM4:38-4:49 NUM5:1-5:10 NUM5:11-6:27 NUM7:1-7:41 NUM7:42-7:71 NUM7:72-7:89'))
-      .toMatchObject({ level: 'partial', n: 96, m: 176 });
+      .toMatchObject({ level: 'partial', n: 117, m: 176 });
   });
   it('1 Kgs 7:40-50 (Shabbat Chanukah II haftarah, captured whole: b61-1kgs7-chanukah2): Verified', () => {
     expect(badgeOf('Haftarah', '1KI7:40-7:50')).toMatchObject({ level: 'verified', n: 11, m: 11, checked: true });
@@ -471,7 +472,7 @@ describe('rangeBadge: the rule', () => {
 describe('the committed index on custom ranges (Common Melody)', () => {
   // reference b64: the five ranges the original was recorded playing as custom readings (was: GEN.1.1-1.1 Not verified, 0/1,
   // since Gen 1:1 alone closes with END_OF_ALIYAH and no capture sang it so; the other four Verified verse by verse)
-  it('the five b64 ranges, the three b67 ranges, the fifteen b68 ranges, the b69 one, the two qa1 ones, the qa2 one, the qa3 one and the three qa4 ones and the b83, b84, b88, b106b, b108a, b111a, b118a, b128, b129, b130, b131, b135, b136, b137, b140, b141, b142, b143, b148, b149, b150, b154, b155 and b156 ones are Verified by a capture of the range itself', () => {
+  it('the five b64 ranges, the three b67 ranges, the fifteen b68 ranges, the b69 one, the two qa1 ones, the qa2 one, the qa3 one and the three qa4 ones and the b83, b84, b88, b106b, b108a, b111a, b118a, b128, b129, b130, b131, b135, b136, b137, b140, b141, b142, b143, b148, b149, b150, b154, b155, b156, b166 and b167 ones are Verified by a capture of the range itself', () => {
     expect(index.ranges?.[`Torah|${CM}`]).toEqual({ 'DEU34:10-34:12': 'all', 'GEN1:1-1:1': 'all', 'GEN1:1-1:5': 'all', 'GEN1:29-2:3': 'all', 'GEN1:5-1:5': 'all',
       'GEN43:29-43:29': 'all', 'NUM8:4-8:4': 'all',
       'GEN41:24-41:24': 'all', 'GEN41:43-41:43': 'all', 'GEN41:57-41:57': 'all', 'GEN42:5-42:5': 'all', 'GEN42:28-42:28': 'all', 'GEN42:38-42:38': 'all',
@@ -486,7 +487,11 @@ describe('the committed index on custom ranges (Common Melody)', () => {
       'EXO12:47-12:48': 'all', 'EXO12:32-12:33': 'all', 'LEV13:54-13:55': 'all',
       'LEV13:8-13:8': 'all', 'LEV13:23-13:24': 'all', 'LEV13:28-13:29': 'all', 'LEV25:50-25:51': 'all',
       'EXO27:16-27:17': 'all', 'EXO14:4-14:5': 'all', 'EXO14:20-14:20': 'all',
-      'NUM29:34-29:35': 'all', 'EXO26:25-26:26': 'all', 'LEV2:13-2:14': 'all', 'EXO25:33-25:34': 'all' });
+      'NUM29:34-29:35': 'all', 'EXO26:25-26:26': 'all', 'LEV2:13-2:14': 'all', 'EXO25:33-25:34': 'all', 'LEV5:19-5:20': 'all', 'NUM33:3-33:4': 'all' });
+    // reference b167 2: custom Torah, Rishon NUM33:3-33:4 (speak-b167)
+    expect(rangeBadge(index, customCatalog([{ name: 'r', type: 'torah', slots: { KOHEN: 'NUM33:3-33:4' } }])[0].options[0], CM)).toMatchObject({ level: 'verified', n: 2, m: 2, checked: true, by: 'capture' });
+    // reference b166 4: custom Torah, Rishon LEV5:19-5:20 (speak-b166)
+    expect(rangeBadge(index, customCatalog([{ name: 'r', type: 'torah', slots: { KOHEN: 'LEV5:19-5:20' } }])[0].options[0], CM)).toMatchObject({ level: 'verified', n: 2, m: 2, checked: true, by: 'capture' });
     // reference b156 4: custom Torah, Rishon EXO25:33-25:34 (speak-b156)
     expect(rangeBadge(index, customCatalog([{ name: 'r', type: 'torah', slots: { KOHEN: 'EXO25:33-25:34' } }])[0].options[0], CM)).toMatchObject({ level: 'verified', n: 2, m: 2, checked: true, by: 'capture' });
     // reference b155 2: custom Torah, Rishon LEV2:13-2:14 (speak-b155)
@@ -1191,8 +1196,9 @@ describe('the committed index on the b94 readings', () => {
     expect(index.readings['Chayei Sarah~4'].s[IDEL]).toBe(43);
     expect(index.readings['Chayei Sarah~6'].s[IDEL]).toBe(33);
   });
-  it('red: a capture credits its own melody only (Vayeira~10 in Common Melody, Rosh Hashanah~14 in Schubert, B\'shalach~10 in Gaster)', () => {
-    expect(at('Vayeira', '2KI4:1-4:37', CM).level).not.toBe('verified');
+  // (Vayeira~10 was red in Common Melody until reference b161 2 captured it whole in Common Melody: moved to Spiro)
+  it('red: a capture credits its own melody only (Vayeira~10 in Spiro, Rosh Hashanah~14 in Schubert, B\'shalach~10 in Gaster)', () => {
+    expect(at('Vayeira', '2KI4:1-4:37', 'ashkenazic-spiro').level).not.toBe('verified');
     expect(at('Rosh Hashanah', 'JER31:1-31:19', SCHUBERT_QA4).level).not.toBe('verified');
     expect(at("B'shalach", 'JUD4:4-5:31', GASTER).level).not.toBe('verified');
   });
@@ -1526,8 +1532,9 @@ describe('the committed index on the b101 readings', () => {
     expect(at('Ki Tavo', 'Shabbat Triennial year 2', MOD2)).toMatchObject({ id: 'Ki Tavo~4', level: 'verified', n: 40, m: 40, by: 'capture' });
   });
   // (year 2 in Avery/Binder was this red's second case until reference b106a captured exactly that: now N. Schwartz, 4 of 40)
-  it('red: a capture credits its own melody only (Ki Tavo year 1 in Common Melody, year 2 in N. Schwartz: not verified)', () => {
-    expect(at('Ki Tavo', 'Shabbat Triennial year 1', CM).level).not.toBe('verified');
+  // (year 1 in Common Melody was this red's first case until reference b162 captured exactly that: now N. Schwartz, 14 of 29)
+  it('red: a capture credits its own melody only (Ki Tavo year 1 and year 2 in N. Schwartz: not verified)', () => {
+    expect(at('Ki Tavo', 'Shabbat Triennial year 1', 'ashkenazic-n-schwartz').level).not.toBe('verified');
     expect(at('Ki Tavo', 'Shabbat Triennial year 2', 'ashkenazic-n-schwartz').level).not.toBe('verified');
   });
   // a floor, not an equality: main's index before b101 (after b103) had 976, 555, 8862
@@ -1907,8 +1914,9 @@ describe('the committed index on the b111 readings', () => {
     expect(index.readings['Rosh Hashanah~12'].s['ashkenazic-schubert']).toBe(38);
     expect(index.readings['Rosh Hashanah~12'].m).toBe(38);
   });
-  it('red: a capture credits its own melody only (the Rosh Hashanah Day 1 haftarah in Common Melody: not whole)', () => {
-    expect(index.readings['Rosh Hashanah~12'].s['ashkenazic-common-melody'] ?? 0).toBeLessThan(38);
+  // (the Day 1 haftarah was red in Common Melody until reference b160 1 captured it whole in Common Melody: moved to Spiro)
+  it('red: a capture credits its own melody only (the Rosh Hashanah Day 1 haftarah in Spiro: not whole)', () => {
+    expect(index.readings['Rosh Hashanah~12'].s['ashkenazic-spiro'] ?? 0).toBeLessThan(38);
   });
   // a floor, not an equality: main's index before b111 (after b112) had 1036, 597, 10267
   it('the front page count: at least 1039 of 1075 readings verified, 600 by a capture of the reading itself, 10325 verses (after b111)', () => {
@@ -3455,8 +3463,9 @@ describe('the committed index on the b147 readings', () => {
     }
     // red: Spiro was not captured, so neither line counts a verse in it
     for (const [row, i] of [['Chukkat', 14], ['Chukkat+Balak', 2]] as const) expect(badge(row, i, 'ashkenazic-spiro').n ?? 0, `${row}~${i}`).toBe(0);
-    // red: Vayeira's Most Ashkenazim haftarah (2Ki 4:1-37) holds item 3's 23 verses only, so it is not whole
-    expect(whole(badge('Vayeira', 10)), 'Vayeira~10').toBe(false);
+    // red: Vayeira's Most Ashkenazim haftarah (2Ki 4:1-37) held item 3's 23 verses only, so it was not whole (until reference b161 2
+    // captured it whole in Common Melody: moved to Spiro, which item 3 does not credit)
+    expect(whole(badge('Vayeira', 10, 'ashkenazic-spiro')), 'Vayeira~10').toBe(false);
   });
   it("8 index entries whole in Common Melody that main's index had not", () => {
     for (const k of NEW) {
@@ -3593,9 +3602,10 @@ describe('the committed index on the b149 readings', () => {
     }
     // red: Binder was not captured, so neither is verified in it
     for (const [row, i] of CAPTURED) expect(badge(row, i, 'ashkenazic-binder').level, `${row}~${i}`).not.toBe('verified');
-    // red: B'shalach's Shabbat (Exo 13:17-17:16) and Mattot's Triennial year 2 hold only some captured verses, so are not whole
+    // red: B'shalach's Shabbat (Exo 13:17-17:16) and Mattot+Masei's Shabbat (Num 30:2-36:13) hold only some captured verses, so
+    // are not whole (was Mattot~5, Triennial year 2: made whole by b167 item 1, so moved to a line still partly verified)
     expect(whole(badge("B'shalach", 0)), "B'shalach~0").toBe(false);
-    expect(whole(badge('Mattot', 5)), 'Mattot~5').toBe(false);
+    expect(whole(badge('Mattot+Masei', 6)), 'Mattot+Masei~6').toBe(false);
   });
   it("9 index entries whole in Common Melody that main's index had not", () => {
     for (const k of NEW) {
@@ -4064,5 +4074,563 @@ describe('the committed index on the b157 readings', () => {
   it('at least 878 index entries are whole in Common Melody (873 before b157)', () => {
     const cm = Object.values(index.readings).filter((r) => r.m > 0 && r.s[CM] === r.m).length;
     expect(cm).toBeGreaterThanOrEqual(878);
+  });
+});
+
+// reference b159: verify plan phase 2, four readings whole in Common Melody (speak-b159), all byte for byte: Chukkat 1-Jul-2028
+// "Haftarah" (+1y), In Israel Balak 27-Jun-2026 "Shabbat Triennial year 3", B'reisheet 10-Oct-2026 "Shabbat Triennial year 3",
+// Lech L'cha 24-Oct-2026 "Shabbat Triennial year 1"
+describe('the committed index on the b159 readings', () => {
+  const whole = (b: { n: number; m: number }) => b.n === b.m && b.m > 0;
+  const badge = (row: string, i: number, style = CM) => {
+    const r = sedrot.find((x) => x.name === row)!;
+    return badgeFor(index, encodeReadingId({ kind: 'catalog', reading: row, optionIdx: i }), optionRows(r.options[i]), style);
+  };
+  // the four lines captured, by option index (pinned to their names and first ranges: a positive control on the referent)
+  const CAPTURED = [['Chukkat', 0, 'Haftarah', 'JUD11:1-11:33'], ['Balak', 25, 'Shabbat Triennial year 3', 'NUM23:27-23:30'],
+    ["B'reisheet", 4, 'Shabbat Triennial year 3', 'GEN5:1-5:5'], ["Lech L'cha", 2, 'Shabbat Triennial year 1', 'GEN12:1-12:3']] as const;
+  // main's index before b159 (after b157) had each of these in Common Melody at: none of 33, 35 of 38, 35 of 40, 13 of 38
+  const BEFORE: Record<string, number> = { Chukkat: 0, 'Balak~25': 35, "B'reisheet~4": 35, "Lech L'cha~2": 13 };
+  it('the four captures: each line whole in Common Melody, by capture', () => {
+    for (const [row, i, name, first] of CAPTURED) {
+      const o = sedrot.find((x) => x.name === row)!.options[i];
+      expect([o.name, o.parts[0].raw], `${row}~${i}`).toEqual([name, first]);
+      const b = badge(row, i);
+      expect(whole(b), `${row}~${i}`).toBe(true);
+      expect(b, `${row}~${i}`).toMatchObject({ level: 'verified', by: 'capture' });
+    }
+    // red: Binder was not captured, so none is whole in it
+    for (const [row, i] of CAPTURED) expect(whole(badge(row, i, 'ashkenazic-binder')), `${row}~${i}`).toBe(false);
+  });
+  it("4 index entries whole in Common Melody that main's index had not (Chukkat 0 -> 33 of 33, Balak~25 35 -> 38, B'reisheet~4 35 -> 40, Lech L'cha~2 13 -> 38)", () => {
+    for (const [k, before] of Object.entries(BEFORE)) {
+      const r = index.readings[k];
+      expect(r, k).toBeDefined();
+      expect(r.m > 0 && r.s[CM] === r.m, k).toBe(true);
+      expect(r.s[CM], k).toBeGreaterThan(before);
+    }
+  });
+  it("neighbours not captured stay as they were: Lech L'cha's Annual \"Shabbat\" and Balak's Annual \"Shabbat\" are not whole in Common Melody", () => {
+    expect(whole(badge("Lech L'cha", 0))).toBe(false);
+    expect(whole(badge('Balak', 1))).toBe(false);
+  });
+  // a floor, not an equality: main's index before b159 (after b157) had 1037 of 1037 offered (685 by capture), catalogue 718,
+  // 10914 verses
+  it('the front page count: 1037 of 1037 offered, at least 687 by capture (catalogue 720), 10914 verses (after b159)', () => {
+    const st = index.stats!;
+    expect([st.verified, st.total]).toEqual([1037, 1037]);
+    expect(st.byCapture).toBeGreaterThanOrEqual(687);
+    expect(st.catalogue!.byCapture).toBeGreaterThanOrEqual(720);
+    expect(st.verses).toBeGreaterThanOrEqual(10914);
+  });
+  // Common Melody coverage (verify plan phase 2): b159 adds 4 index entries whole in Common Melody (878 -> 882)
+  it('at least 882 index entries are whole in Common Melody (878 before b159)', () => {
+    const cm = Object.values(index.readings).filter((r) => r.m > 0 && r.s[CM] === r.m).length;
+    expect(cm).toBeGreaterThanOrEqual(882);
+  });
+});
+
+// reference b160: verify plan phase 2, four readings whole in Common Melody (speak-b160), all byte for byte: Rosh Hashanah 12-Sep-2026
+// "Haftarah Rosh Hashanah Day 1", Nitzavim+Vayeilech 5-Sep-2026 "Shabbat Triennial year 3", Shoftim 15-Aug-2026 and Sh'mini
+// 11-Apr-2026 "Shabbat Triennial year 1"
+describe('the committed index on the b160 readings', () => {
+  const whole = (b: { n: number; m: number }) => b.n === b.m && b.m > 0;
+  const badge = (row: string, i: number, style = CM) => {
+    const r = sedrot.find((x) => x.name === row)!;
+    return badgeFor(index, encodeReadingId({ kind: 'catalog', reading: row, optionIdx: i }), optionRows(r.options[i]), style);
+  };
+  // the four lines captured, by option index (pinned to their names and first ranges: a positive control on the referent)
+  const CAPTURED = [['Rosh Hashanah', 12, 'Haftarah Rosh Hashanah Day 1', '1SA1:1-2:10'], ['Nitzavim+Vayeilech', 6, 'Shabbat Triennial year 3', 'DEU31:7-31:9'],
+    ['Shoftim', 2, 'Shabbat Triennial year 1', 'DEU16:18-16:20'], ["Sh'mini", 2, 'Shabbat Triennial year 1', 'LEV9:1-9:6']] as const;
+  // the index entries b160 makes whole in Common Melody: the four lines captured, and Sh'mini year 1 with its Maftir row ~m12
+  const NEW = ['Nitzavim+Vayeilech~6', 'Rosh Hashanah~12', "Sh'mini~2", "Sh'mini~2~m12", 'Shoftim~2'];
+  it('the four captures: each line whole in Common Melody, by capture', () => {
+    for (const [row, i, name, first] of CAPTURED) {
+      const o = sedrot.find((x) => x.name === row)!.options[i];
+      expect([o.name, o.parts[0].raw], `${row}~${i}`).toEqual([name, first]);
+      const b = badge(row, i);
+      expect(whole(b), `${row}~${i}`).toBe(true);
+      expect(b, `${row}~${i}`).toMatchObject({ level: 'verified', by: 'capture' });
+    }
+    // red: Binder was not captured, so none is whole in it
+    for (const [row, i] of CAPTURED) expect(whole(badge(row, i, 'ashkenazic-binder')), `${row}~${i}`).toBe(false);
+  });
+  it('in Common Melody on main\'s index before b160: Rosh Hashanah~12 0 of 38, Nitzavim+Vayeilech~6 22 of 24, Shoftim~2 17 of 30, Sh\'mini~2 16 of 35; now every verse', () => {
+    for (const [k, m] of [['Rosh Hashanah~12', 38], ['Nitzavim+Vayeilech~6', 24], ['Shoftim~2', 30], ["Sh'mini~2", 35], ["Sh'mini~2~m12", 57]] as const) {
+      expect(index.readings[k], k).toMatchObject({ m });
+      expect(index.readings[k].s[CM], k).toBe(m);
+    }
+  });
+  it("5 index entries whole in Common Melody that main's index had not", () => {
+    for (const k of NEW) {
+      const r = index.readings[k];
+      expect(r, k).toBeDefined();
+      expect(r.m > 0 && r.s[CM] === r.m, k).toBe(true);
+    }
+  });
+  // a floor, not an equality: main's index before b160 (after b159) had 1037 of 1037 offered (687 by capture), catalogue 720,
+  // 10914 verses
+  it('the front page count: 1037 of 1037 offered, at least 688 by capture (catalogue 721), 10914 verses (after b160)', () => {
+    const st = index.stats!;
+    expect([st.verified, st.total]).toEqual([1037, 1037]);
+    expect(st.byCapture).toBeGreaterThanOrEqual(688);
+    expect(st.catalogue!.byCapture).toBeGreaterThanOrEqual(721);
+    expect(st.verses).toBeGreaterThanOrEqual(10914);
+  });
+  // Common Melody coverage (verify plan phase 2): b160 adds 5 index entries whole in Common Melody (882 -> 887)
+  it('at least 887 index entries are whole in Common Melody (882 before b160)', () => {
+    const cm = Object.values(index.readings).filter((r) => r.m > 0 && r.s[CM] === r.m).length;
+    expect(cm).toBeGreaterThanOrEqual(887);
+  });
+});
+
+// reference b158: verify plan phase 2, four Triennial readings whole in Common Melody (speak-b158), all byte for byte: Sh'lach
+// 13-Jun-2026 and T'tzaveh 20-Feb-2027 "Shabbat Triennial year 1", Mattot+Masei 11-Jul-2026 and D'varim 18-Jul-2026 "Shabbat
+// Triennial year 3"
+describe('the committed index on the b158 readings', () => {
+  const whole = (b: { n: number; m: number }) => b.n === b.m && b.m > 0;
+  const badge = (row: string, i: number, style = CM) => {
+    const r = sedrot.find((x) => x.name === row)!;
+    return badgeFor(index, encodeReadingId({ kind: 'catalog', reading: row, optionIdx: i }), optionRows(r.options[i]), style);
+  };
+  // the four lines captured, by option index (pinned to their names and first ranges: a positive control on the referent)
+  const CAPTURED = [["Sh'lach", 2, 'Shabbat Triennial year 1', 'NUM13:1-13:3'], ['Mattot+Masei', 12, 'Shabbat Triennial year 3', 'NUM33:50-34:15'],
+    ["D'varim", 7, 'Shabbat Triennial year 3', 'DEU2:31-2:34'], ["T'tzaveh", 2, 'Shabbat Triennial year 1', 'EXO27:20-28:5']] as const;
+  // the index entries b158 makes whole in Common Melody: the four lines captured, their date-specific Maftir rows
+  // (Mattot+Masei~12~m16, T'tzaveh~2~m11), and Masei~6 (year 3 in the years Masei is read apart: the same Num 33:50-36:13,
+  // sung as in item 2) with its ~m13
+  const NEW = ["D'varim~7", 'Masei~6', 'Masei~6~m13', 'Mattot+Masei~12', 'Mattot+Masei~12~m16', "Sh'lach~2", "T'tzaveh~2", "T'tzaveh~2~m11"];
+  it('the four captures: each line whole in Common Melody, by capture', () => {
+    for (const [row, i, name, first] of CAPTURED) {
+      const o = sedrot.find((x) => x.name === row)!.options[i];
+      expect([o.name, o.parts[0].raw], `${row}~${i}`).toEqual([name, first]);
+      const b = badge(row, i);
+      expect(whole(b), `${row}~${i}`).toBe(true);
+      expect(b, `${row}~${i}`).toMatchObject({ level: 'verified', by: 'capture' });
+    }
+    // red: Binder was not captured, so none is whole in it
+    for (const [row, i] of CAPTURED) expect(whole(badge(row, i, 'ashkenazic-binder')), `${row}~${i}`).toBe(false);
+  });
+  it('Masei~6 (year 3, Masei read apart): the same tabs as Mattot+Masei~12, whole in Common Melody', () => {
+    const tabsOf = (row: string, i: number) => sedrot.find((x) => x.name === row)!.options[i].parts.map((p) => p.raw);
+    expect(sedrot.find((x) => x.name === 'Masei')!.options[6].name).toBe('Shabbat Triennial year 3');
+    expect(tabsOf('Masei', 6)).toEqual(tabsOf('Mattot+Masei', 12));
+    expect(whole(badge('Masei', 6)) && badge('Masei', 6).level).toBe('verified');
+  });
+  it("Sh'lach's Annual \"Shabbat\" is still not whole in Common Melody: years 1 (b158) and 3 (b157) leave Num 14:8-15:7", () => {
+    expect(sedrot.find((x) => x.name === "Sh'lach")!.options[0].name).toBe('Shabbat');
+    expect(whole(badge("Sh'lach", 0))).toBe(false);
+  });
+  it("8 index entries whole in Common Melody that main's index had not", () => {
+    for (const k of NEW) {
+      const r = index.readings[k];
+      expect(r, k).toBeDefined();
+      expect(r.m > 0 && r.s[CM] === r.m, k).toBe(true);
+    }
+  });
+  // a floor, not an equality: main's index before b158 (after b160) had 1037 of 1037 offered (688 by capture), catalogue 721,
+  // 10914 verses
+  it('the front page count: 1037 of 1037 offered, at least 691 by capture (catalogue 724), 10914 verses (after b158)', () => {
+    const st = index.stats!;
+    expect([st.verified, st.total]).toEqual([1037, 1037]);
+    expect(st.byCapture).toBeGreaterThanOrEqual(691);
+    expect(st.catalogue!.byCapture).toBeGreaterThanOrEqual(724);
+    expect(st.verses).toBeGreaterThanOrEqual(10914);
+  });
+  // Common Melody coverage (verify plan phase 2): b158 adds 8 index entries whole in Common Melody (887 -> 895)
+  it('at least 895 index entries are whole in Common Melody (887 before b158)', () => {
+    const cm = Object.values(index.readings).filter((r) => r.m > 0 && r.s[CM] === r.m).length;
+    expect(cm).toBeGreaterThanOrEqual(895);
+  });
+});
+
+// reference b161: verify plan phase 2, four readings whole in Common Melody (speak-b161), all byte for byte: Vaychi 3-Jan-2026
+// "Shabbat Triennial year 3", Vayeira 31-Oct-2026 "Haftarah: Most Ashkenazim", Nasso 30-May-2026 "Shabbat Triennial year 1",
+// Emor 2-May-2026 "Shabbat Triennial year 1"
+describe('the committed index on the b161 readings', () => {
+  const whole = (b: { n: number; m: number }) => b.n === b.m && b.m > 0;
+  const badge = (row: string, i: number, style = CM) => {
+    const r = sedrot.find((x) => x.name === row)!;
+    return badgeFor(index, encodeReadingId({ kind: 'catalog', reading: row, optionIdx: i }), optionRows(r.options[i]), style);
+  };
+  // the four lines captured, by option index (pinned to their names and first ranges: a positive control on the referent)
+  const CAPTURED = [['Vaychi', 6, 'Shabbat Triennial year 3', 'GEN49:27-49:30'], ['Vayeira', 10, 'Most Ashkenazim', '2KI4:1-4:37'],
+    ['Nasso', 2, 'Shabbat Triennial year 1', 'NUM4:21-4:24'], ['Emor', 2, 'Shabbat Triennial year 1', 'LEV21:1-21:6']] as const;
+  // main's index before b161 (after b158 and b160) had each of these in Common Melody at: 10 of 33, 22 of 37, 17 of 39, 37 of 40
+  const BEFORE: Record<string, number> = { 'Vaychi~6': 10, 'Vayeira~10': 22, 'Nasso~2': 17, 'Emor~2': 37 };
+  it('the four captures: each line whole in Common Melody, by capture', () => {
+    for (const [row, i, name, first] of CAPTURED) {
+      const o = sedrot.find((x) => x.name === row)!.options[i];
+      expect([o.name, o.parts[0].raw], `${row}~${i}`).toEqual([name, first]);
+      const b = badge(row, i);
+      expect(whole(b), `${row}~${i}`).toBe(true);
+      expect(b, `${row}~${i}`).toMatchObject({ level: 'verified', by: 'capture' });
+    }
+    // red: Binder was not captured, so none is whole in it
+    for (const [row, i] of CAPTURED) expect(whole(badge(row, i, 'ashkenazic-binder')), `${row}~${i}`).toBe(false);
+  });
+  it("4 index entries whole in Common Melody that main's index had not (Vaychi~6 10 -> 33 of 33, Vayeira~10 22 -> 37, Nasso~2 17 -> 39, Emor~2 37 -> 40)", () => {
+    for (const [k, before] of Object.entries(BEFORE)) {
+      const r = index.readings[k];
+      expect(r, k).toBeDefined();
+      expect(r.m > 0 && r.s[CM] === r.m, k).toBe(true);
+      expect(r.s[CM], k).toBeGreaterThan(before);
+    }
+  });
+  it('neighbours not captured stay as they were: Emor\'s and Nasso\'s Annual "Shabbat" are not whole in Common Melody', () => {
+    expect(whole(badge('Emor', 0))).toBe(false);
+    expect(whole(badge('Nasso', 0))).toBe(false);
+  });
+  // a floor, not an equality: main's index before b161 (after b158 and b160) had 1037 of 1037 offered (691 by capture), catalogue 724,
+  // 10914 verses
+  it('the front page count: 1037 of 1037 offered, at least 692 by capture (catalogue 725), 10914 verses (after b161)', () => {
+    const st = index.stats!;
+    expect([st.verified, st.total]).toEqual([1037, 1037]);
+    expect(st.byCapture).toBeGreaterThanOrEqual(692);
+    expect(st.catalogue!.byCapture).toBeGreaterThanOrEqual(725);
+    expect(st.verses).toBeGreaterThanOrEqual(10914);
+  });
+  // Common Melody coverage (verify plan phase 2): b161 adds 4 index entries whole in Common Melody (895 -> 899)
+  it('at least 899 index entries are whole in Common Melody (895 before b161)', () => {
+    const cm = Object.values(index.readings).filter((r) => r.m > 0 && r.s[CM] === r.m).length;
+    expect(cm).toBeGreaterThanOrEqual(899);
+  });
+});
+
+// reference b163: verify plan phase 2, three readings whole in Common Melody (speak-b163), all byte for byte: M'tzora 17-Apr-2027
+// "Shabbat" (Annual), Tol'dot 14-Nov-2026 "Shabbat Triennial year 1", B'ha'alotcha 6-Jun-2026 "Shabbat Triennial year 2"
+describe('the committed index on the b163 readings', () => {
+  const whole = (b: { n: number; m: number }) => b.n === b.m && b.m > 0;
+  const badge = (row: string, i: number, style = CM) => {
+    const r = sedrot.find((x) => x.name === row)!;
+    return badgeFor(index, encodeReadingId({ kind: 'catalog', reading: row, optionIdx: i }), optionRows(r.options[i]), style);
+  };
+  // the three lines captured, by option index (pinned to their names and first ranges: a positive control on the referent)
+  const CAPTURED = [["M'tzora", 0, 'Shabbat', 'LEV14:1-14:12'], ["Tol'dot", 2, 'Shabbat Triennial year 1', 'GEN25:19-25:22'],
+    ["B'ha'alotcha", 4, 'Shabbat Triennial year 2', 'NUM9:15-9:18']] as const;
+  // the index entries b163 makes whole in Common Melody: the three lines captured, M'tzora's date-specific Maftir row ~m14, and
+  // Tazria+M'tzora year 2 (~4, with its ~m13), whose M'tzora verses item 1 sings
+  const NEW = ["B'ha'alotcha~4", "M'tzora", "M'tzora~0~m14", "Tazria+M'tzora~4", "Tazria+M'tzora~4~m13", "Tol'dot~2"];
+  it('the three captures: each line whole in Common Melody, by capture', () => {
+    for (const [row, i, name, first] of CAPTURED) {
+      const o = sedrot.find((x) => x.name === row)!.options[i];
+      expect([o.name, o.parts[0].raw], `${row}~${i}`).toEqual([name, first]);
+      const b = badge(row, i);
+      expect(whole(b), `${row}~${i}`).toBe(true);
+      expect(b, `${row}~${i}`).toMatchObject({ level: 'verified', by: 'capture' });
+    }
+    // red: Binder was not captured, so none is whole in it
+    for (const [row, i] of CAPTURED) expect(whole(badge(row, i, 'ashkenazic-binder')), `${row}~${i}`).toBe(false);
+  });
+  it("in Common Melody on main's index before b163: M'tzora 83 of 90, Tol'dot~2 20 of 38, B'ha'alotcha~4 0 of 43, Tazria+M'tzora~4 49 of 52; now every verse", () => {
+    expect(sedrot.find((x) => x.name === "Tazria+M'tzora")!.options[4].name).toBe('Shabbat Triennial year 2');
+    for (const [k, m] of [["M'tzora", 90], ["M'tzora~0~m14", 97], ["Tol'dot~2", 38], ["B'ha'alotcha~4", 43], ["Tazria+M'tzora~4", 52], ["Tazria+M'tzora~4~m13", 59]] as const) {
+      expect(index.readings[k], k).toMatchObject({ m });
+      expect(index.readings[k].s[CM], k).toBe(m);
+    }
+  });
+  it("6 index entries whole in Common Melody that main's index had not", () => {
+    for (const k of NEW) {
+      const r = index.readings[k];
+      expect(r, k).toBeDefined();
+      expect(r.m > 0 && r.s[CM] === r.m, k).toBe(true);
+    }
+  });
+  // a floor, not an equality: main's index before b163 (after b161) had 1037 of 1037 offered (692 by capture), catalogue 725,
+  // 10914 verses
+  it('the front page count: 1037 of 1037 offered, at least 694 by capture (catalogue 727), 10914 verses (after b163)', () => {
+    const st = index.stats!;
+    expect([st.verified, st.total]).toEqual([1037, 1037]);
+    expect(st.byCapture).toBeGreaterThanOrEqual(694);
+    expect(st.catalogue!.byCapture).toBeGreaterThanOrEqual(727);
+    expect(st.verses).toBeGreaterThanOrEqual(10914);
+  });
+  // Common Melody coverage (verify plan phase 2): b163 adds 6 index entries whole in Common Melody (899 -> 905)
+  it('at least 905 index entries are whole in Common Melody (899 before b163)', () => {
+    const cm = Object.values(index.readings).filter((r) => r.m > 0 && r.s[CM] === r.m).length;
+    expect(cm).toBeGreaterThanOrEqual(905);
+  });
+});
+
+// reference b162: verify plan phase 2, three readings whole in Common Melody (speak-b162), all byte for byte: P'kudei 13-Mar-2027
+// "Shabbat", Tol'dot 14-Nov-2026 "Shabbat Triennial year 2", Ki Tavo 29-Aug-2026 "Shabbat Triennial year 1"
+describe('the committed index on the b162 readings', () => {
+  const whole = (b: { n: number; m: number }) => b.n === b.m && b.m > 0;
+  const badge = (row: string, i: number, style = CM) => {
+    const r = sedrot.find((x) => x.name === row)!;
+    return badgeFor(index, encodeReadingId({ kind: 'catalog', reading: row, optionIdx: i }), optionRows(r.options[i]), style);
+  };
+  // the three lines captured, by option index (pinned to their names and first ranges: a positive control on the referent)
+  const CAPTURED = [["P'kudei", 0, 'Shabbat', 'EXO38:21-39:1'], ["Tol'dot", 4, 'Shabbat Triennial year 2', 'GEN26:23-26:29'],
+    ['Ki Tavo', 2, 'Shabbat Triennial year 1', 'DEU26:1-26:3']] as const;
+  // main's index before b162 (after b163) had each of these in Common Melody at: 85 of 92, none of 40, 14 of 29; and
+  // Vayakhel+P'kudei "Shabbat Triennial year 2" (not captured: its verses are item 1's) at 61 of 65
+  const BEFORE: Record<string, number> = { "P'kudei": 85, "Tol'dot~4": 0, 'Ki Tavo~2': 14, "Vayakhel+P'kudei~4": 61 };
+  it('the three captures: each line whole in Common Melody, by capture', () => {
+    for (const [row, i, name, first] of CAPTURED) {
+      const o = sedrot.find((x) => x.name === row)!.options[i];
+      expect([o.name, o.parts[0].raw], `${row}~${i}`).toEqual([name, first]);
+      const b = badge(row, i);
+      expect(whole(b), `${row}~${i}`).toBe(true);
+      expect(b, `${row}~${i}`).toMatchObject({ level: 'verified', by: 'capture' });
+    }
+    // red: Binder was not captured, so none is whole in it
+    for (const [row, i] of CAPTURED) expect(whole(badge(row, i, 'ashkenazic-binder')), `${row}~${i}`).toBe(false);
+  });
+  it("4 index entries whole in Common Melody that main's index had not (P'kudei 85 -> 92 of 92, Tol'dot~4 0 -> 40, Ki Tavo~2 14 -> 29, Vayakhel+P'kudei~4 61 -> 65)", () => {
+    for (const [k, before] of Object.entries(BEFORE)) {
+      const r = index.readings[k];
+      expect(r, k).toBeDefined();
+      expect(r.m > 0 && r.s[CM] === r.m, k).toBe(true);
+      expect(r.s[CM] ?? 0, k).toBeGreaterThan(before);
+    }
+  });
+  it("neighbours not captured stay as they were: Tol'dot's and Ki Tavo's Annual \"Shabbat\" are not whole in Common Melody", () => {
+    expect(whole(badge("Tol'dot", 0))).toBe(false);
+    expect(whole(badge('Ki Tavo', 0))).toBe(false);
+  });
+  // a floor, not an equality: main's index before b162 (after b163) had 1037 of 1037 offered (694 by capture), catalogue 727,
+  // 10914 verses
+  it('the front page count: 1037 of 1037 offered, at least 696 by capture (catalogue 729), 10914 verses (after b162)', () => {
+    const st = index.stats!;
+    expect([st.verified, st.total]).toEqual([1037, 1037]);
+    expect(st.byCapture).toBeGreaterThanOrEqual(696);
+    expect(st.catalogue!.byCapture).toBeGreaterThanOrEqual(729);
+    expect(st.verses).toBeGreaterThanOrEqual(10914);
+  });
+  // Common Melody coverage (verify plan phase 2): b162 adds 7 index entries whole in Common Melody (905 -> 912): the three lines captured, P'kudei~0's date-specific Maftir (m29), and Vayakhel+P'kudei~4 (year 2) with its two Maftir variants (m11, m14)
+  it('at least 912 index entries are whole in Common Melody (905 before b162)', () => {
+    const cm = Object.values(index.readings).filter((r) => r.m > 0 && r.s[CM] === r.m).length;
+    expect(cm).toBeGreaterThanOrEqual(912);
+  });
+});
+
+// reference b164: verify plan phase 2, four readings whole in Common Melody (speak-b164), all byte for byte: Sh'mini 11-Apr-2026
+// and B'midbar 16-May-2026 "Shabbat Triennial year 2", Vayigash 27-Dec-2025 "Shabbat Triennial year 3", Bo 24-Jan-2026
+// "Shabbat Triennial year 1"
+describe('the committed index on the b164 readings', () => {
+  const whole = (b: { n: number; m: number }) => b.n === b.m && b.m > 0;
+  const badge = (row: string, i: number, style = CM) => {
+    const r = sedrot.find((x) => x.name === row)!;
+    return badgeFor(index, encodeReadingId({ kind: 'catalog', reading: row, optionIdx: i }), optionRows(r.options[i]), style);
+  };
+  // the four lines captured, by option index (pinned to their names and first ranges: a positive control on the referent)
+  const CAPTURED = [["Sh'mini", 4, 'Shabbat Triennial year 2', 'LEV10:12-10:15'], ["B'midbar", 4, 'Shabbat Triennial year 2', 'NUM2:1-2:9'],
+    ['Vayigash', 6, 'Shabbat Triennial year 3', 'GEN46:28-46:30'], ['Bo', 2, 'Shabbat Triennial year 1', 'EXO10:1-10:3']] as const;
+  // the index entries b164 makes whole in Common Melody: the four lines captured and Sh'mini year 2's date-specific Maftir row ~m12
+  const NEW = ["B'midbar~4", 'Bo~2', "Sh'mini~4", "Sh'mini~4~m12", 'Vayigash~6'];
+  it('the four captures: each line whole in Common Melody, by capture', () => {
+    for (const [row, i, name, first] of CAPTURED) {
+      const o = sedrot.find((x) => x.name === row)!.options[i];
+      expect([o.name, o.parts[0].raw], `${row}~${i}`).toEqual([name, first]);
+      const b = badge(row, i);
+      expect(whole(b), `${row}~${i}`).toBe(true);
+      expect(b, `${row}~${i}`).toMatchObject({ level: 'verified', by: 'capture' });
+    }
+    // red: Binder was not captured, so none is whole in it
+    for (const [row, i] of CAPTURED) expect(whole(badge(row, i, 'ashkenazic-binder')), `${row}~${i}`).toBe(false);
+  });
+  it("in Common Melody on main's index before b164: Sh'mini~4 0 of 41, B'midbar~4 0 of 47, Vayigash~6 0 of 34, Bo~2 11 of 32; now every verse", () => {
+    for (const [k, m] of [["Sh'mini~4", 41], ["Sh'mini~4~m12", 63], ["B'midbar~4", 47], ['Vayigash~6', 34], ['Bo~2', 32]] as const) {
+      expect(index.readings[k], k).toMatchObject({ m });
+      expect(index.readings[k].s[CM], k).toBe(m);
+    }
+  });
+  it("5 index entries whole in Common Melody that main's index had not", () => {
+    for (const k of NEW) {
+      const r = index.readings[k];
+      expect(r, k).toBeDefined();
+      expect(r.m > 0 && r.s[CM] === r.m, k).toBe(true);
+    }
+  });
+  // a floor, not an equality: main's index before b164 (after b162) had 1037 of 1037 offered (696 by capture), catalogue 729,
+  // 10914 verses. Bo~2 was already whole by capture in Idelsohn, so 4 captures add 3.
+  it('the front page count: 1037 of 1037 offered, at least 699 by capture (catalogue 732), 10914 verses (after b164)', () => {
+    const st = index.stats!;
+    expect([st.verified, st.total]).toEqual([1037, 1037]);
+    expect(st.byCapture).toBeGreaterThanOrEqual(699);
+    expect(st.catalogue!.byCapture).toBeGreaterThanOrEqual(732);
+    expect(st.verses).toBeGreaterThanOrEqual(10914);
+  });
+  // Common Melody coverage (verify plan phase 2): b164 adds 5 index entries whole in Common Melody (912 -> 917)
+  it('at least 917 index entries are whole in Common Melody (912 before b164)', () => {
+    const cm = Object.values(index.readings).filter((r) => r.m > 0 && r.s[CM] === r.m).length;
+    expect(cm).toBeGreaterThanOrEqual(917);
+  });
+});
+
+// reference b165: verify plan phase 2, four readings whole in Common Melody (speak-b165), all byte for byte: Sh'mot 10-Jan-2026
+// and Shoftim 15-Aug-2026 "Shabbat Triennial year 3", Emor 2-May-2026 "Shabbat Triennial year 2", Ki Tissa 27-Feb-2027
+// "Shabbat Triennial year 1"
+describe('the committed index on the b165 readings', () => {
+  const whole = (b: { n: number; m: number }) => b.n === b.m && b.m > 0;
+  const badge = (row: string, i: number, style = CM) => {
+    const r = sedrot.find((x) => x.name === row)!;
+    return badgeFor(index, encodeReadingId({ kind: 'catalog', reading: row, optionIdx: i }), optionRows(r.options[i]), style);
+  };
+  // the four lines captured, by option index (pinned to their names and first ranges: a positive control on the referent)
+  const CAPTURED = [["Sh'mot", 6, 'Shabbat Triennial year 3', 'EXO4:18-4:20'], ['Emor', 4, 'Shabbat Triennial year 2', 'LEV22:17-22:20'],
+    ['Shoftim', 6, 'Shabbat Triennial year 3', 'DEU19:14-19:21'], ['Ki Tissa', 2, 'Shabbat Triennial year 1', 'EXO30:11-30:13']] as const;
+  // the index entries b165 makes whole in Common Melody: the four lines captured and Ki Tissa year 1's date-specific Maftir row ~m12
+  const NEW = ['Emor~4', 'Ki Tissa~2', 'Ki Tissa~2~m12', "Sh'mot~6", 'Shoftim~6'];
+  it('the four captures: each line whole in Common Melody, by capture', () => {
+    for (const [row, i, name, first] of CAPTURED) {
+      const o = sedrot.find((x) => x.name === row)!.options[i];
+      expect([o.name, o.parts[0].raw], `${row}~${i}`).toEqual([name, first]);
+      const b = badge(row, i);
+      expect(whole(b), `${row}~${i}`).toBe(true);
+      expect(b, `${row}~${i}`).toMatchObject({ level: 'verified', by: 'capture' });
+    }
+    // red: Binder was not captured, so none is whole in it
+    for (const [row, i] of CAPTURED) expect(whole(badge(row, i, 'ashkenazic-binder')), `${row}~${i}`).toBe(false);
+  });
+  it("in Common Melody on main's index before b165: Sh'mot~6 0 of 38, Emor~4 37 of 39, Shoftim~6 0 of 37, Ki Tissa~2 42 of 45; now every verse", () => {
+    for (const [k, m] of [["Sh'mot~6", 38], ['Emor~4', 39], ['Shoftim~6', 37], ['Ki Tissa~2', 45], ['Ki Tissa~2~m12', 67]] as const) {
+      expect(index.readings[k], k).toMatchObject({ m });
+      expect(index.readings[k].s[CM], k).toBe(m);
+    }
+  });
+  it("5 index entries whole in Common Melody that main's index had not", () => {
+    for (const k of NEW) {
+      const r = index.readings[k];
+      expect(r, k).toBeDefined();
+      expect(r.m > 0 && r.s[CM] === r.m, k).toBe(true);
+    }
+  });
+  // a floor, not an equality: main's index before b165 (after b164) had 1037 of 1037 offered (699 by capture), catalogue 732,
+  // 10914 verses. Ki Tissa~2 was already whole by capture in Spiro, so 4 captures add 3.
+  it('the front page count: 1037 of 1037 offered, at least 702 by capture (catalogue 735), 10914 verses (after b165)', () => {
+    const st = index.stats!;
+    expect([st.verified, st.total]).toEqual([1037, 1037]);
+    expect(st.byCapture).toBeGreaterThanOrEqual(702);
+    expect(st.catalogue!.byCapture).toBeGreaterThanOrEqual(735);
+    expect(st.verses).toBeGreaterThanOrEqual(10914);
+  });
+  // Common Melody coverage (verify plan phase 2): b165 adds 5 index entries whole in Common Melody (917 -> 922)
+  it('at least 922 index entries are whole in Common Melody (917 before b165)', () => {
+    const cm = Object.values(index.readings).filter((r) => r.m > 0 && r.s[CM] === r.m).length;
+    expect(cm).toBeGreaterThanOrEqual(922);
+  });
+});
+
+// reference b166: verify plan phase 2, five readings whole in Common Melody (speak-b166), all byte for byte: Vayeitzei 29-Nov-2025,
+// T'tzaveh 20-Feb-2027, Vayikra 21-Mar-2026 and Tzav 28-Mar-2026 "Shabbat Triennial year 3", and the custom range LEV5:19-5:20
+// (pinned with the other custom ranges above)
+describe('the committed index on the b166 readings', () => {
+  const whole = (b: { n: number; m: number }) => b.n === b.m && b.m > 0;
+  const badge = (row: string, i: number, style = CM) => {
+    const r = sedrot.find((x) => x.name === row)!;
+    return badgeFor(index, encodeReadingId({ kind: 'catalog', reading: row, optionIdx: i }), optionRows(r.options[i]), style);
+  };
+  // the four lines captured, by option index (pinned to their names and first ranges: a positive control on the referent)
+  const CAPTURED = [['Vayeitzei', 6, 'Shabbat Triennial year 3', 'GEN31:17-31:21'], ["T'tzaveh", 6, 'Shabbat Triennial year 3', 'EXO29:19-29:21'],
+    ['Vayikra', 9, 'Shabbat Triennial year 3', 'LEV4:27-4:31'], ['Tzav', 6, 'Shabbat Triennial year 3', 'LEV8:1-8:5']] as const;
+  // the index entries b166 makes whole in Common Melody: the four lines captured, their date-specific Maftir rows, and Vayikra~10
+  // (year 3 on Shabbat Rosh Chodesh: Shishi LEV5:17-5:26, Maftir NUM28:9-28:15) with its Maftir row, where Lev 5:19-20 sit inside
+  // Shishi: sung so in the custom range LEV5:19-5:20 (item 4), not in item 3 (where 5:19 closes Shishi and 5:20 opens Sh'vi'i)
+  const NEW = ["T'tzaveh~6", "T'tzaveh~6~m11", 'Tzav~6', 'Tzav~6~m12', 'Tzav~6~m15', 'Vayeitzei~6', 'Vayikra~10', 'Vayikra~10~m15', 'Vayikra~9', 'Vayikra~9~m15'];
+  it('the four catalogue captures: each line whole in Common Melody, by capture', () => {
+    for (const [row, i, name, first] of CAPTURED) {
+      const o = sedrot.find((x) => x.name === row)!.options[i];
+      expect([o.name, o.parts[0].raw], `${row}~${i}`).toEqual([name, first]);
+      const b = badge(row, i);
+      expect(whole(b), `${row}~${i}`).toBe(true);
+      expect(b, `${row}~${i}`).toMatchObject({ level: 'verified', by: 'capture' });
+    }
+    // red: Binder was not captured, so none is whole in it
+    for (const [row, i] of CAPTURED) expect(whole(badge(row, i, 'ashkenazic-binder')), `${row}~${i}`).toBe(false);
+  });
+  it('Vayikra~10 (year 3, Shabbat Rosh Chodesh): whole in Common Melody, Lev 4:27-5:26 and Num 28:9-15 (item 4 supplies Lev 5:19-20 inside Shishi)', () => {
+    const o = sedrot.find((x) => x.name === 'Vayikra')!.options[10];
+    expect([o.name, o.parts.map((p) => p.raw).slice(5)]).toEqual(['Shabbat Triennial year 3', ['LEV5:17-5:26', 'NUM28:9-28:15']]);
+    expect(whole(badge('Vayikra', 10)) && badge('Vayikra', 10).level).toBe('verified');
+  });
+  it("in Common Melody on main's index before b166: Vayeitzei~6 36 of 41, T'tzaveh~6 0 of 38, Vayikra~9 0 of 35, Vayikra~10 7 of 42, Tzav~6 1 of 36; now every verse", () => {
+    for (const [k, m] of [['Vayeitzei~6', 41], ["T'tzaveh~6", 38], ['Vayikra~9', 35], ['Vayikra~10', 42], ['Tzav~6', 36]] as const) {
+      expect(index.readings[k], k).toMatchObject({ m });
+      expect(index.readings[k].s[CM], k).toBe(m);
+    }
+  });
+  it("10 index entries whole in Common Melody that main's index had not", () => {
+    for (const k of NEW) {
+      const r = index.readings[k];
+      expect(r, k).toBeDefined();
+      expect(r.m > 0 && r.s[CM] === r.m, k).toBe(true);
+    }
+  });
+  // a floor, not an equality: main's index before b166 (after b165) had 1037 of 1037 offered (702 by capture), catalogue 735,
+  // 10914 verses. Vayeitzei~6 was already whole by capture in Kreinces (b111-3), so 4 captures add 3.
+  it('the front page count: 1037 of 1037 offered, at least 705 by capture (catalogue 738), 10914 verses (after b166)', () => {
+    const st = index.stats!;
+    expect([st.verified, st.total]).toEqual([1037, 1037]);
+    expect(st.byCapture).toBeGreaterThanOrEqual(705);
+    expect(st.catalogue!.byCapture).toBeGreaterThanOrEqual(738);
+    expect(st.verses).toBeGreaterThanOrEqual(10914);
+  });
+  // Common Melody coverage (verify plan phase 2): b166 adds 10 index entries whole in Common Melody (922 -> 932)
+  it('at least 932 index entries are whole in Common Melody (922 before b166)', () => {
+    const cm = Object.values(index.readings).filter((r) => r.m > 0 && r.s[CM] === r.m).length;
+    expect(cm).toBeGreaterThanOrEqual(932);
+  });
+});
+
+// reference b167: verify plan phase 2, five readings whole in Common Melody (speak-b167), all byte for byte: In Israel Mattot 23-Jul-2022,
+// Ki Tavo 29-Aug-2026 and Bo 24-Jan-2026 "Shabbat Triennial year 2", Korach 20-Jun-2026 "Shabbat Triennial year 3", and the custom
+// range NUM33:3-33:4 (pinned with the other custom ranges above)
+describe('the committed index on the b167 readings', () => {
+  const whole = (b: { n: number; m: number }) => b.n === b.m && b.m > 0;
+  const badge = (row: string, i: number, style = CM) => {
+    const r = sedrot.find((x) => x.name === row)!;
+    return badgeFor(index, encodeReadingId({ kind: 'catalog', reading: row, optionIdx: i }), optionRows(r.options[i]), style);
+  };
+  // the four lines captured, by option index (pinned to their names and first ranges: a positive control on the referent)
+  const CAPTURED = [['Mattot', 5, 'Shabbat Triennial year 2', 'NUM32:1-32:4'], ['Ki Tavo', 4, 'Shabbat Triennial year 2', 'DEU26:12-26:15'],
+    ['Bo', 4, 'Shabbat Triennial year 2', 'EXO11:4-11:10'], ['Korach', 6, 'Shabbat Triennial year 3', 'NUM17:25-18:7']] as const;
+  // the index entries b167 makes whole in Common Melody: the four lines captured, Korach's date-specific Maftir row, and
+  // Mattot+Masei~10 (year 2 on the combined row: Chamishi NUM33:1-33:10, where Num 33:3-4 sit mid-aliyah, sung so in the custom
+  // range NUM33:3-33:4, item 2) with its Maftir row
+  const NEW = ['Bo~4', 'Ki Tavo~4', 'Korach~6', 'Korach~6~m11', 'Mattot+Masei~10', 'Mattot+Masei~10~m16', 'Mattot~5'];
+  it('the four catalogue captures: each line whole in Common Melody, by capture', () => {
+    for (const [row, i, name, first] of CAPTURED) {
+      const o = sedrot.find((x) => x.name === row)!.options[i];
+      expect([o.name, o.parts[0].raw], `${row}~${i}`).toEqual([name, first]);
+      const b = badge(row, i);
+      expect(whole(b), `${row}~${i}`).toBe(true);
+      expect(b, `${row}~${i}`).toMatchObject({ level: 'verified', by: 'capture' });
+    }
+    // red: Spiro was not captured, so none is whole in it
+    for (const [row, i] of CAPTURED) expect(whole(badge(row, i, 'ashkenazic-spiro')), `${row}~${i}`).toBe(false);
+  });
+  it('Mattot+Masei~10 (year 2 on the combined row): whole in Common Melody, Num 33:3-4 inside Chamishi NUM33:1-33:10 (item 2)', () => {
+    const o = sedrot.find((x) => x.name === 'Mattot+Masei')!.options[10];
+    expect([o.name, o.parts.map((p) => p.raw)[4]]).toEqual(['Shabbat Triennial year 2', 'NUM33:1-33:10']);
+    expect(whole(badge('Mattot+Masei', 10)) && badge('Mattot+Masei', 10).level).toBe('verified');
+  });
+  it("in Common Melody on main's index before b167: Mattot~5 37 of 42, Ki Tavo~4 14 of 40, Bo~4 8 of 35, Korach~6 0 of 36, Mattot+Masei~10 88 of 91; now every verse", () => {
+    for (const [k, m] of [['Mattot~5', 42], ['Ki Tavo~4', 40], ['Bo~4', 35], ['Korach~6', 36], ['Mattot+Masei~10', 91]] as const) {
+      expect(index.readings[k], k).toMatchObject({ m });
+      expect(index.readings[k].s[CM], k).toBe(m);
+    }
+  });
+  it("7 index entries whole in Common Melody that main's index had not", () => {
+    for (const k of NEW) {
+      const r = index.readings[k];
+      expect(r, k).toBeDefined();
+      expect(r.m > 0 && r.s[CM] === r.m, k).toBe(true);
+    }
+  });
+  // a floor, not an equality: main's index before b167 (after b166) had 1037 of 1037 offered (705 by capture), catalogue 738,
+  // 10914 verses. Ki Tavo~4 was already whole by capture in Avery/Binder and Binder Mod 2 (b106a-2, b101-4), so 4 captures add 3.
+  it('the front page count: 1037 of 1037 offered, at least 708 by capture (catalogue 741), 10914 verses (after b167)', () => {
+    const st = index.stats!;
+    expect([st.verified, st.total]).toEqual([1037, 1037]);
+    expect(st.byCapture).toBeGreaterThanOrEqual(708);
+    expect(st.catalogue!.byCapture).toBeGreaterThanOrEqual(741);
+    expect(st.verses).toBeGreaterThanOrEqual(10914);
+  });
+  // Common Melody coverage (verify plan phase 2): b167 adds 7 index entries whole in Common Melody (932 -> 939)
+  it('at least 939 index entries are whole in Common Melody (932 before b167)', () => {
+    const cm = Object.values(index.readings).filter((r) => r.m > 0 && r.s[CM] === r.m).length;
+    expect(cm).toBeGreaterThanOrEqual(939);
   });
 });
