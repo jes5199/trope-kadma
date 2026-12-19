@@ -182,7 +182,10 @@ export function speakBody(events: MelodyEvent[], verses: VerseIn[], opts: Pick<S
     // R-GAP-SYLLABLE (syllabify.ts): a syllable with no phonemes, golden b36-3 Ps 68:36 mark 1180 `[<0,147><326,147><0,147> ]`
     if (syls[e.syl].kind === 'empty') {
       const end = e.continues ? '-] ' : period.has(i) ? '.]' : ' ]';
-      out += `[${first ? `<0,${e.hz}>` : ''}${e.stressed ? "'" : ''}<${e.ms},${e.hz}>${e.continues ? '' : `<0,${e.hz}>`}${end}`;
+      // R-INVNUN-LEAD (units.ts joinInvertedNun): the inverted nun's empty syllable closes on its N, `'<326,138>N <0,138>`
+      const tok = v.words[e.word].tokens[syls[e.syl].letters[0]];
+      const coda = tok?.t === 'delim' && tok.nun ? cluster(['N '], e.hz) : `<0,${e.hz}>`;
+      out += `[${first ? `<0,${e.hz}>` : ''}${e.stressed ? "'" : ''}<${e.ms},${e.hz}>${e.continues ? '' : coda}${end}`;
       continue;
     }
     // the carried vowel's syllable shares its first letter with the syllable before it (Jerusalem's hiriq, `LA_IM`)

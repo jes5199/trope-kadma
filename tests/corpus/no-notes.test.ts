@@ -9,7 +9,8 @@
 //      prefix word itself carries no notes. Reference batch 2 (msg 50819, Gen 33:4, gated in speak-b2.test.ts): the prefix is
 //      a stop of its own (empty trope, no box: readerPlay.ts isReadPrefix), the qere's lent notes are flagged `lent`
 //      (a Play from the qere leaves them out; the staff's box on the qere starts after them).
-//   D  the inverted nun (num 10:35, 10:36 `N]8`): no letters, nothing to sing.
+//   D  the inverted nun (num 10:35, 10:36 `N]8`): no letters, nothing to sing here (no call start). Reference b180 1: at a
+//      reading's start (10:35, the first verse of a speak() call) it is sung, R-INVNUN-LEAD (units.ts joinInvertedNun).
 // Pure ketivs (`*…` before their qere, 55 words) are not read (K3 keeps an accent's rest) and are not counted.
 // This sweep pins the set: any other word losing its notes turns it red.
 import { parseReadings } from '../../src/core/readings';

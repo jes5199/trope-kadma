@@ -58,8 +58,9 @@ function prepareRows(rows: ReadingRow[], pe: PhraseEnds | undefined, prayer = fa
     const phraseEnds = phraseEndAt(pe, { book: row.book, chapter: row.chapter, verse: row.verse });
     const own = tokenizeVerse(row.text);
     const { words: tk0, joined, ketivLead } = joinMaqafWords(joinKetivPrefixes(own));
-    const toks = callStart && ri === 0 && row.book === 'psa' ? joinEmptyStich(tk0) : tk0;
-    const leadEmpty = toks !== tk0 ? 2 : -1;
+    const stich = callStart && ri === 0 && row.book === 'psa' ? joinEmptyStich(tk0) : tk0;
+    const toks = callStart && ri === 0 && INVNUN_LEAD.on ? joinInvertedNun(stich) : stich;
+    const leadEmpty = toks !== stich ? 1 : stich !== tk0 ? 2 : -1;
     const raw = row.text.split(' ').filter(Boolean);
     const lastWord = endsVerse(toks, phraseEnds) ? toks.map((w) => w.some((t) => t.t === 'letter')).lastIndexOf(true) : -1;
     return {
@@ -72,7 +73,7 @@ function prepareRows(rows: ReadingRow[], pe: PhraseEnds | undefined, prayer = fa
           const last = syllables.map((x) => x.subword === 0).lastIndexOf(true);
           syllables = syllables.map((x, k) => (k === last ? { ...x, stressed: true } : x));
         }
-        // R-PSALM-EMPTY-SYL: the bare `=`'s empty syllable is a word of its own, so stressed (the `'` of the golden note)
+        // R-PSALM-EMPTY-SYL / R-INVNUN-LEAD: the lead's empty syllable is a word of its own, so stressed (the `'` of the golden note)
         if (i === leadEmpty) {
           syllables = syllables.map((x, k) => (k === 0 ? { ...x, stressed: true } : x));
           return { raw: raw[i] ?? '', tokens, syllables, leadEmpty: true as const, ...pr };
@@ -132,6 +133,30 @@ export function joinEmptyStich(words: Token[][]): Token[][] {
   const out = words.map((w) => [...w]);
   out[2] = [{ t: 'delim', lead: true } as Token, ...out[2]];
   out[1] = [];
+  return out;
+}
+
+/**
+ * R-INVNUN-LEAD (reference b180 1, golden b180-1-bhaalotcha-triennial-3-cm): in the first verse of a speak() call (the
+ * reading's first verse: readerChant builds the call from every part, as R-PSALM-EMPTY-SYL's), an inverted nun written
+ * as the verse's first word (`N]8`, Num 10:35, the data's only one there) is sung: a note of its own with no vowel and
+ * the coda N, stressed as a word of its own, `[<0,hz>'<ms,hz>N <0,hz> ]`. It is the next word's first syllable, an
+ * upbeat of its first unit, and lent to it as R-PSALM-EMPTY-SYL's bare `=` is (word indices unchanged; the nun word
+ * keeps no tokens). Golden b180-1 (B'ha'alotcha "Shabbat Triennial year 3", Common Melody, Rishon NUM10:35-11:9, Play
+ * from w1): mark 0 `[<0,138>'<326,138>N <0,138> ]`, then WA/Y:HI91Y `V AH<326,138>Y | H 'IY<245,185>-` …, every later
+ * mark one on (3410 marks, 47 B more than without it). Not mid-call: Num 10:35 inside a call sings nothing for it
+ * (b109-1 Annual Shabbat, b168-4 Triennial year 1, both Plays from w1 of the reading's first tab), nor at the start
+ * of a later tab of the call (b2-3, Annual Shishi NUM10:35-11:29, marks from 4512). Not after the verse's last word:
+ * Num 10:36's closing `N]8` (after the sof pasuq, no word after it) sings nothing, also in b180-1. UNVERIFIED: a Play
+ * from a word of the reading's first verse (lent as R-PSALM-EMPTY-SYL's; no capture starts there).
+ */
+export const INVNUN_LEAD = { on: true };
+export function joinInvertedNun(words: Token[][]): Token[][] {
+  const nun = (w: Token[] | undefined) => !!w && w.length === 1 && w[0].t === 'invertedNun';
+  if (!nun(words[0]) || !words[1]?.some((t) => t.t === 'letter') || words[1][0]?.t === 'delim') return words;
+  const out = words.map((w) => [...w]);
+  out[1] = [{ t: 'delim', lead: true, nun: true } as Token, ...out[1]];
+  out[0] = [];
   return out;
 }
 

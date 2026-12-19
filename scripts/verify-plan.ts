@@ -4,7 +4,10 @@
 //
 // Usage: nice -n 19 npx tsx scripts/verify-plan.ts [--all-styles] [--no-ranges] [--out docs/verify-plan.md]
 //          [--first-batch 71] [--request bNN | --request PATH] [--request-batch K] [--names-weight W | --no-names]
-//          [--pending PATH | --no-pending] [--today YYYY-MM-DD]
+//          [--pending PATH | --no-pending] [--today YYYY-MM-DD] [--batch-min N] [--batch-max N]
+//   --batch-min N / --batch-max N: a batch's reference-time target in minutes (default 60 / 90, BATCH_MIN/BATCH_MAX in
+//   scripts/lib/verify-plan-request.ts; both phases), e.g. --batch-min 120 --batch-max 180 for bigger reference batches.
+//   Both positive, min <= max, else the script exits non-zero.
 //   --pending PATH: the reference's request file (default $TT_HANDOFF/requests/js-verification-batch-6.md, or
 //   $TT_PENDING_REQUESTS). Every item of a batch there with no gate yet (no tests/fixtures/golden/bNN-* named in the
 //   test-matrix manifest) is IN FLIGHT and never proposed again (tt-qj5p: plan the next batch while the last is gated).
@@ -64,7 +67,7 @@ import { MT_VERSES } from '../src/core/versification';
 import { optionRows } from '../src/mobile/validation';
 import { scanNames, tropeSets, l2Grid, type Validation } from './lib/divine-names';
 import { NAME_WEIGHT_DEFAULT, nameIndex, ncCells, cellsGained, planScore } from './lib/verify-plan-names';
-import { batchPicks, requestBatch, type Batch as PlanBatch } from './lib/verify-plan-request';
+import { batchPicks, parseBatchBounds, requestBatch, type Batch as PlanBatch } from './lib/verify-plan-request';
 import { tabParts } from '../src/core/catalog/sedrot';
 import { melodyRowTypes } from '../src/core/melody/auxMelody';
 import { chosenStyle } from '../src/core/melody/styles';
@@ -111,7 +114,9 @@ const RANGE_OVERHEAD_MIN = 5;
 const CONSONANT_S = 0.06;
 /** the first batch's number, and a batch's reference-time target */
 // --first-batch N: the reference batch number of the plan's first batch (b66 when the plan was made)
-// (the batch target, 60-90 reference minutes, is BATCH_MIN/BATCH_MAX in scripts/lib/verify-plan-request.ts, both phases)
+// the batch target, reference minutes (default 60-90: BATCH_MIN/BATCH_MAX in scripts/lib/verify-plan-request.ts, both
+// phases); --batch-min N / --batch-max N override it
+const BOUNDS = (() => { try { return parseBatchBounds(argv); } catch (e) { console.error(`verify-plan: ${(e as Error).message}`); return process.exit(2); } })();
 const FIRST_BATCH = argv.includes('--first-batch') ? Number(argv[argv.indexOf('--first-batch') + 1]) : 66;
 
 const t0 = Date.now();
@@ -660,11 +665,11 @@ for (;;) {
 }
 log(`phase 2 (Common Melody): ${plan2.length} captures, ${(cum2 / 60).toFixed(1)} door h, readings Verified in Common Melody ${cm0} -> ${cmCover()} of ${cmTotal}`);
 
-// ── batches of ~60-90 reference minutes, while the curve is steep; the tail summarised
+// ── batches of ~60-90 reference minutes (--batch-min/--batch-max), while the curve is steep; the tail summarised
 type Batch = PlanBatch<Pick>;
-const batches: Batch[] = batchPicks(plan, (p) => p.c.min, FIRST_BATCH);
+const batches: Batch[] = batchPicks(plan, (p) => p.c.min, FIRST_BATCH, BOUNDS);
 // phase 2's batches (the same reference-time target), labelled after phase 1's: once phase 1 is done they start at FIRST_BATCH
-const batches2 = batchPicks(plan2, (p) => p.c.min, FIRST_BATCH + batches.length);
+const batches2 = batchPicks(plan2, (p) => p.c.min, FIRST_BATCH + batches.length, BOUNDS);
 // control (f), the gate: no batch of the plan proposes an item already requested (incl. a range added mid-greedy)
 {
   const bad = [...batches, ...batches2].flatMap((b: PlanBatch<{ c: Cand }>) => b.picks.filter((p) => pendingKeys.has(candPendingKey(p.c)) || madeKeys.has(candPendingKey(p.c))).map((p) => `${b.name}: ${p.c.label} in ${p.c.sk}`));
@@ -788,7 +793,7 @@ L.push('');
   L.push('');
   L.push('First phase-2 captures: ' + plan2.slice(0, 10).map((p) => `${p.c.label} (+${p.n}, ${p.c.min.toFixed(0)} min)`).join('; ') + '.');
   L.push('');
-  L.push(`Phase-2 batches (${batches2.length}; the same ~60-90 door minutes as phase 1's; --request writes the first once phase 1 proposes none): ` +
+  L.push(`Phase-2 batches (${batches2.length}; the same ~${BOUNDS.min}-${BOUNDS.max} door minutes as phase 1's; --request writes the first once phase 1 proposes none): ` +
     batches2.slice(0, 10).map((b) => `${b.name} ${b.picks.length} captures, ${b.min.toFixed(0)} min, to ${b.picks.at(-1)!.cover}`).join('; ') + (batches2.length > 10 ? ' …' : '') + '.');
 }
 L.push('');

@@ -32,8 +32,9 @@ export type Mark = { kind: MarkKind; code: string };
 export type Token =
   | { t: 'letter'; ch: string; marks: Mark[] }
   | { t: 'maqaf' } | { t: 'sep' } | { t: 'linebreak' } | { t: 'colbreak' } | { t: 'segstart' }
-  /** `lead`: the `=` is the word's first character (R-GAP-SYLLABLE, core/syllables/syllabify.ts) */
-  | { t: 'delim'; lead?: true }
+  /** `lead`: the `=` is the word's first character (R-GAP-SYLLABLE, core/syllables/syllabify.ts); `nun`: the lead stands
+   *  for an inverted nun sung as the word's first syllable (R-INVNUN-LEAD, core/melody/units.ts joinInvertedNun) */
+  | { t: 'delim'; lead?: true; nun?: true }
   | { t: 'kq'; kind: 'ketiv' | 'qere' }
   | { t: 'bracket'; code: string }
   | { t: 'para'; kind: 'P' | 'S' } | { t: 'gap' } | { t: 'invertedNun' }

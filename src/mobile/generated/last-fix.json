@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-15T12:20:00Z",
-  "phrase": "The Rosh Hashanah reading of Creation (\"Standard Melody (Reform Svc 2-B'reisheet)\") now opens with its Maftir tab and sings Numbers 29:1-6 after Genesis 1:1-2:3, as the original does",
-  "batch": "b152",
-  "rule": "R-MAFTIR-SPECIAL-DAY"
+  "at": "2026-12-18T14:35:00Z",
+  "phrase": "A reading that opens at Numbers 10:35 (B'ha'alotcha, Triennial year 3) now sings the inverted nun before the verse as a note of its own, as the original does",
+  "batch": "b180",
+  "rule": "R-INVNUN-LEAD"
 }

@@ -1,6 +1,6 @@
 // scripts/lib/verify-plan-request.ts: the reference request comes from phase 2 once phase 1 is done (tt-orvg).
 import { describe, expect, it } from 'vitest';
-import { BATCH_MAX, BATCH_MIN, batchPicks, requestBatch } from '../../scripts/lib/verify-plan-request';
+import { BATCH_MAX, BATCH_MIN, batchPicks, parseBatchBounds, requestBatch } from '../../scripts/lib/verify-plan-request';
 
 type P = { id: string; min: number };
 const picks = (n: number, min: number, tag: string): P[] => Array.from({ length: n }, (_, i) => ({ id: `${tag}${i}`, min }));
@@ -13,6 +13,27 @@ describe('batches of 60-90 door minutes', () => {
     expect(b.slice(0, -1).every((x) => x.min >= BATCH_MIN && x.min <= BATCH_MAX)).toBe(true);
   });
   it('an empty plan has no batch', () => expect(batchPicks([], minOf, 128)).toEqual([]));
+  it('bigger bounds (--batch-min 120 --batch-max 180) make bigger batches', () => {
+    const b = batchPicks(picks(10, 20, 'x'), minOf, 128, { min: 120, max: 180 }); // 200 min: 180 + 20
+    expect(b.map((x) => [x.name, x.picks.length, x.min])).toEqual([['b128', 9, 180], ['b129', 1, 20]]);
+  });
+});
+
+describe('--batch-min / --batch-max', () => {
+  it('defaults to BATCH_MIN..BATCH_MAX', () => expect(parseBatchBounds(['--first-batch', '7'])).toEqual({ min: BATCH_MIN, max: BATCH_MAX }));
+  it('overrides either bound', () => {
+    expect(parseBatchBounds(['--batch-min', '120', '--batch-max', '180'])).toEqual({ min: 120, max: 180 });
+    expect(parseBatchBounds(['--batch-max', '150'])).toEqual({ min: BATCH_MIN, max: 150 });
+    expect(parseBatchBounds(['--batch-min', '75'])).toEqual({ min: 75, max: BATCH_MAX });
+  });
+  it('red: rejects a non-positive, non-numeric or missing value, and min > max', () => {
+    expect(() => parseBatchBounds(['--batch-min', '0'])).toThrow(/--batch-min/);
+    expect(() => parseBatchBounds(['--batch-max', '-5'])).toThrow(/--batch-max/);
+    expect(() => parseBatchBounds(['--batch-max', 'lots'])).toThrow(/--batch-max/);
+    expect(() => parseBatchBounds(['--batch-max'])).toThrow(/--batch-max/);
+    expect(() => parseBatchBounds(['--batch-min', '100'])).toThrow(/--batch-min 100 > --batch-max 90/);
+    expect(() => parseBatchBounds(['--batch-min', '200', '--batch-max', '150'])).toThrow(/>/);
+  });
 });
 
 describe('the request batch', () => {

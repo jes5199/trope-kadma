@@ -28,6 +28,7 @@ import type {} from '../src/ui/player'; // window.__chant
 import { READINGS_PATH, READ_HOME, READ_PREFIX, readingsUrl } from '../src/mobile/base';
 import { VOICE_BLOCK } from '../src/core/speak/hearOpts';
 import { pageScrollChecks } from './lib/page-scroll-checks';
+import { uncapturedExample } from './lib/uncaptured-example';
 import { readingsDateChecks } from './lib/readings-date-checks';
 import { labelWrapChecks } from './lib/label-wrap-checks';
 
@@ -599,19 +600,9 @@ try {
     && /original TropeTrainer 6/.test(sheet.body) && /likely right/.test(sheet.body), 'the badge opens its sheet: detail, text colours, legend', { ...sheet, body: sheet.body.slice(0, 80) });
   await shot(page, 'm6-validation-sheet');
   await page.click('.m-scrim', { position: { x: 10, y: 10 } });
-  // The uncaptured example is chosen from the shipped index, not hard-coded: hard-coded ones went stale twice as captures
-  // landed (1 Kgs 7:40-50 in b61, Gen 1:1 alone in b64). The first Torah chapter with no Common Melody verse covered.
-  const UNCAP = (() => {
-    const idx = JSON.parse(fs.readFileSync(new URL('../src/mobile/generated/validation.json', import.meta.url), 'utf8')) as
-      { verses: Record<string, Record<string, string>>; ranges?: Record<string, Record<string, string>> };
-    const cm = idx.verses['Torah|ashkenazic-common-melody'] ?? {};
-    const ranges = Object.keys(idx.ranges?.['Torah|ashkenazic-common-melody'] ?? {});
-    const books: [string, string, string, number][] = [['lev', 'LEV', 'leviticus', 27], ['num', 'NUM', 'numbers', 36], ['exo', 'EXO', 'exodus', 40]];
-    for (const [code, up, slug, n] of books) for (let ch = 1; ch <= n; ch++) {
-      if (!cm[`${code} ${ch}`] && !ranges.some((r) => r.startsWith(`${up}${ch}:`))) return { url: `${slug}/${ch}:1`, title: new RegExp(`${slug} ${ch}:1`, 'i') };
-    }
-    throw new Error('every candidate Torah chapter has a Common Melody capture: pick another uncaptured example');
-  })();
+  // The uncaptured example is chosen from the shipped index, not hard-coded (scripts/lib/uncaptured-example.ts): the
+  // first one-verse Torah range the index has no Common Melody match for, as rangeBadge counts it.
+  const UNCAP = uncapturedExample(JSON.parse(fs.readFileSync(new URL('../src/mobile/generated/validation.json', import.meta.url), 'utf8')));
   await page.goto(`${base}${READ_PREFIX}${UNCAP.url}`);
   await page.waitForSelector('.m-badge', { timeout: 30000 });
   const b2 = await page.getAttribute('.m-badge', 'title');

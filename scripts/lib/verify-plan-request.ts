@@ -7,13 +7,30 @@ import { resolveBatch } from './verify-plan-names';
 export const BATCH_MIN = 60, BATCH_MAX = 90;
 
 export type Batch<P> = { name: string; picks: P[]; min: number };
+export type BatchBounds = { min: number; max: number };
 
-/** the greedy order cut into batches of BATCH_MIN..BATCH_MAX reference minutes (a pick never split), named b{first}, b{first+1} … */
-export function batchPicks<P>(picks: P[], minOf: (p: P) => number, first: number): Batch<P>[] {
+/** --batch-min N / --batch-max N (reference minutes) override BATCH_MIN / BATCH_MAX, for bigger reference batches. Both positive,
+ *  min <= max; else it throws (the script exits non-zero with the message). */
+export function parseBatchBounds(argv: string[]): BatchBounds {
+  const flag = (name: string, dflt: number) => {
+    const i = argv.indexOf(name);
+    if (i < 0) return dflt;
+    const raw = argv[i + 1], v = Number(raw);
+    if (raw === undefined || raw.trim() === '' || !Number.isFinite(v) || v <= 0) throw new Error(`${name}: a positive number of door minutes, not ${raw ?? '(missing)'}`);
+    return v;
+  };
+  const min = flag('--batch-min', BATCH_MIN), max = flag('--batch-max', BATCH_MAX);
+  if (min > max) throw new Error(`--batch-min ${min} > --batch-max ${max}: the minimum must not exceed the maximum`);
+  return { min, max };
+}
+
+/** the greedy order cut into batches of bounds.min..bounds.max reference minutes (default BATCH_MIN..BATCH_MAX; a pick never
+ *  split), named b{first}, b{first+1} … */
+export function batchPicks<P>(picks: P[], minOf: (p: P) => number, first: number, bounds: BatchBounds = { min: BATCH_MIN, max: BATCH_MAX }): Batch<P>[] {
   const out: Batch<P>[] = [];
   for (const p of picks) {
     const b = out[out.length - 1], m = minOf(p);
-    if (b && b.min + m <= BATCH_MAX || (b && b.min < BATCH_MIN)) { b.picks.push(p); b.min += m; }
+    if (b && b.min + m <= bounds.max || (b && b.min < bounds.min)) { b.picks.push(p); b.min += m; }
     else out.push({ name: `b${first + out.length}`, picks: [p], min: m });
   }
   return out;
