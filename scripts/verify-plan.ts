@@ -4,7 +4,11 @@
 //
 // Usage: nice -n 19 npx tsx scripts/verify-plan.ts [--all-styles] [--no-ranges] [--out docs/verify-plan.md]
 //          [--first-batch 71] [--request bNN | --request PATH] [--request-batch K] [--names-weight W | --no-names]
-//          [--pending PATH | --no-pending] [--today YYYY-MM-DD] [--batch-min N] [--batch-max N]
+//          [--pending PATH | --no-pending] [--today YYYY-MM-DD] [--batch-min N] [--batch-max N] [--phase3-style NAME]
+//   --phase3-style NAME (tt-nqnm; jes: "binder, yes"): phase 3's melody, a tropedef style NAME exactly as the original's
+//   melody menu lists it (default "Ashkenazic - Binder"). Its style keys are every reading type with a style of that name
+//   (Binder: Torah|Ashkenazic - Binder, Haftarah|Ashkenazic - Binder; the HiHoliday "Binder Hi Holiday (Mod)" and "Binder
+//   High Holiday" are other melodies). An unknown name exits 2 before the index is built.
 //   --batch-min N / --batch-max N: a batch's reference-time target in minutes (default 60 / 90, BATCH_MIN/BATCH_MAX in
 //   scripts/lib/verify-plan-request.ts; both phases), e.g. --batch-min 120 --batch-max 180 for bigger reference batches.
 //   Both positive, min <= max, else the script exits non-zero.
@@ -67,7 +71,12 @@ import { MT_VERSES } from '../src/core/versification';
 import { optionRows } from '../src/mobile/validation';
 import { scanNames, tropeSets, l2Grid, type Validation } from './lib/divine-names';
 import { NAME_WEIGHT_DEFAULT, nameIndex, ncCells, cellsGained, planScore } from './lib/verify-plan-names';
-import { batchPicks, parseBatchBounds, requestBatch, type Batch as PlanBatch } from './lib/verify-plan-request';
+import { batchPicks, parseBatchBounds, requestBatch, parsePhase3Style, phaseStyleKeys, melodyShort, requestHeading, requestIntro, requestValidation,
+  type Batch as PlanBatch, type IntroArgs } from './lib/verify-plan-request';
+import { parseTropedefs } from '../src/core/melody/tropedef';
+import { TROPEDEF_FILES } from '../src/core/melody/styles';
+import { setDomParser } from '../src/core/xml';
+import { DOMParser } from '@xmldom/xmldom';
 import { tabParts } from '../src/core/catalog/sedrot';
 import { melodyRowTypes } from '../src/core/melody/auxMelody';
 import { chosenStyle } from '../src/core/melody/styles';
@@ -80,6 +89,19 @@ import type { SedrotOption } from '../src/core/catalog/sedrot';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CACHE = path.join(ROOT, 'local/verify-plan-cache.ndjson');
 const argv = process.argv.slice(2);
+// phase 3's melody (tt-nqnm), checked against the style files first (before every other flag and the 3-4 minute
+// index build): an unknown name exits 2
+const P3_STYLE = (() => {
+  try {
+    const name = parsePhase3Style(argv);
+    const data = process.env.TT_DATA_DIR ?? '$TT_DATA_DIR';
+    setDomParser(new DOMParser() as never); // as buildValidationIndex does (it sets it again)
+    const all = TROPEDEF_FILES.flatMap((f) => parseTropedefs(fs.readFileSync(path.join(data, 'encodings', f), 'utf8'), f));
+    // the reading types (a blessing is no catalogue reading); the final keys are re-derived from the catalogue below
+    phaseStyleKeys(name, all, [...new Set(all.map((s) => s.type))].filter((T) => !/Blessing$/.test(T)));
+    return name;
+  } catch (e) { console.error(`verify-plan: ${(e as Error).message}`); return process.exit(2); }
+})();
 const ALL_STYLES = argv.includes('--all-styles');
 const RANGES = !argv.includes('--no-ranges');
 const OUT = argv.includes('--out') ? argv[argv.indexOf('--out') + 1] : path.join(ROOT, 'docs/verify-plan.md');
@@ -118,6 +140,8 @@ const CONSONANT_S = 0.06;
 // phases); --batch-min N / --batch-max N override it
 const BOUNDS = (() => { try { return parseBatchBounds(argv); } catch (e) { console.error(`verify-plan: ${(e as Error).message}`); return process.exit(2); } })();
 const FIRST_BATCH = argv.includes('--first-batch') ? Number(argv[argv.indexOf('--first-batch') + 1]) : 66;
+// TT_VERIFY_PLAN_FLAGS_ONLY=1: check the flags and stop (the tests' positive control for the exit-2 gate)
+if (process.env.TT_VERIFY_PLAN_FLAGS_ONLY === '1') { console.log(`verify-plan: flags ok; phase 3 melody "${P3_STYLE}"`); process.exit(0); }
 
 const t0 = Date.now();
 const log = (s: string) => console.log(`[${((Date.now() - t0) / 1000).toFixed(0)}s] ${s}`);
@@ -154,6 +178,11 @@ for (const T of types) {
     seen.add(s.name);
     return ALL_STYLES || s === def || checkedSlugs.has(slugify(s.name)) || rec.has(`${T}|${s.name}`);
   }));
+}
+// phase 3's melody is always considered (tt-nqnm): its every reading is a phase-3 candidate (Binder already is: checked)
+for (const T of types) {
+  const st = stylesOfType(styles, T).find((s) => s.name === P3_STYLE), ss = stylesFor.get(T)!;
+  if (st && !ss.some((s) => s.name === P3_STYLE)) ss.push(st);
 }
 const styleList = [...stylesFor].flatMap(([T, ss]) => ss.map((s) => `${T}|${s.name}`)).sort();
 log(`styles considered: ${styleList.length} (${[...stylesFor].map(([T, ss]) => `${T} ${ss.length}/${stylesOfType(styles, T).length}`).join(', ')})`);
@@ -289,6 +318,23 @@ log(`CONTROL (a): model N ${control.N}/${control.total}, by capture ${control.by
 if (control.N !== r.readings.verifiedInSomeMelody || control.byCapture !== r.readings.byCaptureInSomeMelody || control.total !== r.readings.total || control.levelMismatch)
   throw new Error('positive control failed: the model does not reproduce the validation index');
 
+// ── phase 3's melody today (tt-nqnm), counted as the validation index counts: badgeFor(index, reading, rows, slug) is
+// 'verified', over the catalogue readings whose type has the style. CONTROL (h): the model's count (verifiedIn over the
+// table) must be the same, else phase 3's counts mean nothing.
+const p3Sks = phaseStyleKeys(P3_STYLE, styles, types);
+const p3Short = melodyShort(P3_STYLE);
+const p3Of = (sk: string) => catalogue.filter((o) => sk === `${o.type}|${P3_STYLE}`);
+const p3Today = await (async () => {
+  const { badgeFor } = await import('../src/mobile/validation');
+  const ofIndex = p3Sks.reduce((a, sk) => a + p3Of(sk).filter((o) => badgeFor(r.index, o.id, o.rows, slugOf(sk)).level === 'verified').length, 0);
+  const totalIndex = p3Sks.reduce((a, sk) => a + p3Of(sk).length, 0);
+  const model = p3Sks.reduce((a, sk) => a + [...(table.get(sk) ?? new Map()).keys()].filter((id) => verifiedIn(optById.get(id)!, sk)).length, 0);
+  const totalModel = p3Sks.reduce((a, sk) => a + (table.get(sk)?.size ?? 0), 0);
+  log(`CONTROL (h): readings Verified in ${p3Short} today (${p3Sks.join(', ')}): index ${ofIndex} of ${totalIndex}, model ${model} of ${totalModel}`);
+  if (ofIndex !== model) throw new Error(`control (h) failed: the model counts ${model} readings Verified in ${P3_STYLE}, the index's badges ${ofIndex}`);
+  return { n: ofIndex, total: totalIndex, built: totalModel };
+})();
+
 // ── blocked on our fix (tt-2lup), today's state: (reading, style) pairs a known-diff pair keeps unverified
 const blocked: Blocked[] = [];
 for (const o of catalogue) for (const sk of sksOf(o)) {
@@ -384,8 +430,8 @@ const familyOf = (sk: string) => [...table.keys()].filter((k) => slugOf(k) === s
 
 /** per sk: pair → unverified readings missing it; row → unverified readings missing it */
 const missIdx = new Map<string, { byPair: Map<string, Set<string>>; byRow: Map<string, Set<string>>; miss: Map<string, { pairs: string[]; rows: string[] }> }>();
-/** phase 1: the readings not Verified in any melody; phase 2: every (reading, style) pair not yet Verified */
-let phase: 1 | 2 = 1;
+/** phase 1: the readings not Verified in any melody; phases 2 and 3: every (reading, style) pair not yet Verified */
+let phase: 1 | 2 | 3 = 1;
 function reindex(sk: string) {
   const byPair = new Map<string, Set<string>>(), byRow = new Map<string, Set<string>>(), miss = new Map<string, { pairs: string[]; rows: string[] }>();
   for (const [id, e] of table.get(sk) ?? []) {
@@ -639,40 +685,88 @@ log(`plan done: ${plan.length} captures, N ${N0} -> ${vAny.size} of ${catalogue.
 // rank captures by (reading, melody) pairs newly Verified, in Common Melody (every type that has it)
 const CM = 'Ashkenazic - Common Melody';
 const cmSks = [...table.keys()].filter((sk) => sk.endsWith(`|${CM}`));
-const cmCover = () => cmSks.reduce((a, sk) => a + [...table.get(sk)!.keys()].filter((id) => verifiedIn(optById.get(id)!, sk)).length, 0);
+const coverOf = (sks: string[]) => sks.reduce((a, sk) => a + [...table.get(sk)!.keys()].filter((id) => verifiedIn(optById.get(id)!, sk)).length, 0);
+const cmCover = () => coverOf(cmSks);
 const cmTotal = cmSks.reduce((a, sk) => a + table.get(sk)!.size, 0);
+type Pick2 = { c: Cand; n: number; ids: string[]; cover: number; cum: number };
+/** phases 2 and 3: greedy by readings newly Verified in the melody's style keys `sks` per reference minute, until no candidate
+ *  in them gains (the same picked/pending/made exclusions: those candidates are gone from `cands`) */
+function coveragePhase(sks: string[]): { plan: Pick2[]; cum: number } {
+  const out: Pick2[] = [];
+  let cum = 0;
+  for (;;) {
+    let best: Cand | null = null, bestN = 0, bestIds: string[] = [];
+    for (const c of cands) {
+      if (picked.has(c.key) || !sks.includes(c.sk)) continue;
+      const ids = gainOf(c).n, n = ids.length;
+      if (n && (!best || n / c.min > bestN / best.min)) { best = c; bestN = n; bestIds = ids; }
+    }
+    if (!best) break;
+    picked.add(best.key);
+    applyCand(best, []);
+    for (const sk of familyOf(best.sk)) reindex(sk);
+    addRangeCands([best.sk]);
+    cum += best.min;
+    out.push({ c: best, n: bestN, ids: bestIds, cover: coverOf(sks), cum });
+  }
+  return { plan: out, cum };
+}
 phase = 2;
 for (const sk of cmSks) reindex(sk);
 addRangeCands(cmSks);
 const cm0 = cmCover();
-type Pick2 = { c: Cand; n: number; ids: string[]; cover: number; cum: number };
-const plan2: Pick2[] = [];
-let cum2 = 0;
-for (;;) {
-  let best: Cand | null = null, bestN = 0, bestIds: string[] = [];
-  for (const c of cands) {
-    if (picked.has(c.key) || !cmSks.includes(c.sk)) continue;
-    const ids = gainOf(c).n, n = ids.length;
-    if (n && (!best || n / c.min > bestN / best.min)) { best = c; bestN = n; bestIds = ids; }
-  }
-  if (!best) break;
-  picked.add(best.key);
-  applyCand(best, []);
-  for (const sk of familyOf(best.sk)) reindex(sk);
-  addRangeCands([best.sk]);
-  cum2 += best.min;
-  plan2.push({ c: best, n: bestN, ids: bestIds, cover: cmCover(), cum: cum2 });
-}
+const { plan: plan2, cum: cum2 } = coveragePhase(cmSks);
 log(`phase 2 (Common Melody): ${plan2.length} captures, ${(cum2 / 60).toFixed(1)} door h, readings Verified in Common Melody ${cm0} -> ${cmCover()} of ${cmTotal}`);
+/** where phase 2 ended (phase 3's request says so) */
+const cmEnd = cmCover();
+/** the name cells after phases 1 and 2 (the report's "after the whole plan" line, as before phase 3) */
+const nameNcAfter2 = nameNc.size;
+
+// ── phase 3 (tt-nqnm; jes: "binder, yes"): full coverage in one named melody (--phase3-style, Binder by default), once
+// phase 2 proposes nothing: the same greedy over its style keys, the same exclusions, the same batch bounds
+phase = 3;
+const p3Total = p3Sks.reduce((a, sk) => a + (table.get(sk)?.size ?? 0), 0);
+for (const sk of p3Sks) reindex(sk);
+addRangeCands(p3Sks);
+const p30 = coverOf(p3Sks);
+const { plan: plan3, cum: cum3 } = coveragePhase(p3Sks);
+const p3End = coverOf(p3Sks);
+log(`phase 3 (${p3Short}): ${plan3.length} captures, ${(cum3 / 60).toFixed(1)} door h, readings Verified in ${p3Short} ${p30} -> ${p3End} of ${p3Total} (today ${p3Today.n} of ${p3Today.total})`);
+/** why each reading left unverified in phase 3's melody at the plan's end stays so (first reason that holds) */
+const p3Left = (() => {
+  const why = new Map<string, string[]>();
+  const add = (k: string, s: string) => { const a = why.get(k) ?? []; a.push(s); why.set(k, a); };
+  const candReading = new Set(cands.filter((c) => c.kind === 'reading').map((c) => c.key));
+  for (const sk of p3Sks) for (const o of p3Of(sk)) {
+    const e = table.get(sk)?.get(o.id);
+    if (e && verifiedIn(o, sk)) continue;
+    const label = `${nameOf(o)} [${sk.slice(0, sk.indexOf('|'))}]`;
+    if (!e || !e.pairs.length) { add('no call: our engine builds none for it in this melody', label); continue; }
+    if (!o.rows.length) { add('no matrix row', label); continue; }
+    const kd = kdOf(o, sk);
+    if (kd.length) { add('a known diff: a golden holds a verse we sing differently (ours to fix; blocked on our fix below)', `${label}: ${[...new Set(kd.map((p) => p.slice(0, p.indexOf('\t'))))].join(', ')}`); continue; }
+    const key = candPendingKey({ label: nameOf(o), sk });
+    if (madeKeys.has(key)) { add('made: the door captured it, and it stays partial (the original played less, or another text)', label); continue; }
+    if (pendingKeys.has(key)) { add('requested and in flight, yet counted as made it still misses a verse', label); continue; }
+    if (category(o) === 'Demo') { add('Demo: in no list of the activated original (door b80 4)', label); continue; }
+    if (!offered.has(o.id)) { add('no picker row in the searchable span offers it, and no other capture sings its missing verses so', label); continue; }
+    if (!candReading.has(`${o.id}|${sk}`)) { add('captured already (a golden covers it), yet a verse stays unrecorded', label); continue; }
+    add('other: no capture supplies its missing verses', label);
+  }
+  return [...why].sort((a, b) => b[1].length - a[1].length);
+})();
+for (const [k, ls] of p3Left) log(`phase 3 left (${ls.length}): ${k}: ${ls.slice(0, 6).join('; ')}${ls.length > 6 ? ' …' : ''}`);
 
 // ── batches of ~60-90 reference minutes (--batch-min/--batch-max), while the curve is steep; the tail summarised
 type Batch = PlanBatch<Pick>;
 const batches: Batch[] = batchPicks(plan, (p) => p.c.min, FIRST_BATCH, BOUNDS);
 // phase 2's batches (the same reference-time target), labelled after phase 1's: once phase 1 is done they start at FIRST_BATCH
 const batches2 = batchPicks(plan2, (p) => p.c.min, FIRST_BATCH + batches.length, BOUNDS);
+// phase 3's, labelled after phase 2's (tt-nqnm): once phases 1 and 2 are done they start at FIRST_BATCH
+const batches3 = batchPicks(plan3, (p) => p.c.min, FIRST_BATCH + batches.length + batches2.length, BOUNDS);
 // control (f), the gate: no batch of the plan proposes an item already requested (incl. a range added mid-greedy)
 {
-  const bad = [...batches, ...batches2].flatMap((b: PlanBatch<{ c: Cand }>) => b.picks.filter((p) => pendingKeys.has(candPendingKey(p.c)) || madeKeys.has(candPendingKey(p.c))).map((p) => `${b.name}: ${p.c.label} in ${p.c.sk}`));
+  const bad = [...batches, ...batches2, ...batches3].flatMap((b: PlanBatch<{ c: Cand }>) => b.picks.filter((p) => pendingKeys.has(candPendingKey(p.c)) || madeKeys.has(candPendingKey(p.c))).map((p) => `${b.name}: ${p.c.label} in ${p.c.sk}`));
   if (bad.length) throw new Error(`control (f) failed: a pending or made item is proposed again: ${bad.join('; ')}`);
   log(`CONTROL (f): no batch proposes a pending item (${pendingKeys.size} pending; ${pendingRanges} custom-range candidates dropped as requested)`);
 }
@@ -758,7 +852,7 @@ L.push('## Batches');
 L.push('');
 L.push(`Today: N = ${fmtN(N0)}, by capture ${C0}. The greedy's steep part: ${steep.length} batches, ${steep.reduce((a, b) => a + b.min, 0).toFixed(0)} door minutes, N ${N0} -> ${steep.length ? steep[steep.length - 1].picks.at(-1)!.N : N0}.`);
 L.push('');
-L.push(`Name cells (divine-name Layer 2 cells turned EX, weight ${NAME_WEIGHT} reading each${NAME_WEIGHT ? '' : ': off'}): ${nameNc0} NC today, ${nameNc.size} after the whole plan.`);
+L.push(`Name cells (divine-name Layer 2 cells turned EX, weight ${NAME_WEIGHT} reading each${NAME_WEIGHT ? '' : ': off'}): ${nameNc0} NC today, ${nameNcAfter2} after the whole plan.`);
 L.push('');
 L.push('| batch | captures | door min | N gain | name cells | N after | by capture after |');
 L.push('|---|---:|---:|---:|---:|---:|---:|');
@@ -795,6 +889,38 @@ L.push('');
   L.push('');
   L.push(`Phase-2 batches (${batches2.length}; the same ~${BOUNDS.min}-${BOUNDS.max} door minutes as phase 1's; --request writes the first once phase 1 proposes none): ` +
     batches2.slice(0, 10).map((b) => `${b.name} ${b.picks.length} captures, ${b.min.toFixed(0)} min, to ${b.picks.at(-1)!.cover}`).join('; ') + (batches2.length > 10 ? ' …' : '') + '.');
+}
+L.push('');
+L.push(`## Phase 3: ${p3Short} coverage`);
+L.push('');
+{
+  const p3Blocked = blocked.filter((b) => p3Sks.includes(b.sk));
+  const p3Fix = fixRows.filter((f) => p3Sks.includes(f.sk));
+  L.push(`Phase 3 (tt-nqnm), once phase 2 proposes nothing: full coverage in "${P3_STYLE}" (${p3Sks.join(', ')}), greedy by readings newly Verified in ${p3Short} per door minute, the same exclusions (already captured, requested, made) and batch bounds as phase 2. Readings Verified in ${p3Short}, counted as the validation index counts them (CONTROL (h)): today ${p3Today.n} of ${p3Today.total}${p3Today.built !== p3Today.total ? ` (${p3Today.total - p3Today.built} build no call in it)` : ''}; after the batches in flight and phases 1-2: ${p30}. Phase 3: ${plan3.length} captures, ${(cum3 / 60).toFixed(1)} door hours, Verified in ${p3Short} ${p30} -> ${p3End} of ${p3Total}.`);
+  L.push('');
+  const gainTotal = p3End - p30;
+  L.push('| share of the phase-3 gain | captures | door h |');
+  L.push('|---:|---:|---:|');
+  for (const f of [0.5, 0.8, 0.9, 0.95, 1]) { const i = plan3.findIndex((p) => p.cover - p30 >= f * gainTotal); if (i >= 0 && gainTotal > 0) L.push(`| ${Math.round(f * 100)}% | ${i + 1} | ${(plan3[i].cum / 60).toFixed(1)} |`); }
+  L.push('');
+  L.push('First phase-3 captures: ' + (plan3.slice(0, 10).map((p) => `${p.c.label} (+${p.n}, ${p.c.min.toFixed(0)} min)`).join('; ') || 'none') + '.');
+  L.push('');
+  L.push(`Phase-3 batches (${batches3.length}; ~${BOUNDS.min}-${BOUNDS.max} door minutes; --request writes the first once phases 1 and 2 propose none): ` +
+    (batches3.slice(0, 12).map((b) => `${b.name} ${b.picks.length} captures, ${b.min.toFixed(0)} min, to ${b.picks.at(-1)!.cover}`).join('; ') || 'none') + (batches3.length > 12 ? ' …' : '') + '.');
+  L.push('');
+  L.push(`Name cells after phase 3: ${nameNc.size} NC (${nameNcAfter2} after phases 1-2).`);
+  L.push('');
+  L.push(`Why the other ${p3Total - p3End}${p3Today.total !== p3Total ? ` (+${p3Today.total - p3Total} with no call)` : ''} stay unverified in ${p3Short} at the plan's end (the first reason that holds):`);
+  L.push('');
+  for (const [k, ls] of p3Left) L.push(`- ${k}: ${ls.length} (${ls.slice(0, 8).join('; ')}${ls.length > 8 ? ' …' : ''})`);
+  if (!p3Left.length) L.push('- none: every reading is Verified in it');
+  L.push('');
+  L.push(`Blocked on our fix in ${p3Short} (today's state): ${p3Blocked.length} (reading, style) pairs wait on a known-diff fix, ${p3Blocked.filter((b) => !b.otherMissing && !b.rowsMissing).length} of them need nothing else; ${p3Fix.length} known-diff verses.`);
+  L.push('');
+  L.push('| # | style | known-diff verse | unlocks | alone | needs | readings (first few) |');
+  L.push('|---:|---|---|---:|---:|---:|---|');
+  p3Fix.slice(0, 40).forEach((f, i) => L.push(`| ${i + 1} | ${f.sk} | ${f.verse} | ${f.unlocks.length} | ${f.sole.length} | ${f.needs.length} | ${(f.unlocks.length ? f.unlocks : f.needs).slice(0, 4).map((id) => nameOf(optById.get(id)!)).join('; ')}${(f.unlocks.length || f.needs.length) > 4 ? ' …' : ''} |`));
+  if (p3Fix.length > 40) L.push(`| | | … ${p3Fix.length - 40} more | | | | |`);
 }
 L.push('');
 L.push('## Blocked on our fix (not proposed)');
@@ -879,26 +1005,31 @@ function pickerPath(o: Opt): string | null {
   // still has the first (the greedy assumes each earlier batch matches; its counts start from the earlier batches' N)
   // --request bNN names the batch by its label (tt-iwxm); --request-batch K, 0-based, still works and must agree with it
   const choice = requestBatch(batches, batches2, { label: REQUEST_LABEL, index: argv.includes('--request-batch') ? argv[argv.indexOf('--request-batch') + 1] : undefined },
-    FIRST_BATCH);
+    FIRST_BATCH, batches3);
   if (!choice) {
-    log(`no request written: phase 1 proposes no capture (N ${N0} of ${catalogue.length}) and neither does phase 2 (Common Melody ${cm0} of ${cmTotal}); nothing for the door from this plan`);
+    log(`no request written: phase 1 proposes no capture (N ${N0} of ${catalogue.length}), neither does phase 2 (Common Melody ${cm0} of ${cmTotal}) nor phase 3 (${p3Short} ${p30} of ${p3Total}); nothing for the door from this plan`);
     process.exit(0);
   }
-  const K = choice.K, P2 = choice.phase === 2;
-  // the items, both phases: the readings each newly Verifies (phase 1: in any melody; phase 2: in Common Melody)
+  const K = choice.K, P2 = choice.phase === 2, P3 = choice.phase === 3;
+  // the items, every phase: the readings each newly Verifies (phase 1: in any melody; phase 2: in Common Melody; phase 3:
+  // in its melody)
   const items: { c: Cand; ids: string[]; names: number }[] = choice.phase === 1
     ? choice.batch.picks.map((p) => ({ c: p.c, ids: p.n, names: p.names }))
     : choice.batch.picks.map((p) => ({ c: p.c, ids: p.ids, names: 0 }));
   const b = { picks: items, min: choice.batch.min };
   const last1 = choice.phase === 1 ? choice.batch.picks.at(-1)! : null;
-  const nBefore = K ? batches[K - 1].picks.at(-1)!.N : N0, cBefore = K ? batches[K - 1].picks.at(-1)!.byCap : C0;
-  const cmBefore = K ? batches2[K - 1].picks.at(-1)!.cover : cm0, cmAfter = choice.phase === 2 ? choice.batch.picks.at(-1)!.cover : cm0;
+  // each count before the chosen batch: its own phase's batch K-1 (a later phase's K indexes its own batches, not phase 1's)
+  const nBefore = K && choice.phase === 1 ? batches[K - 1].picks.at(-1)!.N : N0, cBefore = K && choice.phase === 1 ? batches[K - 1].picks.at(-1)!.byCap : C0;
+  const cmBefore = K && choice.phase === 2 ? batches2[K - 1].picks.at(-1)!.cover : cm0, cmAfter = choice.phase === 2 ? choice.batch.picks.at(-1)!.cover : cm0;
+  const p3Before = K && choice.phase === 3 ? batches3[K - 1].picks.at(-1)!.cover : p30, p3After = choice.phase === 3 ? choice.batch.picks.at(-1)!.cover : p30;
   const matrix = [...new Set(items.flatMap((p) => p.c.rows.filter((row) => !r.index.checked[row]?.includes(slugOf(p.c.sk))).map((row) => `${row} x ${p.c.sk.slice(p.c.sk.indexOf('|') + 1)}`)))];
   const R: string[] = [];
-  R.push(`# Batch ${FIRST_BATCH + K} (${new Date().toISOString().slice(0, 10)}), verification captures: ${P2 ? 'readings Verified in Common Melody per door-hour (plan phase 2)' : 'readings unlocked per door-hour'}`);
+  const intro: IntroArgs = { phase: choice.phase, K, n: b.picks.length, min: b.min, matrix: matrix.length, total: catalogue.length, N0, nToday: N_TODAY,
+    nBefore, nAfter: last1?.N, cBefore, cAfter: last1?.byCap,
+    ...(P3 ? { before: p3Before, after: p3After, of: p3Total, melody: P3_STYLE, cm: cmEnd, cmOf: cmTotal } : { before: cmBefore, after: cmAfter, of: cmTotal }) };
+  R.push(requestHeading(FIRST_BATCH + K, new Date().toISOString().slice(0, 10), choice.phase, P3_STYLE));
   R.push('');
-  if (P2) R.push(`HIGH priority. ${K ? `Batch ${K + 1}` : 'The first batch'} of phase 2 of the plan in docs/verify-plan.md (scripts/verify-plan.ts). Phase 1 is done: ${N0 === catalogue.length ? 'every catalogue reading is Verified in some melody' : 'phase 1 proposes no capture (the readings left wait on our fix)'} (${N0} of ${catalogue.length}${N0 !== N_TODAY ? `, counting the batch in flight as byte-exact: today ${N_TODAY}` : ''}). Phase 2 is full coverage, Common Melody first: each capture is a reading played WHOLE in Common Melody, so that every other catalogue reading that sings those verses the same way is Verified in Common Melody too. Together these ${b.picks.length} captures should raise readings Verified in Common Melody from ${cmBefore}${K ? ` (after the batch${K > 1 ? 'es' : ''} before it)` : ''} to ${cmAfter} of ${cmTotal}, plus ${matrix.length} matrix speech cell${matrix.length === 1 ? '' : 's'} (listed below), if the original matches our call; a difference is a finding (tell us where: the first differing mark). Door time ~${b.min.toFixed(0)} min (our estimate: 4 min a capture + real-time playback; custom ranges 5 min).`);
-  else R.push(`HIGH priority. ${K ? `Batch ${K + 1}` : 'The first batch'} of the greedy plan in docs/verify-plan.md (scripts/verify-plan.ts): each capture is a reading played WHOLE in one melody, so that its every verse is recorded and every other catalogue reading that sings those verses the same way is Verified too. Together these ${b.picks.length} captures should take the info page's count from ${nBefore}${K ? ` (after the batch${K > 1 ? 'es' : ''} before it)` : ''} to ${last1!.N} of ${catalogue.length} readings (by capture ${cBefore} -> ${last1!.byCap})${!K && N0 !== N_TODAY ? ` (counting the batch in flight as byte-exact: today ${N_TODAY})` : ''}, if the original matches our call; a difference is a finding (tell us where: the first differing mark). Door time ~${b.min.toFixed(0)} min (our estimate: 4 min a capture + real-time playback; custom ranges 5 min).`);
+  R.push(requestIntro(intro));
   R.push('');
   R.push('Fresh launch per speech capture; full speak strings + .times + SHA256SUMS; a style shot per capture (the What you hear melody, as set); Diaspora; defaults otherwise (speed, voice, accent, nothing unticked). For a catalogue reading: open it from the picker row given, start from the FIRST tab\'s first word with every tab ticked, one Play to the end of the reading. For a custom range: as b64 (Custom reading dialog, the range as Reading 1 and nothing else; say which fields you set), open it, toolbar Play from w1 to the end. Set the melody named in the item (for its reading type) before the Play. The expected size is our call\'s: the string\'s index marks run 0..N-1, and its length in characters (one byte each, Latin-1); a different count is worth a note, not a stop.');
   R.push('');
@@ -925,12 +1056,10 @@ function pickerPath(o: Opt): string | null {
     }
     const marks = text ? [...text.matchAll(/\[:index mark (\d+)\]/g)].length : 0;
     const others = p.ids.filter((id) => id !== c.reading?.id).map((id) => nameOf(optById.get(id)!));
-    R.push(`${i + 1}. ${what}, melody "${sname}" (~${c.min.toFixed(0)} min). ${where}; speak capture. Style shot. Expected: ${marks} marks (0..${marks - 1}), ${text?.length ?? '?'} characters.${others.length ? ` Unlocks ${p.ids.length} readings${P2 ? ' in Common Melody' : ''}, e.g. ${others.slice(0, 3).join('; ')}${others.length > 3 ? ' …' : ''}.` : ''}${p.names ? ` Divine-name melody cells newly checked: ${p.names}.` : ''}`);
+    R.push(`${i + 1}. ${what}, melody "${sname}" (~${c.min.toFixed(0)} min). ${where}; speak capture. Style shot. Expected: ${marks} marks (0..${marks - 1}), ${text?.length ?? '?'} characters.${others.length ? ` Unlocks ${p.ids.length} readings${P2 ? ' in Common Melody' : P3 ? ` in ${p3Short}` : ''}, e.g. ${others.slice(0, 3).join('; ')}${others.length > 3 ? ' …' : ''}.` : ''}${p.names ? ` Divine-name melody cells newly checked: ${p.names}.` : ''}`);
   });
   R.push('');
-  R.push(`Matrix: speech cells gained where a melody was not yet checked for the reading's book: ${matrix.join(', ') || 'none'}. Validation: ${P2
-    ? `readings Verified in Common Melody ${cmBefore} -> ${cmAfter} of ${cmTotal} (N stays ${N0} of ${catalogue.length})`
-    : `N ${nBefore} -> ${last1!.N} of ${catalogue.length}`} if every capture is byte-exact.`);
+  R.push(`Matrix: speech cells gained where a melody was not yet checked for the reading's book: ${matrix.join(', ') || 'none'}. Validation: ${requestValidation(intro)} if every capture is byte-exact.`);
   fs.writeFileSync(REQUEST, R.join('\n') + '\n');
   log(`wrote ${path.relative(ROOT, REQUEST)}`);
 }

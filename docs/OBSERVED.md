@@ -8765,6 +8765,350 @@ all OK); gate tests/corpus/speak-b161.test.ts. Capture day 2026-12-16 (pinned, n
 - Matrix: EX 349, IG 25, NC 26 of 400 (speech EX 100, picker EX 18), unchanged (the request listed no speech cell); self-check OK.
   last-fix.json unchanged (no rule).
 
+## 2026-12-20 reference batch 195: verify plan phase 2 (its last Common Melody batch), three Annual readings whole in Common Melody (speech; shots/b195, SHA256SUMS checked)
+The last Common Melody batch of phase 2 of the verify plan (docs/verify-plan.md). Reference #53819. TT6 6.0.422 under Wine, a fresh launch
+per capture, defaults (Accent blank), every tab ticked, "Ashkenazic - Common Melody" set in What you hear (b195-N-style.png), toolbar
+Play from the first tab's w1 to the end, one speak call each, All Readings, Diaspora. Items 2-3 captured 2026-12-19 22:08 to 00:27 UTC
+(each pick made before midnight) on the default range 29-Nov.-2025..8-Jan.-2028 (range-b195-2/3.png = range-ref-default-19dec.png,
+AE 0). Item 1 on the range +1 year: a first try at 00:29 UTC 2026-12-20 was skipped because that range had rolled from the 19-Dec one
+to 20-Dec.-2026..28-Jan.-2029; re-captured 01:32-02:35 UTC on that range with the row re-found that day (range-b195-1.png =
+range-ref-plus1y-20dec.png, AE 0). Each item opened from the row and line b195-N-picker.png shows (the Details pane = our tabs;
+b195-N-top.png = the tab row). Goldens tests/fixtures/golden/b195-*.txt (SHA256SUMS: 27 lines, all OK); gate
+tests/corpus/speak-b195.test.ts.
+| # | row > line (Annual) | tabs | marks | B | result |
+|---|---|---|---|---|---|
+| b195-1 | Tazria+M'tzora 29-Apr-2028 > "Shabbat" (LEV12:1-15:33, Maftir LEV15:31-15:33), range +1 year | 8 | 0..9441 | 367,740 | byte for byte |
+| b195-2 | Nasso 30-May-2026 > "Shabbat" (NUM4:21-7:89, Maftir NUM7:87-7:89) | 8 | 0..9807 | 381,569 | byte for byte |
+| b195-3 | Chukkat+Balak 27-Jun-2026 > "Shabbat" (NUM19:1-25:9, Maftir NUM25:7-25:9) | 8 | 0..10928 | 428,452 | byte for byte |
+- All three byte for byte at the first run, each the size the request predicted (the reference's "size-match" was a size check; the gate
+  is the byte comparison). No rule.
+- Ranges, pinned on their capture days: the default range on 2026-12-19 is 29-Nov.-2025..8-Jan.-2028 (red: the day before,
+  28-Nov.-2025..7-Jan.-2028, and offsets -1 and +1); the range +1 year on 2026-12-20 is 20-Dec.-2026..28-Jan.-2029 (red: offsets 0
+  and 2 that day, and the range +1 year of 2026-12-19, 19-Dec.-2026..27-Jan.-2029: the README's skipped first try). Tazria+M'tzora
+  29-Apr-2028 is in neither day's default range.
+- What you hear (style shots): one melody box, set to Common Melody, for every item (melodyRowTypes: no aux).
+- Picker: each row's groups exactly as shown (Tazria+M'tzora's "Shabbat afternoon (Acharei)" and "Weekday"; Nasso's "Shabbat afternoon
+  (B'ha'alotcha)", "Weekday (Num 4:21-4:33)" and "Weekday (Num 4:21-4:37)"; Chukkat+Balak's "Shabbat afternoon (Pinchas)" and
+  "Weekday"; one "Haftarah" line each); each Details pane (wrapping "Chamishi:" for width; detailsText gives the one line) and tab row;
+  the left list's rows around each (Pesach to Sh'lach 2028 on the range +1 year; B'har+B'chukotai to Mattot+Masei 2026, twice; book
+  headers left out); each "Shabbat" line only on Annual, and each "Shabbat Triennial year N" only on cycle year N.
+- Pinned equal (not reds): 16 neighbour lines are reference goldens and ours sings each byte for byte in Common Melody: Tazria+M'tzora's
+  year 3 (b142-4), its Weekday line (= b130-7) and the rows before and after (Sh'mini b185-2, Acharei+K'doshim b182-2); Nasso's years
+  1, 2, 3 (b161-3, b174-2, b183-2), its afternoon line (b133-6), its two Weekday lines (= b130-6, b132-1) and the rows before and after
+  (B'midbar b193-1, B'ha'alotcha b192-3); Chukkat+Balak's year 3 (b139-3), its afternoon line (b73-4) and the rows before and after
+  (Korach b171-4, Pinchas b194-3). No golden yet (reds only): Tazria+M'tzora's years 1 and 2 and its afternoon line (Acharei);
+  Chukkat+Balak's years 1 and 2 and its Weekday line. And two lines in another melody: Idelsohn b112-1 (Nasso) and b72-2
+  (Chukkat+Balak); none is a new golden, and no older golden equals a new one. Tazria+M'tzora "Shabbat" has no golden in any other
+  melody (ours sung in each of the 31 other Torah melodies matches no golden).
+- Reds (speak-b195): each golden against Spiro and Binder; each golden against its neighbour lines (the three cycle years, the row's
+  afternoon and weekday lines, the rows before and after). No other cycle year sings any of the three strings. A one-byte change of
+  every call. The gate was seen red on a sabotage (b195-1's and b195-3's goldens one byte changed at byte 3000, in a copy read through
+  TT_EVIDENCE_DIR: 5 failing tests: each sabotaged golden's positive control and BYTE GATE, and the red check; 10 passed), and green on
+  the committed goldens (15 passed).
+- Older pins that relied on Nasso "Shabbat" being unverified in Common Melody, moved to Spiro (no plan phase targets it, and it has
+  no verse of Nasso: still unverified there): b112's red and b161's neighbour red. Not to Binder, now the target of plan phase 3.
+- Older pins on Nasso's Common Melody count, updated: the known-readings pin (164 of 176, partial) is now Verified by capture, 176 of
+  176; b183-184's Nasso 164 of 176 now 176.
+- syllables-shewa-psalms (the AX-coda scan): none of the three adds an entry (no AX mark with a sounded coda in them).
+- speak-b40, b57, b58, b59, b62, b65, b90, b117, b161, b174, b180, b187 to b194, speak-tutor, instr-b63, prayers-speak (the scans over
+  all goldens and the R-INVNUN-LEAD pins), syllables-golden, syllables-qamats-psalms, syllables-shewa-psalms, verify-plan-captured,
+  verify-plan-request, last-fix, mobile-info, mobile-info-play, mobile-info-stats, mobile-validation, mobile-validation-index,
+  mobile-nice-url, mobile-profile and edge-route, with speak-b195: 37 files, 1563 passed, 1 skipped, on the index regenerated from the
+  final inputs.
+- Validation index regenerated (on origin/main fa70b8c, after b193-194): 1037 of 1037 offered readings verified, by capture 738 ->
+  739 (catalogue 1075 of 1075, by capture 771 -> 772: Tazria+M'tzora "Shabbat", already verified from captures of other readings, now
+  by a capture of its own), verses 10914 unchanged. No index entry lost a verse in any style. Index entries whole in Common Melody 1115
+  -> 1119 (+4): the three lines (Tazria+M'tzora 151 -> 157, Nasso 164 -> 176, Chukkat+Balak 186 -> 191) and one date-specific Maftir row
+  (Tazria+M'tzora~0~m13 158 -> 164). Floor pins (mobile-validation.test.ts, the b195 block): red on main's index (5 tests), green on this one (5 passed).
+- Verify plan phase 2 (scripts/verify-plan.ts --no-pending, today 2026-12-16): readings Verified in Common Melody 839 of 846 before (a
+  clean checkout of origin/main fa70b8c, after b193-194) -> 842 of 846 after on this branch on the same base (+3: the request's 839 -> 842; the plan now proposes one last Common Melody capture, 842 -> 843) after on this branch on the same base. Measured once, on the
+  starting base. "Blocked on our fix" lists gen 50:21 in Common Melody (1 known-diff verse) both before and after: unchanged by this
+  gate (tt-w8ej, tt-vq4s).
+- Matrix: EX 349, IG 25, NC 26 of 400 (speech EX 100, picker EX 18), unchanged (the request listed no speech cell); self-check OK (1275 entries). last-fix.json unchanged (no rule).
+
+## 2026-12-19 reference batches 193 and 194: verify plan phase 2, six Annual readings whole in Common Melody (speech; shots/b193, shots/b194, SHA256SUMS checked)
+Phase 2 of the verify plan (docs/verify-plan.md: Common Melody coverage), gated together. References #53715 (b193) and #53721 (b194). TT6
+6.0.422 under Wine, a fresh launch per capture, defaults (Accent blank), every tab ticked, "Ashkenazic - Common Melody" set in What you
+hear (bNNN-N-style.png), toolbar Play from the first tab's w1 to the end, one speak call each, All Readings, Diaspora. Capture day
+2026-12-19 (b193 15:57-18:55 UTC, b194 18:58-22:06 UTC; b193-3, b194-2 and b194-3 from fresh launches after a box-wide disk pause), the
+default range 29-Nov.-2025..8-Jan.-2028 (range-bNNN-N.png before each picker, each pixel-identical to range-ref-default-19dec.png).
+Each item opened from the row and line bNNN-N-picker.png shows (the Details pane = our tabs; bNNN-N-top.png = the tab row). Goldens
+tests/fixtures/golden/b193-*.txt and b194-*.txt (SHA256SUMS: 26 and 26 lines, all OK); gates tests/corpus/speak-b193.test.ts and
+speak-b194.test.ts.
+| # | row > line (Annual) | tabs | marks | B | result |
+|---|---|---|---|---|---|
+| b193-1 | B'midbar 16-May-2026 > "Shabbat" (NUM1:1-4:20, Maftir NUM4:17-4:20) | 8 | 0..8070 | 315,667 | byte for byte |
+| b193-2 | Vayishlach 6-Dec-2025 > "Shabbat" (GEN32:4-36:43, Maftir GEN36:40-36:43) | 8 | 0..8084 | 315,213 | byte for byte |
+| b193-3 | Va'etchanan 25-Jul-2026 > "Shabbat" (DEU3:23-7:11, Maftir DEU7:9-7:11) | 8 | 0..8472 | 329,247 | byte for byte |
+| b194-1 | R'eh 8-Aug-2026 > "Shabbat" (DEU11:26-16:17, Maftir DEU16:13-16:17) | 8 | 0..8843 | 343,295 | byte for byte |
+| b194-2 | Vayeira 31-Oct-2026 > "Shabbat" (GEN18:1-22:24, Maftir GEN22:20-22:24) | 8 | 0..8616 | 337,057 | byte for byte |
+| b194-3 | Pinchas 4-Jul-2026 > "Shabbat" (NUM25:10-30:1, Maftir NUM29:35-30:1) | 8 | 0..8886 | 345,361 | byte for byte |
+- All six byte for byte at the first run, each the size the requests predicted (the reference's "size-match" was a size check; the gate is
+  the byte comparison). No rule.
+- Vayishlach 6-Dec-2025 is the range's second row on 2026-12-19 (Vayeitzei 29-Nov-2025 the first): pinned in range on the capture day;
+  the default range starts 6-Dec.-2025 on 2026-12-26 (the row's last day in it) and 7-Dec.-2025 on 2026-12-27, when the row is gone (red).
+- What you hear (style shots): one melody box, set to Common Melody, for every item (melodyRowTypes: no aux).
+- Picker: each row's groups exactly as shown (B'midbar's two afternoon lines "Shabbat afternoon (Nasso: Num 4:21-4:33)" / "(Nasso: Num
+  4:21-4:37)" and its one haftarah line "Haftarah: Shabbat Erev Rosh Chodesh"; Vayishlach's "Haftarah: (Obadiah 1:1-1:21)" / "Haftarah:
+  (Hosea 11:7-12:12-some Ashkenazim)"; Vayeira's "Haftarah: Most Ashkenazim" / "Haftarah: Sephardim and Frankfurt a.M."; Pinchas's
+  "Haftarah: After 17th of Tammuz"); each Details pane (the panes wrap "Chamishi:" for width on Vayishlach, R'eh, Pinchas; detailsText
+  gives the one line) and tab row; the left list's rows around each (B'har+B'chukotai to Mattot+Masei 2026; Vayeitzei 2025 to B'shalach
+  2026; Va'etchanan to Sukkot 2026, twice; V'zot Hab'rachah to Tol'dot 2026; Pinchas to Nitzavim+Vayeilech 2026; book headers left out);
+  the default range on 2026-12-19 (red: the day before, 28-Nov.-2025..7-Jan.-2028, and offsets -1 and +1); each "Shabbat" line only on
+  Annual, and each "Shabbat Triennial year N" only on cycle year N.
+- Pinned equal (not reds): 35 neighbour lines are reference goldens and ours sings each byte for byte in Common Melody: B'midbar years 1, 2, 3
+  (b172-2, b164-2, b179-1), its two afternoon lines (b130-6, b132-1), its Weekday line (= b74-5) and the row before (B'har+B'chukotai
+  b157-2); Vayishlach years 1, 2, 3 (b175-2, b174-1, b173-3), its Weekday line (= b78-3) and the row before (Vayeitzei "Shabbat" m663-1);
+  Va'etchanan years 1, 2 (b185-1, b102-2), its afternoon line (b140-4), its Weekday line (= b136-3) and the row after (b192-2); R'eh years
+  1, 2, 3 (b172-1, b182-1, b176-1), its afternoon line (b138-2), its Weekday line (= b138-1) and the rows before and after (b192-2,
+  b188-3); Vayeira years 1, 2, 3 (b111-2, b180-3, b156-2), its afternoon line (b81-2), its Weekday line (= b79-9) and the rows before and
+  after (b190-2, b187-1); Pinchas years 1, 2 (b176-2, b178-1), its afternoon line (b76-2), its Weekday line (= b73-4) and the row after
+  (b187-2). No golden yet (reds only): B'midbar's row after (Nasso), Vayishlach's afternoon line (Vayeishev) and row after (Vayeishev),
+  Va'etchanan's year 3 and row before (D'varim), Pinchas's year 3 and row before (Chukkat+Balak). And six lines in another melody:
+  Idelsohn b108-3, b110-2, b121-3, b116-1, Rosowsky b125-4, Kreinces b124-1; none is a new golden, and no older golden equals a new one.
+- Reds (speak-b193, speak-b194): each golden against Spiro and Binder; each golden against its neighbour lines (the three cycle years,
+  the row's afternoon and weekday lines, the rows before and after). No other cycle year sings any of the six strings. A one-byte change
+  of every call. The gates were seen red on a sabotage (b193-2's and b194-2's goldens one byte changed at byte 3000, in a copy read
+  through TT_EVIDENCE_DIR: 6 failing tests: each golden's positive control, BYTE GATE and red check; 24 passed), and green on the
+  committed goldens (30 passed).
+- Older pins that relied on these readings being unverified in Common Melody, moved to Binder (still uncaptured): b102's Va'etchanan,
+  b108's B'midbar, b110's Vayishlach, b116's Pinchas, b124's Vayeira, b176's Pinchas and R'eh "Shabbat"; b125's R'eh moved to Spiro
+  (Binder has 30 of its 126 verses).
+- Older pins on these lines' Common Melody counts, updated: b178's Pinchas 156 of 168 is now 168 of 168, b180's Vayeira 135 of 147 now
+  147, b182's R'eh 116 of 126 and R'eh~0~m10 123 of 133 now 126 and 133, b185's Va'etchanan 119 of 122 now 122, b179's B'midbar 145 of
+  159 now 159.
+- syllables-shewa-psalms (the AX-coda scan): none of the six adds an entry (no AX mark with a sounded coda in them).
+  speak-b40, b57, b58, b59, b62, b65, b90, b117, b161, b174, b180, b187 to b192, speak-tutor, instr-b63, prayers-speak (the scans over all
+  goldens and the R-INVNUN-LEAD pins), syllables-golden, syllables-qamats-psalms, syllables-shewa-psalms, verify-plan-captured,
+  verify-plan-request, last-fix, mobile-info, mobile-info-play, mobile-info-stats, mobile-validation, mobile-validation-index,
+  mobile-nice-url, mobile-profile and edge-route, with speak-b193 and speak-b194: 36 files, 1543 passed, 1 skipped, on the index regenerated from the final
+  inputs (after merging origin/main 9e9f6c5).
+- Validation index regenerated (on origin/main f1cbf40, after b191-192 and the tt-tzgh e2e changes): 1037 of 1037 offered readings
+  verified, by capture 738 (catalogue 1075 of 1075, by capture 771), verses 10914: unchanged, the six lines were already whole by capture
+  in another melody. No index entry lost a verse in any style. Index entries whole in Common Melody 1108 -> 1115 (+7): the six lines
+  (B'midbar 145 -> 159, Vayishlach 150 -> 153, Va'etchanan 119 -> 122, R'eh 116 -> 126, Vayeira 135 -> 147, Pinchas 156 -> 168) and one
+  date-specific Maftir row (R'eh~0~m10 123 -> 133). Floor pins (mobile-validation.test.ts, the b193-194 block): red on main's index (4 tests), green on this one
+  (5 passed).
+- Verify plan phase 2 (scripts/verify-plan.ts --no-pending, today 2026-12-16): readings Verified in Common Melody 833 of 846 before (a
+  clean checkout of origin/main f1cbf40, after b191-192) -> 839 of 846 after on this branch on the same base (+6: the requests' 833 ->
+  836 and 836 -> 839). Measured once, on the starting base. "Blocked on our fix" lists gen 50:21 in Common Melody (1 known-diff verse)
+  both before and after: unchanged by this gate (tt-w8ej, tt-vq4s).
+- Matrix: EX 349, IG 25, NC 26 of 400 (speech EX 100, picker EX 18), unchanged (the requests listed no speech cell); self-check OK (1271
+  entries). last-fix.json unchanged (no rule).
+
+## 2026-12-19 reference batches 191 and 192: verify plan phase 2, six Annual readings whole in Common Melody (speech; shots/b191, shots/b192, SHA256SUMS checked)
+Phase 2 of the verify plan (docs/verify-plan.md: Common Melody coverage), gated together. References #53640 (b191) and #53710 (b192). TT6
+6.0.422 under Wine, a fresh launch per capture, defaults (Accent blank), every tab ticked, "Ashkenazic - Common Melody" set in What you
+hear (bNNN-N-style.png), toolbar Play from the first tab's w1 to the end, one speak call each, All Readings, Diaspora. Capture day
+2026-12-19 (b191 10:37-13:10 UTC, b192 13:13-15:55 UTC), the default range 29-Nov.-2025..8-Jan.-2028 (range-bNNN-N.png before each
+picker, each pixel-identical to range-ref-default-19dec.png). Each item opened from the row and line bNNN-N-picker.png shows (the
+Details pane = our tabs; bNNN-N-top.png = the tab row). Goldens tests/fixtures/golden/b191-*.txt and b192-*.txt (SHA256SUMS: 26 and
+26 lines, all OK); gates tests/corpus/speak-b191.test.ts and speak-b192.test.ts.
+| # | row > line (Annual) | tabs | marks | B | result |
+|---|---|---|---|---|---|
+| b191-1 | Va'eira 17-Jan-2026 > "Shabbat" (EXO6:2-9:35, Maftir EXO9:33-9:35) | 8 | 0..7372 | 288,354 | byte for byte |
+| b191-2 | Sh'mot 10-Jan-2026 > "Shabbat" (EXO1:1-6:1, Maftir EXO5:22-6:1) | 8 | 0..7481 | 291,984 | byte for byte |
+| b191-3 | Ki Tavo 29-Aug-2026 > "Shabbat" (DEU26:1-29:8, Maftir DEU29:6-29:8) | 8 | 0..7652 | 298,090 | byte for byte |
+| b192-1 | Noach 17-Oct-2026 > "Shabbat" (GEN6:9-11:32, Maftir GEN11:29-11:32) | 8 | 0..7580 | 296,127 | byte for byte |
+| b192-2 | Eikev 1-Aug-2026 > "Shabbat" (DEU7:12-11:25, Shvii and Maftir both DEU11:22-11:25) | 8 | 0..7912 | 308,884 | byte for byte |
+| b192-3 | B'ha'alotcha 6-Jun-2026 > "Shabbat" (NUM8:1-12:16, Shishi from NUM10:35, Maftir NUM12:14-12:16) | 8 | 0..7924 | 308,268 | byte for byte |
+- All six byte for byte at the first run, each the size the requests predicted (the reference's "size-match" was a size check; the gate is
+  the byte comparison). No rule.
+- R-INVNUN-LEAD (b180, core/melody/units.ts joinInvertedNun) at b192-3's Shishi start (Num 10:35, mid-call): the golden has no nun note
+  there or anywhere (the mark after Num 10:34's verse-end pause is VAY:HI91Y's `[V `); ours with the rule on is the golden, and with it
+  off the same string (the rule fires only in a call's first verse). Reds: a nun note sung at Shishi's start differs first at that mark;
+  b180-1 (year 3, the call opening at Num 10:35) with the rule off still differs at mark 0.
+- What you hear (style shots): one melody box, set to Common Melody, for every item (melodyRowTypes: no aux).
+- Picker: each row's groups exactly as shown (the three Torah lines "Shabbat", the afternoon line, including Noach's "Shabbat afternoon
+  (Lech L'Cha)" with its capital C, and "Weekday"; the haftarah lines: Sh'mot's "Haftarah: Ashkenazim" / "Haftarah: Sephardim", Noach's
+  "Haftarah: Most Ashkenazim" / "Haftarah: Sephardim and Chabad"); each Details pane (b192-3's pane wraps "Chamishi: NUM10:11-10:34" for
+  width) and tab row; the left list's rows around each (Sh'mot to Vayakhel+P'kudei 2026, twice; Va'etchanan to Sukkot 2026, twice; Fast
+  of Gedalia to Vayeira 2026; B'har+B'chukotai to Mattot+Masei 2026; book headers left out); the default range on 2026-12-19 (red: the
+  day before, 28-Nov.-2025..7-Jan.-2028, and offsets -1 and +1); each "Shabbat" line only on Annual, and each "Shabbat Triennial year N"
+  only on cycle year N.
+- Pinned equal (not reds): 38 neighbour lines are reference goldens and ours sings each byte for byte in Common Melody: Va'eira years 1, 2, 3
+  (b156-5, b168-2, b177-3), its afternoon line (b80-7), its Weekday line (= b133-7) and the rows before and after (b191-2, b190-1);
+  Sh'mot years 1, 2, 3 (b169-1, b174-3, b165-1), its afternoon line (b133-7), its Weekday line (= b80-2) and the rows before and after
+  (Vaychi "Shabbat" b184-1, b191-1); Ki Tavo years 1, 2, 3 (b162-3, b167-3, b186-5), its Weekday line (= b137-10) and the rows before
+  and after (b188-4, b186-4); Noach years 1, 2, 3 (b177-2, b178-3, b150-1), its afternoon line (b79-6), its Weekday line (= b80-3) and
+  the rows before and after (B'reisheet "Shabbat" in the default melody = m4-1, b190-2); Eikev years 1, 2, 3 (b173-2, b175-1, b169-4),
+  its afternoon line (b138-1) and its Weekday line (= b140-4); B'ha'alotcha years 1, 2, 3 (b168-4, b163-3, b180-1), its afternoon line
+  (b80-1), its Weekday line (= b133-6) and the row after (b189-1). Ki Tavo's afternoon line (Nitzavim), Eikev's rows before and after
+  (Va'etchanan, R'eh) and B'ha'alotcha's row before (Nasso) have no golden yet. And five lines in Idelsohn: b105-3, b106-4, b107-3,
+  b109-2, b109-1 (Ki Tavo "Shabbat" has no other-melody golden); none is a new golden, and no older golden equals a new one.
+- Reds (speak-b191, speak-b192): each golden against Spiro and Binder; each golden against its neighbour lines (the three cycle years,
+  the row's afternoon and weekday lines, the rows before and after: Sh'mot / Bo; Vaychi / Va'eira; Ki Teitzei / Nitzavim+Vayeilech;
+  B'reisheet / Lech L'cha; Va'etchanan / R'eh; Nasso / Sh'lach). No other cycle year sings any of the six strings. A one-byte change of
+  every call. The gates were seen red on a sabotage (b191-2's and b192-2's goldens one byte changed at byte 3000, in a copy read through
+  TT_EVIDENCE_DIR: 7 failing tests: each golden's positive control, BYTE GATE and red check, and b191-2 as b191-1's pinned-equal row before; 24
+  passed), and green on the committed goldens (31 passed).
+- Older pins that relied on these readings being unverified in Common Melody, moved to Binder (still uncaptured; B'ha'alotcha 53 of 136
+  there): b105's Va'eira "Shabbat", b107's Noach "Shabbat", b109's B'ha'alotcha and Eikev "Shabbat", b106's Sh'mot "Shabbat", b162's
+  "Ki Tavo not whole".
+- Older pins on these lines' Common Melody counts, updated: b174's Sh'mot 110 of 124 is now 124 of 124, b177's Va'eira 105 of 121 now
+  121 of 121, b178's Noach 139 of 153 and Noach~0~m13 146 of 160 now 153 and 160, b186's Ki Tavo 117 of 122 now 122 of 122.
+- syllables-shewa-psalms (the AX-coda scan): none of the six adds an entry.
+  speak-b40, b57, b58, b59, b62, b65, b90, b117, b161, b174, b180, b187, b188, b189, b190, speak-tutor, instr-b63, prayers-speak (the scans
+  over all goldens and the R-INVNUN-LEAD pins), syllables-golden, syllables-qamats-psalms, syllables-shewa-psalms, verify-plan-captured,
+  last-fix, mobile-info, mobile-info-play, mobile-info-stats, mobile-validation and mobile-validation-index, with speak-b191 and
+  speak-b192: 30 files, 1402 passed, 1 skipped, on the index regenerated from the final inputs.
+- Validation index regenerated (on origin/main a3b1a90, after b189-190): 1037 of 1037 offered readings verified, by capture 738
+  (catalogue 1075 of 1075, by capture 771), verses 10914: unchanged, the six lines were already whole by capture in another melody
+  (Idelsohn; Ki Tavo in Yerushalmi). No index entry lost a verse in any style. Index entries whole in Common Melody 1100 -> 1108 (+8):
+  the six lines (Va'eira 105 -> 121, Sh'mot 110 -> 124, Ki Tavo 117 -> 122, Noach 139 -> 153, Eikev 99 -> 111, B'ha'alotcha 127 -> 136)
+  and two date-specific Maftir rows (Va'eira~0~m12 112 -> 128, Noach~0~m13 146 -> 160). Floor pins (mobile-validation.test.ts, the
+  b191-192 block): red on main's index (4 tests), green on this one (5 passed).
+- Verify plan phase 2 (scripts/verify-plan.ts --no-pending, today 2026-12-16): readings Verified in Common Melody 827 of 846 before (a
+  clean checkout of origin/main a3b1a90, after b189-190) -> 833 of 846 after on this branch on the same base (+6: the
+  requests' 827 -> 830 and 830 -> 833). Measured once, on the starting base. "Blocked on our fix" lists
+  gen 50:21 in Common Melody (1 known-diff verse) both before and after: unchanged by this gate.
+- Matrix: EX 349, IG 25, NC 26 of 400 (speech EX 100, picker EX 18), unchanged (the requests listed no speech cell); self-check OK (1263
+  entries). last-fix.json unchanged (no rule).
+
+## 2026-12-19 reference batches 189 and 190: verify plan phase 2, six Annual readings and one custom range whole in Common Melody (speech; shots/b189, shots/b190, SHA256SUMS checked)
+Phase 2 of the verify plan (docs/verify-plan.md: Common Melody coverage), gated together. References #53617 (b189) and #53625 (b190). TT6
+6.0.422 under Wine, a fresh launch per capture, defaults (Accent blank), every tab ticked, "Ashkenazic - Common Melody" set in What you
+hear (bNNN-N-style.png), toolbar Play from the first tab's w1 to the end, one speak call each, All Readings, Diaspora. Capture day
+2026-12-19 (b189 05:39-08:06 UTC, b190 08:12-10:35 UTC), the default range 29-Nov.-2025..8-Jan.-2028 (range-bNNN-N.png before each
+picker, each pixel-identical to range-ref-default-19dec.png). Each catalogue item opened from the row and line bNNN-N-picker.png shows
+(the Details pane = our tabs; bNNN-N-top.png = the tab row); b189-4 as b186-2: Readings > Custom readings, type Torah, Rishon only
+(b189-4-dialog0.png / -dialog.png), unnamed, not saved, opened as "Customized reading" with one tab "Rishon Lev. 5:10-5:11"
+(b189-4-opened.png). Goldens tests/fixtures/golden/b189-*.txt and b190-*.txt (SHA256SUMS: 36 and 26 lines, all OK); gates
+tests/corpus/speak-b189.test.ts and speak-b190.test.ts.
+| # | row > line (Annual) | tabs | marks | B | result |
+|---|---|---|---|---|---|
+| b189-1 | Sh'lach 13-Jun-2026 > "Shabbat" (NUM13:1-15:41, Maftir NUM15:37-15:41) | 8 | 0..6509 | 254,148 | byte for byte |
+| b189-2 | Emor 2-May-2026 > "Shabbat" (LEV21:1-24:23, Maftir LEV24:21-24:23) | 8 | 0..6640 | 259,466 | byte for byte |
+| b189-3 | Vayikra 21-Mar-2026 > "Shabbat" (LEV1:1-5:26, Maftir LEV5:24-5:26) | 8 | 0..6929 | 270,790 | byte for byte |
+| b189-4 | Custom Torah, Rishon = LEV5:10-5:11 | 1 | 0..184 | 6,943 | byte for byte |
+| b190-1 | Bo 24-Jan-2026 > "Shabbat" (EXO10:1-13:16, Maftir EXO13:14-13:16) | 8 | 0..6898 | 269,683 | byte for byte |
+| b190-2 | Lech L'cha 24-Oct-2026 > "Shabbat" (GEN12:1-17:27, Maftir GEN17:24-17:27) | 8 | 0..6927 | 270,645 | byte for byte |
+| b190-3 | B'shalach 31-Jan-2026 > "Shabbat" (EXO13:17-17:16, Maftir EXO17:14-17:16) | 8 | 0..7088 | 276,424 | byte for byte |
+- All seven byte for byte at the first run, each the size the requests predicted (the reference's "size-match" was a size check; the gate is
+  the byte comparison). No rule.
+- What you hear (style shots): one melody box, set to Common Melody, for every item (melodyRowTypes: no aux).
+- Picker: each row's groups exactly as shown (the three Torah lines "Shabbat", the afternoon line and "Weekday", and the haftarah lines:
+  B'shalach's "Haftarah: Ashkenazim" / "Haftarah: Sephardim"); each Details pane and tab row; the left list's rows around each
+  (B'har+B'chukotai to Mattot+Masei 2026; Pesach to Sh'lach 2026; Ki Tissa to B'har+B'chukotai 2026; Sh'mot to Vayakhel+P'kudei 2026,
+  twice; V'zot Hab'rachah to Tol'dot 2026; book headers left out); the default range on 2026-12-19 (red: the day before,
+  28-Nov.-2025..7-Jan.-2028, and offsets -1 and +1); each "Shabbat" line only on Annual, and each "Shabbat Triennial year N" only on
+  cycle year N. The custom dialog: type Torah, the eight slots, Rishon LEV5:10-5:11 and nothing else (rangeProblem: none).
+- Pinned equal (not reds): 35 neighbour lines are reference goldens and ours sings each byte for byte in Common Melody: Sh'lach years 1, 2,
+  3 (b158-1, b172-3, b157-3), its afternoon line (b134-3), its Weekday line (= b80-1, B'ha'alotcha's afternoon line) and the row after,
+  Korach "Shabbat" (b171-4); Emor years 1, 2, 3 (b161-4, b165-2, b168-3), its afternoon line (b130-4), its Weekday line (= b130-3) and
+  the rows before and after, Acharei+K'doshim "Shabbat" (b182-2) and B'har+B'chukotai "Shabbat" (b157-2); Vayikra years 1, 2, 3 (b155-1,
+  b171-2, b166-3), its afternoon line (b78-8), its Weekday line (= b75-2) and the row after, Tzav "Shabbat" (b186-6); Bo years 1, 2
+  (b164-4, b167-4), its afternoon line (b135-1), its Weekday line (= b80-7) and the row after (b190-3); Lech L'cha years 1, 2, 3 (b159-4,
+  b170-2, b169-3), its afternoon line (b79-9) and its Weekday line (= b79-6); B'shalach years 2, 3 (b179-3, b184-2), its afternoon line
+  (b134-1), its Weekday line (= b135-1) and the rows before and after (b190-1; Yitro "Shabbat", b155-4). Bo year 3 and B'shalach year 1
+  have no golden yet. And the six lines in another melody: Idelsohn b100-1, b100-2, b86-5, b102-1, b103-1, b85-3; none of these is a new
+  golden, and no older golden equals a new one.
+- Reds (speak-b189, speak-b190): each golden against Spiro and Binder; each golden against its neighbour lines (the three cycle years,
+  the row's afternoon and weekday lines, the rows before and after: B'ha'alotcha / Korach; Acharei+K'doshim / B'har+B'chukotai;
+  Vayakhel+P'kudei "Shabbat HaChodesh" / Tzav; Va'eira / B'shalach; Noach / Vayeira; Bo / Yitro); the custom golden against ranges a
+  verse longer or shorter (LEV5:10-5:12, LEV5:9-5:11, LEV5:10-5:10, LEV5:11-5:11). No other cycle year sings any of the seven strings.
+  A one-byte change of every call. The gates were seen red on a sabotage (b189-3's and b190-2's goldens one byte changed at byte 3000,
+  in a copy read through TT_EVIDENCE_DIR: 6 failing tests, three per golden: its positive control, its BYTE GATE and the red check; 29
+  passed), and green on the committed goldens (35 passed).
+- Older pins that relied on these readings being unverified in Common Melody, moved to Binder (still uncaptured): b100's Sh'lach and
+  Emor "Shabbat", b102's Bo "Shabbat", b103's Lech L'cha "Shabbat", b149's "B'shalach~0 not whole", b157's and b158's "Sh'lach not
+  whole", b159's "Lech L'cha not whole", b161's "Emor not whole" (Nasso's stays in Common Melody).
+- Older pins on these lines' Common Melody counts, updated: b183-184's B'shalach 113 of 116 is now 116 of 116, b185's Sh'mini~0~m16
+  108 of 111 is now 111 of 111 (each pinned apart, the other partial lines unchanged); the custom-range list gains LEV5:10-5:11.
+- syllables-shewa-psalms (the AX-coda scan): none of the seven adds an entry.
+  speak-b40, b57, b58, b59, b62, b65, b90, b117, b161, b174, b187, b188, speak-tutor, instr-b63, prayers-speak (the scans over all
+  goldens), syllables-golden, syllables-qamats-psalms, syllables-shewa-psalms, verify-plan-captured, last-fix, mobile-info,
+  mobile-info-play, mobile-info-stats, mobile-validation and mobile-validation-index, with speak-b189 and speak-b190: 27 files, 1309
+  passed, 1 skipped, 35 failed on the first run (24 in the two new gates, from a missing `fs` import, fixed; 11 the older pins above);
+  after the fixes, 11 of these files rerun: 849 passed, 1 skipped, 1 failed (the stale check: the gate files are index inputs and had
+  changed); the index regenerated on the final inputs (content unchanged), mobile-validation, mobile-validation-index and
+  mobile-info-stats green (714 passed, 1 skipped).
+- Validation index regenerated (on origin/main cc1f4d0, after b187-188): 1037 of 1037 offered readings verified, by capture 736 -> 738
+  (catalogue 1075 of 1075, by capture 769 -> 771): the six lines were already whole by capture in Idelsohn; the two new are Pesach Day
+  7 Diaspora and Israel (Exo 13:17-15:26 and Num 28:19-25), whole in Common Melody before but one verse only by a rule, now every verse
+  by capture (B'shalach's). Verses 10914 unchanged; no index entry lost a verse in any style. Index entries whole in Common Melody 1045
+  -> 1100 (+55): the six lines (Sh'lach 105 -> 119, Emor 122 -> 124, Vayikra 100 -> 111, Bo 93 -> 106, Lech L'cha 112 -> 126,
+  B'shalach 113 -> 116), Vayikra~1 ("Shabbat" with the Rosh Chodesh maftir, 106 -> 118 of 118: its Shishi LEV4:27-5:26 reads the custom
+  range in one tab) and 48 date-specific Maftir rows (Vayikra ~m15 and ~m18, Sh'mini ~m16, Tazria ~m23, Vayakhel ~m31, P'kudei ~m32,
+  Vayakhel+P'kudei ~m17). Floor pins (mobile-validation.test.ts, the b189-190 block): red on main's index (6 tests), green on this one.
+- Verify plan phase 2 (scripts/verify-plan.ts --no-pending, today 2026-12-16): readings Verified in Common Melody 820 of 846 before (a
+  clean checkout of origin/main cc1f4d0, after b187-188) -> 827 of 846 after on this branch on the same base (+7: the
+  requests' 820 -> 824 and 824 -> 827). Measured once, on the starting base. "Blocked on our fix" lists gen 50:21 in Common Melody (1
+  known-diff verse) both before and after: unchanged by this gate.
+- Matrix: EX 349, IG 25, NC 26 of 400 (speech EX 100, picker EX 18), unchanged (the requests listed no speech cell); self-check OK (1255
+  entries). last-fix.json unchanged (no rule).
+
+## 2026-12-19 reference batches 187 and 188: verify plan phase 2, seven Annual readings whole in Common Melody (speech; shots/b187, shots/b188, SHA256SUMS checked)
+Phase 2 of the verify plan (docs/verify-plan.md: Common Melody coverage), gated together. References #53599 (b187) and #53605 (b188). TT6
+6.0.422 under Wine, a fresh launch per capture, defaults (Accent blank), every tab ticked, "Ashkenazic - Common Melody" set in What you
+hear (bNNN-N-style.png), toolbar Play from the first tab's w1 to the end, one speak call each, All Readings, Diaspora. Capture day
+2026-12-19 (b187 00:06-02:43 UTC, b188 02:45-05:37 UTC), the default range 29-Nov.-2025..8-Jan.-2028 (range-bNNN-N.png before each
+picker, each pixel-identical to range-ref-default-19dec.png). Each item opened from the row and line bNNN-N-picker.png shows (the
+Details pane = our tabs; bNNN-N-top.png = the tab row). Goldens tests/fixtures/golden/b187-*.txt and b188-*.txt (SHA256SUMS: 26 and 34
+lines, all OK); gates tests/corpus/speak-b187.test.ts and speak-b188.test.ts.
+| # | row > line (Annual) | tabs | marks | B | result |
+|---|---|---|---|---|---|
+| b187-1 | Chayei Sarah 7-Nov-2026 > "Shabbat" (GEN23:1-25:18, Maftir GEN25:16-25:18) | 8 | 0..5951 | 231,765 | byte for byte |
+| b187-2 | Mattot+Masei 11-Jul-2026 > "Shabbat" (NUM30:2-36:13, Maftir NUM36:11-36:13) | 8 | 0..12458 | 489,869 | byte for byte |
+| b187-3 | T'tzaveh 20-Feb-2027 > "Shabbat" (EXO27:20-30:10, Maftir EXO30:8-30:10) | 8 | 0..6174 | 240,325 | byte for byte |
+| b188-1 | Tol'dot 14-Nov-2026 > "Shabbat" (GEN25:19-28:9, Maftir GEN28:7-28:9) | 8 | 0..6017 | 234,383 | byte for byte |
+| b188-2 | Vayigash 27-Dec-2025 > "Shabbat" (GEN44:18-47:27, Maftir GEN47:25-47:27) | 8 | 0..6147 | 239,933 | byte for byte |
+| b188-3 | Shoftim 15-Aug-2026 > "Shabbat" (DEU16:18-21:9, Maftir DEU21:7-21:9) | 8 | 0..6378 | 247,686 | byte for byte |
+| b188-4 | Ki Teitzei 22-Aug-2026 > "Shabbat" (DEU21:10-25:19, Maftir DEU25:17-25:19) | 8 | 0..6607 | 256,504 | byte for byte |
+- All seven byte for byte at the first run, each the size the request predicted (the reference's "size-match" was a size check; the gate is
+  the byte comparison). No rule.
+- What you hear (style shots): one melody box, set to Common Melody, for every item (melodyRowTypes: no aux).
+- Picker: each row's groups exactly as shown (three Torah lines, "Shabbat", the afternoon line and "Weekday", and the haftarah lines:
+  Mattot+Masei's "Haftarah: Most Ashkenazim" / "Sephardim", Ki Teitzei's "Haftarah for 14th of Elul (with R'eh Haftarah - some
+  congregations)", "Shabbat afternoon (Vaychi)" spelled as the row is); each Details pane and tab row; the left list's rows around each
+  (V'zot Hab'rachah to Tol'dot 2026; Pinchas to Nitzavim+Vayeilech 2026; Rosh Chodesh Adar I to Rosh Chodesh Nisan 2027; B'reisheet to
+  Mikeitz 2026; Vayeitzei 2025 to B'shalach 2026; Va'etchanan to Sukkot 2026, twice; book headers left out); the default range on
+  2026-12-19 (red: the day before, 28-Nov.-2025..7-Jan.-2028, and offsets -1 and +1); each "Shabbat" line only on Annual, and each
+  "Shabbat Triennial year N" only on cycle year N. b188-2 in range: Vayigash 27-Dec-2025 is the sixth row of the capture day's range,
+  whose first row is Vayeitzei 29-Nov-2025; red: on 2027-01-17 the default range starts 28-Dec.-2025 and the row is gone (on 2027-01-16
+  it is still there).
+- Pinned equal (not reds): 27 neighbour lines are reference goldens and ours sings each byte for byte in Common Melody: Chayei Sarah years 1,
+  2, 3 (b154-1, b171-1, b150-5) and its afternoon line (b84-2); Mattot+Masei year 3 (b158-2) and its afternoon line (b130-2); T'tzaveh
+  years 1, 2, 3 (b158-4, b151-4, b166-2) and its afternoon line (b133-1); Tol'dot years 1, 2, 3 (b163-2, b162-2, b152-2), its afternoon
+  line (b134-5) and the row before, Chayei Sarah "Shabbat" (b187-1); Vayigash years 1, 2, 3 (b170-3, b148-3, b164-3) and its afternoon
+  line (b81-1); Shoftim years 1, 2, 3 (b160-3, b154-2, b165-3), its afternoon line (b79-8) and the row after (b188-4); Ki Teitzei years
+  1, 2, 3 (b178-2, b153-3, b104-2), its afternoon line (b137-10) and the row before (b188-3). And the seven lines in another melody:
+  Idelsohn b94-4, b87-1, b97-2, b97-1 (Tol'dot on its 2025 row), b98-1, b99-2, and Kreinces b122-3; none of these is a new golden, and
+  no older golden equals a new one.
+- Reds (speak-b187, speak-b188): each golden against Spiro and Binder; each golden against its neighbour lines (the three cycle years,
+  the row's afternoon and weekday lines, the rows before and after: Vayeira / Tol'dot; Pinchas / D'varim; T'rumah 2027 "Shabbat:
+  Shlishi at Exodus 25:31" / Ki Tissa 2027; Chayei Sarah / Vayeitzei; Mikeitz 2025 (Shabbat Rosh Chodesh, Chanukah) / Vaychi; R'eh / Ki
+  Teitzei; Shoftim / Ki Tavo). No other cycle year sings any of the seven strings. A one-byte change of every call. The gates were seen
+  red on a sabotage (b187-3's and b188-2's goldens one byte changed at byte 3000, in a copy read through TT_EVIDENCE_DIR: 6 failing
+  tests, three per golden: its positive control, its BYTE GATE and the one-byte red check; 27 passed), and green on the committed
+  goldens (33 passed).
+- Older pins that relied on these readings being unverified in Common Melody, moved to Binder (still uncaptured): b87's Mattot+Masei
+  "Shabbat", b97's Tol'dot and T'tzaveh "Shabbat", b99's Shoftim "Shabbat", b98's Vayigash "Shabbat".
+- Older pins on these lines' Common Melody counts, updated: b148's red "Vayigash~0 not whole" and b149's "Mattot+Masei~6 not whole"
+  moved to Binder; b162's "Tol'dot not whole" moved to Binder (Ki Tavo's stays in Common Melody); b178's Ki Teitzei 96 of 110 is now
+  110 of 110 (pinned apart, the other partial lines unchanged).
+- syllables-shewa-psalms (the AX-coda scan): b188-2 joins the pinned list, Gen 45:14's quiescent alef again (mark 1663
+  `VV AX<82,138>JH<10,>`, as b170-3's mark 1660 and b98-1's); none of the other six adds an entry.
+  speak-b40, b57, b58, b59, b62, b65, b90, b117, b161, b174, speak-tutor, instr-b63, prayers-speak (the scans over all goldens),
+  speak-b84, b87, b94, b97, b98, b99, b122 (older captures of these lines), syllables-golden, syllables-qamats-psalms,
+  syllables-shewa-psalms, verify-plan-captured, last-fix, mobile-info, mobile-info-play, mobile-info-stats, mobile-validation and
+  mobile-validation-index, with speak-b187 and speak-b188: 32 files, 1419 passed, 1 skipped, 5 failed on the first run (the AX-coda
+  list and the four older pins above); after the updates the three files involved green (725 passed, 1 skipped).
+- Validation index regenerated (on origin/main 6b1ca28, after b186): 1037 of 1037 offered readings verified, by capture 736 unchanged
+  (catalogue 1075 of 1075, by capture 769 unchanged: all seven lines were already whole by capture in Idelsohn or Kreinces); verses
+  10914 unchanged; no index entry lost a verse in any style. Index entries whole in Common Melody 1034 -> 1045 (+11): the seven lines
+  (Chayei Sarah 94 -> 105, Mattot+Masei~6 236 -> 244, T'tzaveh 87 -> 101, Tol'dot 93 -> 106, Vayigash 92 -> 106, Shoftim 84 -> 97, Ki
+  Teitzei 96 -> 110), Masei "Shabbat" (130 -> 132 of 132) and the date-specific Maftir rows Masei~0~m13, Mattot+Masei~6~m16 and
+  T'tzaveh~0~m11. Floor pins (mobile-validation.test.ts, the b187-188
+  block): red on main's index (4 tests: the captures, the before/after counts, the 11 new entries and the 1034 -> 1045 floor; the
+  front-page floor stays green there, as it does not move), green on this one.
+- Verify plan phase 2 (scripts/verify-plan.ts --no-pending, today 2026-12-16): readings Verified in Common Melody 812 of 846 before (a
+  clean checkout of origin/main 6b1ca28, after b186) -> 820 of 846 after on this branch on the same base (+8: the requests' 812 -> 816
+  and 816 -> 820). Measured once, on the starting base. "Blocked on our fix" lists gen 50:21 in Common Melody (1 known-diff verse)
+  both before and after: unchanged by this gate.
+- Matrix: EX 349, IG 25, NC 26 of 400 (speech EX 100, picker EX 18), unchanged (the requests listed no speech cell); self-check OK (1246
+  entries). last-fix.json unchanged (no rule).
+
 ## 2026-12-18 reference batch 186: verify plan phase 2, six readings whole in Common Melody (speech; shots/b186, SHA256SUMS checked)
 Phase 2 of the verify plan (docs/verify-plan.md: Common Melody coverage). Reference #53596. TT6 6.0.422 under Wine, a fresh launch per
 capture, defaults (Accent blank), every tab ticked, "Ashkenazic - Common Melody" set in What you hear (b186-N-style.png), toolbar Play

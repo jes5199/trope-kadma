@@ -1,5 +1,6 @@
 local/
 node_modules/
+.vite-cache/
 dist/
 public/content/
 spike/__pycache__/

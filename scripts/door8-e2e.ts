@@ -5,6 +5,7 @@
 // Usage: npx tsx scripts/door8-e2e.ts http://127.0.0.1:5187 <out-dir>
 import { chromium, type Page } from 'playwright-core';
 import { acknowledgeStyleNotices } from './lib/e2e-prefs';
+import { dumpOnThrow, netWatch } from './lib/e2e-diag';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -24,6 +25,7 @@ fs.mkdirSync(out, { recursive: true });
 let bad = 0;
 const check = (ok: boolean, what: string, detail?: unknown) => { console.log(ok ? 'PASS' : 'FAIL', what, detail === undefined ? '' : JSON.stringify(detail)); if (!ok) bad++; };
 const errors: string[] = [];
+const net: string[] = []; // failed requests, printed if the run throws (tt-tzgh)
 const BR = encodeURIComponent("B'reisheet");
 const letters = (s: string) => s.replace(/[^א-ת]/g, '');
 
@@ -32,6 +34,7 @@ async function page(w = 1600, h = 1200, prefs: Record<string, unknown> = {}): Pr
   const p = await browser.newPage({ viewport: { width: w, height: h } });
   p.on('pageerror', (e) => errors.push(e.message));
   p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  netWatch(p, net);
   await p.addInitScript('window.__name = (f) => f;');
   await p.addInitScript((ex) => { const o = JSON.parse(localStorage.getItem('tt.prefs') ?? '{}'); localStorage.setItem('tt.prefs', JSON.stringify({ ...o, ...ex })); }, prefs);
   return p;
@@ -155,6 +158,9 @@ try {
     await p.screenshot({ path: path.join(out, 'd8-6-ashrei.png') });
     await p.close();
   }
+} catch (e) {
+  dumpOnThrow(errors, net);
+  throw e;
 } finally {
   await browser.close();
 }

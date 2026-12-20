@@ -11,6 +11,12 @@ const dataDir = process.env.TT_DATA_DIR ?? '$TT_DATA_DIR';
 const data2009Dir = process.env.TT_DATA_2009_DIR ?? path.join(path.dirname(dataDir), 'data-tftr2009');
 // TT_BASIC_AUTH="user:pass" gates every request (use when tunnelling); it must come first.
 export default defineConfig({
+  // The dependency optimizer's cache belongs to THIS checkout (tt-tzgh). Vite's default, node_modules/.vite, was shared
+  // by every checkout whose node_modules is a symlink (verify, nightly, agents' worktrees -> the serve checkout's), and
+  // its config hash includes the root: a vite started in another checkout found the hash wrong and deleted the cache's
+  // deps/ at once, under any dev server already running on it (an e2e sweep), and the next vite here re-optimized.
+  // TT_VITE_CACHE_DIR overrides it (tests/unit/vite-cache-dir.test.ts).
+  cacheDir: process.env.TT_VITE_CACHE_DIR ?? path.resolve(__dirname, '.vite-cache'),
   plugins: [basicAuthPlugin(process.env.TT_BASIC_AUTH), mobileRoutePlugin(), preact(), contentPlugin(dataDir, data2009Dir), dectalkDevPlugin(__dirname), staticAssetsPlugin(dataDir, __dirname, data2009Dir)],
   // Agents' git worktrees live under .claude/worktrees: never watch them (a change there reloaded the page). Anchored to
   // this root, so a dev server started INSIDE a worktree (whose path contains .claude) still watches its own files.

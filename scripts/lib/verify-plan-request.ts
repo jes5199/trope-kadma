@@ -1,6 +1,7 @@
 // verify-plan's reference request: which batch it writes (tt-orvg). Phase 1 (readings Verified in SOME melody) first; once
 // phase 1 proposes nothing (every reading Verified), phase 2's (Common Melody coverage) first batch, so the reference keeps
-// working. Both empty: no request (null), never an undefined batch.
+// working; once phase 2 proposes nothing too, phase 3's (one named melody, Binder by default: tt-nqnm). All empty: no
+// request (null), never an undefined batch.
 import { resolveBatch } from './verify-plan-names';
 
 /** a batch's reference-time target, minutes: ~60-90, the same for both phases */
@@ -36,12 +37,86 @@ export function batchPicks<P>(picks: P[], minOf: (p: P) => number, first: number
   return out;
 }
 
-export type RequestChoice<A, B> = { phase: 1; K: number; batch: Batch<A> } | { phase: 2; K: number; batch: Batch<B> } | null;
+export type RequestChoice<A, B, C = B> = { phase: 1; K: number; batch: Batch<A> } | { phase: 2; K: number; batch: Batch<B> } | { phase: 3; K: number; batch: Batch<C> } | null;
 
 /** the batch --request writes: a phase-1 batch while phase 1 has any (--request bNN / --request-batch K pick among them);
- *  else phase 2's (the same selectors, its batches labelled from `first` too); else null */
-export function requestBatch<A, B>(phase1: Batch<A>[], phase2: Batch<B>[], sel: { label?: string; index?: string }, first: number): RequestChoice<A, B> {
+ *  else phase 2's (the same selectors, its batches labelled from `first` too); else phase 3's (tt-nqnm: the same again);
+ *  else null */
+export function requestBatch<A, B, C = B>(phase1: Batch<A>[], phase2: Batch<B>[], sel: { label?: string; index?: string }, first: number, phase3: Batch<C>[] = []): RequestChoice<A, B, C> {
   if (phase1.length) { const K = resolveBatch(sel, first, phase1.length); return { phase: 1, K, batch: phase1[K] }; }
   if (phase2.length) { const K = resolveBatch(sel, first, phase2.length); return { phase: 2, K, batch: phase2[K] }; }
+  if (phase3.length) { const K = resolveBatch(sel, first, phase3.length); return { phase: 3, K, batch: phase3[K] }; }
   return null;
+}
+
+// ── phase 3 (tt-nqnm; jes: "binder, yes"): full coverage in one named melody, Binder by default, once phase 2 (Common
+// Melody) proposes nothing. The same greedy, batch bounds and exclusions as phase 2, over that melody's style keys.
+
+/** phase 3's default melody: the style NAME of tropedef.xml, as the original's melody menu lists it (the reference has set
+ *  it by this name in earlier batches, Torah and Haftarah alike) */
+export const PHASE3_STYLE_DEFAULT = 'Ashkenazic - Binder';
+
+/** --phase3-style NAME (default PHASE3_STYLE_DEFAULT); a flag with no value throws */
+export function parsePhase3Style(argv: string[]): string {
+  const i = argv.indexOf('--phase3-style');
+  if (i < 0) return PHASE3_STYLE_DEFAULT;
+  const v = argv[i + 1];
+  if (v === undefined || v.startsWith('--') || v.trim() === '') throw new Error(`--phase3-style: a melody style name (e.g. "${PHASE3_STYLE_DEFAULT}"), not ${v ?? '(missing)'}`);
+  return v;
+}
+
+/** the style keys `${type}|${name}` of phase 3's melody: each reading type in `readingTypes` with a style of exactly
+ *  that name (as phase 2 takes every type that has Common Melody). None: it throws, naming the nearest names. */
+export function phaseStyleKeys(name: string, styles: readonly { type: string; name: string }[], readingTypes: readonly string[]): string[] {
+  const sks = [...new Set(readingTypes)].filter((T) => styles.some((s) => s.type === T && s.name === name)).map((T) => `${T}|${name}`).sort();
+  if (!sks.length) {
+    const word = name.toLowerCase().replace(/^ashkenazic - /, '').split(/[\s:/-]+/).find((w) => w.length > 2) ?? '';
+    const near = [...new Set(styles.filter((s) => readingTypes.includes(s.type) && word && s.name.toLowerCase().includes(word)).map((s) => `"${s.name}"`))];
+    throw new Error(`--phase3-style "${name}": no reading type has a melody style of that name${near.length ? ` (did you mean ${near.slice(0, 8).join(', ')}?)` : ''}`);
+  }
+  return sks;
+}
+
+/** a melody's short name in the request's prose: "Ashkenazic - Binder" -> "Binder", "… - Common Melody" -> "Common Melody" */
+export const melodyShort = (name: string) => name.replace(/^Ashkenazic - /, '').trim();
+
+export type IntroArgs = {
+  phase: 1 | 2 | 3; K: number; n: number; min: number; matrix: number; total: number; N0: number; nToday: number;
+  /** phase 1: the info page's count before/after the batch, and by capture */
+  nBefore?: number; nAfter?: number; cBefore?: number; cAfter?: number;
+  /** phases 2 and 3: the melody's count before/after, of its total */
+  before?: number; after?: number; of?: number;
+  /** phase 3: its melody's style name, and where phase 2 ended (Common Melody count, of its total) */
+  melody?: string; cm?: number; cmOf?: number;
+};
+
+/** the request's heading line */
+export function requestHeading(batch: number, date: string, phase: 1 | 2 | 3, melody?: string): string {
+  const what = phase === 1 ? 'readings unlocked per door-hour'
+    : phase === 2 ? 'readings Verified in Common Melody per door-hour (plan phase 2)'
+      : `readings Verified in ${melodyShort(melody!)} per door-hour (plan phase 3)`;
+  return `# Batch ${batch} (${date}), verification captures: ${what}`;
+}
+
+const DOOR_TIME = (min: number) => `Door time ~${min.toFixed(0)} min (our estimate: 4 min a capture + real-time playback; custom ranges 5 min).`;
+const PLUS_MATRIX = (m: number) => `plus ${m} matrix speech cell${m === 1 ? '' : 's'} (listed below), if the original matches our call; a difference is a finding (tell us where: the first differing mark).`;
+const PHASE1_DONE = (a: IntroArgs) => `${a.N0 === a.total ? 'every catalogue reading is Verified in some melody' : 'phase 1 proposes no capture (the readings left wait on our fix)'} (${a.N0} of ${a.total}${a.N0 !== a.nToday ? `, counting the batch in flight as byte-exact: today ${a.nToday}` : ''})`;
+const NTH = (K: number) => (K ? `Batch ${K + 1}` : 'The first batch');
+const AFTER_BEFORE = (K: number) => (K ? ` (after the batch${K > 1 ? 'es' : ''} before it)` : '');
+
+/** the request's first paragraph (phase 1, 2 or 3) */
+export function requestIntro(a: IntroArgs): string {
+  if (a.phase === 1)
+    return `HIGH priority. ${NTH(a.K)} of the greedy plan in docs/verify-plan.md (scripts/verify-plan.ts): each capture is a reading played WHOLE in one melody, so that its every verse is recorded and every other catalogue reading that sings those verses the same way is Verified too. Together these ${a.n} captures should take the info page's count from ${a.nBefore}${AFTER_BEFORE(a.K)} to ${a.nAfter} of ${a.total} readings (by capture ${a.cBefore} -> ${a.cAfter})${!a.K && a.N0 !== a.nToday ? ` (counting the batch in flight as byte-exact: today ${a.nToday})` : ''}, if the original matches our call; a difference is a finding (tell us where: the first differing mark). ${DOOR_TIME(a.min)}`;
+  if (a.phase === 2)
+    return `HIGH priority. ${NTH(a.K)} of phase 2 of the plan in docs/verify-plan.md (scripts/verify-plan.ts). Phase 1 is done: ${PHASE1_DONE(a)}. Phase 2 is full coverage, Common Melody first: each capture is a reading played WHOLE in Common Melody, so that every other catalogue reading that sings those verses the same way is Verified in Common Melody too. Together these ${a.n} captures should raise readings Verified in Common Melody from ${a.before}${AFTER_BEFORE(a.K)} to ${a.after} of ${a.of}, ${PLUS_MATRIX(a.matrix)} ${DOOR_TIME(a.min)}`;
+  const m = melodyShort(a.melody!);
+  return `HIGH priority. ${NTH(a.K)} of phase 3 of the plan in docs/verify-plan.md (scripts/verify-plan.ts). Phases 1 and 2 are done: ${PHASE1_DONE(a)}, and phase 2 (Common Melody) proposes no capture (${a.cm} of ${a.cmOf} readings Verified in Common Melody, counting the batches in flight as byte-exact; the rest wait on our fix or on a picker row). Phase 3 is full coverage in ${m}: each capture is a reading played WHOLE in the melody "${a.melody}" (set for the item's reading type, Torah or Haftarah), so that every other catalogue reading that sings those verses the same way is Verified in ${m} too. Together these ${a.n} captures should raise readings Verified in ${m} from ${a.before}${AFTER_BEFORE(a.K)} to ${a.after} of ${a.of}, ${PLUS_MATRIX(a.matrix)} ${DOOR_TIME(a.min)}`;
+}
+
+/** the request's last line, after "Matrix: …. " */
+export function requestValidation(a: IntroArgs): string {
+  if (a.phase === 1) return `N ${a.nBefore} -> ${a.nAfter} of ${a.total}`;
+  if (a.phase === 2) return `readings Verified in Common Melody ${a.before} -> ${a.after} of ${a.of} (N stays ${a.N0} of ${a.total})`;
+  return `readings Verified in ${melodyShort(a.melody!)} ${a.before} -> ${a.after} of ${a.of} (N stays ${a.N0} of ${a.total}, Common Melody ${a.cm} of ${a.cmOf})`;
 }
