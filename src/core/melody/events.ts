@@ -67,6 +67,7 @@ export type MelodyOpts = {
    *  assimilated as if that unit were before it */ prevAssimilates?: boolean;
   /** the rows end the book of Psalms: their last word is sung again as a verse of its own (P8, prepareVerses) */ coda?: boolean;
   /** passage attributes (IN_CREATION_DAY …) of word `word` (0-based) of a verse (B3) */ attribs?: (verse: VerseRef, word: number) => string[];
+  /** R-JOURNEY-CARRY: the verse sung just before the first verse (the previous part's last), null when none */ sungBefore?: VerseRef | null;
   /** the last row ends its chapter (END_OF_CHAPTER on its closing phrase). Inside the rows, a verse followed by
    *  another chapter is a chapter end by itself. */ endOfChapter?: boolean;
   tehillim?: boolean;
@@ -162,7 +163,7 @@ function auxRuns(verses: VerseIn[], style: Style, opts: MelodyOpts, trace?: Melo
     const ev = melodyForVerses(r.vs, r.aux ? auxStyle : started ? after : style, {
       ...base, noChapterEnds: true,
       endOfAliyah: last && opts.endOfAliyah, endOfAliyahPrev: last && opts.endOfAliyahPrev, endOfChapter: last && opts.endOfChapter, endOfBook: last && opts.endOfBook,
-      carryEndOfBook: k === 0 && opts.carryEndOfBook }, t);
+      carryEndOfBook: k === 0 && opts.carryEndOfBook, sungBefore: k === 0 ? opts.sungBefore : runs[k - 1].vs[runs[k - 1].vs.length - 1].ref }, t);
     const bend = (r.aux ? auxStyle : started ? after : style).pitchbend;
     out.push(...ev.map((e) => ({ ...e, unit: e.unit < 0 ? e.unit : e.unit + units,
       ...(e.kind === 'note' && bend !== style.pitchbend ? { bend } : {}) })));
@@ -178,10 +179,16 @@ export function melodyForVerses(verses: VerseIn[], style: Style, opts: MelodyOpt
   const T = transposition(style, opts.voiceAdj, opts.pitch ?? 0);
   // B4: the style's own MELODY ATTRIB passages, with the caller's (B3)
   // R-SONG-VALUES and R-JOURNEY-VALUES: the original's fixed per-word tables (passages.ts)
-  const parts = [melodyAttribs(style), songOfMosesAttribs(style), journeysAttribs(style)].filter((f) => f !== null);
-  const own = parts.length > 1 ? (r: VerseRef, w: number) => parts.flatMap((f) => f(r, w)) : parts.length ? parts[0] : null;
+  // R-JOURNEY-CARRY: the journey table's carry entries hold only after the verse before them is sung (passages.ts)
+  const jf = journeysAttribs(style);
+  const sungBefore = (v: number): VerseRef | null => (v > 0 ? verses[v - 1].ref : opts.sungBefore ?? null);
+  const parts: Array<(r: VerseRef, w: number, v: number) => string[]> = [melodyAttribs(style), songOfMosesAttribs(style)]
+    .filter((f) => f !== null).map((f) => (r: VerseRef, w: number) => f(r, w));
+  if (jf) parts.push((r, w, v) => jf(r, w, sungBefore(v)));
+  const own = parts.length ? (r: VerseRef, w: number, v: number) => parts.flatMap((f) => f(r, w, v)) : null;
   const given = opts.attribs;
-  const attribs = own && given ? (r: VerseRef, w: number) => [...given(r, w), ...own(r, w)] : own ?? given;
+  const attribs: ((r: VerseRef, w: number, v: number) => string[]) | undefined = own && given
+    ? (r, w, v) => [...given(r, w), ...own(r, w, v)] : own ?? given;
   const ords: number[][] = [];
   const unitOpts: UnitOpts = {
     styleTropes: new Set(style.tropes.keys()),
@@ -192,7 +199,7 @@ export function melodyForVerses(verses: VerseIn[], style: Style, opts: MelodyOpt
     // R-MELODY-WORDS: the passage functions take the word's number among the verse's lettered words (passages.ts)
     attribs: attribs && ((v, word) => {
       const ord = (ords[v] ??= letteredOrdinals(verses[v].words.map((w) => w.tokens)))[word];
-      return ord < 0 ? [] : attribs(verses[v].ref, ord);
+      return ord < 0 ? [] : attribs(verses[v].ref, ord, v);
     }),
     chapterStartVerses: new Set(opts.noChapterEnds ? [] : verses.map((v, k) => k).filter((k) => verses[k].ref.verse === 1 && verses[k].ref.chapter > 1 && !verses[k].ref.coda)),
     endOfChapterVerses: new Set(verses.map((v, k) => k).filter((k) => {

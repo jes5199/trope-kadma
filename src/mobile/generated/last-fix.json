@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-18T14:35:00Z",
-  "phrase": "A reading that opens at Numbers 10:35 (B'ha'alotcha, Triennial year 3) now sings the inverted nun before the verse as a note of its own, as the original does",
-  "batch": "b180",
-  "rule": "R-INVNUN-LEAD"
+  "at": "2026-12-21T03:30:00Z",
+  "phrase": "In Binder, the short note before a verse's last syllable in words like ha'ohelah (Exodus 18:7 and 33:8) is now an eighth, not a dotted sixteenth, as the original sings it",
+  "batch": "b201",
+  "rule": "R-A11-ROUND"
 }

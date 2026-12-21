@@ -28,7 +28,7 @@ import { accentVowel, type AccentDef } from './accents';
  */
 export type GlottalMode = 'sound' | 'written';
 
-export type SpeakOpts = Omit<MelodyOpts, 'endOfAliyah' | 'endOfChapter' | 'endOfBook' | 'carryEndOfBook' | 'prevAssimilates' | 'attribs' | 'coda'> & {
+export type SpeakOpts = Omit<MelodyOpts, 'endOfAliyah' | 'endOfChapter' | 'endOfBook' | 'carryEndOfBook' | 'prevAssimilates' | 'attribs' | 'coda' | 'sungBefore'> & {
   /** The header's voice block: `true` = the Baritone block `[:name paul][:dv hs 105 gf 65]` (the fresh-default
    *  capture has it, the 207 one not); a string is inserted verbatim (VOICE_BLOCK in hearOpts.ts). */
   voiceBlock: boolean | string;
@@ -96,6 +96,7 @@ export function speakReading(parts: SpeakPart[], style: Style, opts: SpeakOpts):
     const t: MelodyTrace = { units: [], selections: [], diag: [] };
     events.push(...melodyForVerses(vs, style, { ...opts, endOfAliyah: p.endOfAliyah, endOfAliyahPrev: p.endOfAliyahPrev, endOfChapter: p.endOfChapter,
       endOfBook: p.endOfBook, carryEndOfBook: !!parts[k - 1]?.endOfBook, attribs: p.attribs, prevAssimilates,
+      sungBefore: verses.length > vs.length ? verses[verses.length - vs.length - 1].ref : null,
       ...(opts.passageVerse ? { passageWordsBefore: words } : {}) }, t));
     const last = t.units[t.units.length - 1];
     prevAssimilates = !!last && (!last.disjunctive || last.rest === 'q');

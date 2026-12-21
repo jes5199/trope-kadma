@@ -266,8 +266,39 @@ function songTableFor(values: Set<string>): ((verse: VerseRef, word: number) => 
  * (whose own MELODY ATTRIB JOURNEYS1/2 entries keep their R-ATTRIB-FIRST path) among them, are UNVERIFIED
  * (R-JOURNEY-VALUES-OTHER-STYLES). Jacobson's b25-2 capture (Num 33:1-49) stays byte for byte with the table on.
  */
-export function journeysAttribs(style: Style): ((verse: VerseRef, word: number) => string[]) | null {
+export function journeysAttribs(style: Style): ((verse: VerseRef, word: number, sungBefore?: VerseRef | null) => string[]) | null {
   if (![...style.tropes.values()].some((t) => t.contexts.some((c) => c.attrs.IN_JOURNEY !== undefined))) return null;
   const verses = journeys.verses as unknown as Record<string, Array<[number, number, string]>>;
-  return (verse, word) => (verses[verseKey(verse)] ?? []).filter(([a, b]) => word >= a - 1 && word <= b - 1).map(([, , v]) => v);
+  return (verse, word, sungBefore) => {
+    if (JOURNEY_CARRY.on && sungBefore !== undefined && isJourneyCarry(verse) && !(sungBefore ? isTextBefore(sungBefore, verse) : JOURNEY_CARRY.atStart)) return [];
+    return (verses[verseKey(verse)] ?? []).filter(([a, b]) => word >= a - 1 && word <= b - 1).map(([, , v]) => v);
+  };
 }
+
+/** R-JOURNEY-CARRY's switches, for the gate's red checks only (in the app: on, and no carry at a call's start). `atStart`
+ *  forces the carry onto a call that opens on a carry verse (b200a-1's red check). */
+export const JOURNEY_CARRY = { on: true, atStart: false };
+/**
+ * R-JOURNEY-CARRY (reference b199 item 9): four verses of the table carry a value on w1 only, the value of the journey verse
+ * before them (num 10:17 after 10:16, 33:13 after 33:12, 33:37 after 33:36, 33:47 after 33:46, all "2"): the run's value
+ * carried onto the next verse's first word. The carry holds only when that verse before is the verse sung just before it
+ * in the call: the previous verse of its part, or, for a part's first verse, the last verse of the part before. Golden
+ * b199-9 (Binder, In Israel Masei 30-Jul-2022 "Shabbat Triennial year 1", Num 33:1-49 in seven, Maftir 33:47-49) sings
+ * 33:47 w1 WA/Y.IS:(73W. (a tipcha) twice: in Sh'vi'i after 33:46 with the carry, TIPCHA IN_JOURNEY="2" `^C8 C8` (marks
+ * 1441-1443, all 277 Hz), and opening the Maftir after Sh'vi'i's 33:49 with TIPCHA DEFAULT `^a8 a10 C12 g8` (`V AH<326,233>
+ * | YY IY S<233> | 'U<326,233>- 'U<245,277>- 'U<326,207>`, marks 1558-1562; ours sang the carry again, two marks fewer:
+ * 0..1674 against the reference's 0..1676). The same golden sings 33:37 w1 with the carry where Shishi opens after Chamishi's
+ * 33:36 (marks 1095-1097): a part boundary with the verse before sung just before keeps it, as the b35 probe measured
+ * inside one part. Whole journey verses (an entry past w1) are untouched. Reach in the catalogue: the Maftir 33:47-49 of
+ * Masei Triennial years 1 and 2 and of Mattot+Masei year 2, and the three Maftir lists that open on 33:47 (call start).
+ * A call that starts on a carry verse (nothing sung before it: a Maftir list or a custom range opening there; a Play from a
+ * later tab is the whole call, sliced, R-PLAY-LATER-TAB) sings no carry: VERIFIED by golden b200a-1 (reference batch 200 addendum,
+ * bead tt-68t5: a custom Torah range NUM33:47-33:49 in Binder, 0..118 / 4,569 B; marks 0-4, w1 WA/Y.IS:(73W., sing TIPCHA
+ * DEFAULT at 233, 233, 233, 277, 207 Hz, byte for byte; with the carry forced on at the call's start it goes red).
+ */
+export function isJourneyCarry(verse: VerseRef): boolean {
+  const verses = journeys.verses as unknown as Record<string, Array<[number, number, string]>>;
+  const own = verses[verseKey(verse)], prev = verses[verseKey({ ...verse, verse: verse.verse - 1 })];
+  return !!own && !!prev && own.length === 1 && own[0][0] === 1 && own[0][1] === 1 && prev.some(([, , v]) => v === own[0][2]);
+}
+const isTextBefore = (a: VerseRef, b: VerseRef) => a.book === b.book && a.chapter === b.chapter && a.verse === b.verse - 1 && !a.coda;

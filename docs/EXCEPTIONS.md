@@ -727,3 +727,18 @@ All are fixed now; Ps 16:5 (E1), the last, left the ratchet with R-QAMATS-NUN-MA
 | 125:3 | LO)-YI$:L:X73W. | DEFAULT `^d8 d8` | SOF_PASUK `^d4 d4` | R-TARCHA-NEAR (E20) |
 | 137:7 | 13HF/)O74M:RI25YM | `H AH<326,165>` | 147 Hz | R-MUNACH-DECHI-LEGARMEH (E18) |
 | 137:9 | W:/NIP."64C | `V AX<122>` | `V AX<82>` | R-A6-OLEH-SHALSHELET (E16) |
+
+## E42. Exo 18:7 and 33:8 HF/)O75HEL/FH ("into the tent"): A11's short note is one rounding of d × 15/4
+- **Status:** narrow rule, R-A11-ROUND (allocate.ts A11_ROUND, a11Dur; reference b201 6 and 9, bead tt-jfde). A11 (two or
+  more post-tonic syllables: the ones before the last pass the moved or copied note on short) timed that note
+  Round(d × 5/4) × 3; it is Round(d × 15/4), a half up. The two part only on codes 1 and 3 (and the tie 6, 22.5 → 23,
+  which half-even would put a letter shorter): every earlier A11 golden (codes 4, 5, 6, 8, 20) sings the same either way.
+- **Golden:** b201-6-yitro-triennial-1-binder (Exo 18:7) mark 368 and b201-9-ki-tissa-shabbat-2027-binder (Exo 33:8)
+  mark 4921, both Binder, SILLUQ DEFAULT `^g8 f8 c3`.
+- **What the original does:** `H AH g 326 | 'O f 326 | H E1 c 326 | L AH c 652.`: the chataf HE passes the moved c3 on as
+  e (3 × 15/4 = 11.25 → 11), LAH sings it q (A2, 3 × 5/4 → 4).
+- **What we did:** `H E1<245,138>` (Round(3 × 5/4) = 4, × 3 = 12, s.), the same mark count and nothing else different.
+- **Common Melody** sings the same two verses with `^g8 a6 f5`: the HE s 163 under either rounding (18.75 → 19 or 18;
+  b151-3, b155-4, b179-2, b65-1, b134-1).
+- **Binary question:** is the factor applied before the rounding for the A3 copy too (a copied code-3 or code-1 note on a
+  non-last post-tonic syllable)? No golden has one; the rule takes it the same way.

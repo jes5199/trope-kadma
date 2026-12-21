@@ -69,8 +69,26 @@ const chip = async (page: Page) => ({
 const SHARED_OLD = `${READ_PREFIX}Noach?v=1&style=ashkenazic-binder&speed=8&colors=1&size=l&at=LEVI`;
 const SHARED = `${READ_PREFIX}noach?melody=binder&speed=8&size=l#sheini`;
 const SHARED_KEY = `${READ_PREFIX}noach?melody=binder&speed=8&size=l`;
-/** the address of a page, path + query + hash */
-const where = (page: Page) => { const u = new URL(page.url()); return u.pathname + u.search + u.hash; };
+/** the page's own address, from its location: page.url() is Playwright's copy, updated by an event that can land after
+ *  the fill or click that changed the address has returned (nightly RED 2026-12-20: a fill's q= not yet seen, tt-rui5) */
+const href = async (page: Page): Promise<string> => {
+  for (let i = 0; ; i++) {
+    try { return await page.evaluate(() => location.href); } catch (e) { if (i >= 20) throw e; await page.waitForTimeout(100); } // mid-navigation
+  }
+};
+/** the address once `ok` holds: an address written after the action (a handler, a render) is waited for, up to 10 s;
+ *  past that it is returned as it is, for the check to fail on and report */
+const addressWhen = async (page: Page, ok: (u: URL) => boolean, ms = 10000): Promise<URL> => {
+  const t0 = Date.now();
+  for (;;) {
+    const u = new URL(await href(page));
+    if (ok(u) || Date.now() - t0 >= ms) return u;
+    await page.waitForTimeout(50);
+  }
+};
+const pqh = (u: URL) => u.pathname + u.search + u.hash;
+/** the address of a page, path + query + hash, once it is `want` (waited for as above), or as it is */
+const where = async (page: Page, want?: string) => pqh(await addressWhen(page, (u) => want === undefined || pqh(u) === want));
 /** the init script's record of the Media Session handlers and the media elements played */
 type MediaRec = { __media: Record<string, MediaSessionActionHandler>; __mediaEls: HTMLMediaElement[] };
 
@@ -187,7 +205,8 @@ try {
   await infoVerse(page, requested);
   await page.click('#info .m-info-open');
   await page.waitForSelector('.m-text .m-w', { timeout: 30000 });
-  check(new URL(page.url()).pathname.startsWith(READ_PREFIX) && !(await page.locator('#info').count()), "\"Open this week's reading\" opens the reader at /read/<this week>", page.url());
+  const opened = await addressWhen(page, (u) => u.pathname.startsWith(READ_PREFIX));
+  check(opened.pathname.startsWith(READ_PREFIX) && !(await page.locator('#info').count()), "\"Open this week's reading\" opens the reader at /read/<this week>", opened.href);
 
   // an old slice-1 link (/m/read/X?...) lands on the same reading under /read, as its nice address
   // owner request: no sideways page scroll at 390 px; only the intended scrollers (text, tab strip, sheets) scroll
@@ -196,8 +215,9 @@ try {
   check(panInfo.sw <= panInfo.iw && panInfo.iw === 390, 'the info page does not scroll sideways at 390 px (scrollWidth <= innerWidth)', panInfo);
   await page.goto(`${base}/m/read/Noach?at=LEVI`);
   await page.waitForSelector('.m-text .m-w', { timeout: 30000 });
-  check(where(page) === `${READ_PREFIX}noach#sheini` && /Noach/.test((await page.textContent('h1.m-title')) ?? '') && (await chip(page)).tab === 'LEVI',
-    'an old /m/read/X?at=LEVI link lands on /read/x#sheini, on Sheini', page.url());
+  const oldAt = await where(page, `${READ_PREFIX}noach#sheini`);
+  check(oldAt === `${READ_PREFIX}noach#sheini` && /Noach/.test((await page.textContent('h1.m-title')) ?? '') && (await chip(page)).tab === 'LEVI',
+    'an old /m/read/X?at=LEVI link lands on /read/x#sheini, on Sheini', oldAt);
 
   // nice URLs: an old reader link is ONE 301 to its nice address, the tab in the Location's #fragment
   const hop = await fetch(base + SHARED_OLD, { redirect: 'manual' });
@@ -207,7 +227,8 @@ try {
   // another spelling, or a short form naming more than one reading, goes to the Readings search
   await page.goto(`${base}${READ_PREFIX}bereshit`);
   await page.waitForSelector('.m-rp .m-rp-item', { timeout: 30000 });
-  check(where(page) === `${READINGS_PATH}?q=bereshit` && (await page.inputValue('.m-rp-search')) === 'bereshit', 'another spelling (/read/bereshit) opens the Readings search', page.url());
+  const spelt = await where(page, `${READINGS_PATH}?q=bereshit`);
+  check(spelt === `${READINGS_PATH}?q=bereshit` && (await page.inputValue('.m-rp-search')) === 'bereshit', 'another spelling (/read/bereshit) opens the Readings search', spelt);
 
   // /legacy/ is the workalike
   const legacy = await (await fetch(`${base}/legacy/`)).text();
@@ -216,7 +237,8 @@ try {
   // 1. a shared permalink: its profile, exactly (opened by its OLD link: the browser lands on the nice one, #fragment kept)
   await page.goto(base + SHARED_OLD);
   await page.waitForSelector('.m-text .m-w', { timeout: 30000 });
-  check(where(page) === SHARED, 'the old shared link lands on its nice address, tab and all', page.url());
+  const sharedAt = await where(page, SHARED);
+  check(sharedAt === SHARED, 'the old shared link lands on its nice address, tab and all', sharedAt);
   await page.waitForFunction(() => !!document.querySelector('.m-style span')?.textContent?.includes('-'), null, { timeout: 30000 });
   await page.evaluate(() => document.fonts.ready);
   const s1 = await chip(page);
@@ -247,7 +269,8 @@ try {
   await page.fill('.m-settings input[name="speed"]', '9');
   await page.dispatchEvent('.m-settings input[name="speed"]', 'change');
   await page.click('.m-sheet-head .m-done');
-  check(/speed=9/.test(page.url()) && (await store(page, 'tt.m.defaults')) === null, 'a change on a shared profile edits the address only', page.url());
+  const sped = await addressWhen(page, (u) => /speed=9/.test(u.search));
+  check(/speed=9/.test(sped.search) && (await store(page, 'tt.m.defaults')) === null, 'a change on a shared profile edits the address only', sped.href);
   await shot(page, 'm2-shared-settings');
 
   // 2. "Use mine"
@@ -255,7 +278,8 @@ try {
   await page.waitForFunction(() => !document.querySelector('.m-banner'));
   const s2 = await chip(page);
   check(s2.style === 'Ashkenazic - Common Melody' && s2.speed === '4' && s2.tab === 'LEVI', '"Use mine" switches to the defaults, same tab', s2);
-  check(where(page) === `${READ_PREFIX}noach#sheini`, 'the address carries no profile on "mine"', page.url());
+  const mineAt = await where(page, `${READ_PREFIX}noach#sheini`);
+  check(mineAt === `${READ_PREFIX}noach#sheini`, 'the address carries no profile on "mine"', mineAt);
 
   // 3. the recent list: one settings sheet (owner request), its first section the profile, then the layout
   await page.click('.m-gear');
@@ -368,25 +392,28 @@ try {
   await page.goto(`${base}${READ_PREFIX}noach?speed=6&melody=NOT%20A%20SLUG&size=huge&colors=maybe&play=%3Cx%3E&pitch=99#zzz`);
   await page.waitForSelector('.m-text .m-w', { timeout: 30000 });
   await page.waitForFunction(() => !!document.querySelector('.m-style span')?.textContent?.includes('-'), null, { timeout: 30000 });
-  const s6 = await chip(page);
-  check(s6.banner === 1 && s6.style === 'Ashkenazic - Common Melody' && s6.speed === '6' && s6.tab === 'KOHEN' && where(page) === `${READ_PREFIX}noach?speed=6`,
-    'garbage params fall back to defaults, and the address is rewritten to the nice one', { ...s6, url: where(page) });
+  const s6 = { ...await chip(page), url: await where(page, `${READ_PREFIX}noach?speed=6`) };
+  check(s6.banner === 1 && s6.style === 'Ashkenazic - Common Melody' && s6.speed === '6' && s6.tab === 'KOHEN' && s6.url === `${READ_PREFIX}noach?speed=6`,
+    'garbage params fall back to defaults, and the address is rewritten to the nice one', s6);
   // an old link whose settings are all at their defaults (garbage included) is written bare: the reader's own settings
   await page.goto(`${base}${READ_PREFIX}Noach?v=1&speed=999&style=NOT%20A%20SLUG&size=huge&colors=maybe&tabs=%3Cx%3E&at=ZZZ`);
   await page.waitForSelector('.m-text .m-w', { timeout: 30000 });
-  check(where(page) === `${READ_PREFIX}noach` && (await chip(page)).banner === 0, 'an old all-default shared link lands bare, as "mine"', where(page));
+  const bare = await where(page, `${READ_PREFIX}noach`);
+  check(bare === `${READ_PREFIX}noach` && (await chip(page)).banner === 0, 'an old all-default shared link lands bare, as "mine"', bare);
   check(errors.length === 0, 'no page errors so far', errors);
 
   // a custom range permalink (its id ends like a file name: the SPA fallback must still serve the page)
   await page.goto(`${base}${READ_PREFIX}GEN.1.1-2.3?v=1&speed=7`);
   await page.waitForSelector('.m-text .m-w', { timeout: 30000 });
-  check(/Genesis 1:1/.test((await page.textContent('h1.m-title')) ?? '') && (await page.locator('.m-tab').count()) === 1 && where(page) === `${READ_PREFIX}genesis/1:1-2:3?speed=7`,
-    'a range permalink (old form) opens as one section, at /read/genesis/1:1-2:3', { h1: await page.textContent('h1.m-title'), url: where(page) });
+  const rangeAt = await where(page, `${READ_PREFIX}genesis/1:1-2:3?speed=7`);
+  check(/Genesis 1:1/.test((await page.textContent('h1.m-title')) ?? '') && (await page.locator('.m-tab').count()) === 1 && rangeAt === `${READ_PREFIX}genesis/1:1-2:3?speed=7`,
+    'a range permalink (old form) opens as one section, at /read/genesis/1:1-2:3', { h1: await page.textContent('h1.m-title'), url: rangeAt });
 
   // 7. the home opens this week's reading (4-Dec-2026: Vayeishev)
   await page.goto(`${base}${READ_HOME}?today=2026-12-04`);
   await page.waitForSelector('.m-text .m-w', { timeout: 30000 });
-  check(new URL(page.url()).pathname.startsWith(`${READ_PREFIX}vayeishev`) && /Vayeishev/.test((await page.textContent('h1.m-title')) ?? ''), "the home opens this week's reading", page.url());
+  const homeAt = await addressWhen(page, (u) => u.pathname.startsWith(`${READ_PREFIX}vayeishev`));
+  check(homeAt.pathname.startsWith(`${READ_PREFIX}vayeishev`) && /Vayeishev/.test((await page.textContent('h1.m-title')) ?? ''), "the home opens this week's reading", homeAt.href);
   // mid-week the coming Shabbat's (week.ts R-WEEK-COMING-SHABBAT): Wed 9-Dec-2026 is Mikeitz with Chanukah Day 8, not
   // the Chanukah row's first day (last Shabbat) that the classic dialog preselects
   await page.goto(`${base}/info?today=2026-12-09`);
@@ -395,7 +422,7 @@ try {
   check(midWeek === 'Mikeitz · 12-Dec-2026', "mid-week the info page names the coming Shabbat's reading", midWeek);
   await page.goto(`${base}${READ_HOME}?today=2026-12-09`);
   await page.waitForSelector('.m-text .m-w', { timeout: 30000 });
-  const mid = { url: page.url(), h1: (await page.textContent('h1.m-title')) ?? '' };
+  const mid = { url: (await addressWhen(page, (u) => u.pathname.startsWith(`${READ_PREFIX}mikeitz`))).href, h1: (await page.textContent('h1.m-title')) ?? '' };
   check(new URL(mid.url).pathname.startsWith(`${READ_PREFIX}mikeitz`) && /Mikeitz/.test(mid.h1) && /Chanukah Day 8/.test(mid.h1),
     "mid-week the home opens the coming Shabbat's reading (Mikeitz, Chanukah Day 8)", mid);
   await page.emulateMedia({ colorScheme: 'dark' });
@@ -433,7 +460,7 @@ try {
   const calBar = async () => ({
     now: (await page.textContent('.m-cal-now b'))?.trim(), date: (await page.textContent('.m-cal-date'))?.trim(),
     prev: await page.getAttribute('.m-cal-step.prev', 'aria-label'), next: await page.getAttribute('.m-cal-step.next', 'aria-label'),
-    h1: (await page.textContent('h1.m-title'))?.trim(), url: where(page),
+    h1: (await page.textContent('h1.m-title'))?.trim(), url: await where(page),
   });
   const bar0 = await calBar();
   const boxes = await page.evaluate(() => {
@@ -545,7 +572,7 @@ try {
   await page.goto(`${base}${READ_PREFIX}genesis/1:1-2:3`);
   await page.waitForSelector('.m-text .m-w', { timeout: 30000 });
   await page.waitForTimeout(300);
-  check(await page.locator('.m-cal').count() === 0, 'a custom range has no calendar bar', where(page));
+  check(await page.locator('.m-cal').count() === 0, 'a custom range has no calendar bar', await where(page));
   await page.goto(`${base}${READINGS_PATH}?today=2026-12-09`);
   await page.waitForSelector('.m-rp-item', { timeout: 30000 });
   const idx = await page.evaluate(() => {
@@ -636,14 +663,15 @@ try {
   await page.locator('.m-rp-item[data-id="Noach"]').first().click();
   await page.waitForFunction(() => /Noach/.test(document.querySelector('h1.m-title')?.textContent ?? ''), null, { timeout: 30000 });
   await page.waitForSelector('.m-text .m-w', { timeout: 30000 });
-  const picked = new URL(page.url());
+  const picked = await addressWhen(page, (u) => u.pathname + u.search === `${READ_PREFIX}noach?${PROFILE}`);
   check(picked.pathname + picked.search === `${READ_PREFIX}noach?${PROFILE}` && !(await page.locator('.m-rp').count()) && (await chip(page)).speed === '8',
     'picking Noach opens its permalink with the profile kept', { url: picked.pathname + picked.search, h1: await page.textContent('h1.m-title') });
   await page.click('.m-readings');
   await page.click('.m-rp-views button:has-text("By book")');
   await page.waitForFunction(() => document.querySelector('.m-rp-sec h4')?.textContent === 'Genesis', null, { timeout: 30000 });
   // the view is kept in the profile, but no longer written in a /read link (it belongs to /readings?view=book)
-  check(!/view=/.test(page.url()) && (await page.textContent('.m-rp-views .on'))?.trim() === 'By book', 'By book is kept (in the profile, not the /read link)', page.url());
+  const bookAt = await href(page);
+  check(!/view=/.test(bookAt) && (await page.textContent('.m-rp-views .on'))?.trim() === 'By book', 'By book is kept (in the profile, not the /read link)', bookAt);
   await shot(page, 'm8-picker-book');
   await page.click('.m-rp-close');
   check(!(await page.locator('.m-rp').count()), 'the picker closes', true);
@@ -655,17 +683,20 @@ try {
   check((await page.getAttribute('#info .m-info-browse', 'href')) === READINGS_PATH, 'the info page links Browse all readings to /readings', await page.getAttribute('#info .m-info-browse', 'href'));
   await page.click('#info .m-info-browse');
   await page.waitForSelector('.m-rp .m-rp-item', { timeout: 30000 });
-  check(new URL(page.url()).pathname === READINGS_PATH && !!(await page.locator('.m-rp').count()), '"Browse all readings" opens the Readings page', page.url());
+  const browsed = await addressWhen(page, (u) => u.pathname === READINGS_PATH);
+  check(browsed.pathname === READINGS_PATH && !!(await page.locator('.m-rp').count()), '"Browse all readings" opens the Readings page', browsed.href);
   await page.goto(`${base}${readingsUrl({ view: 'book', q: 'Noach' })}`);
   await page.waitForSelector('.m-rp .m-rp-item', { timeout: 30000 });
   const direct = { q: await page.inputValue('.m-rp-search'), on: (await page.textContent('.m-rp-views .on'))?.trim(), first: await page.textContent('.m-rp-sec h4') };
   check(direct.q === 'Noach' && direct.on === 'By book' && direct.first === 'Genesis', '/readings?view=book&q=Noach opens By book, searched', direct);
   await page.fill('.m-rp-search', 'Vayeishev');
-  check(new URL(page.url()).search === '?view=book&q=Vayeishev', 'the search is kept in the address', page.url());
+  const searched = await addressWhen(page, (u) => u.search === '?view=book&q=Vayeishev');
+  check(searched.search === '?view=book&q=Vayeishev', 'the search is kept in the address', searched.href);
   await page.fill('.m-rp-search', 'Noach');
   await page.locator('.m-rp-item[data-id="Noach"]').first().click();
   await page.waitForFunction(() => /Noach/.test(document.querySelector('h1.m-title')?.textContent ?? ''), null, { timeout: 30000 });
-  check(new URL(page.url()).pathname === `${READ_PREFIX}noach` && !(await page.locator('.m-rp').count()), 'a pick on the Readings page opens the reader', page.url());
+  const pickedAt = await addressWhen(page, (u) => u.pathname === `${READ_PREFIX}noach`);
+  check(pickedAt.pathname === `${READ_PREFIX}noach` && !(await page.locator('.m-rp').count()), 'a pick on the Readings page opens the reader', pickedAt.href);
   // the By calendar date bar: ‹ › by Shabbat week, a date field, Today; the anchor in the address as date=
   await readingsDateChecks(page, base, check, shot);
   check(errors.length === 0, 'no console or page errors (picker)', errors);
@@ -686,7 +717,8 @@ try {
   await page.click('.m-rp-goto button[data-go="range"]');
   await page.waitForFunction(() => /Malachi 3:19/.test(document.querySelector('h1.m-title')?.textContent ?? ''), null, { timeout: 30000 });
   await page.waitForSelector('.m-text .m-w', { timeout: 30000 });
-  check(new URL(page.url()).pathname === `${READ_PREFIX}malachi/3:19` && !(await page.locator('.m-rp').count()), 'the Go to range opens Malachi 3:19 in the reader', page.url());
+  const malAt = await addressWhen(page, (u) => u.pathname === `${READ_PREFIX}malachi/3:19`);
+  check(malAt.pathname === `${READ_PREFIX}malachi/3:19` && !(await page.locator('.m-rp').count()), 'the Go to range opens Malachi 3:19 in the reader', malAt.href);
   await page.click('.m-readings');
   await page.fill('.m-rp-search', 'Gen 51');
   await page.waitForSelector('.m-rp-goproblem', { timeout: 30000 });
@@ -695,7 +727,8 @@ try {
   await page.waitForSelector('.m-rp-goto button[data-go="reading"][data-id="Mikeitz"]', { timeout: 30000 });
   await page.click('.m-rp-goto button[data-go="reading"][data-id="Mikeitz"]');
   await page.waitForFunction(() => /Mikeitz/.test(document.querySelector('h1.m-title')?.textContent ?? ''), null, { timeout: 30000 });
-  check(new URL(page.url()).pathname === `${READ_PREFIX}mikeitz`, '"Mikeitz" in Go to opens the reading', page.url());
+  const mikAt = await addressWhen(page, (u) => u.pathname === `${READ_PREFIX}mikeitz`);
+  check(mikAt.pathname === `${READ_PREFIX}mikeitz`, '"Mikeitz" in Go to opens the reading', mikAt.href);
   check(errors.length === 0, 'no console or page errors (Go to)', errors);
   // a word unit never splits across lines (jes): at the largest size, Num 7:36-47's maqaf compounds (בֶּן־דְּעוּאֵל) each
   // sit on one line (one line tall), none wider than the text column, nothing sideways

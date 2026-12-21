@@ -5,6 +5,9 @@
 // Usage: nice -n 19 npx tsx scripts/verify-plan.ts [--all-styles] [--no-ranges] [--out docs/verify-plan.md]
 //          [--first-batch 71] [--request bNN | --request PATH] [--request-batch K] [--names-weight W | --no-names]
 //          [--pending PATH | --no-pending] [--today YYYY-MM-DD] [--batch-min N] [--batch-max N] [--phase3-style NAME]
+//          [--capture-min N | --realtime-playback [--playback X]]
+//   --capture-min N (tt-syqu): reference minutes a capture, flat (default 10.5, reference b196; custom ranges +1). --realtime-playback:
+//   the old model (4 min + real-time playback; ranges 5), for timed runs. A bad value or both models exits 2.
 //   --phase3-style NAME (tt-nqnm; jes: "binder, yes"): phase 3's melody, a tropedef style NAME exactly as the original's
 //   melody menu lists it (default "Ashkenazic - Binder"). Its style keys are every reading type with a style of that name
 //   (Binder: Torah|Ashkenazic - Binder, Haftarah|Ashkenazic - Binder; the HiHoliday "Binder Hi Holiday (Mod)" and "Binder
@@ -38,8 +41,13 @@
 // Custom dialog can express (reference b64): Torah 1-3 verse ranges (chapter:verse); Haftarah whole chapters only (starting
 // and ending chapter, no verses: its last verse closes the reading); no megillah or Psalms customs.
 // Also writes the first batch as a reference request (docs/b66-request.md). --sabotage-control: the control's red test.
-// Cost (reference minutes) = overhead + the call's own audio time (phoneme durations + an allowance per consonant) at default
-// speed, real time; calibrated against the requests docs' estimates (B'reisheet Rishon ~9 min, Isa 54:1-10 ~8 min).
+// Cost (reference minutes, tt-syqu): flat, --capture-min N a capture (default 10.5: from reference b196 on the reference no longer waits
+// for the playback, the speak string being complete ~6 s after Play, and every item took ~10.5 min wall clock whatever
+// its length); a custom range +1 min for the Custom reading dialog. So the greedy's readings per reference minute is readings
+// per capture. --realtime-playback [--playback X] keeps the old model, for timed runs (they wait for the whole Play):
+// 4 min overhead + the call's own audio time (phoneme durations + an allowance per consonant) at default speed, real
+// time; ranges 5 min overhead; calibrated against the requests docs' estimates (B'reisheet Rishon ~9 min, Isa 54:1-10
+// ~8 min). The calibration lines print either model's figure.
 // Greedy: pick the candidate with the most N gain per minute (by-capture gain breaks ties), apply it, repeat.
 // ALREADY CAPTURED (tt-2lup; scripts/lib/verify-plan-captured.ts): a capture the reference has already made is never proposed
 // again, whatever its gate's verdict. Every golden the validation index laid over a catalogue reading (its `credited`
@@ -71,7 +79,7 @@ import { MT_VERSES } from '../src/core/versification';
 import { optionRows } from '../src/mobile/validation';
 import { scanNames, tropeSets, l2Grid, type Validation } from './lib/divine-names';
 import { NAME_WEIGHT_DEFAULT, nameIndex, ncCells, cellsGained, planScore } from './lib/verify-plan-names';
-import { batchPicks, parseBatchBounds, requestBatch, parsePhase3Style, phaseStyleKeys, melodyShort, requestHeading, requestIntro, requestValidation,
+import { batchPicks, parseBatchBounds, parseCostModel, captureMinutes, costModelText, itemMinutes, requestBatch, parsePhase3Style, phaseStyleKeys, melodyShort, requestHeading, requestIntro, requestValidation,
   type Batch as PlanBatch, type IntroArgs } from './lib/verify-plan-request';
 import { parseTropedefs } from '../src/core/melody/tropedef';
 import { TROPEDEF_FILES } from '../src/core/melody/styles';
@@ -102,6 +110,10 @@ const P3_STYLE = (() => {
     return name;
   } catch (e) { console.error(`verify-plan: ${(e as Error).message}`); return process.exit(2); }
 })();
+/** the reference-time model (tt-syqu; scripts/lib/verify-plan-request.ts parseCostModel): --capture-min N reference minutes a
+ *  capture, flat (default 10.5: reference b196, playback not waited for), custom ranges +1 min for the dialog;
+ *  --realtime-playback [--playback X] the old model (4 min + X x real-time playback, ranges 5 min) for timed runs */
+const COST = (() => { try { return parseCostModel(argv); } catch (e) { console.error(`verify-plan: ${(e as Error).message}`); return process.exit(2); } })();
 const ALL_STYLES = argv.includes('--all-styles');
 const RANGES = !argv.includes('--no-ranges');
 const OUT = argv.includes('--out') ? argv[argv.indexOf('--out') + 1] : path.join(ROOT, 'docs/verify-plan.md');
@@ -120,18 +132,11 @@ const PENDING = argv.includes('--no-pending') ? null : argv.includes('--pending'
   : process.env.TT_PENDING_REQUESTS ?? '$TT_HANDOFF/requests/js-verification-batch-6.md';
 if (PENDING && !fs.existsSync(PENDING)) throw new Error(`--pending: no request file at ${PENDING} (--no-pending to plan without it)`);
 
-/** reference minutes per capture besides playback: fresh launch, select reading + style, style shot, capture files */
-const OVERHEAD_MIN = 4;
-/** playback time per second of audio (1: the reference waits for the whole Play, real time); --playback 0.12 fits the
- *  requests docs' two estimates (they hardly grow with length) */
-const PLAYBACK = argv.includes('--playback') ? Number(argv[argv.indexOf('--playback') + 1]) : 1;
 /** a candidate in its type's default melody (Common Melody …) wins over another style unless that one is this much
  *  better per minute: the default's matrix cells and captures are the most reused, and its badge is the one most seen */
 const PREFER_DEFAULT = 1.15;
 /** the curve has flattened from the first batch that verifies fewer readings than this per reference hour */
 const FLAT_PER_HOUR = 4;
-/** a custom range also needs the Custom reading dialog (b64: ~30 min for 6 items incl. shots) */
-const RANGE_OVERHEAD_MIN = 5;
 /** DECtalk time per unpitched consonant (0 ms in the string: the synthesiser's own length), seconds */
 const CONSONANT_S = 0.06;
 /** the first batch's number, and a batch's reference-time target */
@@ -141,7 +146,7 @@ const CONSONANT_S = 0.06;
 const BOUNDS = (() => { try { return parseBatchBounds(argv); } catch (e) { console.error(`verify-plan: ${(e as Error).message}`); return process.exit(2); } })();
 const FIRST_BATCH = argv.includes('--first-batch') ? Number(argv[argv.indexOf('--first-batch') + 1]) : 66;
 // TT_VERIFY_PLAN_FLAGS_ONLY=1: check the flags and stop (the tests' positive control for the exit-2 gate)
-if (process.env.TT_VERIFY_PLAN_FLAGS_ONLY === '1') { console.log(`verify-plan: flags ok; phase 3 melody "${P3_STYLE}"`); process.exit(0); }
+if (process.env.TT_VERIFY_PLAN_FLAGS_ONLY === '1') { console.log(`verify-plan: flags ok; phase 3 melody "${P3_STYLE}"; ${costModelText(COST)}`); process.exit(0); }
 
 const t0 = Date.now();
 const log = (s: string) => console.log(`[${((Date.now() - t0) / 1000).toFixed(0)}s] ${s}`);
@@ -383,7 +388,7 @@ log(`name cells: ${nameScan.occurrences.length} divine-name occurrences, ${nameN
 const versesOfCand = new Map<string, Set<string>>();
 
 // ── cost: reference minutes from the call's audio; calibration against the requests docs
-const minutesOf = (sec: number, range = false) => (range ? RANGE_OVERHEAD_MIN : OVERHEAD_MIN) + PLAYBACK * sec / 60;
+const minutesOf = (sec: number, range = false) => captureMinutes(COST, sec, range);
 const calib: string[] = [];
 for (const [label, code, from, to, est] of [["B'reisheet Rishon (Gen 1:1-2:3)", 'GEN', { ch: 1, v: 1 }, { ch: 2, v: 3 }, 9], ['Isa 54:1-10', 'ISA', { ch: 54, v: 1 }, { ch: 54, v: 10 }, 8]] as const) {
   const op = openRef({ kind: 'range', code, from, to }, sedrot, db);
@@ -845,7 +850,7 @@ L.push('## Controls');
 L.push('');
 L.push(`- (a) Positive control: from the existing captures the model gives N = ${control.N} of ${control.total}, ${control.byCapture} by capture; the validation index says ${r.readings.verifiedInSomeMelody} of ${r.readings.total}, ${r.readings.byCaptureInSomeMelody}. Every (reading, style) badge (${control.pairs} pairs) agrees on Verified and on by-capture: ${control.levelMismatch} mismatches.`);
 L.push(`- (b) Negative control: ${negControl ? `${negControl.label}, already captured, simulated as a new capture: N gain ${negControl.n.length}, by-capture gain ${negControl.cap}.` : 'none found'}`);
-L.push(`- Cost calibration (door minutes = ${OVERHEAD_MIN} min overhead + ${PLAYBACK} x the call's audio time; ranges ${RANGE_OVERHEAD_MIN} min overhead):`);
+L.push(`- Cost calibration (${costModelText(COST)}):`);
 for (const c of calib) L.push(`  - ${c}`);
 L.push('');
 L.push('## Batches');
@@ -1026,7 +1031,7 @@ function pickerPath(o: Opt): string | null {
   const R: string[] = [];
   const intro: IntroArgs = { phase: choice.phase, K, n: b.picks.length, min: b.min, matrix: matrix.length, total: catalogue.length, N0, nToday: N_TODAY,
     nBefore, nAfter: last1?.N, cBefore, cAfter: last1?.byCap,
-    ...(P3 ? { before: p3Before, after: p3After, of: p3Total, melody: P3_STYLE, cm: cmEnd, cmOf: cmTotal } : { before: cmBefore, after: cmAfter, of: cmTotal }) };
+    ...(P3 ? { before: p3Before, after: p3After, of: p3Total, melody: P3_STYLE, cm: cmEnd, cmOf: cmTotal } : { before: cmBefore, after: cmAfter, of: cmTotal }), cost: COST };
   R.push(requestHeading(FIRST_BATCH + K, new Date().toISOString().slice(0, 10), choice.phase, P3_STYLE));
   R.push('');
   R.push(requestIntro(intro));
@@ -1056,7 +1061,7 @@ function pickerPath(o: Opt): string | null {
     }
     const marks = text ? [...text.matchAll(/\[:index mark (\d+)\]/g)].length : 0;
     const others = p.ids.filter((id) => id !== c.reading?.id).map((id) => nameOf(optById.get(id)!));
-    R.push(`${i + 1}. ${what}, melody "${sname}" (~${c.min.toFixed(0)} min). ${where}; speak capture. Style shot. Expected: ${marks} marks (0..${marks - 1}), ${text?.length ?? '?'} characters.${others.length ? ` Unlocks ${p.ids.length} readings${P2 ? ' in Common Melody' : P3 ? ` in ${p3Short}` : ''}, e.g. ${others.slice(0, 3).join('; ')}${others.length > 3 ? ' …' : ''}.` : ''}${p.names ? ` Divine-name melody cells newly checked: ${p.names}.` : ''}`);
+    R.push(`${i + 1}. ${what}, melody "${sname}" (~${itemMinutes(COST, c.min)} min). ${where}; speak capture. Style shot. Expected: ${marks} marks (0..${marks - 1}), ${text?.length ?? '?'} characters.${others.length ? ` Unlocks ${p.ids.length} readings${P2 ? ' in Common Melody' : P3 ? ` in ${p3Short}` : ''}, e.g. ${others.slice(0, 3).join('; ')}${others.length > 3 ? ' …' : ''}.` : ''}${p.names ? ` Divine-name melody cells newly checked: ${p.names}.` : ''}`);
   });
   R.push('');
   R.push(`Matrix: speech cells gained where a melody was not yet checked for the reading's book: ${matrix.join(', ') || 'none'}. Validation: ${requestValidation(intro)} if every capture is byte-exact.`);

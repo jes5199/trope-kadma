@@ -36,7 +36,7 @@ describe('positive control: the goldens sing these words so', () => {
     ['ps-book2.txt', 7840, '[:index mark 7840][M <0,147>AX<82,147> ]'],
     ['ps-book2.txt', 7841, '[:index mark 7841][N <0,147>AH<326,147> ]'],
   ])('%s mark %i', (f, n, body) => expect(markOf(f, n)?.trim()).toBe(body));
-  it('no AX mark of any golden has a sounded coda (R-SHEWA-OPEN\'s evidence), over a non-empty corpus; the one coda is Gen 45:14\'s quiescent alef (qa3-1, b98-1, b170-3, b188-2) and tsavar\'s in b94-3', () => {
+  it('no AX mark of any golden has a sounded coda (R-SHEWA-OPEN\'s evidence), over a non-empty corpus; the one coda is Gen 45:14\'s quiescent alef (qa3-1, b98-1, b170-3, b188-2, b200-16) and tsavar\'s in b94-3', () => {
     const files = fs.readdirSync(evidenceDir).filter((f) => f.endsWith('.txt'));
     let ax = 0;
     const coda: string[] = [];
@@ -48,8 +48,9 @@ describe('positive control: the goldens sing these words so', () => {
     // and Gen 45:14 again in b98-1 (Vayigash "Shabbat", Idelsohn, mark 1410 `VV AX<82,220>JH<10,>`, gated in speak-b98)
     // and in b170-3 (Vayigash 27-Dec-2025 "Shabbat Triennial year 1", Common Melody, mark 1660 `VV AX<82,138>JH<10,>`, gated in
     // speak-b170; this scan lists it since b170) and in b188-2 (Vayigash 27-Dec-2025 "Shabbat", Common Melody, mark 1663
-    // `VV AX<82,138>JH<10,>`, gated in speak-b188; this scan lists it since b188)
-    expect(coda).toEqual(['b170-3-vayigash-triennial-1-cm.txt JH<10,>', 'b188-2-vayigash-cm.txt JH<10,>', 'b94-3-bshalach-haf-ashk.txt JH<10,>', 'b98-1-vayigash-moroccan.txt JH<10,>',
+    // `VV AX<82,138>JH<10,>`, gated in speak-b188; this scan lists it since b188) and in b200-16 (Vayigash 27-Dec-2025 "Shabbat
+    // Triennial year 1", Binder, mark 1593 `VV AX<82,174>JH<10,>`, gated in speak-b200; this scan lists it since b200)
+    expect(coda).toEqual(['b170-3-vayigash-triennial-1-cm.txt JH<10,>', 'b188-2-vayigash-cm.txt JH<10,>', 'b200-16-vayigash-triennial-1-binder.txt JH<10,>', 'b94-3-bshalach-haf-ashk.txt JH<10,>', 'b98-1-vayigash-moroccan.txt JH<10,>',
       'qa3-1-gen45_14.txt JH<10,>']);
   });
 });

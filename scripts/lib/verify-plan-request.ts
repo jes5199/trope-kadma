@@ -88,6 +88,8 @@ export type IntroArgs = {
   before?: number; after?: number; of?: number;
   /** phase 3: its melody's style name, and where phase 2 ended (Common Melody count, of its total) */
   melody?: string; cm?: number; cmOf?: number;
+  /** the reference-time model (default the flat one: FLAT_DEFAULT) */
+  cost?: CostModel;
 };
 
 /** the request's heading line */
@@ -98,7 +100,68 @@ export function requestHeading(batch: number, date: string, phase: 1 | 2 | 3, me
   return `# Batch ${batch} (${date}), verification captures: ${what}`;
 }
 
-const DOOR_TIME = (min: number) => `Door time ~${min.toFixed(0)} min (our estimate: 4 min a capture + real-time playback; custom ranges 5 min).`;
+// ── the reference-time model (tt-syqu). Reference b196: the original's speak string is complete ~6 s after Play, and the reference no
+// longer waits for the playback; from b196 item 3 on every item took ~10.5 min wall clock (launch, picker, melody, shots,
+// capture) whatever the reading's length. So a capture costs a flat CAPTURE_MIN_DEFAULT (--capture-min N), a custom
+// range that plus RANGE_DIALOG_MIN for the Custom reading dialog (the old model's 5 vs 4 min). --realtime-playback keeps
+// the old model (4 min a capture + real-time playback, ranges 5 min; --playback X scales the playback), for timed runs,
+// which do wait for the whole Play.
+
+/** reference minutes a speak capture takes, playback not waited for (reference b196: ~10.5 min an item) */
+export const CAPTURE_MIN_DEFAULT = 10.5;
+/** a custom range's extra reference minutes: the Custom reading dialog (the old model's 5 - 4 min) */
+export const RANGE_DIALOG_MIN = 1;
+/** the old model (--realtime-playback): overhead minutes besides playback, a range's overhead, playback x audio time */
+export const REALTIME_OVERHEAD_MIN = 4, REALTIME_RANGE_OVERHEAD_MIN = 5;
+
+export type CostModel =
+  | { kind: 'flat'; capture: number; dialog: number }
+  | { kind: 'realtime'; overhead: number; rangeOverhead: number; playback: number };
+
+export const FLAT_DEFAULT: CostModel = { kind: 'flat', capture: CAPTURE_MIN_DEFAULT, dialog: RANGE_DIALOG_MIN };
+export const REALTIME_DEFAULT: CostModel = { kind: 'realtime', overhead: REALTIME_OVERHEAD_MIN, rangeOverhead: REALTIME_RANGE_OVERHEAD_MIN, playback: 1 };
+
+/** --capture-min N (flat, default CAPTURE_MIN_DEFAULT) | --realtime-playback [--playback X]. A bad value, --capture-min
+ *  with --realtime-playback, or --playback without it throws (the script exits 2 with the message). */
+export function parseCostModel(argv: string[]): CostModel {
+  const num = (name: string) => {
+    const i = argv.indexOf(name);
+    if (i < 0) return undefined;
+    const raw = argv[i + 1], v = Number(raw);
+    if (raw === undefined || raw.trim() === '' || !Number.isFinite(v) || v < 0 || (name === '--capture-min' && v === 0)) throw new Error(`${name}: a ${name === '--capture-min' ? 'positive number of door minutes' : 'number >= 0'}, not ${raw ?? '(missing)'}`);
+    return v;
+  };
+  const capture = num('--capture-min'), playback = num('--playback');
+  if (argv.includes('--realtime-playback')) {
+    if (capture !== undefined) throw new Error('--capture-min and --realtime-playback: choose one door-time model');
+    return { ...REALTIME_DEFAULT, playback: playback ?? 1 } as CostModel;
+  }
+  if (playback !== undefined) throw new Error('--playback scales the real-time model: give it with --realtime-playback');
+  return { kind: 'flat', capture: capture ?? CAPTURE_MIN_DEFAULT, dialog: RANGE_DIALOG_MIN };
+}
+
+/** a capture's reference minutes: flat, or (realtime) overhead + playback x its audio seconds */
+export function captureMinutes(m: CostModel, audioSec: number, range = false): number {
+  if (m.kind === 'flat') return m.capture + (range ? m.dialog : 0);
+  return (range ? m.rangeOverhead : m.overhead) + m.playback * audioSec / 60;
+}
+
+/** a number of minutes as the request writes it: whole, or one decimal (10.5) */
+const minStr = (x: number) => (Number.isInteger(x) ? `${x}` : x.toFixed(1));
+/** an item's reference minutes in the request, "(~N min)": the old model rounds to whole minutes (byte-identical), the flat
+ *  one keeps its decimal (10.5, a range 11.5) */
+export const itemMinutes = (m: CostModel, min: number) => (m.kind === 'realtime' ? min.toFixed(0) : minStr(Math.round(min * 10) / 10));
+
+/** the cost model in the plan's prose (the calibration line) */
+export function costModelText(m: CostModel): string {
+  return m.kind === 'flat'
+    ? `door minutes = ${minStr(m.capture)} min a capture, playback not waited for (door b196); custom ranges +${minStr(m.dialog)} min for the dialog; --realtime-playback for the old model`
+    : `door minutes = ${m.overhead} min overhead + ${m.playback} x the call's audio time; ranges ${m.rangeOverhead} min overhead`;
+}
+
+const DOOR_TIME = (min: number, m: CostModel) => m.kind === 'realtime'
+  ? `Door time ~${min.toFixed(0)} min (our estimate: 4 min a capture + real-time playback; custom ranges 5 min).`
+  : `Door time ~${min.toFixed(0)} min (our estimate: ~${minStr(m.capture)} min a capture, playback not waited for; custom ranges ~${minStr(m.capture + m.dialog)} min).`;
 const PLUS_MATRIX = (m: number) => `plus ${m} matrix speech cell${m === 1 ? '' : 's'} (listed below), if the original matches our call; a difference is a finding (tell us where: the first differing mark).`;
 const PHASE1_DONE = (a: IntroArgs) => `${a.N0 === a.total ? 'every catalogue reading is Verified in some melody' : 'phase 1 proposes no capture (the readings left wait on our fix)'} (${a.N0} of ${a.total}${a.N0 !== a.nToday ? `, counting the batch in flight as byte-exact: today ${a.nToday}` : ''})`;
 const NTH = (K: number) => (K ? `Batch ${K + 1}` : 'The first batch');
@@ -107,11 +170,11 @@ const AFTER_BEFORE = (K: number) => (K ? ` (after the batch${K > 1 ? 'es' : ''} 
 /** the request's first paragraph (phase 1, 2 or 3) */
 export function requestIntro(a: IntroArgs): string {
   if (a.phase === 1)
-    return `HIGH priority. ${NTH(a.K)} of the greedy plan in docs/verify-plan.md (scripts/verify-plan.ts): each capture is a reading played WHOLE in one melody, so that its every verse is recorded and every other catalogue reading that sings those verses the same way is Verified too. Together these ${a.n} captures should take the info page's count from ${a.nBefore}${AFTER_BEFORE(a.K)} to ${a.nAfter} of ${a.total} readings (by capture ${a.cBefore} -> ${a.cAfter})${!a.K && a.N0 !== a.nToday ? ` (counting the batch in flight as byte-exact: today ${a.nToday})` : ''}, if the original matches our call; a difference is a finding (tell us where: the first differing mark). ${DOOR_TIME(a.min)}`;
+    return `HIGH priority. ${NTH(a.K)} of the greedy plan in docs/verify-plan.md (scripts/verify-plan.ts): each capture is a reading played WHOLE in one melody, so that its every verse is recorded and every other catalogue reading that sings those verses the same way is Verified too. Together these ${a.n} captures should take the info page's count from ${a.nBefore}${AFTER_BEFORE(a.K)} to ${a.nAfter} of ${a.total} readings (by capture ${a.cBefore} -> ${a.cAfter})${!a.K && a.N0 !== a.nToday ? ` (counting the batch in flight as byte-exact: today ${a.nToday})` : ''}, if the original matches our call; a difference is a finding (tell us where: the first differing mark). ${DOOR_TIME(a.min, a.cost ?? FLAT_DEFAULT)}`;
   if (a.phase === 2)
-    return `HIGH priority. ${NTH(a.K)} of phase 2 of the plan in docs/verify-plan.md (scripts/verify-plan.ts). Phase 1 is done: ${PHASE1_DONE(a)}. Phase 2 is full coverage, Common Melody first: each capture is a reading played WHOLE in Common Melody, so that every other catalogue reading that sings those verses the same way is Verified in Common Melody too. Together these ${a.n} captures should raise readings Verified in Common Melody from ${a.before}${AFTER_BEFORE(a.K)} to ${a.after} of ${a.of}, ${PLUS_MATRIX(a.matrix)} ${DOOR_TIME(a.min)}`;
+    return `HIGH priority. ${NTH(a.K)} of phase 2 of the plan in docs/verify-plan.md (scripts/verify-plan.ts). Phase 1 is done: ${PHASE1_DONE(a)}. Phase 2 is full coverage, Common Melody first: each capture is a reading played WHOLE in Common Melody, so that every other catalogue reading that sings those verses the same way is Verified in Common Melody too. Together these ${a.n} captures should raise readings Verified in Common Melody from ${a.before}${AFTER_BEFORE(a.K)} to ${a.after} of ${a.of}, ${PLUS_MATRIX(a.matrix)} ${DOOR_TIME(a.min, a.cost ?? FLAT_DEFAULT)}`;
   const m = melodyShort(a.melody!);
-  return `HIGH priority. ${NTH(a.K)} of phase 3 of the plan in docs/verify-plan.md (scripts/verify-plan.ts). Phases 1 and 2 are done: ${PHASE1_DONE(a)}, and phase 2 (Common Melody) proposes no capture (${a.cm} of ${a.cmOf} readings Verified in Common Melody, counting the batches in flight as byte-exact; the rest wait on our fix or on a picker row). Phase 3 is full coverage in ${m}: each capture is a reading played WHOLE in the melody "${a.melody}" (set for the item's reading type, Torah or Haftarah), so that every other catalogue reading that sings those verses the same way is Verified in ${m} too. Together these ${a.n} captures should raise readings Verified in ${m} from ${a.before}${AFTER_BEFORE(a.K)} to ${a.after} of ${a.of}, ${PLUS_MATRIX(a.matrix)} ${DOOR_TIME(a.min)}`;
+  return `HIGH priority. ${NTH(a.K)} of phase 3 of the plan in docs/verify-plan.md (scripts/verify-plan.ts). Phases 1 and 2 are done: ${PHASE1_DONE(a)}, and phase 2 (Common Melody) proposes no capture (${a.cm} of ${a.cmOf} readings Verified in Common Melody, counting the batches in flight as byte-exact; the rest wait on our fix or on a picker row). Phase 3 is full coverage in ${m}: each capture is a reading played WHOLE in the melody "${a.melody}" (set for the item's reading type, Torah or Haftarah), so that every other catalogue reading that sings those verses the same way is Verified in ${m} too. Together these ${a.n} captures should raise readings Verified in ${m} from ${a.before}${AFTER_BEFORE(a.K)} to ${a.after} of ${a.of}, ${PLUS_MATRIX(a.matrix)} ${DOOR_TIME(a.min, a.cost ?? FLAT_DEFAULT)}`;
 }
 
 /** the request's last line, after "Matrix: …. " */

@@ -126,6 +126,21 @@ export const LENT_SPLIT = { on: true };
  */
 export const EXTRA_A11 = { on: true };
 
+/**
+ * R-A11-ROUND (reference b201 6 and 9): A11's short note (a post-tonic syllable before the last passes the moved or copied note
+ * on) is ONE rounding of d × 15/4, a half rounded up: Round(d × 5/4 × 3), where it was Round(d × 5/4) × 3. The two agree
+ * on every code but 1 and 3 (and the ties 6 → 23, where half-even would give 22). Golden b201-6 (Yitro Triennial year 1,
+ * Binder) Exo 18:7 HF/)O75HEL/FH and b201-9 (Ki Tissa, Binder) Exo 33:8 HF/)O75HEL/FH, SILLUQ DEFAULT `^g8 f8 c3`: the
+ * chataf HE sings `H E1<326,138>` (c3: 11.25 → 11, e; marks 368 and 4921), LAH `c` 652 (A2, 4, q). Round(3 × 5/4) × 3 =
+ * 12 sang s. 245 (red). Common Melody's `^g8 a6 f5` keeps s 163 (18.75 → 19; b151-3, b155-4), b2-3's code 6 t. 122
+ * (22.5 → 23). The × 3 of a vocal shewa (A4) follows. docs/EXCEPTIONS.md E42.
+ */
+export const A11_ROUND = { on: true };
+/** A11's short note: Round(d × 15/4), a half up (R-A11-ROUND), else the older Round(d × 5/4) × 3 */
+export function a11Dur(code: string): number {
+  return A11_ROUND.on ? Math.floor((int(code) * 15) / 4 + 0.5) : posttonicDur(code) * 3;
+}
+
 /** The DURATION integer (Val). A non-numeric code ("", "False") is not guessed silently: allocate() substitutes 8 and
  * marks the note with a diagnostic. */
 const int = (code: string): number => {
@@ -265,9 +280,9 @@ export function allocate(notes: Note[], u: AllocUnit): SylNote[][] {
     // 8 × 3 = 24, where 6 × 3 = 18 would give s 163). The four captures above fit both.
     if (j < post.length - 1) {
       const sh = u.syllables[si].kind === 'shewa' ? 3 : 1;
-      out[si].push(mk(lastN, posttonicDur(c(lastN)) * 3 * sh, 'posttonic', 'A11', true));
+      out[si].push(mk(lastN, a11Dur(c(lastN)) * sh, 'posttonic', 'A11', true)); // R-A11-ROUND
       // R-EXTRA-A11 (EXTRA_A11 above): the EXTRA notes pass on short too, after the main note
-      if (EXTRA_A11.on) for (const n of extras) out[si].push(mk(n, posttonicDur(c(n)) * 3 * sh, 'posttonic', 'EXTRA-A11', true));
+      if (EXTRA_A11.on) for (const n of extras) out[si].push(mk(n, a11Dur(c(n)) * sh, 'posttonic', 'EXTRA-A11', true));
       return;
     }
     const copy = !moves;

@@ -1,4 +1,5 @@
 # Rule names docs/OBSERVED.md held when last-fix.json was last brought up to date (scripts/lib/last-fix-gate.ts --ack)
+R-A11-ROUND
 R-A6-MAHPAKH
 R-A6-OLEH-SHALSHELET
 R-A6-POSTCHATEF
@@ -74,6 +75,7 @@ R-INSTR-END-REST
 R-INSTR-HEAD
 R-INVNUN-LEAD
 R-JACOBSON-EST1-OFFSET
+R-JOURNEY-CARRY
 R-JOURNEY-VALUES
 R-K1-NEXT
 R-K1-PREV
