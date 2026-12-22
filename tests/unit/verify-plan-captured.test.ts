@@ -1,12 +1,12 @@
 // scripts/lib/verify-plan-captured.ts: verify-plan never re-proposes a reading the reference already captured (tt-2lup).
 import { describe, expect, it } from 'vitest';
 import {
-  blockedOn, capturedWhole, consonants, coverageOf, creditPending, fixQueue, goldenPrefix, madeIn, NOT_OFFERED, notPending, offeredCands, offeredPaths, overlay,
-  isRangeLabel, parseGoldenCalls, parseRangeLabel, pendingCredit, pendingItems, PENDING_RANGES, proposable, rangeLabel, reachableCands, STEP_RULE, type Coverage,
+  anchorTabs, blockedOn, capturedWhole, consonants, coverageOf, creditPending, fixQueue, goldenPrefix, madeIn, NOT_OFFERED, notPending, offeredCands, offeredPaths, overlay,
+  isRangeLabel, itemKey, listedIn, parseGoldenCalls, parseRangeLabel, pendingCredit, pendingItems, PENDING_RANGES, proposable, rangeLabel, reachableCands, STEP_RULE, type Coverage,
 } from '../../scripts/lib/verify-plan-captured';
 import fs from 'node:fs';
 import path from 'node:path';
-import { parseSedrot, type SedrotOption } from '../../src/core/catalog/sedrot';
+import { parseSedrot, tabParts, type SedrotOption } from '../../src/core/catalog/sedrot';
 import { absFromIso } from '../../src/core/calendar/hebrew';
 import { pickerRange } from '../../src/core/calendar/picker';
 import { encodeReadingId } from '../../src/mobile/profile';
@@ -312,9 +312,12 @@ describe('a capture the door has made is never proposed again, whatever its verd
   // every catalogue reading in three melodies, labelled as the planner labels it (nameOf)
   const sedrot = parseSedrot(readData('encodings/sedrot.xml'));
   const CM = 'Ashkenazic - Common Melody', BHH = 'Ashkenazic - Binder Hi Holiday (Mod)', SPIRO = 'Ashkenazic - Spiro';
-  const cands = sedrot.flatMap((rd) => rd.options.flatMap((op) => [CM, BHH, SPIRO].map((m) => {
+  const BINDER = 'Ashkenazic - Binder';
+  // with its id and its tab list, as verify-plan.ts's candidates carry them (tabsOf: the request item's "(8 tabs: ...)")
+  const cands = sedrot.flatMap((rd) => rd.options.flatMap((op, optionIdx) => [CM, BHH, SPIRO, BINDER].map((m) => {
     const label = `${rd.name} / ${op.name}${op.type === 'Haftarah' ? ' (haftarah)' : ''}`;
-    return { key: `${label}|${m}`, label, sk: `T|${m}` };
+    return { key: `${label}|${m}`, label, sk: `T|${m}`, id: encodeReadingId({ kind: 'catalog', reading: rd.name, optionIdx }),
+      tabs: tabParts(op).map((t) => t.raw).join(', ') };
   })));
   const TAZRIA = 'Tazria / Haftarah (haftarah)|' + CM, YK = 'Yom Kippur / Shabbat Shacharit Reform-Holiday Melody|' + BHH;
 
@@ -335,6 +338,70 @@ describe('a capture the door has made is never proposed again, whatever its verd
     expect(kept).toContain('Tazria / Haftarah (haftarah)|' + BHH);
     expect(kept).toContain('Yom Kippur / Shabbat Shacharit Reform-Holiday Melody|' + CM);
     expect(kept.length).toBeGreaterThan(cands.length * 0.8);
+  });
+  // tt-vuv1: Chukkat has three "Shabbat Triennial year 2" options (cycles 2SSS NUM20:1-21:10, 2TST NUM21:11-22:1, 2SST
+  // NUM20:22-22:1) and several year 3 ones. b202 item 6 made the 2SST one in Binder (byte for byte), b198 item 2 the 3TTS
+  // year 3 (NUM19:1-20:21); by label alone they also dropped Chukkat~18, ~20 and ~22 as made, and the b204 plan left
+  // those three "made ... stays partial" in Binder (841 of 846). The item's tab list names the one reading it made.
+  // b206 item 1 then made the 2TST one (Chukkat~20, NUM21:11-22:1) in Binder. Chukkat~18 (2SSS, made in Common Melody only, by
+  // b205 item 1) and ~22 (year 3: b206 1's very eight tabs, but another label, so no item names it; the coverage rule credits it)
+  // are not named by a made Binder item, and only the tab list tells them from the made options of their label
+  const binder = (id: string) => cands.find((c) => c.id === id && c.sk === `T|${BINDER}`)!;
+  const MADE = ['Chukkat~8', 'Chukkat~26', 'Chukkat~20'], OTHER = ['Chukkat~18', 'Chukkat~22'];
+  it('tt-vuv1 positive control: b198 2, b202 6 and b206 1 are made, with tab lists; the same-label Chukkat options have other tabs', () => {
+    const items = pendingItems(text, gated, made).filter((p) => p.made && p.melody === BINDER && p.label.startsWith('Chukkat / Shabbat Triennial'));
+    expect(items.map((p) => [p.batch, p.label, p.tabs])).toEqual(expect.arrayContaining([
+      ['198', 'Chukkat / Shabbat Triennial year 3', binder('Chukkat~8').tabs],
+      ['202', 'Chukkat / Shabbat Triennial year 2', binder('Chukkat~26').tabs],
+      ['206', 'Chukkat / Shabbat Triennial year 2', binder('Chukkat~20').tabs]]));
+    // Chukkat~22 (year 3) opens b206 1's eight tabs, under another label
+    expect([binder('Chukkat~22').label, binder('Chukkat~22').tabs]).toEqual(['Chukkat / Shabbat Triennial year 3', binder('Chukkat~20').tabs]);
+    for (const id of OTHER) {
+      expect(binder(id).label).toMatch(/^Chukkat \/ Shabbat Triennial year [23]$/);
+      // the label is a made item's label (what the old match dropped), the (label, tab list) none of theirs
+      expect(items.map((p) => p.label), id).toContain(binder(id).label);
+      expect(items.map((p) => `${p.label}|${p.tabs}`), id).not.toContain(`${binder(id).label}|${binder(id).tabs}`);
+    }
+    // b205 1 made Chukkat~18 in Common Melody, not in Binder
+    expect(pendingItems(text, gated, made).filter((p) => p.made && p.batch === '205').map((p) => [p.label, p.melody, p.tabs]))
+      .toEqual([['Chukkat / Shabbat Triennial year 2', 'Ashkenazic - Common Melody', binder('Chukkat~18').tabs]]);
+  });
+  it('tt-vuv1 RED before the fix: a made item drops only the reading with its tabs, not another option of the same label', () => {
+    const items = pendingItems(text, gated, made), kept = notPending(cands, items);
+    // an option a later batch has requested in Binder (pending, not made) is rightly not proposed; the check holds for the rest,
+    // and at least one of the two stays checked
+    const asked = new Set(items.filter((p) => !p.made).map(itemKey));
+    const free = OTHER.filter((id) => !listedIn(asked, binder(id)));
+    expect(free.length).toBeGreaterThanOrEqual(1);
+    for (const id of free) expect(kept, id).toContain(binder(id));
+    for (const id of OTHER.filter((id) => !free.includes(id))) expect(kept, id).not.toContain(binder(id));
+    for (const id of MADE) expect(kept, id).not.toContain(binder(id));
+    // red: matched by label and melody alone (the tab lists dropped), the same-label options are dropped as made too
+    const byLabel = notPending(cands, items.map(({ tabs: _t, ...p }) => p));
+    for (const id of [...MADE, ...OTHER]) expect(byLabel, id).not.toContain(binder(id));
+  });
+  it('tt-vuv1: an item whose tab list no option of its label has now (the catalogue changed) falls back to its label', () => {
+    const tabsOfLabel = (l: string) => cands.filter((c) => c.label === l && c.sk === `T|${CM}`).map((c) => c.tabs);
+    const { items, stale } = anchorTabs(pendingItems(text, gated, made), tabsOfLabel);
+    // b152 1: written with 5 tabs; the option has 6 now (the NUM29:1-6 Maftir)
+    const RH = 'Rosh Hashanah / Rosh Hashanah-Standard Melody (Reform Svc 2-B\'reisheet)';
+    expect(stale.map((p) => [p.batch, p.label])).toContainEqual(['152', RH]);
+    const kept = notPending(cands, items);
+    expect(kept.find((c) => c.label === RH && c.sk === `T|${CM}`)).toBeUndefined();
+    // RED without the fallback: the stale item names nothing, and the made reading would be proposed again
+    expect(notPending(cands, pendingItems(text, gated, made)).find((c) => c.label === RH && c.sk === `T|${CM}`)).toBeDefined();
+    // the Chukkat items keep their tabs (they still name one option each)
+    expect(items.filter((p) => p.made && p.label.startsWith('Chukkat / Shabbat Triennial') && p.melody === BINDER).every((p) => !!p.tabs)).toBe(true);
+    expect(stale.length).toBeLessThan(items.filter((p) => p.tabs).length / 10);
+  });
+  it('tt-vuv1: an item without a tab list (a hand-written or older item) still matches by label and melody', () => {
+    const REQ = ['# Batch 81 (2026-12-10)', '1. A / Shabbat, melody "M" (~5 min). Start from the first tab "Rishon" (2 tabs: GEN1:1-1:5, GEN1:6-1:8), every tab ticked.',
+      '2. B / Shabbat, melody "M" (~5 min).'].join('\n');
+    const items = pendingItems(REQ, () => false);
+    expect(items).toEqual([{ batch: '81', label: 'A / Shabbat', melody: 'M', tabs: 'GEN1:1-1:5, GEN1:6-1:8' }, { batch: '81', label: 'B / Shabbat', melody: 'M' }]);
+    const c = (label: string, tabs: string) => ({ label, sk: 'T|M', tabs });
+    const all = [c('A / Shabbat', 'GEN1:1-1:5, GEN1:6-1:8'), c('A / Shabbat', 'GEN1:1-1:8'), c('B / Shabbat', 'X'), c('B / Shabbat', 'Y')];
+    expect(notPending(all, items)).toEqual([all[1]]);
   });
   it('made items come flagged (never credited); an item of a gated batch with no golden of its own is not listed', () => {
     const REQ = ['# Batch 81 (2026-12-10)', '1. A / Shabbat, melody "M" (~5 min).', '2. B / Shabbat, melody "M" (~5 min).', '# Batch 82 (2026-12-10)', '1. C / Shabbat, melody "M" (~5 min).'].join('\n');

@@ -742,3 +742,16 @@ All are fixed now; Ps 16:5 (E1), the last, left the ratchet with R-QAMATS-NUN-MA
   b151-3, b155-4, b179-2, b65-1, b134-1).
 - **Binary question:** is the factor applied before the rounding for the A3 copy too (a copied code-3 or code-1 note on a
   non-last post-tonic syllable)? No golden has one; the rule takes it the same way.
+## E43. Gen 1 creation-day phrases in Binder: a style with the IN_CREATION_DAY contexts but no Gen 1 tooltips sings them festively
+- **Status:** narrow rule, R-CREATION-DAY-WORDS (passages.ts CREATION_DAY_WORDS, creationDayAttribs; reference b204-16, bead
+  tt-ybdj). The festive words of the Chatan Bereishit tab were read from the style's own Simchat Torah MELODY tooltips (TYPE
+  "TIP", "On Simchat Torah: Chanted with 'Festive' melody.") for GEN1:5, 8, 13, 19, 23 and 31. "Ashkenazic - Binder" (and
+  "Binder/Mod 1", "Binder Mod 2") has the IN_CREATION_DAY contexts but none of those tooltips, so we sang the six phrases
+  plainly. The original sings them festively, on the words every tooltip-bearing style names (Gen 1:5 w8-11, 1:8 w5-8, 1:13,
+  1:19, 1:23 w1-4, 1:31 w7-10; eleven styles, all the same words).
+- **Golden:** b204-16-shmini-atzeret-israel-simchat-torah-binder (Sh'mini Atzeret 3-Oct-2026 In Israel, "Israel (Simchat
+  Torah)", Binder): marks 2193, 2344, 2602, 2886, 3111 and 3665 each start a phrase (`V AH Y` at 277, not 174), 72 marks in all.
+- **What the original does:** sings each "va-yehi erev va-yehi voker yom ..." with Binder's IN_CREATION_DAY contexts.
+- **What we did:** sang them with the ordinary trope contexts (the same mark count; 12 marks of each phrase differ).
+- **Binary question:** is the creation-day word range a fixed table in the program (the tooltips being only tooltips), or read
+  from some style (the default, or the first that has them)? The two readings agree on every style in the data.

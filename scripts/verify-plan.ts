@@ -68,7 +68,7 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { buildValidationIndex, inputHash, MIN_RUN, type Opt } from './validation-index';
 import { parseGoldenCalls, overlay, coverageOf, capturedWhole, blockedOn, fixQueue, offeredCands, offeredPaths, reachableCands, type Blocked,
-  goldenPrefix, pendingItems, madeIn, notPending, candPendingKey, pendingKey, pendingCredit, parseRangeLabel, rangeLabel, type PendingItem, type RangeSpec } from './lib/verify-plan-captured';
+  goldenPrefix, pendingItems, madeIn, notPending, candPendingKeys, itemKey, listedIn, anchorTabs, pendingCredit, parseRangeLabel, rangeLabel, type PendingItem, type RangeSpec } from './lib/verify-plan-captured';
 import { stylesOfType, defaultStyle, styleType } from '../src/core/melody/styles';
 import type { Style } from '../src/core/melody/tropedef';
 import { parseGroup } from '../src/core/speak/parse';
@@ -401,11 +401,14 @@ for (const [label, code, from, to, est] of [["B'reisheet Rishon (Gen 1:1-2:3)", 
 calib.forEach((c) => log(`calibration: ${c}`));
 
 // ── candidates
-type Cand = { key: string; kind: 'reading' | 'range'; range?: RangeSpec; sk: string; label: string; pairs: Set<string>; rows: string[]; reading?: Opt; min: number; cat: string };
+type Cand = { key: string; kind: 'reading' | 'range'; range?: RangeSpec; sk: string; label: string; pairs: Set<string>; rows: string[]; reading?: Opt; min: number; cat: string;
+  /** a reading's tab list as its request item writes it (tt-vuv1: a made or pending item names the reading with these tabs) */ tabs?: string };
+/** an option's tab list, as the request item writes it ("(8 tabs: ...)", below) */
+const tabsOf = (o: Opt) => tabParts(o.option).map((t) => t.raw).join(', ');
 const cands: Cand[] = [];
 for (const [sk, m] of table) for (const [id, e] of m) {
   const o = optById.get(id)!;
-  cands.push({ key: `${id}|${sk}`, kind: 'reading', sk, label: nameOf(o), pairs: new Set(e.pairs), rows: o.rows, reading: o, min: minutesOf(e.sec), cat: category(o) });
+  cands.push({ key: `${id}|${sk}`, kind: 'reading', sk, label: nameOf(o), pairs: new Set(e.pairs), rows: o.rows, reading: o, min: minutesOf(e.sec), cat: category(o), tabs: tabsOf(o) });
 }
 // the Demo readings: in no list of the activated original (reference b80 item 4), never proposed (offeredCands)
 {
@@ -558,8 +561,8 @@ function addRangeCands(sks: Iterable<string>) {
         if (candKeys.has(c.key)) continue;
         candKeys.add(c.key);
         if (capturedWhole(coverage, c.sk, c.pairs)) continue; // a range already captured (tt-2lup)
-        if (pendingKeys.has(candPendingKey(c))) continue; // a range requested, in flight (tt-qj5p; credited as made above, tt-fy5f)
-        if (madeKeys.has(candPendingKey(c))) continue; // a range the reference has made (tt-h9u2)
+        if (listedIn(pendingKeys, c)) continue; // a range requested, in flight (tt-qj5p; credited as made above, tt-fy5f)
+        if (listedIn(madeKeys, c)) continue; // a range the reference has made (tt-h9u2)
         cands.push(c); scores.set(c.key, score(gainOf(c), c));
       }
     }
@@ -573,7 +576,7 @@ log(`CONTROL (b): ${negControl ? `${negControl.label}: N gain ${negControl.n.len
 if (negControl && (negControl.n.length || negControl.cap || negControl.names.length)) throw new Error(`negative control failed: an already captured reading gains${negControl.names.length ? ` (name cells ${negControl.names.slice(0, 3).join(', ')})` : ''}`);
 
 /** every candidate's (label, style) before control (c): control (g)'s instrument */
-const allCandKeys = new Set(cands.map(candPendingKey));
+const allCandKeys = new Set(cands.flatMap(candPendingKeys));
 // ── (c) already captured (tt-2lup): drop every candidate whose pairs a golden already covers. Its control: the
 // captured reading of (b) must be among them (else the coverage instrument is blind); and not every candidate may be.
 const capturedCands = cands.filter((c) => capturedWhole(coverage, c.sk, c.pairs));
@@ -595,7 +598,7 @@ log(`CONTROL (c): ${capturedCands.length} (reading, style) candidates already ca
 // has made. It is never proposed again, whatever its gate's verdict (a pinned known diff, or the original playing less
 // than ours: b106 3, b111 1, re-proposed in b112 and b116-b118), and it is not credited (the index already holds what
 // it recorded). Its control: the made items in the planner's format must match some candidate (else the matcher is blind).
-let pendingList: PendingItem[] = [], madeList: PendingItem[] = [], pendingRanges = 0, pendingDropped = 0, madeDropped = 0;
+let pendingList: PendingItem[] = [], madeList: PendingItem[] = [], staleTabs: PendingItem[] = [], pendingRanges = 0, pendingDropped = 0, madeDropped = 0;
 const N_TODAY = vAny.size, C_TODAY = cAny.size;
 const pendingKeys = new Set<string>(), madeKeys = new Set<string>();
 {
@@ -604,28 +607,34 @@ const pendingKeys = new Set<string>(), madeKeys = new Set<string>();
     const goldens = fs.readdirSync(GOLDEN_DIR);
     const manifest = fs.readFileSync(path.join(ROOT, 'scripts/lib/test-matrix-manifest.ts'), 'utf8');
     const gated = (label: string) => { const p = goldenPrefix(label); return goldens.some((f) => f.startsWith(`${p}-`)) && manifest.includes(`'${p}-`); };
-    const listed = pendingItems(fs.readFileSync(PENDING, 'utf8'), gated, madeIn(goldens, manifest));
+    // tt-vuv1: an item names the reading with its tab list; one whose tabs no option of its label has now matches by label
+    const tabsByLabel = new Map<string, string[]>();
+    for (const o of opts) if (!o.variant) tabsByLabel.set(nameOf(o), [...(tabsByLabel.get(nameOf(o)) ?? []), tabsOf(o)]);
+    const anchored = anchorTabs(pendingItems(fs.readFileSync(PENDING, 'utf8'), gated, madeIn(goldens, manifest)), (l) => tabsByLabel.get(l) ?? []);
+    const listed = anchored.items;
+    staleTabs = anchored.stale;
+    if (!listed.some((p) => p.tabs)) throw new Error('control (g) failed: no request item kept a tab list (the tabs parser or tabsOf is blind)');
     pendingList = listed.filter((p) => !p.made);
     madeList = listed.filter((p) => p.made);
-    for (const p of pendingList) pendingKeys.add(pendingKey(p.label, p.melody));
-    for (const p of madeList) madeKeys.add(pendingKey(p.label, p.melody));
+    for (const p of pendingList) pendingKeys.add(itemKey(p));
+    for (const p of madeList) madeKeys.add(itemKey(p));
     const shaped = madeList.filter((p) => p.label.includes(' / '));
-    if (shaped.length && !shaped.some((p) => allCandKeys.has(pendingKey(p.label, p.melody))))
+    if (shaped.length && !shaped.some((p) => allCandKeys.has(itemKey(p))))
       throw new Error(`control (g) failed: ${shaped.length} made items in the planner's format, yet none matches a candidate (the item matcher is blind)`);
   }
   {
     const kept = notPending(cands, madeList);
     madeDropped = cands.length - kept.length;
     cands.splice(0, cands.length, ...kept);
-    log(`CONTROL (g): ${madeList.length} items the door has made (gated batches, golden in); ${madeDropped} more (reading, style) candidates dropped as made (control (c) did not see them: a known diff, or the original plays less); ${cands.length} left`);
+    log(`CONTROL (g): ${madeList.length} items the door has made (gated batches, golden in); ${madeDropped} more (reading, style) candidates dropped as made (control (c) did not see them: a known diff, or the original plays less); ${cands.length} left; items matched by their tab list ${[...madeList, ...pendingList].filter((p) => p.tabs).length}, by label alone (no tab list, or a stale one: ${staleTabs.map((p) => `b${p.batch} ${p.label}`).join('; ') || 'none'}) ${[...madeList, ...pendingList].filter((p) => !p.tabs).length}`);
   }
   const kept = notPending(cands, pendingList), dropped = cands.length - kept.length;
   pendingDropped = dropped;
   const batchesIn = [...new Set(pendingList.map((p) => p.batch))];
   // planner-shaped items (a catalogue reading "R / option", or a custom range) that match no candidate at all
-  const keysAll = new Set(cands.map(candPendingKey));
-  const unmatched = pendingList.filter((p) => !keysAll.has(pendingKey(p.label, p.melody)) && p.label.includes(' / '));
-  if (pendingList.some((p) => p.label.includes(' / ')) && !pendingList.some((p) => allCandKeys.has(pendingKey(p.label, p.melody))))
+  const keysAll = new Set(cands.flatMap(candPendingKeys));
+  const unmatched = pendingList.filter((p) => !keysAll.has(itemKey(p)) && p.label.includes(' / '));
+  if (pendingList.some((p) => p.label.includes(' / ')) && !pendingList.some((p) => allCandKeys.has(itemKey(p))))
     throw new Error(`control (f) failed: ${pendingList.length} items pending (batch ${batchesIn.join(', ')}), yet none matches a candidate (the item matcher is blind)`);
   // count each pending capture as made (applyCand: hoisted; it reads only the model's state, built above)
   // tt-fy5f: a pending custom range too (built from its label: the range candidates come later), else the plan starts
@@ -750,9 +759,9 @@ const p3Left = (() => {
     if (!o.rows.length) { add('no matrix row', label); continue; }
     const kd = kdOf(o, sk);
     if (kd.length) { add('a known diff: a golden holds a verse we sing differently (ours to fix; blocked on our fix below)', `${label}: ${[...new Set(kd.map((p) => p.slice(0, p.indexOf('\t'))))].join(', ')}`); continue; }
-    const key = candPendingKey({ label: nameOf(o), sk });
-    if (madeKeys.has(key)) { add('made: the door captured it, and it stays partial (the original played less, or another text)', label); continue; }
-    if (pendingKeys.has(key)) { add('requested and in flight, yet counted as made it still misses a verse', label); continue; }
+    const key = { label: nameOf(o), sk, tabs: tabsOf(o) };
+    if (listedIn(madeKeys, key)) { add('made: the door captured it, and it stays partial (the original played less, or another text)', label); continue; }
+    if (listedIn(pendingKeys, key)) { add('requested and in flight, yet counted as made it still misses a verse', label); continue; }
     if (category(o) === 'Demo') { add('Demo: in no list of the activated original (door b80 4)', label); continue; }
     if (!offered.has(o.id)) { add('no picker row in the searchable span offers it, and no other capture sings its missing verses so', label); continue; }
     if (!candReading.has(`${o.id}|${sk}`)) { add('captured already (a golden covers it), yet a verse stays unrecorded', label); continue; }
@@ -771,7 +780,7 @@ const batches2 = batchPicks(plan2, (p) => p.c.min, FIRST_BATCH + batches.length,
 const batches3 = batchPicks(plan3, (p) => p.c.min, FIRST_BATCH + batches.length + batches2.length, BOUNDS);
 // control (f), the gate: no batch of the plan proposes an item already requested (incl. a range added mid-greedy)
 {
-  const bad = [...batches, ...batches2, ...batches3].flatMap((b: PlanBatch<{ c: Cand }>) => b.picks.filter((p) => pendingKeys.has(candPendingKey(p.c)) || madeKeys.has(candPendingKey(p.c))).map((p) => `${b.name}: ${p.c.label} in ${p.c.sk}`));
+  const bad = [...batches, ...batches2, ...batches3].flatMap((b: PlanBatch<{ c: Cand }>) => b.picks.filter((p) => listedIn(pendingKeys, p.c) || listedIn(madeKeys, p.c)).map((p) => `${b.name}: ${p.c.label} in ${p.c.sk}`));
   if (bad.length) throw new Error(`control (f) failed: a pending or made item is proposed again: ${bad.join('; ')}`);
   log(`CONTROL (f): no batch proposes a pending item (${pendingKeys.size} pending; ${pendingRanges} custom-range candidates dropped as requested)`);
 }
@@ -1047,7 +1056,7 @@ function pickerPath(o: Opt): string | null {
       const o = c.reading!, path = pickerPath(o);
       if (!path) throw new Error(`no picker row offers ${nameOf(o)}, yet it was proposed: reachableCands and pickerPath disagree`);
       const tabs = tabParts(o.option);
-      where = `${path}. Start from the first tab "${tabs[0].label}" (${tabs.length} tab${tabs.length > 1 ? 's' : ''}: ${tabs.map((t) => t.raw).join(', ')}), every tab ticked`;
+      where = `${path}. Start from the first tab "${tabs[0].label}" (${tabs.length} tab${tabs.length > 1 ? 's' : ''}: ${tabsOf(o)}), every tab ticked`; // tabsOf: the made/pending match reads it back (tt-vuv1)
       text = speakText(o.option, style);
       what = nameOf(o);
     } else {

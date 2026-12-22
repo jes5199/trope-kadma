@@ -272,7 +272,11 @@ export const reachableCands = <C extends { kind: string; reading?: { id: string 
  * `N. <label>, melody "<style>" ...` (the label as the planner writes it: nameOf, or a custom range's label), and a
  * candidate is pending when its own label and style name are those. The header label only decides gated or not.
  */
-export type PendingItem = { batch: string; label: string; melody: string; made?: true };
+export type PendingItem = { batch: string; label: string; melody: string; made?: true;
+  /** a catalogue item's tab list as the planner writes it ("(8 tabs: NUM20:22-21:3, ...), every tab ticked"), when the
+   *  item gives one (tt-vuv1): a label is not one reading. Chukkat has three "Shabbat Triennial year 2" options (cycles
+   *  2SSS, 2TST, 2SST: NUM20:1-21:10, NUM21:11-22:1, NUM20:22-22:1); b202 6 made the 2SST one, and its label alone also
+   *  dropped the other two (and b198 2's year 3, NUM19:1-20:21, dropped the 3SSS NUM21:11-22:1 one) as made. */ tabs?: string };
 
 /** the goldens' file prefix of a reference batch label: "82" -> "b82", "54b" -> "b54b", "qa11" -> "qa11" */
 export const goldenPrefix = (label: string): string => (/^\d/.test(label) ? `b${label}` : label);
@@ -296,8 +300,9 @@ export function pendingItems(text: string, gated: (label: string) => boolean, ma
     if (/^# /.test(line)) { batch = null; continue; }
     const m = batch && /^(\d+)\.\s+(.+?), melody "([^"]+)"/.exec(line);
     if (!m) continue;
-    if (!isGated) out.push({ batch: batch!, label: m[2], melody: m[3] });
-    else if (made?.(batch!, Number(m[1]))) out.push({ batch: batch!, label: m[2], melody: m[3], made: true });
+    const t = /\(\d+ tabs?: (.+?)\), every tab ticked/.exec(line), tabs = t ? { tabs: t[1] } : {};
+    if (!isGated) out.push({ batch: batch!, label: m[2], melody: m[3], ...tabs });
+    else if (made?.(batch!, Number(m[1]))) out.push({ batch: batch!, label: m[2], melody: m[3], made: true, ...tabs });
   }
   return out;
 }
@@ -308,14 +313,38 @@ export const madeIn = (goldens: readonly string[], manifest: string) => (label: 
   return goldens.some((f) => f.startsWith(p)) && manifest.includes(`'${p}`);
 };
 
-/** a candidate's match key: its label and its style's name (sk = "type|style") */
-export const pendingKey = (label: string, melody: string): string => `${label}\t${melody}`;
+/** a candidate's match key: its label and its style's name (sk = "type|style"), and with `tabs` its tab list too */
+export const pendingKey = (label: string, melody: string, tabs?: string): string => `${label}\t${melody}${tabs ? `\t${tabs}` : ''}`;
 export const candPendingKey = (c: { label: string; sk: string }): string => pendingKey(c.label, c.sk.slice(c.sk.indexOf('|') + 1));
+/** an item's key: with its tab list when it gives one (tt-vuv1), else its (label, melody) as before */
+export const itemKey = (p: Pick<PendingItem, 'label' | 'melody' | 'tabs'>): string => pendingKey(p.label, p.melody, p.tabs);
+/** the keys an item may name a candidate by: (label, melody), and (label, melody, tabs) for a reading with tabs */
+export const candPendingKeys = (c: { label: string; sk: string; tabs?: string }): string[] =>
+  c.tabs ? [candPendingKey(c), pendingKey(c.label, c.sk.slice(c.sk.indexOf('|') + 1), c.tabs)] : [candPendingKey(c)];
+/** is the candidate a listed item (keys: itemKey of each)? An item with tabs names only the reading with those tabs. */
+export const listedIn = (keys: { has(k: string): boolean }, c: { label: string; sk: string; tabs?: string }): boolean =>
+  candPendingKeys(c).some((k) => keys.has(k));
 
-/** The candidates not already requested: every one whose (label, style name) is no listed item's (in flight or made). */
-export function notPending<C extends { label: string; sk: string }>(cands: readonly C[], pending: readonly PendingItem[]): C[] {
-  const keys = new Set(pending.map((p) => pendingKey(p.label, p.melody)));
-  return cands.filter((c) => !keys.has(candPendingKey(c)));
+/** An item's tab list names a reading only while some option of its label still has those tabs (tt-vuv1). The catalogue's
+ *  tabs can change after an item is written (b152 1, Rosh Hashanah Reform Svc 2-B'reisheet: 5 tabs then, 6 now with the
+ *  NUM29:1-6 Maftir): such an item falls back to its label, as before, so a made capture is never proposed again for it
+ *  (tt-h9u2). `tabsOfLabel`: the tab lists of the catalogue options the label names. Returns the items, and the stale ones. */
+export function anchorTabs(items: readonly PendingItem[], tabsOfLabel: (label: string) => readonly string[]): { items: PendingItem[]; stale: PendingItem[] } {
+  const stale: PendingItem[] = [];
+  const out = items.map((p) => {
+    if (!p.tabs || tabsOfLabel(p.label).includes(p.tabs)) return p;
+    stale.push(p);
+    const { tabs: _t, ...rest } = p;
+    return rest;
+  });
+  return { items: out, stale };
+}
+
+/** The candidates not already requested: every one no listed item (in flight or made) names: its (label, style name),
+ *  and its tab list where the item gives one (tt-vuv1). */
+export function notPending<C extends { label: string; sk: string; tabs?: string }>(cands: readonly C[], pending: readonly PendingItem[]): C[] {
+  const keys = new Set(pending.map(itemKey));
+  return cands.filter((c) => !listedIn(keys, c));
 }
 
 /**
@@ -367,10 +396,10 @@ export const PENDING_RANGES = { on: true };
  * EXO33:18-19, DEU32:3 -> DEU32:2-3, NUM29:25-26 -> NUM29:24-26). Only items in the planner's range shape (isRangeLabel)
  * are built; `unbuilt`: those that built nothing (the planner fails on them).
  */
-export function pendingCredit<C extends { label: string; sk: string }>(cands: readonly C[], pending: readonly PendingItem[],
+export function pendingCredit<C extends { label: string; sk: string; tabs?: string }>(cands: readonly C[], pending: readonly PendingItem[],
   buildRange: (label: string, melody: string) => C | null): { credit: C[]; unbuilt: PendingItem[] } {
-  const keys = new Set(pending.map((p) => pendingKey(p.label, p.melody)));
-  const credit = cands.filter((c) => keys.has(candPendingKey(c)));
+  const keys = new Set(pending.map(itemKey));
+  const credit = cands.filter((c) => listedIn(keys, c));
   const unbuilt: PendingItem[] = [];
   if (PENDING_RANGES.on) {
     const have = new Set(credit.map(candPendingKey));

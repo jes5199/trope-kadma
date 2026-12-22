@@ -8,8 +8,9 @@
 // The words are the style's own MELODY entries for GEN1 (TYPE="TIP", 1-based STARTWORD–ENDWORD, TIP "On Simchat
 // Torah: Chanted with 'Festive' melody."): they cover exactly the golden's festive words in all six verses.
 // UNVERIFIED (R-PASSAGE): that the app takes the range from these entries (they are tooltips); the other styles'
-// IN_CREATION_DAY; the Israel option (same key, not captured).
-import type { Style } from './tropedef';
+// IN_CREATION_DAY; the Israel option (same key, not captured). The Israel option in Binder: VERIFIED (reference b204-16, with
+// R-CREATION-DAY-WORDS below: Binder has the contexts but no tooltips).
+import type { Context, Style } from './tropedef';
 import type { VerseRef } from './units';
 import { BOOK_CODES } from '../catalog/range';
 import { tokenizeVerse, type Token } from '../notation/tokenize';
@@ -39,6 +40,25 @@ export function textOrdinals(text: string): number[] {
 
 export const CHATAN_BEREISHIT = 'CHATANBEREISHEETBARA';
 
+/**
+ * R-CREATION-DAY-WORDS (reference b204-16, Sh'mini Atzeret In Israel "Israel (Simchat Torah)" in Binder, golden byte for byte): a style
+ * whose contexts sing IN_CREATION_DAY but that has no Simchat Torah MELODY tooltips for Gen 1 still sings the six creation-day
+ * phrases festively, on the words every other style's tooltips name: Gen 1:5 w8-11, 1:8 w5-8, 1:13, 1:19 and 1:23 w1-4, 1:31 w7-10
+ * (1-based lettered words). In the data that is "Ashkenazic - Binder", "Binder/Mod 1" and "Binder Mod 2"; every style that has
+ * the tooltips (eleven) gives exactly these words, and no style has tooltips without the contexts. Without the rule our Binder
+ * sang the six phrases plainly: b204-16 differed at 72 marks in six runs of the Chatan Bereishit tab, from mark 2193 (Gen 1:5
+ * "va-yehi erev"). UNVERIFIED: the other two Binder variants (not captured; the same data shape). docs/EXCEPTIONS.md E43.
+ */
+export const CREATION_DAY_WORDS: ReadonlyArray<readonly [verse: number, first: number, last: number]> =
+  [[5, 8, 11], [8, 5, 8], [13, 1, 4], [19, 1, 4], [23, 1, 4], [31, 7, 10]];
+/** the rule's switch (the gate's red/green proof turns it off; nothing else does) */
+export const CREATION_DAY_WORDS_RULE = { on: true };
+/** the style's contexts (nested ones too) test IN_CREATION_DAY */
+const singsCreationDay = (style: Style) => {
+  const has = (cs: readonly Context[]): boolean => cs.some((c) => 'IN_CREATION_DAY' in c.attrs || has(c.subcontexts));
+  return [...style.tropes.values()].some((t) => has(t.contexts));
+};
+
 /** word attributes for the creation-day phrases of Gen 1, or null when the style has none */
 export function creationDayAttribs(style: Style): ((verse: VerseRef, word: number) => string[]) | null {
   const ranges = new Map<number, Array<[number, number]>>();
@@ -48,6 +68,8 @@ export function creationDayAttribs(style: Style): ((verse: VerseRef, word: numbe
     const v = Number(r[1]);
     ranges.set(v, [...(ranges.get(v) ?? []), [m.startWord - 1, m.endWord - 1]]);
   }
+  // R-CREATION-DAY-WORDS: no tooltips, but the contexts: the fixed words
+  if (!ranges.size && CREATION_DAY_WORDS_RULE.on && singsCreationDay(style)) for (const [v, a, b] of CREATION_DAY_WORDS) ranges.set(v, [[a - 1, b - 1]]);
   if (!ranges.size) return null;
   return (verse, word) => verse.book === 'gen' && verse.chapter === 1 &&
     (ranges.get(verse.verse) ?? []).some(([a, b]) => word >= a && word <= b) ? ['IN_CREATION_DAY'] : [];
