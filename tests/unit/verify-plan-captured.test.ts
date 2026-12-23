@@ -345,15 +345,17 @@ describe('a capture the door has made is never proposed again, whatever its verd
   // those three "made ... stays partial" in Binder (841 of 846). The item's tab list names the one reading it made.
   // b206 item 1 then made the 2TST one (Chukkat~20, NUM21:11-22:1) in Binder. Chukkat~18 (2SSS, made in Common Melody only, by
   // b205 item 1) and ~22 (year 3: b206 1's very eight tabs, but another label, so no item names it; the coverage rule credits it)
-  // are not named by a made Binder item, and only the tab list tells them from the made options of their label
+  // were not named by a made Binder item, and only the tab list tells them from the made options of their label. b212 item 1 then
+  // made Chukkat~18 in Binder too (In Israel, 20-Jun-2026): ~22 stays the one other
   const binder = (id: string) => cands.find((c) => c.id === id && c.sk === `T|${BINDER}`)!;
-  const MADE = ['Chukkat~8', 'Chukkat~26', 'Chukkat~20'], OTHER = ['Chukkat~18', 'Chukkat~22'];
-  it('tt-vuv1 positive control: b198 2, b202 6 and b206 1 are made, with tab lists; the same-label Chukkat options have other tabs', () => {
+  const MADE = ['Chukkat~8', 'Chukkat~26', 'Chukkat~20', 'Chukkat~18'], OTHER = ['Chukkat~22'];
+  it('tt-vuv1 positive control: b198 2, b202 6, b206 1 and b212 1 are made, with tab lists; the same-label Chukkat option ~22 has other tabs', () => {
     const items = pendingItems(text, gated, made).filter((p) => p.made && p.melody === BINDER && p.label.startsWith('Chukkat / Shabbat Triennial'));
     expect(items.map((p) => [p.batch, p.label, p.tabs])).toEqual(expect.arrayContaining([
       ['198', 'Chukkat / Shabbat Triennial year 3', binder('Chukkat~8').tabs],
       ['202', 'Chukkat / Shabbat Triennial year 2', binder('Chukkat~26').tabs],
-      ['206', 'Chukkat / Shabbat Triennial year 2', binder('Chukkat~20').tabs]]));
+      ['206', 'Chukkat / Shabbat Triennial year 2', binder('Chukkat~20').tabs],
+      ['212', 'Chukkat / Shabbat Triennial year 2', binder('Chukkat~18').tabs]]));
     // Chukkat~22 (year 3) opens b206 1's eight tabs, under another label
     expect([binder('Chukkat~22').label, binder('Chukkat~22').tabs]).toEqual(['Chukkat / Shabbat Triennial year 3', binder('Chukkat~20').tabs]);
     for (const id of OTHER) {
@@ -362,7 +364,7 @@ describe('a capture the door has made is never proposed again, whatever its verd
       expect(items.map((p) => p.label), id).toContain(binder(id).label);
       expect(items.map((p) => `${p.label}|${p.tabs}`), id).not.toContain(`${binder(id).label}|${binder(id).tabs}`);
     }
-    // b205 1 made Chukkat~18 in Common Melody, not in Binder
+    // b205 1 made Chukkat~18 in Common Melody (b212 1 in Binder)
     expect(pendingItems(text, gated, made).filter((p) => p.made && p.batch === '205').map((p) => [p.label, p.melody, p.tabs]))
       .toEqual([['Chukkat / Shabbat Triennial year 2', 'Ashkenazic - Common Melody', binder('Chukkat~18').tabs]]);
   });

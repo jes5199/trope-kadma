@@ -755,3 +755,27 @@ All are fixed now; Ps 16:5 (E1), the last, left the ratchet with R-QAMATS-NUN-MA
 - **What we did:** sang them with the ordinary trope contexts (the same mark count; 12 marks of each phrase differ).
 - **Binary question:** is the creation-day word range a fixed table in the program (the tooltips being only tooltips), or read
   from some style (the default, or the first that has them)? The two readings agree on every style in the data.
+
+## E44. Yom Kippur "Minchah-Standard Melody (Alt. Mishk. Hanefesh)": the malformed Sheini range GEN50:18-GEN50:21 (kept, deliberate)
+- **Status:** kept as a known difference, a deliberate improvement (jes's standing decision, bead tt-w8ej: when the original's
+  own data is broken, fix it in ours; confirmed for this line by jes via maintainer on 2026-12-23, "sounds like the class of bug we
+  fix"). Seen twice: reference b143-7 (Common Melody, 2026-12-14) and reference b214-1 (Binder, 2026-12-22;
+  bead tt-0o1w; the fresh-launch rerun b214-1r byte-identical). sedrot.xml writes this line's Sheini as
+  `LEVI="GEN50:18-GEN50:21"`, the only range end of 3,800+ in the file with a book code (pinned in speak-b143 and speak-b214).
+- **Golden:** b214-1-yom-kippur-minchah-alt-mishk-hanefesh-binder (39,045 B, marks 0..1014, 18 verse ends) and
+  b143-7-yom-kippur-minchah-alt-mishk-hanefesh-cm (40,569 B, 0..1059).
+- **What the original does:** sings Gen 50:14-26 once and then Shlishi's 50:22-26 a second time (Binder: marks 731..1013 are
+  447..729 again, the JH at 730 between). It sings 50:21's last words mid-tab, not as the end of Sheini. Our engine sings both
+  goldens byte for byte from the line with Sheini read as GEN50:18-50:26, every other attribute as written (the byte gates).
+  Its screen (b214 run-1r strips) keeps Shlishi highlighted during 50:25 of the first pass and through the repeat, with
+  "(Reading continues with an earlier verse:)" before the repeat; its tab prints "Gen. 50:18-GEN50:21".
+- **What we do:** read the range as written, GEN50:18-50:21 (core/catalog/range.ts parseRange: the repeated book is the
+  same book), and sing the reading once: Binder 0..729, 27,977 B, 13 verse ends. Against b214-1: marks 0..435 byte for byte;
+  50:21's close (ours 436..445, an aliyah end, one mark fewer than the original's 436..446); then ours 446..728 is the
+  original's 447..729 with the marks one lower; no repeat.
+- **Why kept (the high bar):** the only rule that reproduces it is "a range end that carries a book code runs to the end of
+  its chapter (or book: 50:26 is both)", a rule that exists for one typo in the data and changes no other line; nothing in
+  the line's name or tabs asks for 50:22-26 twice, and the original's own tab highlight does not follow its sung Sheini
+  either. jes can reverse this (then: the rule above, red/green on b143-7 and b214-1).
+- **Binary question:** how does the original parse a range end that repeats the book code ("GEN50:21" after the dash), and
+  what does a failed or partial parse of the end yield (the chapter's last verse, the book's, or a sentinel)?

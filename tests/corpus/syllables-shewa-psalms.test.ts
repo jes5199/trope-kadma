@@ -36,7 +36,7 @@ describe('positive control: the goldens sing these words so', () => {
     ['ps-book2.txt', 7840, '[:index mark 7840][M <0,147>AX<82,147> ]'],
     ['ps-book2.txt', 7841, '[:index mark 7841][N <0,147>AH<326,147> ]'],
   ])('%s mark %i', (f, n, body) => expect(markOf(f, n)?.trim()).toBe(body));
-  it('no AX mark of any golden has a sounded coda (R-SHEWA-OPEN\'s evidence), over a non-empty corpus; the one coda is Gen 45:14\'s quiescent alef (qa3-1, b98-1, b170-3, b188-2, b200-16) and tsavar\'s in b94-3 and b206-15', () => {
+  it('no AX mark of any golden has a sounded coda (R-SHEWA-OPEN\'s evidence), over a non-empty corpus; the one coda is Gen 45:14\'s quiescent alef (qa3-1, b98-1, b170-3, b188-2, b200-16, b209-5) and tsavar\'s in b94-3 and b206-15', () => {
     const files = fs.readdirSync(evidenceDir).filter((f) => f.endsWith('.txt'));
     let ax = 0;
     const coda: string[] = [];
@@ -51,8 +51,9 @@ describe('positive control: the goldens sing these words so', () => {
     // `VV AX<82,138>JH<10,>`, gated in speak-b188; this scan lists it since b188) and in b200-16 (Vayigash 27-Dec-2025 "Shabbat
     // Triennial year 1", Binder, mark 1593 `VV AX<82,174>JH<10,>`, gated in speak-b200; this scan lists it since b200), and tsavar
     // again in b206-15 (the B'shalach haftarah "Haftarah: Ashkenazim", Binder, mark 3188 `VV<0,147>AX<82,147>JH<10,>`, gated in
-    // speak-b205-206; this scan lists it since b206)
-    expect(coda).toEqual(['b170-3-vayigash-triennial-1-cm.txt JH<10,>', 'b188-2-vayigash-cm.txt JH<10,>', 'b200-16-vayigash-triennial-1-binder.txt JH<10,>', 'b206-15-bshalach-haftarah-ashkenazim-binder.txt JH<10,>', 'b94-3-bshalach-haf-ashk.txt JH<10,>', 'b98-1-vayigash-moroccan.txt JH<10,>',
+    // speak-b205-206; this scan lists it since b206), and Gen 45:14 again in b209-5 (Vayigash 27-Dec-2025 "Shabbat", Binder, mark 1596
+    // `VV<0,174>AX<82,174>JH<10,>`, gated in speak-b209; this scan lists it since b209)
+    expect(coda).toEqual(['b170-3-vayigash-triennial-1-cm.txt JH<10,>', 'b188-2-vayigash-cm.txt JH<10,>', 'b200-16-vayigash-triennial-1-binder.txt JH<10,>', 'b206-15-bshalach-haftarah-ashkenazim-binder.txt JH<10,>', 'b209-5-vayigash-shabbat-binder.txt JH<10,>', 'b94-3-bshalach-haf-ashk.txt JH<10,>', 'b98-1-vayigash-moroccan.txt JH<10,>',
       'qa3-1-gen45_14.txt JH<10,>']);
   });
 });
