@@ -777,5 +777,14 @@ All are fixed now; Ps 16:5 (E1), the last, left the ratchet with R-QAMATS-NUN-MA
   its chapter (or book: 50:26 is both)", a rule that exists for one typo in the data and changes no other line; nothing in
   the line's name or tabs asks for 50:22-26 twice, and the original's own tab highlight does not follow its sung Sheini
   either. jes can reverse this (then: the rule above, red/green on b143-7 and b214-1).
+- **Gen 50:21 captured on its own (reference b217-16, 2026-12-23):** a custom Torah reading, Rishon = GEN50:21-50:21 only, in
+  Binder: 1,984 B, marks 0..48, byte for byte with ours (speak-b217). With it every verse of this line has a byte-exact Binder
+  witness, so the validation index counts the line whole in Binder (13 of 13, was 12; mobile-validation's b214 and b217
+  blocks). That credit comes from the verse witnesses, not from b214-1, which stays a known difference; Common Melody stays
+  12 of 13. Nothing else here changes: the line is still sung once, as above.
+- **Gen 50:21 captured on its own in Common Melody (reference b218-1, 2026-12-23):** the same custom reading in "Ashkenazic - Common
+  Melody": 2,079 B, marks 0..51 (another string than b217-16's Binder one), byte for byte with ours (speak-b218). The line is now
+  whole in Common Melody too (13 of 13, was 12; mobile-validation's b214, b217 and b218 blocks), again by the verse witnesses, not
+  by b143-7, which stays a known difference. The line is still sung once.
 - **Binary question:** how does the original parse a range end that repeats the book code ("GEN50:21" after the dash), and
   what does a failed or partial parse of the end yield (the chapter's last verse, the book's, or a sentinel)?

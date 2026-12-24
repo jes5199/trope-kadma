@@ -8765,6 +8765,194 @@ all OK); gate tests/corpus/speak-b161.test.ts. Capture day 2026-12-16 (pinned, n
 - Matrix: EX 349, IG 25, NC 26 of 400 (speech EX 100, picker EX 18), unchanged (the request listed no speech cell); self-check OK.
   last-fix.json unchanged (no rule).
 
+## 2026-12-23 reference batch 218: the last reachable Common Melody reading, custom Torah GEN50:21 alone in Common Melody, byte for byte (843 -> 844 of 846) (speech; shots/b218, SHA256SUMS checked)
+One capture after plan phase 3. TT6 6.0.422 under Wine, a fresh launch, defaults (Accent blank), Diaspora, the app's clock pinned to
+22-Dec-2026 (a fake clock for Wine only), started first time. As b217-16 (and b64, b210-5): Custom readings, type Torah, Rishon =
+GEN50:21-50:21, every other slot empty, unnamed, not saved, Open (b218-1-dialog.png); "Ashkenazic - Common Melody" set in What you
+hear on the Torah list (b218-1-style.png); one toolbar Play from w1 to the end, one speak call (.times: one line). First status line
+GEN 50:21, Trope PASHTA (b218-1-first-status.png).
+Golden tests/fixtures/golden/b218-1-custom-gen50-21-cm.txt (SHA256SUMS: 11 files, all OK); gate tests/corpus/speak-b218.test.ts.
+| # | reading | tabs | marks | B | result |
+|---|---|---|---|---|---|
+| 1 | Custom Torah, Rishon = GEN50:21-50:21, Common Melody | 1 | 0..51 | 2,079 | byte for byte |
+- Byte for byte at the first run, the size the reference reported. No rule, no code change.
+- One sentence (Gen 50:21), closing with the final JH. Not b217-16 (the same verse in Binder, 1,984 B, 0..48; pinned different, and
+  ours sings each as the reference does), and not a slice of b143-7 (the E44 line in Common Melody sings 50:21 mid-tab).
+- With it every verse of Yom Kippur "Minchah-Standard Melody (Alt. Mishk. Hanefesh)" has a byte-exact Common Melody witness: the index
+  counts the line whole in Common Melody (13 of 13, was 12) by the verse witnesses, not by b143-7, which stays a known difference (E44:
+  a note added; it is still sung once). Pins updated: the b143 block's item-7 pin (now 13 of 13 in Common Melody; its red moved to
+  Spiro, not whole there), the b214 block's E44 pin (whole in Binder and Common Melody, not Spiro), a note in the b217 block, the
+  Common Melody custom-range list (GEN50:21-50:21 added, with its range badge).
+- Reds (speak-b218): the golden against Binder, Spiro and Weisberg, four custom ranges a verse wider, narrower or beside (GEN50:20-21,
+  50:21-22, 50:20, 50:22) and a one-byte change.
+- The gate was seen red on a sabotage (the golden one byte changed at byte 1000, written over it in python and written back: 4 of 6
+  failed: its positive control, its byte gate, the red check and the Binder-pair pin), and green on the restored golden (6 of 6;
+  sha256 re-checked).
+- Test runs (on origin/main dc99794): speak-b218, speak-b217, speak-b214, speak-b143, mobile-validation, mobile-validation-index,
+  mobile-info*, last-fix, verify-plan-*, the syllables scans and every test that scans the goldens (instr-b63, prayers-speak,
+  speak-tutor, speak-b40/57/58/59/62/65, speak-b187..b217): 54 files, 2739 passed, 1 skipped, 2 failed, both older pins that expected
+  Gen 50:21 unwitnessed in Common Melody (the b143 item-7 pin and the Common Melody custom-range list), updated as above; then
+  mobile-validation 810 of 810. The AX-coda scan (syllables-shewa-psalms) is unchanged.
+- Validation index regenerated (on dc99794; --check-inputs clean after the last test edit): 1037 of 1037 offered readings verified, by
+  capture 766 unchanged (catalogue 1075 of 1075, by capture 803 unchanged), verses 10914 unchanged (the line was already Verified by
+  capture on the front page). Index entries whole in Common Melody 1121 -> 1122 (+1, Yom Kippur~16; none lost); Binder 1122 unchanged.
+  Floor pins (mobile-validation.test.ts, the b218 block): red on main's index (4 of 5; the front-page floor holds on both), green on
+  this one.
+- Verify plan (scripts/verify-plan.ts --no-pending, today 2026-12-16): before, a clean checkout of origin/main dc99794 (after b217):
+  Common Melody 843 of 846, Binder 844 of 846 (CONTROL (h): index 844, model 844). After, a clean checkout of this branch's 795e344
+  (on the same base): Common Melody 844 of 846 (+1, exactly the request's 843 -> 844), Binder 844 of 846 unchanged (CONTROL (h): index
+  844, model 844). The two left in each are unreachable: Demo - B'reisheet Haftarah and Vayakhel+P'kudei "Shabbat". verify-plan writes
+  no request (phases 1, 2 and 3 all done). Measured once, on the starting base.
+- Matrix: EX 349, IG 25, NC 26 of 400 (speech EX 100, picker EX 18), unchanged (the request listed no speech cell); self-check OK. last-fix.json unchanged (no rule).
+
+## 2026-12-23 reference batch 217: verify plan phase 3 (Binder batch 22, the last), twelve festival haftarot and four custom Torah ranges whole in Binder, all byte for byte at once (828 -> 844 of 846) (speech; shots/b217, SHA256SUMS checked)
+Batch 22, the last, of phase 3 of the verify plan (docs/verify-plan.md: full coverage in "Ashkenazic - Binder"). TT6 6.0.422 under Wine,
+a fresh launch per capture, defaults (Accent blank), every tab ticked, "Ashkenazic - Binder" set in What you hear on the Haftarah list for
+items 1-12 and on the Torah list for the custom readings 13-16 (all sixteen melody boxes pixel-identical, the reference's README;
+b217-12-style.png read here: Binder, and the "Eichah Melody:" row on its default "Ashkenazic - Spiro"), toolbar Play from the first tab's
+w1 to the end, one speak call each (.times: one line each), All Readings, Diaspora. The app's clock was pinned to 22-Dec-2026 for every
+launch (a fake clock for Wine only): every pick in the default range 2-Dec.-2025..11-Jan.-2028 (range-b217-N.png against its ref: AE 0
+for items 1-12, the README). Items 13-16 as b64 and b210-5: Custom readings, type Torah, Rishon = the range, every other slot empty,
+unnamed, not saved, Open (b217-16-dialog.png read here). Every launch started first time.
+Goldens tests/fixtures/golden/b217-*-binder.txt (SHA256SUMS: 138 files, all OK); gate tests/corpus/speak-b217.test.ts.
+| # | row > line | tabs | marks | B | result |
+|---|---|---|---|---|---|
+| 1 | Rosh Hashanah 12-Sep-2026/13-Sep-2026 > "Haftarah: Haftarh Rosh Hashanah Day 2 (Alt: Isaiah 55:6)" (Isa 55:6-13) | 1 | 0..478 | 18,396 | byte for byte |
+| 2 | Sukkot 26-Sep-2026 > 1-Oct-2026 > "Haftarah: Sukkot Day 1" (Zec 14:1-21) | 1 | 0..1589 | 60,926 | byte for byte |
+| 3 | the same row > "Haftarah: Sukkot Shabbat Chol Hamoed" (Eze 38:18-39:16) | 1 | 0..1417 | 54,112 | byte for byte |
+| 4 | Sh'mini Atzeret 3-Oct-2026 > "Haftarah: Haftarat Sh'mini Atzeret-Diaspora: Most Ashkenazim" (1Ki 8:54-9:1) | 1 | 0..1082 | 41,486 | byte for byte |
+| 5 | the same row > "...-Diaspora: Sephardim and Chabad" (1Ki 8:54-66) | 1 | 0..1026 | 39,221 | byte for byte |
+| 6 | Pesach 2-Apr-2026 > 9-Apr-2026 > "Haftarah: Pesach Day 1" (Jos 3:5-7, 5:2-15, 6:1, 6:27) | 4 | 0..1374 | 52,578 | byte for byte |
+| 7 | the same row > "Haftarah: Pesach Day 2" (2Ki 23:1-9, 23:21-25) | 2 | 0..1382 | 53,062 | byte for byte |
+| 8 | the same row > "Haftarah: Pesach Day 8" (Isa 10:32-12:6) | 1 | 0..1284 | 49,449 | byte for byte |
+| 9 | Shavuot 22-May-2026/23-May-2026 > "Haftarah Day 1" (Eze 1:1-28, 3:12) | 2 | 0..1780 | 68,473 | byte for byte |
+| 10 | the same row > "Haftarah Day 2" (Hab 2:20, 3:1-19) | 2 | 0..920 | 35,077 | byte for byte |
+| 11 | Tisha B'Av 23-Jul-2026 > "Haftarah: Haftarat Tisha B'Av-Shacharit-Standard Melody" (Jer 8:13-9:23) | 1 | 0..2014 | 77,206 | byte for byte |
+| 12 | the same row > "...-Shacharit-Eichah Melody" (Jer 8:13-9:23) | 1 | 0..2114 | 80,625 | byte for byte |
+| 13 | Custom Torah, Rishon = GEN1:3-1:3 | 1 | 0..18 | 866 | byte for byte |
+| 14 | Custom Torah, Rishon = EXO23:25-23:26 | 1 | 0..89 | 3,522 | byte for byte |
+| 15 | Custom Torah, Rishon = LEV5:10-5:11 | 1 | 0..166 | 6,355 | byte for byte |
+| 16 | Custom Torah, Rishon = GEN50:21-50:21 | 1 | 0..48 | 1,984 | byte for byte |
+- All sixteen byte for byte at the first run, each the size the request predicted. No rule, no code change.
+- No blessing in any string. Each call's sentences are exactly its tabs' verses (counted against readings.jsonl), and each closes with the
+  final JH, the custom readings too.
+- The Eichah melody (items 11 and 12, Jer 8:13-9:23 sung two ways): Binder has no Eichah style, so item 12's "Eichah Melody:" row stays on
+  its default Spiro (as the shot shows; pinned). Unlike D'varim's pair (b216-9/10) the two strings part at the first mark: item 12 sings
+  8:13-9:21 in the Eichah melody, every one different from item 11, and 9:22-23 and the closing rest the same as item 11 (pinned verse by
+  verse). Item 12's line without its Eichah melody sings item 11 byte for byte; with Rosen/JTS's it is not item 12, with Spiro's "No
+  detours" it is (pinned). Item 12's 8:13-9:21 is b110-1's (Weisberg) and b157-1's (Common Melody) verse for verse, each with the same Spiro
+  Eichah melody, and its 9:22-23 are not; our Weisberg and Common Melody calls of the line are still those goldens byte for byte.
+- Shared verses, pinned equal mark for mark (and the same header): item 5 is item 4's marks 0..1015, all of 1Ki 8:54-65 (0..924) and 8:66
+  up to the rest before its closing cadence (mark 1016 differs); item 1 is b197-1's (Fast of Gedalia Minchah, Isa 55:6-56:8, Binder) marks
+  0..465, Isa 55:6-12 (0..416) and 55:13 up to its cadence. Jer 9:22-23 and the closing rest of items 11 and 12 are b206-17's (Tzav 2022,
+  Jer 7:21-8:3, 9:22-23, Binder). No other new string shares a verse with an older golden (a scan of every golden's verses).
+- Item 16 (Gen 50:21 alone) is not a slice of b214-1 (the E44 line sings 50:21 mid-tab): the validation index now counts Yom Kippur
+  "Minchah-Standard Melody (Alt. Mishk. Hanefesh)" whole in Binder (13 of 13, was 12) by its verses' witnesses; E44 stays a known
+  difference (docs/EXCEPTIONS.md E44: a note added; mobile-validation's b214 pin updated, Common Melody still 12 of 13).
+- Picker: each row's groups as shown (Rosh Hashanah's and Pesach's Torah lists scrolled, their first lines above the fold; three Pesach
+  lines end in a space as sedrot.xml writes them), each Details pane (the line alone, but Shavuot's "Shavuot: Haftarah Day 1/2"), the tab
+  row ("Section 1".."Section 4", "Jos. 3:5-3:7", "2Ki. 23:1-23:9"), the left list's rows around each (book headers left out). Every captured
+  line is on Annual and every Triennial year with the same tabs. Range red: the default range on 21-Dec, the neighbouring offsets, each
+  list a year on or back. Custom: the dialog's types and slots, the range accepted, opened as "Customized reading", one tab "Rishon"
+  ("Gen. 50:21-50:21"), the first status line's verse.
+- Reds (speak-b217): each haftarah golden against Common Melody and Spiro, against every other line of its row (all groups) and a one-byte
+  change; each custom golden against Common Melody and Spiro, four ranges a verse wider, narrower or beside, and a one-byte change. No
+  neighbour sings a captured string (SAME empty); no older golden equals a new one.
+- The gate was seen red on a sabotage (b217-12's golden one byte changed at byte 20000, written over the golden in python and written
+  back: 4 of 62 failed: its positive control, its byte gate, the items 11/12 pin and the red check), and green on the restored golden (62 of 62; sha256 re-checked).
+- Older pins: two reds naming Binder moved to Spiro (each 0 verses there): the b96 block's Pesach Day 8 haftarah (b217-8) and the b98
+  block's Pesach Day 1 haftarah (b217-6). The b214 block's E44 pin now expects the line whole in Binder (above).
+  The AX-coda scan (syllables-shewa-psalms) is unchanged: no new golden has a sounded AX coda.
+- Test runs (on origin/main 4d18b1a): speak-b217, mobile-validation, mobile-validation-index, mobile-info*, last-fix, verify-plan-*, the
+  syllables scans and every test that scans the goldens (instr-b63, prayers-speak, speak-b40/57/58/59/62/65, speak-tutor,
+  speak-b187..b216) and speak-b110/b157 (their goldens are pinned here): 53 files, 2719 passed, 1 skipped, 4 failed, all four the one pin below; then speak-b217 62 of 62. The first run failed only one pin of mine
+  (the status line's book code, lower case in parseRange), fixed in the test.
+- Validation index regenerated (on 4d18b1a; --check-inputs clean after the last test edit): 1037 of 1037 offered readings verified, by
+  capture 764 -> 766 (catalogue 1075 of 1075, by capture 801 -> 803), verses 10914 unchanged. Index entries whole in Binder 1100 -> 1122
+  (+22: the twelve haftarot, Demo - Torah, Mishpatim~1 and Vayikra~1 with their three and two Maftir variants, Yom Kippur~16; none lost);
+  Common Melody 1121 unchanged. Floor pins (mobile-validation.test.ts, the b217 block): red on main's index (5 of 5 tests), green on this one.
+- Verify plan (scripts/verify-plan.ts --no-pending, today 2026-12-16): before, a clean checkout of origin/main 4d18b1a (after b216):
+  Binder 828 of 846 (CONTROL (h): index 828, model 828), Common Melody 843 of 846. After, a clean checkout of this branch's eef3c1d (on
+  the same base): Binder 844 of 846 (CONTROL (h): index 844, model 844): +16, exactly the request's 828 -> 844. Common Melody 843 of 846
+  unchanged. Phase 3 now proposes no capture: the two left are Demo - B'reisheet Haftarah (in no list of the activated original, reference
+  b80 4) and Vayakhel+P'kudei "Shabbat" (no picker row in the searchable span offers it, and no other capture sings its missing verses
+  so); verify-plan writes no request (phases 1, 2 and 3 all done). Measured once, on the starting base.
+- Matrix: EX 349, IG 25, NC 26 of 400 (speech EX 100, picker EX 18), unchanged (the request listed no speech cell); self-check OK. last-fix.json unchanged (no rule).
+
+## 2026-12-23 reference batch 216: verify plan phase 3 (Binder batch 21), seventeen haftarot of Numbers, Deuteronomy and Rosh Hashanah whole in Binder, all byte for byte at once (811 -> 828 of 846) (speech; shots/b216, SHA256SUMS checked)
+Batch 21 of phase 3 of the verify plan (docs/verify-plan.md: full coverage in "Ashkenazic - Binder"). TT6 6.0.422 under Wine, a fresh
+launch per capture, defaults (Accent blank), every tab ticked, "Ashkenazic - Binder" set in What you hear on the Haftarah list (all
+seventeen melody boxes pixel-identical, the reference's README; b216-9-style.png read here: Binder, and the "Eichah Melody:" row on its default
+"Ashkenazic - Spiro"), toolbar Play from the first tab's w1 to the end, one speak call each (.times: one line each), All Readings,
+Diaspora but item 8 (In Israel, b216-8-picker.png). The app's clock was pinned to 22-Dec-2026 for every launch (a fake clock for Wine
+only): the default range 2-Dec.-2025..11-Jan.-2028, items 3 and 7 at +1 year 26-Dec.-2026..3-Feb.-2029, item 8 In Israel at -4 years
+18-Dec.-2021..27-Jan.-2024 (range-b216-N.png against its ref: AE 0 for all seventeen, the README). Every launch started first time.
+Goldens tests/fixtures/golden/b216-*-binder.txt (SHA256SUMS: 140 files, all OK); gate tests/corpus/speak-b216.test.ts.
+| # | row > line | tabs | marks | B | result |
+|---|---|---|---|---|---|
+| 1 | B'har 22-May-2027 > "Haftarah: Most Ashkenazim and Sephardim" (Jer 32:6-27) | 1 | 0..1568 | 59,892 | byte for byte |
+| 2 | the same row > "Haftarah: Chabad" (Jer 32:6-22) | 1 | 0..1213 | 46,276 | byte for byte |
+| 3 | B'midbar 27-May-2028 (+1 year) > "Haftarah" (Hos 2:1-22) | 1 | 0..1276 | 48,850 | byte for byte |
+| 4 | Nasso 30-May-2026 > "Haftarah" (Jud 13:2-25) | 1 | 0..1536 | 59,157 | byte for byte |
+| 5 | Sh'lach 13-Jun-2026 > "Haftarah" (Jos 2:1-24) | 1 | 0..1791 | 68,671 | byte for byte |
+| 6 | Korach 20-Jun-2026 > "Haftarah" (1Sa 11:14-12:22) | 1 | 0..1788 | 68,885 | byte for byte |
+| 7 | Chukkat 1-Jul-2028 (+1 year) > "Haftarah" (Jud 11:1-33) | 1 | 0..2207 | 85,436 | byte for byte |
+| 8 | In Israel: Pinchas 16-Jul-2022 (-4 years) > "Haftarah: Before 17th of Tammuz" (1Ki 18:46-19:21) | 1 | 0..1677 | 64,493 | byte for byte |
+| 9 | D'varim 18-Jul-2026 > "Haftarah - Eichah Melody" (Isa 1:1-27) | 1 | 0..1473 | 55,891 | byte for byte |
+| 10 | the same row > "Haftarah - Standard melody" (Isa 1:1-27) | 1 | 0..1393 | 53,158 | byte for byte |
+| 11 | Va'etchanan 25-Jul-2026 > "Haftarah" (Isa 40:1-26) | 1 | 0..1220 | 46,643 | byte for byte |
+| 12 | Eikev 1-Aug-2026 > "Haftarah" (Isa 49:14-51:3) | 1 | 0..1667 | 64,080 | byte for byte |
+| 13 | Shoftim 15-Aug-2026 > "Haftarah" (Isa 51:12-52:12) | 1 | 0..1402 | 53,461 | byte for byte |
+| 14 | Ki Tavo 29-Aug-2026 > "Haftarah" (Isa 60:1-22) | 1 | 0..1242 | 47,849 | byte for byte |
+| 15 | Rosh Hashanah 12-Sep-2026/13-Sep-2026 > "Haftarah Rosh Hashanah Day 1" (1Sa 1:1-2:10) | 1 | 0..2249 | 86,499 | byte for byte |
+| 16 | the same row > "Haftarah Rosh Hashanah Day 1 (Alt: Nehemiah 7:72)" (Neh 7:72-8:3, 8:9-10) | 2 | 0..533 | 20,393 | byte for byte |
+| 17 | the same row > "Haftarah Rosh Hashanah Day 2" (Jer 31:1-19) | 1 | 0..1219 | 46,317 | byte for byte |
+- All seventeen byte for byte at the first run, each the size the request predicted. No rule, no code change.
+- No blessing in any string. Each call's sentences are exactly its sections' verses (counted against readings.jsonl; item 16 sums both
+  sections), and each closes with the final JH, as every earlier haftarah golden.
+- The Eichah melody (items 9 and 10, Isa 1:1-27 sung two ways): Binder has no Eichah style, so item 9's "Eichah Melody:" row stays on its
+  default Spiro (as the shot shows; chosenStyle falls back to it: pinned). Verse by verse the two strings are equal on 1:1 (marks 0..68,
+  mark for mark; 1:2's first word too, they part at mark 70) and on 1:27 (Binder's standard melody in both, the H19 ends) and differ on every verse 1:2-26 (pinned). Item 9's line
+  without its Eichah melody sings item 10 byte for byte; with Rosen/JTS's Eichah melody it is not item 9, and with Spiro's "No detours"
+  it is item 9 (that version differs on Eichah 3 alone) (pinned). Item 9's 1:2-26 is b101-3's
+  (Common Melody with the same Spiro Eichah melody) verse for verse, and its 1:1 and 1:27 are not (pinned); our Common Melody call of the
+  line is still b101-3 byte for byte.
+- Shared verses, pinned equal mark for mark (and the same header): item 2 is item 1's marks 0..1202, all of Jer 32:6-21 (0..1156) and Jer
+  32:22 up to the rest before its closing cadence (mark 1203 differs). No other new string shares a verse with an older golden (a scan
+  of every golden's verses).
+- Picker: each row's groups as shown (Rosh Hashanah's Torah list scrolled, its first line above the fold; the haftarah line "Haftarah:
+  Haftarh Rosh Hashanah Day 2 (Alt: Isaiah 55:6)" as written), each Details pane (Rosh Hashanah's names the line alone) and tab row
+  ("Section 1"/"Section 2"; "1Sa. 11:14-12:22", "Neh. 7:72-8:3"), the left list's rows around each (book headers left out). Every
+  captured line is on Annual and every Triennial year with the same tabs. Range red: the default range on 21-Dec, the neighbouring
+  offsets, each list a year on or back, each off-default row absent from the default range, and item 8's row Israel's alone (the
+  Diaspora reads Balak on 16-Jul-2022).
+- Reds (speak-b216): each golden against Common Melody and Spiro, against every other line of its row (all groups) and a one-byte
+  change. No neighbour of the same row sings a captured string (SAME empty); no older golden equals a new one.
+- The gate was seen red on a sabotage (b216-9's golden one byte changed at byte 20000, written over the golden in python and written
+  back: 4 of 59 failed: its positive control, its byte gate, the items 9/10 pin and the red check's one-byte pin), and green on the
+  restored golden (59 of 59; sha256 re-checked).
+- Older pins: five reds naming Binder moved (each 0 verses in the new melody): the b88 block's Jer 32:6-27 (b216-1), the b93 block's and
+  the b123 block's Nasso haftarah (b216-4) and the b98 block's Shoftim haftarah (b216-13) to Spiro; the b159 block's Chukkat haftarah
+  (b216-7) to Weisberg, since Spiro already has it whole.
+  The AX-coda scan (syllables-shewa-psalms) is unchanged: no new golden has a sounded AX coda.
+- Test runs (on origin/main db241c7): speak-b216, speak-b101 (its golden is pinned here), mobile-validation, mobile-validation-index,
+  mobile-info*, last-fix, verify-plan-*, the syllables scans and every test that scans the goldens (instr-b63, prayers-speak,
+  speak-b40/57/58/59/62/65, speak-tutor, speak-b187..b215): 51 files, 2651 passed, 1 skipped. The first run of speak-b216 alone failed one
+  pin of mine (1:2's first mark is the same note in both D'varim lines: the strings part at mark 70), fixed in the test; then Spiro's
+  "No detours" Eichah style was found to sing item 9 too and is pinned equal.
+- Validation index regenerated (on db241c7; --check-inputs clean after the last test edit): 1037 of 1037 offered readings verified, by
+  capture 764 unchanged (catalogue 1075 of 1075, by capture 801 unchanged: every line was already whole by capture in Common Melody),
+  verses 10914 unchanged. Index entries whole in Binder 1083 -> 1100 (+17, the seventeen lines, none lost); Common Melody 1121 unchanged.
+  Floor pins (mobile-validation.test.ts, the b216 block): red on main's index (3 of 4 tests; the front page floor passes on both), green
+  on this one.
+- Verify plan (scripts/verify-plan.ts --no-pending, today 2026-12-16): before, a clean checkout of origin/main db241c7 (after b215):
+  Binder 811 of 846 (CONTROL (h): index 811, model 811), Common Melody 843 of 846. After, a clean checkout of this branch's a8301db (on
+  the same base): Binder 828 of 846 (CONTROL (h): index 828, model 828): +17, exactly the request's +17 (812 -> 829 there, which counted
+  one more on its base). Common Melody 843 of 846 unchanged. Phase 3 now 16 captures, 2.9 reference h, to 844 of 846. Measured once, on the
+  starting base.
+- Matrix: EX 349, IG 25, NC 26 of 400 (speech EX 100, picker EX 18), unchanged (the request listed no speech cell); self-check OK.
+  last-fix.json unchanged (no rule).
+
 ## 2026-12-23 reference batch 215: verify plan phase 3 (Binder batch 20), seventeen haftarot of Exodus and Leviticus whole in Binder, all byte for byte at once (794 -> 811 of 846) (speech; shots/b215, SHA256SUMS checked)
 Batch 20 of phase 3 of the verify plan (docs/verify-plan.md: full coverage in "Ashkenazic - Binder"). TT6 6.0.422 under Wine, a fresh
 launch per capture, defaults (Accent blank), every tab ticked, "Ashkenazic - Binder" set in What you hear on the Haftarah list (all

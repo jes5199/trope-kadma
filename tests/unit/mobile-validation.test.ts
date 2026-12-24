@@ -474,7 +474,7 @@ describe('rangeBadge: the rule', () => {
 describe('the committed index on custom ranges (Common Melody)', () => {
   // reference b64: the five ranges the original was recorded playing as custom readings (was: GEN.1.1-1.1 Not verified, 0/1,
   // since Gen 1:1 alone closes with END_OF_ALIYAH and no capture sang it so; the other four Verified verse by verse)
-  it('the five b64 ranges, the three b67 ranges, the fifteen b68 ranges, the b69 one, the two qa1 ones, the qa2 one, the qa3 one and the three qa4 ones and the b83, b84, b88, b106b, b108a, b111a, b118a, b128, b129, b130, b131, b135, b136, b137, b140, b141, b142, b143, b148, b149, b150, b154, b155, b156, b166, b167, b171, b177, b186 and b189 ones are Verified by a capture of the range itself', () => {
+  it('the five b64 ranges, the three b67 ranges, the fifteen b68 ranges, the b69 one, the two qa1 ones, the qa2 one, the qa3 one and the three qa4 ones and the b83, b84, b88, b106b, b108a, b111a, b118a, b128, b129, b130, b131, b135, b136, b137, b140, b141, b142, b143, b148, b149, b150, b154, b155, b156, b166, b167, b171, b177, b186, b189 and b218 ones are Verified by a capture of the range itself', () => {
     expect(index.ranges?.[`Torah|${CM}`]).toEqual({ 'DEU34:10-34:12': 'all', 'GEN1:1-1:1': 'all', 'GEN1:1-1:5': 'all', 'GEN1:29-2:3': 'all', 'GEN1:5-1:5': 'all',
       'GEN43:29-43:29': 'all', 'NUM8:4-8:4': 'all',
       'GEN41:24-41:24': 'all', 'GEN41:43-41:43': 'all', 'GEN41:57-41:57': 'all', 'GEN42:5-42:5': 'all', 'GEN42:28-42:28': 'all', 'GEN42:38-42:38': 'all',
@@ -490,7 +490,9 @@ describe('the committed index on custom ranges (Common Melody)', () => {
       'LEV13:8-13:8': 'all', 'LEV13:23-13:24': 'all', 'LEV13:28-13:29': 'all', 'LEV25:50-25:51': 'all',
       'EXO27:16-27:17': 'all', 'EXO14:4-14:5': 'all', 'EXO14:20-14:20': 'all',
       'NUM29:34-29:35': 'all', 'EXO26:25-26:26': 'all', 'LEV2:13-2:14': 'all', 'EXO25:33-25:34': 'all', 'LEV5:19-5:20': 'all', 'NUM33:3-33:4': 'all',
-      'LEV4:21-4:22': 'all', 'DEU1:28-1:28': 'all', 'EXO25:30-25:31': 'all', 'EXO27:8-27:9': 'all', 'LEV5:10-5:11': 'all' });
+      'LEV4:21-4:22': 'all', 'DEU1:28-1:28': 'all', 'EXO25:30-25:31': 'all', 'EXO27:8-27:9': 'all', 'LEV5:10-5:11': 'all', 'GEN50:21-50:21': 'all' });
+    // reference b218 1: custom Torah, Rishon GEN50:21-50:21 (speak-b218), the verse of Yom Kippur's E44 line (Alt. Mishk. Hanefesh)
+    expect(rangeBadge(index, customCatalog([{ name: 'r', type: 'torah', slots: { KOHEN: 'GEN50:21-50:21' } }])[0].options[0], CM)).toMatchObject({ level: 'verified', n: 1, m: 1, checked: true, by: 'capture' });
     // reference b189 4: custom Torah, Rishon LEV5:10-5:11 (speak-b189). It joins two verses that Vayikra's captured line (b189 3) splits at
     // a tab end: 5:10|5:11 (Shishi|Shvii)
     expect(rangeBadge(index, customCatalog([{ name: 'r', type: 'torah', slots: { KOHEN: 'LEV5:10-5:11' } }])[0].options[0], CM)).toMatchObject({ level: 'verified', n: 2, m: 2, checked: true, by: 'capture' });
@@ -959,9 +961,10 @@ describe('the committed index on the b88 readings', () => {
   it('the custom range EXO20:12-20:14 (b88-8, the first capture of Exo 20:13) is listed as captured whole in Common Melody', () => {
     expect(index.ranges?.[`Torah|${CM}`]?.['EXO20:12-20:14']).toBe('all');
   });
-  // b148 captured Jer 32:6-27 in Common Melody, so this red names Binder (uncaptured)
-  it('red: the haftarah captures credit their own melody only, not Binder', () => {
-    expect(badgeOf('Haftarah', 'JER32:6-32:27', 'ashkenazic-binder').level).not.toBe('verified');
+  // b148 captured Jer 32:6-27 in Common Melody, so this red named Binder (uncaptured), and names Spiro since reference b216-1 captured it in
+  // Binder (Spiro 0 of its 22 verses)
+  it('red: the haftarah captures credit their own melody only, not Spiro', () => {
+    expect(badgeOf('Haftarah', 'JER32:6-32:27', 'ashkenazic-spiro').level).not.toBe('verified');
     expect(badgeOf('Haftarah', '1KI8:54-9:1', GASTER).level).not.toBe('verified');
   });
   // a floor, not an equality: main's index before b88 had 864, 477, 7264
@@ -1172,10 +1175,11 @@ describe('the committed index on the b93 readings', () => {
     expect(index.readings["Sh'mini~4"].s[IDEL]).toBe(41);
     expect(index.readings["Sh'mini~6"].s[IDEL]).toBe(47);
   });
-  // b148 captured Nasso~11 in Common Melody, so this red names Binder (uncaptured)
-  it('red: a capture credits its own melody only (Emor~10 in Schubert, Nasso~11 in Binder, Pesach~29 in Kreinces)', () => {
+  // b148 captured Nasso~11 in Common Melody, so this red named Binder (uncaptured), and names Spiro since reference b216-4 captured it in
+  // Binder (Spiro 0 of its 24 verses)
+  it('red: a capture credits its own melody only (Emor~10 in Schubert, Nasso~11 in Spiro, Pesach~29 in Kreinces)', () => {
     expect(at('Emor', 'EZE44:15-44:31', SCHUBERT_QA4).level).not.toBe('verified');
-    expect(at('Nasso', 'JUD13:2-13:25', 'ashkenazic-binder').level).not.toBe('verified');
+    expect(at('Nasso', 'JUD13:2-13:25', 'ashkenazic-spiro').level).not.toBe('verified');
     expect(at('Pesach', '2KI23:1-23:9 2KI23:21-23:25', KREI).level).not.toBe('verified');
   });
   // a floor, not an equality: main's index before b93 had 909, 512, 7656
@@ -1306,10 +1310,11 @@ describe('the committed index on the b96 readings', () => {
   it('b96-6: Tehillim by Chapter 37 ("Tehillim by Chapter~36") is fully Verified by capture in Syrian, 40 of 40 (main had 39: 37:1 opens the call)', () => {
     expect(at('Tehillim by Chapter', 'PSA37:1-37:40', SYRIAN)).toMatchObject({ id: 'Tehillim by Chapter~36', level: 'verified', n: 40, m: 40, by: 'capture' });
   });
-  // Pesach Day 8 (ISA10:32-12:6) was red in Common Melody until reference b146 captured it in Common Melody (speak-b146 2): now red in Binder
+  // Pesach Day 8 (ISA10:32-12:6) was red in Common Melody until reference b146 captured it in Common Melody (speak-b146 2): then red in Binder,
+  // and in Spiro since reference b217-8 captured it in Binder (Spiro 0 of its 25 verses)
   it('red: a capture credits its own melody only (each item in another melody is not Verified)', () => {
     expect(at("B'midbar", 'HOS2:1-2:22', CHABAD).level).not.toBe('verified');
-    expect(at('Pesach', 'ISA10:32-12:6', 'ashkenazic-binder').level).not.toBe('verified');
+    expect(at('Pesach', 'ISA10:32-12:6', 'ashkenazic-spiro').level).not.toBe('verified');
     expect(at('Ki Tavo', 'ISA60:1-60:22', SCHUBERT_QA4).level).not.toBe('verified');
     // Mishpatim's haftarah was red in Common Melody until reference b147 captured it in Common Melody (speak-b147 1): then red in Binder,
     // and in Spiro since reference b215-8 captured it in Binder (Spiro 0 of its 17 verses)
@@ -1614,11 +1619,12 @@ describe('the committed index on the b98 readings', () => {
   // Pesach Day 1's and Shoftim's haftarot were red in Common Melody until reference b146 captured both in Common Melody (speak-b146 7, 6):
   // now red in Binder; Ki Teitzei year 2 likewise until reference b153 (speak-b153 3): now red in Binder; Vayigash "Shabbat" likewise until
   // reference b188 (speak-b188 2): now red in Binder, and in Spiro since reference b209-5 captured it in Binder; Ki Teitzei year 2 in Spiro since
-  // reference b213-7 captured it in Binder
-  it('red: a capture credits its own melody only (the haftarot in Binder, Vayigash "Shabbat" and Ki Teitzei year 2 in Spiro, are not Verified)', () => {
+  // reference b213-7 captured it in Binder; Shoftim's haftarah in Spiro since reference b216-13 captured it in Binder (Spiro 0 of its 24 verses); Pesach
+  // Day 1's haftarah in Spiro since reference b217-6 captured it in Binder (Spiro 0 of its 19 verses)
+  it('red: a capture credits its own melody only (Pesach Day 1\'s and Shoftim\'s haftarot, Vayigash "Shabbat" and Ki Teitzei year 2 in Spiro, are not Verified)', () => {
     expect(at('Vayigash', 'Shabbat', 'ashkenazic-spiro').level).not.toBe('verified');
-    expect(at('Pesach', 'JOS3:5-3:7 JOS5:2-5:15 JOS6:1-6:1 JOS6:27-6:27', 'ashkenazic-binder').level).not.toBe('verified');
-    expect(at('Shoftim', 'ISA51:12-52:12', 'ashkenazic-binder').level).not.toBe('verified');
+    expect(at('Pesach', 'JOS3:5-3:7 JOS5:2-5:15 JOS6:1-6:1 JOS6:27-6:27', 'ashkenazic-spiro').level).not.toBe('verified');
+    expect(at('Shoftim', 'ISA51:12-52:12', 'ashkenazic-spiro').level).not.toBe('verified');
     expect(at('Ki Teitzei', 'Shabbat Triennial year 2', 'ashkenazic-spiro').level).not.toBe('verified');
   });
   // a floor, not an equality: main's index before b98 (after b101) had 980, 559, 8904
@@ -2425,7 +2431,7 @@ describe('the committed index on the b123 readings', () => {
   it('red: a capture credits its own melody only', () => {
     expect(at('Mattot+Masei', "Shabbat afternoon (D'varim)", PROPIS).level).not.toBe('verified');
     expect(at("B'har", 'Chabad', 'ashkenazic-spiro').level).not.toBe('verified');
-    expect(at('Nasso', 'Haftarah', 'ashkenazic-binder').level).not.toBe('verified'); // b148 captured it in Common Melody
+    expect(at('Nasso', 'Haftarah', 'ashkenazic-spiro').level).not.toBe('verified'); // b148 captured it in Common Melody, b216-4 in Binder
   });
   // a floor, not an equality: main's index before b123 (after R-QAMATS-NUN-MAQAF) had 1070, 628, 10863; b123 adds no new reading
   it('the front page count: at least 1070 of 1075 readings verified, 628 by a capture of the reading itself, 10863 verses (after b123)', () => {
@@ -3350,10 +3356,16 @@ describe('the committed index on the b143 readings', () => {
       expect(r.m > 0 && r.s[CM] === r.m, k).toBe(true);
     }
   });
-  it('item 7 (deliberate known diff): Yom Kippur "Minchah-Standard Melody (Alt. Mishk. Hanefesh)" is 12 of 13 in Common Melody, all but Gen 50:21 (the original never sang it as the end of Sheini)', () => {
+  // item 7 was 12 of 13 in Common Melody, all but Gen 50:21 (the original never sang it as the end of Sheini), until reference b218-1
+  // captured Gen 50:21 alone (custom Rishon) in Common Melody: whole by its verses' witnesses since, b143-7 staying a known diff (E44);
+  // the red moves to Spiro (no plan phase targets it)
+  it('item 7 (deliberate known diff): Yom Kippur "Minchah-Standard Melody (Alt. Mishk. Hanefesh)" is 13 of 13 in Common Melody since b218-1 (Gen 50:21 alone); not whole in Spiro', () => {
     const [b] = all('Yom Kippur', 'Minchah-Standard Melody (Alt. Mishk. Hanefesh)');
-    expect([b.n, b.m]).toEqual([12, 13]);
-    expect(b.level).toBe('partial');
+    expect([b.n, b.m]).toEqual([13, 13]);
+    expect(b.level).toBe('verified');
+    const [sp] = all('Yom Kippur', 'Minchah-Standard Melody (Alt. Mishk. Hanefesh)', undefined, 'ashkenazic-spiro');
+    expect(sp.m).toBe(13);
+    expect(sp.n === sp.m).toBe(false);
   });
   // a floor, not an equality: main's index before b143 (after b142) had 1037 of 1037 offered (662 by capture), catalogue
   // 695, 10914 verses; b143's two catalogue readings were already verified by a capture of themselves in Idelsohn, so these stay
@@ -4190,8 +4202,8 @@ describe('the committed index on the b159 readings', () => {
     }
     // red: a melody not captured for the line is not whole in it: Binder, and Spiro for Lech L'cha year 1 (was Binder; reference b200-10
     // captured it in Binder; the rest since reference b207-14 made B'reisheet~4 whole in Binder; Chukkat's
-    // haftarah is whole in Spiro by its own captures, so it keeps Binder)
-    for (const [row, i] of CAPTURED) expect(whole(badge(row, i, row === 'Chukkat' ? 'ashkenazic-binder' : 'ashkenazic-spiro')), `${row}~${i}`).toBe(false);
+    // haftarah is whole in Spiro by its own captures, so it kept Binder until reference b216-7 captured it in Binder: now Weisberg, 0 of 33)
+    for (const [row, i] of CAPTURED) expect(whole(badge(row, i, row === 'Chukkat' ? 'ashkenazic-weisberg' : 'ashkenazic-spiro')), `${row}~${i}`).toBe(false);
   });
   it("4 index entries whole in Common Melody that main's index had not (Chukkat 0 -> 33 of 33, Balak~25 35 -> 38, B'reisheet~4 35 -> 40, Lech L'cha~2 13 -> 38)", () => {
     for (const [k, before] of Object.entries(BEFORE)) {
@@ -7317,13 +7329,19 @@ describe('the committed index on the b214 readings', () => {
     }
   });
   // item 1: the original sings Gen 50:22-26 twice (its malformed Sheini, E44); ours sings the reading once, so the golden is not
-  // our call and the line stays short of whole in Binder, as b143-7 left it in Common Melody
-  it('Yom Kippur "Minchah-Standard Melody (Alt. Mishk. Hanefesh)" (the known diff, E44): not whole in Binder nor in Common Melody', () => {
+  // our call and the line stayed short of whole in Binder (12 of 13: Gen 50:21 unwitnessed), as b143-7 left it in Common Melody.
+  // Reference b217-16 then captured Gen 50:21 alone (custom Rishon) in Binder: the line is whole in Binder by its verses' witnesses, not
+  // by b214-1. Reference b218-1 then captured Gen 50:21 alone in Common Melody: whole there too since, by the verse witnesses, not by
+  // b143-7; still not whole in Spiro (no plan phase targets it)
+  it('Yom Kippur "Minchah-Standard Melody (Alt. Mishk. Hanefesh)" (the known diff, E44): whole in Binder since b217-16 and in Common Melody since b218-1, not in Spiro', () => {
     const o = sedrot.find((x) => x.name === 'Yom Kippur')!.options[16];
     expect([o.name, o.parts[1].raw]).toEqual(['Minchah-Standard Melody (Alt. Mishk. Hanefesh)', 'GEN50:18-GEN50:21']);
     expect(index.readings['Yom Kippur~16']).toMatchObject({ m: 13 });
-    expect(whole(badge('Yom Kippur', 16, BND))).toBe(false);
-    expect(whole(badge('Yom Kippur', 16, 'ashkenazic-common-melody'))).toBe(false);
+    expect(whole(badge('Yom Kippur', 16, BND))).toBe(true);
+    expect(index.ranges?.['Torah|ashkenazic-binder']?.['GEN50:21-50:21']).toBe('all');
+    expect(whole(badge('Yom Kippur', 16, 'ashkenazic-common-melody'))).toBe(true);
+    expect(index.ranges?.['Torah|ashkenazic-common-melody']?.['GEN50:21-50:21']).toBe('all');
+    expect(whole(badge('Yom Kippur', 16, 'ashkenazic-spiro'))).toBe(false);
   });
   // a floor, not an equality: main's index before b214 (after b213) had 1037 of 1037 offered (764 by capture), catalogue 801,
   // 10914 verses, 1050 entries whole in Binder, 1121 in Common Melody. Every b214 line was already whole by capture in Common
@@ -7398,5 +7416,184 @@ describe('the committed index on the b215 readings', () => {
     const n = (s: string) => Object.values(index.readings).filter((r) => r.m > 0 && r.s[s] === r.m).length;
     expect(n(BND)).toBeGreaterThanOrEqual(1083);
     expect(n(CM)).toBeGreaterThanOrEqual(1121);
+  });
+});
+
+// reference b216: verify plan phase 3 (speak-b216): seventeen haftarot of Numbers, Deuteronomy and Rosh Hashanah whole in "Ashkenazic -
+// Binder": B'har (two), B'midbar, Nasso, Sh'lach, Korach, Chukkat, Pinchas (Before 17th of Tammuz, In Israel), D'varim (Eichah melody and
+// standard), Va'etchanan, Eikev, Shoftim, Ki Tavo, Rosh Hashanah (Day 1, its Nehemiah alternative, Day 2). All seventeen byte for byte.
+describe('the committed index on the b216 readings', () => {
+  const BND = 'ashkenazic-binder', SPIRO = 'ashkenazic-spiro', WEIS = 'ashkenazic-weisberg';
+  const whole = (b: { n: number; m: number }) => b.n === b.m && b.m > 0;
+  const badge = (row: string, i: number, style: string) => {
+    const r = sedrot.find((x) => x.name === row)!;
+    return badgeFor(index, encodeReadingId({ kind: 'catalog', reading: row, optionIdx: i }), optionRows(r.options[i]), style);
+  };
+  const key = (row: string, i: number) => (i === 0 ? row : `${row}~${i}`);
+  // the seventeen catalogue lines captured byte for byte, by option index (pinned to their names and first ranges: a positive control
+  // on the referent), with their verse counts; on main's index before b216 none had a verse in Binder. The red melody is Spiro (no
+  // plan phase targets it; none of the seventeen has a verse there) but for Chukkat's haftarah, whole in Spiro by its own captures:
+  // Weisberg (0 of 33)
+  const CAPTURED = [["B'har", 14, 'Most Ashkenazim and Sephardim', 'JER32:6-32:27', 22], ["B'har", 15, 'Chabad', 'JER32:6-32:22', 17],
+    ["B'midbar", 11, 'Haftarah', 'HOS2:1-2:22', 22], ['Nasso', 11, 'Haftarah', 'JUD13:2-13:25', 24], ["Sh'lach", 10, 'Haftarah', 'JOS2:1-2:24', 24],
+    ['Korach', 10, 'Haftarah', '1SA11:14-12:22', 24], ['Chukkat', 0, 'Haftarah', 'JUD11:1-11:33', 33],
+    ['Pinchas', 11, 'Before 17th of Tammuz', '1KI18:46-19:21', 22], ["D'varim", 11, 'Haftarah - Eichah Melody', 'ISA1:1-1:27', 27],
+    ["D'varim", 12, 'Haftarah - Standard melody', 'ISA1:1-1:27', 27], ["Va'etchanan", 10, 'Haftarah', 'ISA40:1-40:26', 26],
+    ['Eikev', 10, 'Haftarah', 'ISA49:14-51:3', 27], ['Shoftim', 10, 'Haftarah', 'ISA51:12-52:12', 24], ['Ki Tavo', 10, 'Haftarah', 'ISA60:1-60:22', 22],
+    ['Rosh Hashanah', 12, 'Haftarah Rosh Hashanah Day 1', '1SA1:1-2:10', 38], ['Rosh Hashanah', 13, 'Haftarah Rosh Hashanah Day 1 (Alt: Nehemiah 7:72)', 'NEH7:72-8:3', 6],
+    ['Rosh Hashanah', 14, 'Haftarah Rosh Hashanah Day 2', 'JER31:1-31:19', 19]] as const;
+  it('the seventeen captures: each line whole in Binder, by capture; not whole in Spiro (Chukkat: Weisberg)', () => {
+    expect(CAPTURED.length).toBe(17);
+    for (const [row, i, name, first] of CAPTURED) {
+      const o = sedrot.find((x) => x.name === row)!.options[i];
+      expect([o.name, o.parts[0].raw], key(row, i)).toEqual([name, first]);
+      const b = badge(row, i, BND);
+      expect(whole(b), key(row, i)).toBe(true);
+      expect(b, key(row, i)).toMatchObject({ level: 'verified', by: 'capture' });
+      expect(whole(badge(row, i, row === 'Chukkat' ? WEIS : SPIRO)), `${key(row, i)} red`).toBe(false);
+    }
+    // positive control on the Chukkat exception: it is whole in Spiro
+    expect(whole(badge('Chukkat', 0, SPIRO))).toBe(true);
+  });
+  it("in Binder on main's index before b216: none had a verse; now every verse", () => {
+    for (const [row, i, , , m] of CAPTURED) {
+      const k = key(row, i);
+      expect(index.readings[k], k).toMatchObject({ m });
+      expect(index.readings[k].s[BND], k).toBe(m);
+    }
+  });
+  // a floor, not an equality: main's index before b216 (after b215) had 1037 of 1037 offered (764 by capture), catalogue 801,
+  // 10914 verses, 1083 entries whole in Binder, 1121 in Common Melody. Every b216 line was already whole by capture in Common
+  // Melody, so the by-capture counts do not move.
+  it('the front page count: 1037 of 1037 offered, at least 764 by capture (catalogue 801), 10914 verses (after b216)', () => {
+    const st = index.stats!;
+    expect([st.verified, st.total]).toEqual([1037, 1037]);
+    expect(st.byCapture).toBeGreaterThanOrEqual(764);
+    expect(st.catalogue!.byCapture).toBeGreaterThanOrEqual(801);
+    expect(st.verses).toBeGreaterThanOrEqual(10914);
+  });
+  it('index entries whole in Binder: at least 1100 (1083 before b216, after b215: +17, the seventeen lines, none lost); Common Melody at least 1121', () => {
+    const CM = 'ashkenazic-common-melody';
+    const n = (s: string) => Object.values(index.readings).filter((r) => r.m > 0 && r.s[s] === r.m).length;
+    expect(n(BND)).toBeGreaterThanOrEqual(1100);
+    expect(n(CM)).toBeGreaterThanOrEqual(1121);
+  });
+});
+
+// reference b217: verify plan phase 3, the last Binder batch (speak-b217): twelve festival haftarot whole in "Ashkenazic - Binder" (Rosh
+// Hashanah's Isaiah 55 alternative, Sukkot Day 1 and Shabbat Chol Hamoed, Sh'mini Atzeret's two Diaspora lines, Pesach Days 1, 2 and 8,
+// Shavuot Days 1 and 2, Tisha B'Av Shacharit's Standard and Eichah lines) and four custom Torah ranges in Binder (GEN1:3, EXO23:25-26,
+// LEV5:10-11, GEN50:21), each the one verse or two a catalogue line lacked in Binder. All sixteen byte for byte.
+describe('the committed index on the b217 readings', () => {
+  const BND = 'ashkenazic-binder', SPIRO = 'ashkenazic-spiro', CM = 'ashkenazic-common-melody';
+  const whole = (b: { n: number; m: number }) => b.n === b.m && b.m > 0;
+  const badge = (row: string, i: number, style: string) => {
+    const r = sedrot.find((x) => x.name === row)!;
+    return badgeFor(index, encodeReadingId({ kind: 'catalog', reading: row, optionIdx: i }), optionRows(r.options[i]), style);
+  };
+  const key = (row: string, i: number) => (i === 0 ? row : `${row}~${i}`);
+  // the twelve haftarah lines captured byte for byte, by option index (pinned to their names and first ranges: a positive control on
+  // the referent), with their verse counts and their Binder verses on main's index before b217 (Rosh Hashanah's 55:6-12 by b197-1,
+  // Tisha B'Av's 9:22-23 by b206-17). The red melody is Spiro (no plan phase targets it; none of the twelve has a verse there)
+  const CAPTURED = [['Rosh Hashanah', 15, 'Haftarah: Haftarh Rosh Hashanah Day 2 (Alt: Isaiah 55:6)', 'ISA55:6-55:13', 8, 7],
+    ['Sukkot', 30, 'Haftarah: Sukkot Day 1', 'ZEC14:1-14:21', 21, 0], ['Sukkot', 32, 'Haftarah: Sukkot Shabbat Chol Hamoed', 'EZE38:18-39:16', 22, 0],
+    ["Sh'mini Atzeret", 7, "Haftarah: Haftarat Sh'mini Atzeret-Diaspora: Most Ashkenazim", '1KI8:54-9:1', 14, 0],
+    ["Sh'mini Atzeret", 8, "Haftarah: Haftarat Sh'mini Atzeret-Diaspora: Sephardim and Chabad", '1KI8:54-8:66', 13, 0],
+    ['Pesach', 28, 'Haftarah: Pesach Day 1', 'JOS3:5-3:7', 19, 0], ['Pesach', 29, 'Haftarah: Pesach Day 2', '2KI23:1-23:9', 14, 0],
+    ['Pesach', 36, 'Haftarah: Pesach Day 8', 'ISA10:32-12:6', 25, 0], ['Shavuot', 6, 'Haftarah Day 1', 'EZE1:1-1:28', 29, 0],
+    ['Shavuot', 7, 'Haftarah Day 2', 'HAB2:20-2:20', 20, 0], ["Tisha B'Av", 2, "Haftarah: Haftarat Tisha B'Av-Shacharit-Standard Melody", 'JER8:13-9:23', 34, 2],
+    ["Tisha B'Av", 3, "Haftarah: Haftarat Tisha B'Av-Shacharit-Eichah Melody", 'JER8:13-9:23', 34, 2]] as const;
+  // the four lines the custom ranges complete in Binder (each one verse short on main's index): [row, option, name, verses, Binder before].
+  // Yom Kippur~16 (E44) is whole in Common Melody too since reference b218-1 (the b218 block); here only its Binder credit is pinned
+  const COMPLETED = [['Demo - Torah', 0, "Demo - B'reisheet", 3, 2], ['Mishpatim', 1, 'Shabbat', 125, 124], ['Vayikra', 1, 'Shabbat', 118, 117],
+    ['Yom Kippur', 16, 'Minchah-Standard Melody (Alt. Mishk. Hanefesh)', 13, 12]] as const;
+  it('the twelve captures: each line whole in Binder, by capture; not whole in Spiro', () => {
+    expect(CAPTURED.length).toBe(12);
+    for (const [row, i, name, first] of CAPTURED) {
+      const o = sedrot.find((x) => x.name === row)!.options[i];
+      expect([o.name.trim(), o.parts[0].raw], key(row, i)).toEqual([name.replace(/^Haftarah: /, ''), first]);
+      const b = badge(row, i, BND);
+      expect(whole(b), key(row, i)).toBe(true);
+      expect(b, key(row, i)).toMatchObject({ level: 'verified', by: 'capture' });
+      expect(whole(badge(row, i, SPIRO)), `${key(row, i)} red`).toBe(false);
+    }
+  });
+  it("in Binder on main's index before b217: short (0 verses but Rosh Hashanah's 7 and Tisha B'Av's 2); now every verse", () => {
+    for (const [row, i, , , m, before] of CAPTURED) {
+      const k = key(row, i);
+      expect(index.readings[k], k).toMatchObject({ m });
+      expect(before, k).toBeLessThan(m);
+      expect(index.readings[k].s[BND], k).toBe(m);
+    }
+  });
+  it("the custom ranges: captured whole in Binder, each completing a line one verse short (Demo B'reisheet, Mishpatim and Vayikra \"Shabbat\", Yom Kippur's E44 line)", () => {
+    for (const r of ['GEN1:3-1:3', 'EXO23:25-23:26', 'LEV5:10-5:11', 'GEN50:21-50:21']) expect(index.ranges?.[`Torah|${BND}`]?.[r], r).toBe('all');
+    // red: a range one verse wider is not captured in Binder
+    expect(index.ranges?.[`Torah|${BND}`]?.['EXO23:24-23:26']).toBeUndefined();
+    for (const [row, i, name, m, before] of COMPLETED) {
+      const o = sedrot.find((x) => x.name === row)!.options[i];
+      expect(o.name.trim(), key(row, i)).toBe(name);
+      expect(index.readings[key(row, i)], key(row, i)).toMatchObject({ m });
+      expect(before + 1, key(row, i)).toBe(m);
+      expect(index.readings[key(row, i)].s[BND], key(row, i)).toBe(m);
+      expect(whole(badge(row, i, BND)), key(row, i)).toBe(true);
+      expect(whole(badge(row, i, SPIRO)), `${key(row, i)} red`).toBe(false);
+    }
+  });
+  // a floor, not an equality: main's index before b217 (after b216) had 1037 of 1037 offered (764 by capture), catalogue 801,
+  // 10914 verses, 1100 entries whole in Binder, 1121 in Common Melody
+  it('the front page count: 1037 of 1037 offered, at least 766 by capture (catalogue 803), 10914 verses (after b217)', () => {
+    const st = index.stats!;
+    expect([st.verified, st.total]).toEqual([1037, 1037]);
+    expect(st.byCapture).toBeGreaterThanOrEqual(766);
+    expect(st.catalogue!.byCapture).toBeGreaterThanOrEqual(803);
+    expect(st.verses).toBeGreaterThanOrEqual(10914);
+  });
+  it('index entries whole in Binder: at least 1122 (1100 before b217, after b216: +22, none lost); Common Melody at least 1121', () => {
+    const n = (s: string) => Object.values(index.readings).filter((r) => r.m > 0 && r.s[s] === r.m).length;
+    expect(n(BND)).toBeGreaterThanOrEqual(1122);
+    expect(n(CM)).toBeGreaterThanOrEqual(1121);
+  });
+});
+
+// reference b218: the last reachable Common Melody reading (speak-b218): a custom Torah reading, Rishon = GEN50:21 alone, in "Ashkenazic -
+// Common Melody", byte for byte. With it Yom Kippur "Minchah-Standard Melody (Alt. Mishk. Hanefesh)" (E44, sung once by us) has a
+// byte-exact Common Melody witness for every verse, so the index counts it whole there (13 of 13, was 12), as b217-16 did in Binder.
+describe('the committed index on the b218 readings', () => {
+  const BND = 'ashkenazic-binder', SPIRO = 'ashkenazic-spiro', CM = 'ashkenazic-common-melody';
+  const whole = (b: { n: number; m: number }) => b.n === b.m && b.m > 0;
+  const badge = (row: string, i: number, style: string) => {
+    const r = sedrot.find((x) => x.name === row)!;
+    return badgeFor(index, encodeReadingId({ kind: 'catalog', reading: row, optionIdx: i }), optionRows(r.options[i]), style);
+  };
+  it('the custom range GEN50:21 is captured whole in Common Melody; a range one verse wider is not', () => {
+    expect(index.ranges?.[`Torah|${CM}`]?.['GEN50:21-50:21']).toBe('all');
+    expect(index.ranges?.[`Torah|${CM}`]?.['GEN50:20-50:21']).toBeUndefined();
+    expect(index.ranges?.[`Torah|${SPIRO}`]?.['GEN50:21-50:21']).toBeUndefined();
+  });
+  it('Yom Kippur~16 (E44): every verse in Common Melody (13 of 13; 12 on main before b218), whole in Binder too, not whole in Spiro', () => {
+    const o = sedrot.find((x) => x.name === 'Yom Kippur')!.options[16];
+    expect(o.name.trim()).toBe('Minchah-Standard Melody (Alt. Mishk. Hanefesh)');
+    expect(index.readings['Yom Kippur~16']).toMatchObject({ m: 13 });
+    expect(index.readings['Yom Kippur~16'].s[CM]).toBe(13);
+    expect(whole(badge('Yom Kippur', 16, CM))).toBe(true);
+    expect(badge('Yom Kippur', 16, CM)).toMatchObject({ level: 'verified' });
+    expect(whole(badge('Yom Kippur', 16, BND))).toBe(true);
+    expect(whole(badge('Yom Kippur', 16, SPIRO))).toBe(false);
+  });
+  // a floor, not an equality: main's index before b218 (after b217) had 1037 of 1037 offered (766 by capture), catalogue 803,
+  // 10914 verses, 1122 entries whole in Binder, 1121 in Common Melody. Yom Kippur~16 was already Verified by capture on the front page
+  // (whole in Binder and in Moroccan (Idelsohn)), so the front-page counts do not move.
+  it('the front page count: 1037 of 1037 offered, at least 766 by capture (catalogue 803), 10914 verses (after b218)', () => {
+    const st = index.stats!;
+    expect([st.verified, st.total]).toEqual([1037, 1037]);
+    expect(st.byCapture).toBeGreaterThanOrEqual(766);
+    expect(st.catalogue!.byCapture).toBeGreaterThanOrEqual(803);
+    expect(st.verses).toBeGreaterThanOrEqual(10914);
+  });
+  it('index entries whole in Common Melody: at least 1122 (1121 before b218, after b217: +1, Yom Kippur~16, none lost); Binder at least 1122', () => {
+    const n = (s: string) => Object.values(index.readings).filter((r) => r.m > 0 && r.s[s] === r.m).length;
+    expect(n(CM)).toBeGreaterThanOrEqual(1122);
+    expect(n(BND)).toBeGreaterThanOrEqual(1122);
   });
 });
